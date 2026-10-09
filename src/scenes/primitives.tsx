@@ -1,0 +1,11 @@
+import React from 'react';
+import {AbsoluteFill,Easing,interpolate,useCurrentFrame} from 'remotion';
+import {base,C} from './tokens';
+export const ease=(f:number,start=0,duration=24)=>interpolate(f,[start,start+duration],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.bezier(.16,1,.3,1)});
+export const reveal=(f:number,start=0):React.CSSProperties=>({opacity:ease(f,start),transform:`translateY(${(1-ease(f,start))*28}px)`});
+export const Backdrop:React.FC<{light?:boolean}>=({light=false})=><AbsoluteFill style={{...base,background:light?C.paper:C.bg,backgroundImage:light?'radial-gradient(#123D3610 1px, transparent 1px)':'radial-gradient(ellipse at 80% 25%, #21584A 0%, transparent 65%), radial-gradient(#C8ED8A0d 1px, transparent 1px)',backgroundSize:light?'24px 24px':'100% 100%, 28px 28px'}}><div style={{position:'absolute',bottom:0,height:460,left:0,right:0,background:`linear-gradient(transparent,${C.bg} 35%)`}}/></AbsoluteFill>;
+export const Tag:React.FC<{children:React.ReactNode;light?:boolean}>=({children,light})=><div style={{fontSize:25,fontWeight:700,letterSpacing:3,color:light?C.ink:C.lime,marginBottom:30}}>{children}</div>;
+export const Heading:React.FC<{children:React.ReactNode;size?:number;light?:boolean}>=({children,size=76,light})=><div style={{fontSize:size,fontWeight:800,lineHeight:1.17,letterSpacing:-3,color:light?C.ink:C.paper}}>{children}</div>;
+export const Paper:React.FC<{children:React.ReactNode;style?:React.CSSProperties}>=({children,style})=><div style={{background:C.paper,color:C.ink,borderRadius:20,padding:32,boxShadow:'0 18px 40px #001b2225',...style}}>{children}</div>;
+export const Progress:React.FC<{index:number}>=({index})=><div style={{position:'absolute',left:76,right:76,top:1438,display:'flex',gap:10}}>{Array.from({length:8},(_,i)=><div key={i} style={{height:5,flex:1,background:i<=index?C.lime:'#71928B44',borderRadius:5}}/>)}</div>;
+export const Shell:React.FC<{children:React.ReactNode;light?:boolean;index:number}>=({children,light,index})=><AbsoluteFill style={base}><Backdrop light={light}/>{children}<Progress index={index}/></AbsoluteFill>;

@@ -1,0 +1,986 @@
+{
+  "slug": "2026-10-01-bresenham-explained",
+  "templateId": "creative/free-style-sfx",
+  "totalFrames": 16286,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "video": {
+    "title": "Hiểu và tự xây dựng Bresenham",
+    "date": "2026-10-01",
+    "bgMusic": "assets/news/music/sonican-tech-news-information.mp3"
+  },
+  "creativeDirection": {
+    "concept": "Sổ tay hình học với lưới chính xác",
+    "palette": {
+      "background": "#f6f2e9",
+      "text": "#172d3e",
+      "accent": "#dd732e"
+    },
+    "font": "BeVietnamPro",
+    "motionLanguage": [
+      "Zoom vào lưới",
+      "Di chuyển trung điểm",
+      "Tô pixel và code theo audio"
+    ]
+  },
+  "audioDesign": {
+    "mode": "sfx"
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "title": "Màn hình chọn pixel nào?",
+      "startFrame": 0,
+      "durationFrames": 1067,
+      "audioSegment": {
+        "start": 0,
+        "end": 35.58,
+        "text": "Bạn muốn nối A bằng một, một với B bằng tám, năm trên màn hình. Trên giấy, ta kẻ một nét liền. Nhưng màn hình chỉ có những ô vuông rời rạc. Vậy, ở mỗi cột, ta phải tô pixel nào để đường bậc thang bám sát đường lý tưởng? Trong vài phút tới, chúng ta sẽ tự suy ra Bresenham từ câu hỏi đó. Cuối bài, bạn sẽ nhìn vào một biến quyết định, tính tay đủ bảy bước, và hiểu vì sao vòng lặp cuối cùng chỉ cần so sánh rồi cộng số nguyên. Trục x tăng sang phải, trục y tăng lên trên. Đường mảnh là đường lý tưởng; các ô xanh là pixel thật."
+      },
+      "coreIdea": "Màn hình chọn pixel nào?",
+      "visualConcept": "Zoom từ nét liên tục vào lưới pixel",
+      "dominantElement": "Lưới và hình học",
+      "informationOrder": [
+        "Câu hỏi",
+        "Mô phỏng",
+        "Kết luận"
+      ],
+      "motionIntent": "Zoom từ nét liên tục vào lưới pixel",
+      "safeAreaNotes": "Landscape header 80–180, content 210–900, subtitle 950–1050. Grid occupies 60–70% where applicable.",
+      "entrySfx": {
+        "name": "whoosh",
+        "volume": 0.15,
+        "reason": "Chuyển chương nhẹ"
+      },
+      "transitionToNext": {
+        "preset": "softFade",
+        "durationFrames": 18,
+        "reason": "Chuyển sang câu hỏi tiếp theo"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Có cần số thực ở mỗi bước?",
+      "startFrame": 1067,
+      "durationFrames": 1828,
+      "audioSegment": {
+        "start": 35.58,
+        "end": 96.5,
+        "text": "Cách đầu tiên rất tự nhiên là tính y từ phương trình rồi làm tròn. Với A bằng một, một và B bằng tám, năm, ta có y bằng một cộng bốn phần bảy nhân x trừ một. Ở cột x bằng hai, y lý tưởng xấp xỉ một phẩy năm bảy, nên ta chọn hàng hai. Ở x bằng ba, y xấp xỉ hai phẩy một bốn, vẫn chọn hàng hai. Có thể tránh việc tính lại cả phương trình bằng cách cộng độ dốc bốn phần bảy vào y sau mỗi bước. Đó là ý tưởng tăng dần kiểu DDA. Cách này hữu ích để hiểu bài toán, nhưng câu hỏi của chúng ta là: nếu mỗi cột chỉ có hai lựa chọn, có cần tính số thực ở mọi vòng lặp không? Bresenham trả lời bằng một biến quyết định số nguyên. Nói cách khác, đây là ưu điểm kinh điển của thuật toán, không phải lời khẳng định rằng nó luôn nhanh hơn mọi phương pháp trên mọi phần cứng hiện đại. Hãy tưởng tượng bạn đặt một cây thước trong suốt đi qua tâm các pixel. Đường thẳng liên tục có thể đi giữa hai hàng, còn màn hình phải quyết định ở hàng nào. Vì thế đây là bài toán lượng tử hóa hình học, không phải bài toán tìm lại đường thẳng từ đầu."
+      },
+      "coreIdea": "Có cần số thực ở mỗi bước?",
+      "visualConcept": "Con trỏ x chạy qua các giá trị y thực và làm tròn",
+      "dominantElement": "Lưới và hình học",
+      "informationOrder": [
+        "Câu hỏi",
+        "Mô phỏng",
+        "Kết luận"
+      ],
+      "motionIntent": "Con trỏ x chạy qua các giá trị y thực và làm tròn",
+      "safeAreaNotes": "Landscape header 80–180, content 210–900, subtitle 950–1050. Grid occupies 60–70% where applicable.",
+      "entrySfx": {
+        "name": "whoosh",
+        "volume": 0.15,
+        "reason": "Chuyển chương nhẹ"
+      },
+      "transitionToNext": {
+        "preset": "directionalWipe",
+        "durationFrames": 18,
+        "reason": "Chuyển sang câu hỏi tiếp theo"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Vì sao chỉ E hoặc NE?",
+      "startFrame": 2895,
+      "durationFrames": 1851,
+      "audioSegment": {
+        "start": 96.5,
+        "end": 158.21,
+        "text": "Bây giờ ta thu hẹp phạm vi: đi từ trái sang phải, đen-ta ích dương, và độ dốc nằm từ không đến một. Gọi pixel hiện tại là x, y. Sang cột kế tiếp, đường chỉ tăng theo y không quá một đơn vị. Vì vậy chỉ có hai ứng viên: E, tức x cộng một, y; và NE, tức x cộng một, y cộng một. Trung điểm giữa hai tâm pixel là M bằng x cộng một, y cộng một phần hai. Nếu đường lý tưởng nằm phía trên M, NE gần hơn theo phương y. Nếu nằm phía dưới M, E gần hơn. Khi đi đúng qua M, bài này thống nhất chọn NE. Đây là raster hóa nhị phân: so sánh khoảng cách đứng và chọn một pixel. Nó chưa phải khử răng cưa bằng cách pha độ sáng. Trên hình, hãy chú ý y hướng lên trên; khi vẽ trên canvas màn hình, ta chỉ đổi cách hiển thị trục y. Khi nhìn vào các giá trị phần lẻ, ta thấy đường lý tưởng luân phiên ở gần hàng dưới hoặc hàng trên. Phép làm tròn đã ngầm thực hiện một so sánh khoảng cách. Mục tiêu của Bresenham là làm lộ ra so sánh đó và bỏ phần số thực, chứ không thay đổi đường cần vẽ."
+      },
+      "coreIdea": "Vì sao chỉ E hoặc NE?",
+      "visualConcept": "Phóng lớn hai ứng viên và trung điểm, thay vị trí đường",
+      "dominantElement": "Lưới và hình học",
+      "informationOrder": [
+        "Câu hỏi",
+        "Mô phỏng",
+        "Kết luận"
+      ],
+      "motionIntent": "Phóng lớn hai ứng viên và trung điểm, thay vị trí đường",
+      "safeAreaNotes": "Landscape header 80–180, content 210–900, subtitle 950–1050. Grid occupies 60–70% where applicable.",
+      "entrySfx": {
+        "name": "whoosh",
+        "volume": 0.15,
+        "reason": "Chuyển chương nhẹ"
+      },
+      "transitionToNext": {
+        "preset": "softFade",
+        "durationFrames": 18,
+        "reason": "Chuyển sang câu hỏi tiếp theo"
+      }
+    },
+    {
+      "id": 4,
+      "title": "D xuất hiện từ đâu?",
+      "startFrame": 4746,
+      "durationFrames": 1980,
+      "audioSegment": {
+        "start": 158.21,
+        "end": 224.21,
+        "text": "Ta biến phép nhìn hình thành phép kiểm tra dấu. Đặt F của X, Y bằng đen-ta y nhân X trừ x không, trừ đen-ta ích nhân Y trừ y không. Mọi điểm trên đường lý tưởng có F bằng không. Với đen-ta ích dương, F lớn hơn không có nghĩa đường lý tưởng nằm phía trên điểm đang xét; F nhỏ hơn không nghĩa là nằm phía dưới. Ta kiểm tra tại M bằng x cộng một, y cộng một phần hai. Vì có một phần hai, ta nhân đôi và gọi kết quả là D: D bằng hai F của M. Ở bước đầu, pixel hiện tại là x không, y không, nên D không bằng hai đen-ta y trừ đen-ta ích. Đây là lý do công thức khởi tạo xuất hiện. Ta không học thuộc một con số bí ẩn; ta lấy đúng trung điểm đầu tiên, thế vào hàm đường thẳng, rồi nhân đôi để toàn bộ vòng lặp dùng số nguyên. Quy ước xuyên suốt là D âm chọn E, D không âm chọn NE. Trung điểm M đóng vai trò như một ranh giới quyết định. Nếu đường nằm trên ranh giới, pixel chéo có khoảng cách đứng nhỏ hơn. Nếu nằm dưới, pixel ngang có khoảng cách nhỏ hơn. Điều kiện hòa D bằng không được chốt trước để mọi lần chạy đều cho cùng một kết quả, tránh việc hai cách triển khai chọn khác nhau."
+      },
+      "coreIdea": "D xuất hiện từ đâu?",
+      "visualConcept": "Công thức được suy ra từng dòng bên cạnh hình trung điểm",
+      "dominantElement": "Lưới và hình học",
+      "informationOrder": [
+        "Câu hỏi",
+        "Mô phỏng",
+        "Kết luận"
+      ],
+      "motionIntent": "Công thức được suy ra từng dòng bên cạnh hình trung điểm",
+      "safeAreaNotes": "Landscape header 80–180, content 210–900, subtitle 950–1050. Grid occupies 60–70% where applicable.",
+      "entrySfx": {
+        "name": "pageTurn",
+        "volume": 0.15,
+        "reason": "Chuyển chương nhẹ"
+      },
+      "transitionToNext": {
+        "preset": "directionalWipe",
+        "durationFrames": 18,
+        "reason": "Chuyển sang câu hỏi tiếp theo"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Vì sao chỉ cần cộng?",
+      "startFrame": 6726,
+      "durationFrames": 1581,
+      "audioSegment": {
+        "start": 224.21,
+        "end": 276.91,
+        "text": "Còn một bước rút gọn quan trọng. Sau khi chọn E, trung điểm kiểm tra kế tiếp dịch sang phải một đơn vị, y không đổi. Từ công thức F, D tăng đúng hai đen-ta y. Vì vậy nhánh E có D mới bằng D cộng hai đen-ta y. Nếu chọn NE, ta cũng dịch sang phải một đơn vị nhưng y tăng một. Phần dịch ngang vẫn cộng hai đen-ta y, còn phần dịch lên làm trừ hai đen-ta ích. Nhánh NE có D mới bằng D cộng hai đen-ta y trừ hai đen-ta ích. Hai lượng cộng này cố định trong cả đoạn thẳng. Với ví dụ đang xét, đen-ta ích bằng bảy, đen-ta y bằng bốn, nên E cộng tám, còn NE cộng tám trừ mười bốn, tức trừ sáu. Mỗi vòng lặp chỉ nhìn dấu D và cộng một trong hai lượng đã biết. Nhân đôi cũng giúp tránh sai số làm tròn. Ta chỉ cần giữ dấu, không cần biết giá trị tuyệt đối của F dưới dạng phân số. Các dấu cộng và trừ trong D vì thế vẫn phản ánh đúng vị trí của đường lý tưởng so với trung điểm."
+      },
+      "coreIdea": "Vì sao chỉ cần cộng?",
+      "visualConcept": "Hai trung điểm dịch ngang và chéo với các phần cộng trừ",
+      "dominantElement": "Lưới và hình học",
+      "informationOrder": [
+        "Câu hỏi",
+        "Mô phỏng",
+        "Kết luận"
+      ],
+      "motionIntent": "Hai trung điểm dịch ngang và chéo với các phần cộng trừ",
+      "safeAreaNotes": "Landscape header 80–180, content 210–900, subtitle 950–1050. Grid occupies 60–70% where applicable.",
+      "entrySfx": {
+        "name": "whoosh",
+        "volume": 0.15,
+        "reason": "Chuyển chương nhẹ"
+      },
+      "transitionToNext": {
+        "preset": "softFade",
+        "durationFrames": 18,
+        "reason": "Chuyển sang câu hỏi tiếp theo"
+      }
+    },
+    {
+      "id": 6,
+      "title": "Bảy quyết định cụ thể",
+      "startFrame": 8307,
+      "durationFrames": 2213,
+      "audioSegment": {
+        "start": 276.91,
+        "end": 350.67,
+        "text": "Ta chạy thật từ A bằng một, một đến B bằng tám, năm. Đen-ta ích bằng bảy, đen-ta y bằng bốn, nên D không bằng hai nhân bốn trừ bảy, bằng một. Tô pixel A trước. D bằng một, không âm, vì vậy chọn NE và đi đến hai, hai. D mới bằng một trừ sáu, bằng âm năm. Ở pixel hai, hai, D âm nên chọn E, đến ba, hai. Cộng tám, D thành ba. Từ ba, hai, D dương nên chọn NE, đến bốn, ba, rồi D thành âm ba. Từ bốn, ba, D âm nên đi E đến năm, ba, D thành năm. Từ năm, ba, D dương nên đi NE đến sáu, bốn, D thành âm một. Từ sáu, bốn, D âm nên đi E đến bảy, bốn, D thành bảy. Cuối cùng từ bảy, bốn, D dương nên đi NE tới tám, năm. D sau cập nhật là một, nhưng ta đã tới B nên không cần dùng nữa. Tám pixel thu được là một, một; hai, hai; ba, hai; bốn, ba; năm, ba; sáu, bốn; bảy, bốn; và tám, năm. Điểm mấu chốt là các bước cập nhật không phụ thuộc vào cột cụ thể. Chúng phụ thuộc chỉ vào đen-ta ích và đen-ta y của cả đoạn. Tính hai số này một lần là đủ; vòng lặp không cần phép chia, không cần gọi hàm lượng giác và không cần tính lại phương trình."
+      },
+      "coreIdea": "Bảy quyết định cụ thể",
+      "visualConcept": "Lưới tích lũy đủ tám pixel cùng bảng D trước và sau",
+      "dominantElement": "Lưới và hình học",
+      "informationOrder": [
+        "Câu hỏi",
+        "Mô phỏng",
+        "Kết luận"
+      ],
+      "motionIntent": "Lưới tích lũy đủ tám pixel cùng bảng D trước và sau",
+      "safeAreaNotes": "Landscape header 80–180, content 210–900, subtitle 950–1050. Grid occupies 60–70% where applicable.",
+      "entrySfx": {
+        "name": "whoosh",
+        "volume": 0.15,
+        "reason": "Chuyển chương nhẹ"
+      },
+      "transitionToNext": {
+        "preset": "directionalWipe",
+        "durationFrames": 18,
+        "reason": "Chuyển sang câu hỏi tiếp theo"
+      }
+    },
+    {
+      "id": 7,
+      "title": "Hình học trở thành code",
+      "startFrame": 10520,
+      "durationFrames": 1989,
+      "audioSegment": {
+        "start": 350.67,
+        "end": 416.98,
+        "text": "Đối chiếu mô phỏng với code Python. Hàm này cố ý kiểm tra phạm vi: x một phải lớn hơn x không, và y không được tăng nhanh hơn x. Ta khởi tạo d bằng hai nhân dy trừ dx, lưu bước E là hai nhân dy, bước NE là hai nhân dy trừ hai nhân dx, rồi giữ x và y hiện tại. Danh sách bắt đầu bằng pixel A. Trong khi x còn nhỏ hơn x một, nếu d lớn hơn hoặc bằng không thì tăng y một đơn vị và cộng bước NE; nếu d âm thì chỉ cộng bước E. Sau đó tăng x và thêm pixel mới. Kết quả với một, một, tám, năm chính xác là tám tọa độ vừa thấy. Code không tạo ra một ý tưởng mới. Nó chỉ ghi lại hình học bằng phép so sánh và cộng. Nếu chia code thành hai khối trên màn hình, hãy đọc đúng dòng đang được tô sáng, thay vì cuộn cả trang. Để kiểm tra, hãy đọc xen kẽ dấu và chuyển động: dương thì tăng y, âm thì giữ y. Mẫu dấu của ví dụ là dương, âm, dương, âm, dương, âm, dương. Mẫu này sinh ra chuỗi NE, E, NE, E, NE, E, NE. Nếu bảng và hình không khớp mẫu này, chắc chắn có lỗi ở công thức hoặc ở bước cập nhật."
+      },
+      "coreIdea": "Hình học trở thành code",
+      "visualConcept": "Hai khối Python cố định, tô dòng theo câu đọc",
+      "dominantElement": "Code Python",
+      "informationOrder": [
+        "Câu hỏi",
+        "Mô phỏng",
+        "Kết luận"
+      ],
+      "motionIntent": "Hai khối Python cố định, tô dòng theo câu đọc",
+      "safeAreaNotes": "Landscape header 80–180, content 210–900, subtitle 950–1050. Grid occupies 60–70% where applicable.",
+      "entrySfx": {
+        "name": "pageTurn",
+        "volume": 0.15,
+        "reason": "Chuyển chương nhẹ"
+      },
+      "transitionToNext": {
+        "preset": "softFade",
+        "durationFrames": 18,
+        "reason": "Chuyển sang câu hỏi tiếp theo"
+      }
+    },
+    {
+      "id": 8,
+      "title": "Vì sao đúng, mở rộng ra sao?",
+      "startFrame": 12509,
+      "durationFrames": 1818,
+      "audioSegment": {
+        "start": 416.98,
+        "end": 477.58,
+        "text": "Vì sao cách này đúng trong phạm vi đã nêu? Ở đầu mỗi bước, D là hai lần F tại trung điểm của hai ứng viên kế tiếp. D mang dấu của việc đường lý tưởng nằm trên hay dưới trung điểm, nên quy tắc chọn E hoặc NE đúng theo khoảng cách đứng. Sau khi chọn pixel, hai công thức cập nhật giữ nguyên ý nghĩa đó cho cột kế tiếp. Đây là bất biến của vòng lặp. Nhưng đừng dùng bản code giới hạn này cho mọi hướng. Nếu độ dốc lớn hơn một, ta đổi vai x và y, bước theo từng hàng. Nếu đi sang trái hoặc đi xuống, ta dùng bước có dấu âm hoặc phản chiếu bài toán. Đoạn đứng và hai đầu mút trùng nhau cũng cần nhánh riêng trong bản tổng quát. Số bước tổng quát tỉ lệ với độ chênh lớn hơn giữa x và y. Bresenham chọn pixel nhị phân; khi cần anti-aliasing, ta phải thêm một cơ chế điều chỉnh độ sáng. Một chi tiết dễ nhầm là thứ tự cập nhật. Code dùng D của bước hiện tại để quyết định, sau đó mới thay đổi D cho bước tiếp theo. Dòng tăng x nằm sau nhánh E hoặc NE, và pixel mới được thêm sau khi cả x lẫn y đã ở trạng thái mới. Giữ đúng thứ tự này giúp bảng tính tay khớp với code."
+      },
+      "coreIdea": "Vì sao đúng, mở rộng ra sao?",
+      "visualConcept": "Bất biến và bốn lưới minh họa các hướng",
+      "dominantElement": "Lưới và hình học",
+      "informationOrder": [
+        "Câu hỏi",
+        "Mô phỏng",
+        "Kết luận"
+      ],
+      "motionIntent": "Bất biến và bốn lưới minh họa các hướng",
+      "safeAreaNotes": "Landscape header 80–180, content 210–900, subtitle 950–1050. Grid occupies 60–70% where applicable.",
+      "entrySfx": {
+        "name": "whoosh",
+        "volume": 0.15,
+        "reason": "Chuyển chương nhẹ"
+      },
+      "transitionToNext": {
+        "preset": "directionalWipe",
+        "durationFrames": 18,
+        "reason": "Chuyển sang câu hỏi tiếp theo"
+      }
+    },
+    {
+      "id": 9,
+      "title": "Bạn chọn pixel nào?",
+      "startFrame": 14327,
+      "durationFrames": 1959,
+      "audioSegment": {
+        "start": 477.58,
+        "end": 540.851003408,
+        "text": "Đến lượt bạn dự đoán. Bạn đang ở pixel hai, hai và D bằng âm năm. Pixel kế tiếp là ba, hai hay ba, ba? Dừng lại năm giây và tự chọn. Nếu D âm, quy ước nói rằng ta chọn E, nên đáp án là ba, hai. D mới bằng âm năm cộng tám, bằng ba. Nhớ thêm một trường hợp hòa: nếu D bằng không, bài này chọn NE. Toàn bộ thuật toán có thể gói trong một ý: biến việc chọn pixel thành dấu của một biến quyết định, rồi cập nhật biến đó bằng cộng số nguyên. Khi phóng to, đường vẫn có dạng bậc thang; điều quan trọng là mỗi bậc được chọn có lý do hình học rõ ràng. Từ đường lý tưởng, đến trung điểm, đến D, rồi đến code: đó là cách tự xây dựng Bresenham thay vì chỉ học thuộc. Phạm vi này cũng giải thích vì sao bản code ngắn như vậy. Nó đang giả định x tăng, y không giảm, và mỗi cột có đúng hai ứng viên. Khi tổng quát hóa, ta vẫn giữ cùng ý tưởng biến quyết định, chỉ thay trục chính và dấu bước. Không nên che giấu các nhánh đó bằng một tuyên bố rằng đoạn code hiện tại đã hỗ trợ mọi hướng."
+      },
+      "coreIdea": "Bạn chọn pixel nào?",
+      "visualConcept": "Câu hỏi, 5 giây im lặng, đáp án và đoạn hoàn chỉnh",
+      "dominantElement": "Lưới và hình học",
+      "informationOrder": [
+        "Câu hỏi",
+        "Mô phỏng",
+        "Kết luận"
+      ],
+      "motionIntent": "Câu hỏi, 5 giây im lặng, đáp án và đoạn hoàn chỉnh",
+      "safeAreaNotes": "Landscape header 80–180, content 210–900, subtitle 950–1050. Grid occupies 60–70% where applicable.",
+      "entrySfx": {
+        "name": "whoosh",
+        "volume": 0.15,
+        "reason": "Chuyển chương nhẹ"
+      },
+      "transitionToNext": {
+        "preset": "softFade",
+        "durationFrames": 18,
+        "reason": "Chuyển sang câu hỏi tiếp theo"
+      }
+    }
+  ],
+  "quizPause": {
+    "start": 487.06,
+    "end": 492.06
+  },
+  "decisionStarts": [
+    287.73,
+    294.17,
+    300.07,
+    305.11,
+    310.43,
+    316.03,
+    321.33
+  ],
+  "motion": {
+    "version": 1,
+    "beats": [
+      {
+        "id": "decision-1-start",
+        "sceneId": 6,
+        "target": "scene6.candidates",
+        "kind": "highlight",
+        "startFrame": 323,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "d bằng một",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-1-choose",
+        "sceneId": 6,
+        "target": "scene6.path",
+        "kind": "draw",
+        "startFrame": 391,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "ne và đi",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-1-pixel",
+        "sceneId": 6,
+        "target": "scene6.pixel",
+        "kind": "reveal",
+        "startFrame": 419,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "hai hai d",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-1-update",
+        "sceneId": 6,
+        "target": "scene6.formula",
+        "kind": "reveal",
+        "startFrame": 453,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "d mới bằng",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-1-settle",
+        "sceneId": 6,
+        "target": "scene6.table",
+        "kind": "highlight",
+        "startFrame": 509,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "năm ở pixel",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-2-start",
+        "sceneId": 6,
+        "target": "scene6.candidates",
+        "kind": "highlight",
+        "startFrame": 534,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "ở pixel hai",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-2-choose",
+        "sceneId": 6,
+        "target": "scene6.path",
+        "kind": "draw",
+        "startFrame": 598,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "e đến ba",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-2-pixel",
+        "sceneId": 6,
+        "target": "scene6.pixel",
+        "kind": "reveal",
+        "startFrame": 621,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "ba hai cộng",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-2-update",
+        "sceneId": 6,
+        "target": "scene6.formula",
+        "kind": "reveal",
+        "startFrame": 651,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "cộng tám d",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-2-settle",
+        "sceneId": 6,
+        "target": "scene6.table",
+        "kind": "highlight",
+        "startFrame": 684,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "ba từ ba",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-3-start",
+        "sceneId": 6,
+        "target": "scene6.candidates",
+        "kind": "highlight",
+        "startFrame": 709,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "từ ba hai",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-3-choose",
+        "sceneId": 6,
+        "target": "scene6.path",
+        "kind": "draw",
+        "startFrame": 765,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "ne đến bốn",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-3-pixel",
+        "sceneId": 6,
+        "target": "scene6.pixel",
+        "kind": "reveal",
+        "startFrame": 787,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "bốn ba rồi",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-3-update",
+        "sceneId": 6,
+        "target": "scene6.formula",
+        "kind": "reveal",
+        "startFrame": 819,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "d thành âm",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-3-settle",
+        "sceneId": 6,
+        "target": "scene6.table",
+        "kind": "highlight",
+        "startFrame": 835,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "ba từ bốn",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-4-start",
+        "sceneId": 6,
+        "target": "scene6.candidates",
+        "kind": "highlight",
+        "startFrame": 862,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "từ bốn ba",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-4-choose",
+        "sceneId": 6,
+        "target": "scene6.path",
+        "kind": "draw",
+        "startFrame": 913,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "e đến năm",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-4-pixel",
+        "sceneId": 6,
+        "target": "scene6.pixel",
+        "kind": "reveal",
+        "startFrame": 933,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "năm ba d",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-4-update",
+        "sceneId": 6,
+        "target": "scene6.formula",
+        "kind": "reveal",
+        "startFrame": 942,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "d thành năm",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-4-settle",
+        "sceneId": 6,
+        "target": "scene6.table",
+        "kind": "highlight",
+        "startFrame": 966,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "năm từ năm",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-5-start",
+        "sceneId": 6,
+        "target": "scene6.candidates",
+        "kind": "highlight",
+        "startFrame": 1021,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "từ năm ba",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-5-choose",
+        "sceneId": 6,
+        "target": "scene6.path",
+        "kind": "draw",
+        "startFrame": 1074,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "ne đến sáu",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-5-pixel",
+        "sceneId": 6,
+        "target": "scene6.pixel",
+        "kind": "reveal",
+        "startFrame": 1094,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "sáu bốn d",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-5-update",
+        "sceneId": 6,
+        "target": "scene6.formula",
+        "kind": "reveal",
+        "startFrame": 1104,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "d thành âm",
+          "occurrence": 2
+        }
+      },
+      {
+        "id": "decision-5-settle",
+        "sceneId": 6,
+        "target": "scene6.table",
+        "kind": "highlight",
+        "startFrame": 1135,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "một từ sáu",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-6-start",
+        "sceneId": 6,
+        "target": "scene6.candidates",
+        "kind": "highlight",
+        "startFrame": 1188,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "từ sáu bốn",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-6-choose",
+        "sceneId": 6,
+        "target": "scene6.path",
+        "kind": "draw",
+        "startFrame": 1240,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "e đến bảy",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-6-pixel",
+        "sceneId": 6,
+        "target": "scene6.pixel",
+        "kind": "reveal",
+        "startFrame": 1260,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "bảy bốn d",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-6-update",
+        "sceneId": 6,
+        "target": "scene6.formula",
+        "kind": "reveal",
+        "startFrame": 1269,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "d thành bảy",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-6-settle",
+        "sceneId": 6,
+        "target": "scene6.table",
+        "kind": "highlight",
+        "startFrame": 1294,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "bảy cuối cùng",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-7-start",
+        "sceneId": 6,
+        "target": "scene6.candidates",
+        "kind": "highlight",
+        "startFrame": 1347,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "cuối cùng từ",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-7-choose",
+        "sceneId": 6,
+        "target": "scene6.path",
+        "kind": "draw",
+        "startFrame": 1415,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "ne tới tám",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-7-pixel",
+        "sceneId": 6,
+        "target": "scene6.pixel",
+        "kind": "reveal",
+        "startFrame": 1434,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "tám năm d",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-7-update",
+        "sceneId": 6,
+        "target": "scene6.formula",
+        "kind": "reveal",
+        "startFrame": 1459,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "d sau cập",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "decision-7-settle",
+        "sceneId": 6,
+        "target": "scene6.table",
+        "kind": "highlight",
+        "startFrame": 1493,
+        "durationInFrames": 9,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "một nhưng ta",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "simulation-complete",
+        "sceneId": 6,
+        "target": "scene6.camera",
+        "kind": "camera",
+        "startFrame": 1579,
+        "durationInFrames": 30,
+        "anchor": {
+          "source": "words",
+          "phrase": "tám pixel thu",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "derive-expanded",
+        "sceneId": 4,
+        "target": "derive.formula",
+        "kind": "reveal",
+        "startFrame": 853,
+        "durationInFrames": 15,
+        "easing": "easeInOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "M. Ở bước đầu,",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "derive-simplify",
+        "sceneId": 4,
+        "target": "derive.formula",
+        "kind": "morph",
+        "startFrame": 1043,
+        "durationInFrames": 36,
+        "easing": "easeInOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "x không, y không,",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "candidates-enter",
+        "sceneId": 3,
+        "target": "candidates.formulas",
+        "kind": "reveal",
+        "startFrame": 404,
+        "durationInFrames": 30,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "vậy chỉ có hai",
+          "occurrence": 1
+        }
+      },
+      {
+        "id": "candidates-focus",
+        "sceneId": 3,
+        "target": "candidates.diagram",
+        "kind": "camera",
+        "startFrame": 582,
+        "durationInFrames": 30,
+        "easing": "easeOut",
+        "anchor": {
+          "source": "words",
+          "phrase": "một. Trung điểm giữa",
+          "occurrence": 1
+        }
+      }
+    ]
+  },
+  "motionSafeArea": {
+    "x": 40,
+    "y": 200,
+    "width": 1820,
+    "height": 755
+  },
+  "motionTargets": [
+    {
+      "id": "scene6.candidates",
+      "sceneId": 6,
+      "bounds": {
+        "x": 55,
+        "y": 205,
+        "width": 1170,
+        "height": 710
+      }
+    },
+    {
+      "id": "scene6.path",
+      "sceneId": 6,
+      "bounds": {
+        "x": 55,
+        "y": 205,
+        "width": 1170,
+        "height": 710
+      }
+    },
+    {
+      "id": "scene6.pixel",
+      "sceneId": 6,
+      "bounds": {
+        "x": 55,
+        "y": 205,
+        "width": 1170,
+        "height": 710
+      }
+    },
+    {
+      "id": "scene6.formula",
+      "sceneId": 6,
+      "bounds": {
+        "x": 1270,
+        "y": 340,
+        "width": 570,
+        "height": 270
+      }
+    },
+    {
+      "id": "scene6.table",
+      "sceneId": 6,
+      "bounds": {
+        "x": 1270,
+        "y": 610,
+        "width": 570,
+        "height": 300
+      }
+    },
+    {
+      "id": "scene6.camera",
+      "sceneId": 6,
+      "bounds": {
+        "x": 55,
+        "y": 205,
+        "width": 1170,
+        "height": 710
+      }
+    },
+    {
+      "id": "derive.formula",
+      "sceneId": 4,
+      "bounds": {
+        "x": 75,
+        "y": 635,
+        "width": 1170,
+        "height": 215
+      }
+    },
+    {
+      "id": "candidates.formulas",
+      "sceneId": 3,
+      "bounds": {
+        "x": 1290,
+        "y": 360,
+        "width": 550,
+        "height": 210
+      }
+    },
+    {
+      "id": "candidates.diagram",
+      "sceneId": 3,
+      "bounds": {
+        "x": 75,
+        "y": 210,
+        "width": 1100,
+        "height": 710
+      }
+    }
+  ]
+}

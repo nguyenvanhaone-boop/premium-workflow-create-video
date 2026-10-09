@@ -1,0 +1,14 @@
+{
+  "name": "motion-desk-local-n8n",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "start": "n8n start"
+  },
+  "dependencies": {
+    "n8n": "2.40.7"
+  },
+  "allowScripts": {
+    "sqlite3@5.1.7": true
+  }
+}

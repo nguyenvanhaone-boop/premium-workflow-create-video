@@ -1,0 +1,584 @@
+{
+  "templateId": "creative/free-style-sfx",
+  "slug": "2026-10-01-ng--c-ngy-tri-qua-ch-",
+  "totalFrames": 1950,
+  "video": {
+    "title": "ChatGPT: Thêm một cộng sự cho mỗi ngày",
+    "date": "2026-10-01",
+    "bgMusic": "assets/news/music/sonican-tech-news-information.mp3"
+  },
+  "creativeDirection": {
+    "concept": "Từ bàn làm việc ngổn ngang đến cộng sự rõ ràng, với giấy kem và nét xanh ngọc",
+    "tone": "editorial, approachable",
+    "palette": {
+      "background": "#092D2B",
+      "text": "#F7F1DF",
+      "accent": "#C8ED8A",
+      "accent2": "#EDA66B"
+    },
+    "motionLanguage": [
+      "kinetic typography",
+      "document transformation",
+      "line drawing",
+      "typewriter"
+    ],
+    "transitionLanguage": "Wipe for transformations, slides for new uses, fades for reflective choices",
+    "font": "BeVietnamPro",
+    "subtitleAccent": "#C8ED8A"
+  },
+  "audioDesign": {
+    "sfxPalette": [
+      {
+        "name": "whoosh",
+        "reason": "Chuyển cảnh"
+      },
+      {
+        "name": "whip",
+        "reason": "Chuyển cảnh"
+      },
+      {
+        "name": "pageTurn",
+        "reason": "Chuyển cảnh"
+      }
+    ],
+    "sfxRules": "Exactly one scene-entry cue per scene."
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "startFrame": 0,
+      "durationFrames": 128,
+      "audioSegment": {
+        "start": 0,
+        "end": 3.56,
+        "text": "Đừng để cả ngày trôi qua chỉ để làm những việc có thể làm nhanh hơn."
+      },
+      "coreIdea": "Lấy lại thời gian",
+      "visualConcept": "Đồng hồ khổng lồ và chữ nhanh hơn mở rộng",
+      "dominantElement": "NHANH HƠN",
+      "layout": "1080x1920; content x=72..1008, y=290..1430; subtitles below 1480",
+      "elements": [
+        "ĐỪNG ĐỂ CẢ NGÀY",
+        "trôi qua.",
+        "Làm nhanh hơn."
+      ],
+      "visibleText": [
+        "ĐỪNG ĐỂ CẢ NGÀY",
+        "trôi qua.",
+        "Làm nhanh hơn."
+      ],
+      "informationOrder": [
+        "ĐỪNG ĐỂ CẢ NGÀY",
+        "trôi qua.",
+        "Làm nhanh hơn."
+      ],
+      "motionIntent": "Vòng đồng hồ chuyển động và nhấn chữ sau 2 giây",
+      "safeAreaNotes": "Watermark top 134..224, meaningful content starts at 290 and ends by 1430; dark subtitle bed.",
+      "animationBeats": [
+        {
+          "frames": "0-24",
+          "action": "Reveal heading and primary visual"
+        },
+        {
+          "frames": "24-93",
+          "action": "Vòng đồng hồ chuyển động và nhấn chữ sau 2 giây"
+        }
+      ],
+      "entrySfx": {
+        "name": "whoosh",
+        "volume": 0.18,
+        "reason": "Giới thiệu cảnh và chuyển ý"
+      },
+      "iconPlan": [
+        {
+          "meaning": "ChatGPT",
+          "library": "react-icons/si",
+          "icon": "SiOpenai"
+        },
+        {
+          "meaning": "Công việc",
+          "library": "lucide-react",
+          "icon": "Clock3"
+        }
+      ],
+      "transitionToNext": {
+        "preset": "directionalWipe",
+        "direction": "from-right",
+        "durationFrames": 20,
+        "reason": "Chuyển từ lấy lại thời gian sang chatgpt là cộng sự cho việc thường ngày"
+      }
+    },
+    {
+      "type": "body",
+      "startFrame": 128,
+      "durationFrames": 249,
+      "audioSegment": {
+        "start": 4.2799997,
+        "end": 11.9,
+        "text": "Email viết mãi chưa xong, bài đăng chưa có ý tưởng, tài liệu dài khiến bạn ngán. Hãy thử có thêm một cộng sự, ChatGPT."
+      },
+      "coreIdea": "ChatGPT là cộng sự cho việc thường ngày",
+      "visualConcept": "Ba giấy nháp thu gọn về một hội thoại ChatGPT",
+      "dominantElement": "ChatGPT",
+      "layout": "1080x1920; content x=72..1008, y=290..1430; subtitles below 1480",
+      "elements": [
+        "Email còn dang dở",
+        "Bài đăng thiếu ý tưởng",
+        "Tài liệu quá dài",
+        "Thêm một cộng sự"
+      ],
+      "visibleText": [
+        "Email còn dang dở",
+        "Bài đăng thiếu ý tưởng",
+        "Tài liệu quá dài",
+        "Thêm một cộng sự"
+      ],
+      "informationOrder": [
+        "Email còn dang dở",
+        "Bài đăng thiếu ý tưởng",
+        "Tài liệu quá dài",
+        "Thêm một cộng sự"
+      ],
+      "motionIntent": "Ba vấn đề xuất hiện theo lời đọc, rồi gom lại thành ChatGPT",
+      "safeAreaNotes": "Watermark top 134..224, meaningful content starts at 290 and ends by 1430; dark subtitle bed.",
+      "animationBeats": [
+        {
+          "frames": "0-24",
+          "action": "Reveal heading and primary visual"
+        },
+        {
+          "frames": "24-214",
+          "action": "Ba vấn đề xuất hiện theo lời đọc, rồi gom lại thành ChatGPT"
+        }
+      ],
+      "entrySfx": {
+        "name": "whip",
+        "volume": 0.15,
+        "reason": "Giới thiệu cảnh và chuyển ý"
+      },
+      "iconPlan": [
+        {
+          "meaning": "ChatGPT",
+          "library": "react-icons/si",
+          "icon": "SiOpenai"
+        },
+        {
+          "meaning": "Công việc",
+          "library": "lucide-react",
+          "icon": "Mail"
+        }
+      ],
+      "transitionToNext": {
+        "preset": "energeticSlide",
+        "direction": "from-right",
+        "durationFrames": 18,
+        "reason": "Chuyển từ chatgpt là cộng sự cho việc thường ngày sang hỗ trợ bán hàng từ nội dung đến trả lời"
+      }
+    },
+    {
+      "type": "body",
+      "startFrame": 377,
+      "durationFrames": 243,
+      "audioSegment": {
+        "start": 12.559999,
+        "end": 20.039999,
+        "text": "Bạn bán hàng, ChatGPT giúp phác thảo nội dung giới thiệu sản phẩm, gợi ý kịch bản video và soạn câu trả lời cho câu hỏi thường gặp."
+      },
+      "coreIdea": "Hỗ trợ bán hàng từ nội dung đến trả lời",
+      "visualConcept": "Sản phẩm ở tâm nối với ba đầu ra nội dung",
+      "dominantElement": "BÁN HÀNG",
+      "layout": "1080x1920; content x=72..1008, y=290..1430; subtitles below 1480",
+      "elements": [
+        "Nội dung sản phẩm",
+        "Kịch bản video",
+        "Câu trả lời thường gặp"
+      ],
+      "visibleText": [
+        "Nội dung sản phẩm",
+        "Kịch bản video",
+        "Câu trả lời thường gặp"
+      ],
+      "informationOrder": [
+        "Nội dung sản phẩm",
+        "Kịch bản video",
+        "Câu trả lời thường gặp"
+      ],
+      "motionIntent": "Đường nối và đầu ra xuất hiện theo lời đọc",
+      "safeAreaNotes": "Watermark top 134..224, meaningful content starts at 290 and ends by 1430; dark subtitle bed.",
+      "animationBeats": [
+        {
+          "frames": "0-24",
+          "action": "Reveal heading and primary visual"
+        },
+        {
+          "frames": "24-208",
+          "action": "Đường nối và đầu ra xuất hiện theo lời đọc"
+        }
+      ],
+      "entrySfx": {
+        "name": "whoosh",
+        "volume": 0.18,
+        "reason": "Giới thiệu cảnh và chuyển ý"
+      },
+      "iconPlan": [
+        {
+          "meaning": "ChatGPT",
+          "library": "react-icons/si",
+          "icon": "SiOpenai"
+        },
+        {
+          "meaning": "Công việc",
+          "library": "lucide-react",
+          "icon": "ShoppingBag"
+        }
+      ],
+      "transitionToNext": {
+        "preset": "directionalWipe",
+        "direction": "from-bottom",
+        "durationFrames": 20,
+        "reason": "Chuyển từ hỗ trợ bán hàng từ nội dung đến trả lời sang hỗ trợ xử lý công việc văn phòng"
+      }
+    },
+    {
+      "type": "body",
+      "startFrame": 620,
+      "durationFrames": 205,
+      "audioSegment": {
+        "start": 20.68,
+        "end": 27.5,
+        "text": "Bạn làm văn phòng, hãy dùng ChatGPT viết bản nháp email, tóm tắt nội dung được phép chia sẻ và sắp xếp kế hoạch công việc."
+      },
+      "coreIdea": "Hỗ trợ xử lý công việc văn phòng",
+      "visualConcept": "Tờ email đang được viết bên cạnh tài liệu rút gọn và lịch công việc",
+      "dominantElement": "VĂN PHÒNG",
+      "layout": "1080x1920; content x=72..1008, y=290..1430; subtitles below 1480",
+      "elements": [
+        "Bản nháp email",
+        "Tóm tắt tài liệu",
+        "Kế hoạch công việc",
+        "Chỉ chia sẻ nội dung được phép"
+      ],
+      "visibleText": [
+        "Bản nháp email",
+        "Tóm tắt tài liệu",
+        "Kế hoạch công việc",
+        "Chỉ chia sẻ nội dung được phép"
+      ],
+      "informationOrder": [
+        "Bản nháp email",
+        "Tóm tắt tài liệu",
+        "Kế hoạch công việc",
+        "Chỉ chia sẻ nội dung được phép"
+      ],
+      "motionIntent": "Chữ được gõ, dòng tài liệu ngắn lại, công việc được đánh dấu",
+      "safeAreaNotes": "Watermark top 134..224, meaningful content starts at 290 and ends by 1430; dark subtitle bed.",
+      "animationBeats": [
+        {
+          "frames": "0-24",
+          "action": "Reveal heading and primary visual"
+        },
+        {
+          "frames": "24-170",
+          "action": "Chữ được gõ, dòng tài liệu ngắn lại, công việc được đánh dấu"
+        }
+      ],
+      "entrySfx": {
+        "name": "pageTurn",
+        "volume": 0.2,
+        "reason": "Giới thiệu cảnh và chuyển ý"
+      },
+      "iconPlan": [
+        {
+          "meaning": "ChatGPT",
+          "library": "react-icons/si",
+          "icon": "SiOpenai"
+        },
+        {
+          "meaning": "Công việc",
+          "library": "lucide-react",
+          "icon": "CalendarDays"
+        }
+      ],
+      "transitionToNext": {
+        "preset": "softFade",
+        "direction": null,
+        "durationFrames": 18,
+        "reason": "Chuyển từ hỗ trợ xử lý công việc văn phòng sang học qua giải thích ví dụ luyện tập"
+      }
+    },
+    {
+      "type": "body",
+      "startFrame": 825,
+      "durationFrames": 219,
+      "audioSegment": {
+        "start": 27.5,
+        "end": 34.1,
+        "text": "Bạn đang học, ChatGPT có thể giải thích khái niệm dễ hiểu hơn, đưa ví dụ và cùng bạn luyện tập từng bước."
+      },
+      "coreIdea": "Học qua giải thích ví dụ luyện tập",
+      "visualConcept": "Trang vở với ví dụ một nửa hình tròn và bậc học",
+      "dominantElement": "HIỂU TỪNG BƯỚC",
+      "layout": "1080x1920; content x=72..1008, y=290..1430; subtitles below 1480",
+      "elements": [
+        "Giải thích",
+        "Ví dụ: 1/2",
+        "Luyện tập"
+      ],
+      "visibleText": [
+        "Giải thích",
+        "Ví dụ: 1/2",
+        "Luyện tập"
+      ],
+      "informationOrder": [
+        "Giải thích",
+        "Ví dụ: 1/2",
+        "Luyện tập"
+      ],
+      "motionIntent": "Hình phân số tô một nửa, ba bước xuất hiện lần lượt",
+      "safeAreaNotes": "Watermark top 134..224, meaningful content starts at 290 and ends by 1430; dark subtitle bed.",
+      "animationBeats": [
+        {
+          "frames": "0-24",
+          "action": "Reveal heading and primary visual"
+        },
+        {
+          "frames": "24-184",
+          "action": "Hình phân số tô một nửa, ba bước xuất hiện lần lượt"
+        }
+      ],
+      "entrySfx": {
+        "name": "pageTurn",
+        "volume": 0.2,
+        "reason": "Giới thiệu cảnh và chuyển ý"
+      },
+      "iconPlan": [
+        {
+          "meaning": "ChatGPT",
+          "library": "react-icons/si",
+          "icon": "SiOpenai"
+        },
+        {
+          "meaning": "Công việc",
+          "library": "lucide-react",
+          "icon": "BookOpen"
+        }
+      ],
+      "transitionToNext": {
+        "preset": "energeticSlide",
+        "direction": "from-bottom",
+        "durationFrames": 20,
+        "reason": "Chuyển từ học qua giải thích ví dụ luyện tập sang yêu cầu rõ và kiểm tra lại"
+      }
+    },
+    {
+      "type": "body",
+      "startFrame": 1044,
+      "durationFrames": 245,
+      "audioSegment": {
+        "start": 34.8,
+        "end": 42.32,
+        "text": "Bạn không cần biết lập trình, chỉ cần nói rõ mục tiêu, thêm bối cảnh và chỉnh dần câu trả lời. Nhớ kiểm tra thông tin quan trọng trước khi sử dụng."
+      },
+      "coreIdea": "Yêu cầu rõ và kiểm tra lại",
+      "visualConcept": "Xây dựng câu yêu cầu bằng ba lớp, đóng dấu kiểm tra",
+      "dominantElement": "NÓI RÕ ĐIỀU BẠN CẦN",
+      "layout": "1080x1920; content x=72..1008, y=290..1430; subtitles below 1480",
+      "elements": [
+        "Mục tiêu",
+        "Bối cảnh",
+        "Chỉnh dần",
+        "Kiểm tra thông tin quan trọng",
+        "Không cần biết lập trình"
+      ],
+      "visibleText": [
+        "Mục tiêu",
+        "Bối cảnh",
+        "Chỉnh dần",
+        "Kiểm tra thông tin quan trọng",
+        "Không cần biết lập trình"
+      ],
+      "informationOrder": [
+        "Mục tiêu",
+        "Bối cảnh",
+        "Chỉnh dần",
+        "Kiểm tra thông tin quan trọng",
+        "Không cần biết lập trình"
+      ],
+      "motionIntent": "Ba lớp ghép thành yêu cầu rồi dấu kiểm tra xuất hiện",
+      "safeAreaNotes": "Watermark top 134..224, meaningful content starts at 290 and ends by 1430; dark subtitle bed.",
+      "animationBeats": [
+        {
+          "frames": "0-24",
+          "action": "Reveal heading and primary visual"
+        },
+        {
+          "frames": "24-210",
+          "action": "Ba lớp ghép thành yêu cầu rồi dấu kiểm tra xuất hiện"
+        }
+      ],
+      "entrySfx": {
+        "name": "whoosh",
+        "volume": 0.18,
+        "reason": "Giới thiệu cảnh và chuyển ý"
+      },
+      "iconPlan": [
+        {
+          "meaning": "ChatGPT",
+          "library": "react-icons/si",
+          "icon": "SiOpenai"
+        },
+        {
+          "meaning": "Công việc",
+          "library": "lucide-react",
+          "icon": "ShieldCheck"
+        }
+      ],
+      "transitionToNext": {
+        "preset": "softFade",
+        "direction": null,
+        "durationFrames": 18,
+        "reason": "Chuyển từ yêu cầu rõ và kiểm tra lại sang chọn gói theo mức sử dụng"
+      }
+    },
+    {
+      "type": "body",
+      "startFrame": 1289,
+      "durationFrames": 350,
+      "audioSegment": {
+        "start": 42.98,
+        "end": 54.62,
+        "text": "Có cần mua gói trả phí ngay không? Nếu chỉ thỉnh thoảng hỏi vài câu, hãy bắt đầu với bản miễn phí. Khi dùng thường xuyên và cần thêm khả năng hoặc hạn mức, hãy cân nhắc nâng cấp. Chọn gói theo nhu cầu, không phải gói đắt nhất."
+      },
+      "coreIdea": "Chọn gói theo mức sử dụng",
+      "visualConcept": "Hai nhánh lựa chọn miễn phí và cân nhắc nâng cấp",
+      "dominantElement": "THEO NHU CẦU",
+      "layout": "1080x1920; content x=72..1008, y=290..1430; subtitles below 1480",
+      "elements": [
+        "Thỉnh thoảng",
+        "Bắt đầu miễn phí",
+        "Dùng thường xuyên",
+        "Cân nhắc nâng cấp",
+        "Khi cần thêm khả năng / hạn mức",
+        "Chọn đúng nhu cầu"
+      ],
+      "visibleText": [
+        "Thỉnh thoảng",
+        "Bắt đầu miễn phí",
+        "Dùng thường xuyên",
+        "Cân nhắc nâng cấp",
+        "Khi cần thêm khả năng / hạn mức",
+        "Chọn đúng nhu cầu"
+      ],
+      "informationOrder": [
+        "Thỉnh thoảng",
+        "Bắt đầu miễn phí",
+        "Dùng thường xuyên",
+        "Cân nhắc nâng cấp",
+        "Khi cần thêm khả năng / hạn mức",
+        "Chọn đúng nhu cầu"
+      ],
+      "motionIntent": "Nhánh miễn phí trước, nhánh nâng cấp sau và kết luận giữ yên",
+      "safeAreaNotes": "Watermark top 134..224, meaningful content starts at 290 and ends by 1430; dark subtitle bed.",
+      "animationBeats": [
+        {
+          "frames": "0-24",
+          "action": "Reveal heading and primary visual"
+        },
+        {
+          "frames": "24-315",
+          "action": "Nhánh miễn phí trước, nhánh nâng cấp sau và kết luận giữ yên"
+        }
+      ],
+      "entrySfx": {
+        "name": "pageTurn",
+        "volume": 0.2,
+        "reason": "Giới thiệu cảnh và chuyển ý"
+      },
+      "iconPlan": [
+        {
+          "meaning": "ChatGPT",
+          "library": "react-icons/si",
+          "icon": "SiOpenai"
+        },
+        {
+          "meaning": "Công việc",
+          "library": "lucide-react",
+          "icon": "GitBranch"
+        }
+      ],
+      "transitionToNext": {
+        "preset": "directionalWipe",
+        "direction": "from-left",
+        "durationFrames": 20,
+        "reason": "Chuyển từ chọn gói theo mức sử dụng sang nhắn tin nhu cầu để nhận tư vấn và báo giá"
+      }
+    },
+    {
+      "type": "ending",
+      "startFrame": 1639,
+      "durationFrames": 311,
+      "audioSegment": {
+        "start": 54.62,
+        "end": 62.8,
+        "text": "Bạn muốn dùng ChatGPT để học tập, làm việc hay bán hàng? Nhắn tin chia sẻ nhu cầu để được tư vấn gói phù hợp và báo giá trước khi quyết định nhé!"
+      },
+      "coreIdea": "Nhắn tin nhu cầu để nhận tư vấn và báo giá",
+      "visualConcept": "Ba lĩnh vực hội tụ vào khung tin nhắn lớn",
+      "dominantElement": "BẠN MUỐN LÀM GÌ?",
+      "layout": "1080x1920; content x=72..1008, y=290..1430; subtitles below 1480",
+      "elements": [
+        "Học tập",
+        "Làm việc",
+        "Bán hàng",
+        "Nhắn tin chia sẻ nhu cầu",
+        "Tư vấn gói phù hợp",
+        "Báo giá trước khi quyết định"
+      ],
+      "visibleText": [
+        "Học tập",
+        "Làm việc",
+        "Bán hàng",
+        "Nhắn tin chia sẻ nhu cầu",
+        "Tư vấn gói phù hợp",
+        "Báo giá trước khi quyết định"
+      ],
+      "informationOrder": [
+        "Học tập",
+        "Làm việc",
+        "Bán hàng",
+        "Nhắn tin chia sẻ nhu cầu",
+        "Tư vấn gói phù hợp",
+        "Báo giá trước khi quyết định"
+      ],
+      "motionIntent": "Ba lựa chọn hiện trước, lời mời nhắn tin xuất hiện sau rồi giữ",
+      "safeAreaNotes": "Watermark top 134..224, meaningful content starts at 290 and ends by 1430; dark subtitle bed.",
+      "animationBeats": [
+        {
+          "frames": "0-24",
+          "action": "Reveal heading and primary visual"
+        },
+        {
+          "frames": "24-276",
+          "action": "Ba lựa chọn hiện trước, lời mời nhắn tin xuất hiện sau rồi giữ"
+        }
+      ],
+      "entrySfx": {
+        "name": "whoosh",
+        "volume": 0.18,
+        "reason": "Giới thiệu cảnh và chuyển ý"
+      },
+      "iconPlan": [
+        {
+          "meaning": "ChatGPT",
+          "library": "react-icons/si",
+          "icon": "SiOpenai"
+        },
+        {
+          "meaning": "Công việc",
+          "library": "lucide-react",
+          "icon": "Send"
+        }
+      ]
+    }
+  ]
+}

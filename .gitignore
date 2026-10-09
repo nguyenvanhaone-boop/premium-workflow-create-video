@@ -1,0 +1,70 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env.local
+.env
+
+# Python virtual envs
+.venv/
+.venv311/
+
+# Rendered output
+videos/*
+!videos/.gitkeep
+!videos/2026-10-01-bresenham-explained/
+videos/2026-10-01-bresenham-explained/*
+!videos/2026-10-01-bresenham-explained/spec.json
+!videos/2026-10-01-ng--c-ngy-tri-qua-ch-/
+videos/2026-10-01-ng--c-ngy-tri-qua-ch-/*
+!videos/2026-10-01-ng--c-ngy-tri-qua-ch-/spec.json
+*.mp4
+
+# Generated assets (audio + transcription per video)
+public/*/voice.mp3
+public/*/words.json
+public/*/timeline.json
+public/*/demo.json
+public/*/.demo-recording/
+
+# Local music import staging
+tmp-music/*
+!tmp-music/.gitkeep
+
+# Local logo import staging
+tmp-logo/*
+!tmp-logo/.gitkeep
+
+# Local template import/export staging
+load-templates/*
+!load-templates/.gitkeep
+
+# Template sync state
+.template-sync-state.json
+
+# macOS
+.DS_Store
+
+# Build / cache
+.remotion/
+dist/
+
+# Project-local n8n runtime data and package cache
+n8n/data/
+n8n/**/data/
+**/.n8n-npm-cache/
+
+# Local runtime, exports, and credentials
+.env.*
+!.env.example
+*.log
+*.pid
+*.sqlite*
+*.db
+*.pem
+*.key
+__pycache__/
+deliverables/
+public/20*/
+/*-audio.mp3
+ui/generation-recovery.json

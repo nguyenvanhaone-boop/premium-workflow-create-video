@@ -1,0 +1,5 @@
+import {bundle} from '@remotion/bundler';import {selectComposition,renderStill} from '@remotion/renderer';import fs from 'node:fs';
+const url=await bundle({entryPoint:'src/Root.tsx'});const composition=await selectComposition({serveUrl:url,id:'Video'});const spec=JSON.parse(fs.readFileSync('videos/2026-10-01-bresenham-explained/spec.json'));
+fs.mkdirSync('/tmp/bresenham-qa',{recursive:true});
+for(const [i,s] of spec.scenes.entries())for(const q of [.5,.9]){const frame=Math.floor(s.startFrame+s.durationFrames*q);const output='/tmp/bresenham-qa/s'+(i+1)+'-'+q+'.png';await renderStill({serveUrl:url,composition,frame,output,scale:.5});console.log(output);}
+for(const [id,frame,path] of [['BresenhamShort',1530,'/tmp/bresenham-qa/short.png'],['Thumbnail',0,'videos/2026-10-01-bresenham-explained/output/bresenham-explained-thumbnail.png']]){const c=await selectComposition({serveUrl:url,id});await renderStill({serveUrl:url,composition:c,frame,output:path,scale:id==='Thumbnail'?1:.5});console.log(path);}

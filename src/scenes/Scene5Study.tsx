@@ -1,0 +1,8 @@
+import React from 'react';
+import {useCurrentFrame} from 'remotion';
+import {BookOpen,ArrowRight} from 'lucide-react';
+import {C} from './tokens';
+import {Shell,Tag,Heading,ease,reveal} from './primitives';
+export const Scene5Study:React.FC=()=>{const f=useCurrentFrame();return <Shell index={4} light><div style={{position:'absolute',top:300,left:76}}><Tag light>03 / HỌC TẬP</Tag><Heading light size={76}>Hiểu rõ hơn.<br/>Từng bước một.</Heading></div>
+<div style={{position:'absolute',left:100,top:640,right:100,height:540,borderTop:'3px solid #123D3625',borderBottom:'3px solid #123D3625',color:C.ink,...reveal(f,12)}}><div style={{display:'flex',gap:18,alignItems:'center',fontSize:28,fontWeight:700,marginTop:28}}><BookOpen size={36}/>Ví dụ dễ hiểu</div><div style={{position:'absolute',top:135,left:20,width:290,height:290,borderRadius:'50%',background:`conic-gradient(${C.ink} 0deg ${180*ease(f,106,45)}deg, #DEDCCA 0deg)`,border:'8px solid #123D36'}}/><div style={{position:'absolute',top:162,left:390,fontSize:120,fontWeight:800,...reveal(f,106)}}>1/2</div><div style={{position:'absolute',top:332,left:390,fontSize:32,...reveal(f,106)}}>Một nửa hình tròn</div></div>
+<div style={{position:'absolute',left:76,right:76,top:1240,display:'flex',gap:16,alignItems:'center',color:C.ink}}>{['Giải thích','Ví dụ','Luyện tập'].map((t,i)=><React.Fragment key={t}>{i>0&&<ArrowRight size={30}/>}<div style={{padding:'20px 25px',background:i===2?C.ink:'#DDE6C8',color:i===2?C.paper:C.ink,borderRadius:12,fontSize:29,fontWeight:700,...reveal(f,[72,120,172][i])}}>{t}</div></React.Fragment>)}</div></Shell>};
