@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-10T00:00:00Z",
+  "title": "Design System: Kinora",
+  "extensions": {
+    "colorMeta": {
+      "kodak-gold": { "role": "primary", "displayName": "Kodak Gold", "canonical": "#F2B42E", "tonalRamp": ["#2B1E05", "#4A340A", "#6E4E10", "#957018", "#BF8F1F", "#F2B42E", "#F7C350", "#FBE3A8"] },
+      "kodak-gold-hover": { "role": "primary", "displayName": "Kodak Gold, lit", "canonical": "#F7C350" },
+      "gold-ink": { "role": "primary", "displayName": "Gold Ink", "canonical": "#1B1405" },
+      "gold-soft": { "role": "primary", "displayName": "Gold Soft (selection fill)", "canonical": "rgba(242, 180, 46, .14)" },
+      "charcoal-ground": { "role": "neutral", "displayName": "Charcoal Ground", "canonical": "#12110F", "tonalRamp": ["#0B0A09", "#0C0B0A", "#12110F", "#191815", "#211F1B", "#2A2823", "#3D3932", "#8F8879"] },
+      "charcoal-panel": { "role": "neutral", "displayName": "Charcoal Panel", "canonical": "#191815" },
+      "charcoal-raised": { "role": "neutral", "displayName": "Charcoal Raised", "canonical": "#211F1B" },
+      "charcoal-well": { "role": "neutral", "displayName": "Charcoal Well", "canonical": "#2A2823" },
+      "darkroom": { "role": "neutral", "displayName": "Darkroom", "canonical": "#0C0B0A" },
+      "screen-black": { "role": "neutral", "displayName": "Screen Black", "canonical": "#0B0A09" },
+      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#2E2B26" },
+      "hairline-strong": { "role": "neutral", "displayName": "Hairline Strong", "canonical": "#3D3932" },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#EFE9DD", "tonalRamp": ["#24211C", "#3D3932", "#5E594F", "#8F8879", "#A7A091", "#BDB6A7", "#DCD4C4", "#EFE9DD"] },
+      "ink-secondary": { "role": "neutral", "displayName": "Ink Secondary", "canonical": "#BDB6A7" },
+      "ink-muted": { "role": "neutral", "displayName": "Ink Muted", "canonical": "#8F8879" },
+      "safelight-red": { "role": "status", "displayName": "Safelight Red", "canonical": "#E8705C", "tonalRamp": ["#1A100D", "#3A1A14", "#6A2C21", "#9C4334", "#C85A47", "#E8705C", "#F0998A", "#F6C3B8"] },
+      "red-soft": { "role": "status", "displayName": "Red Soft", "canonical": "rgba(232, 112, 92, .12)" },
+      "red-ink": { "role": "status", "displayName": "Red Ink", "canonical": "#F6C3B8" },
+      "pass-green": { "role": "status", "displayName": "Pass Green (sage)", "canonical": "#9CC79E", "tonalRamp": ["#141D15", "#243526", "#3A553C", "#557A58", "#77A17A", "#9CC79E", "#BCDCBE", "#DDEEDE"] },
+      "script-ink": { "role": "neutral", "displayName": "Script Ink", "canonical": "#24211C" },
+      "script-rule": { "role": "neutral", "displayName": "Script Rule", "canonical": "#DCD4C4" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Landing hero only. Archivo 800 at font-stretch 70%." },
+      "headline": { "displayName": "Headline", "purpose": "Chapter heads and closing line. font-stretch 72%." },
+      "page-title": { "displayName": "Page Title", "purpose": "Studio, Thư viện, Lượt chạy page heads. font-stretch 72%; 44px under 720px." },
+      "title": { "displayName": "Title", "purpose": "Product names on the landing; review heading at 34px. font-stretch 75%." },
+      "section": { "displayName": "Section", "purpose": "Settings heading, empty states, viewer title (28 to 32px, stretch 75 to 80%)." },
+      "lead": { "displayName": "Lead", "purpose": "Paragraph under a headline, ink-secondary, 46 to 54ch." },
+      "body": { "displayName": "Body", "purpose": "All reading text in Be Vietnam Pro." },
+      "label": { "displayName": "Label", "purpose": "Legends, button text, segment labels." },
+      "mono": { "displayName": "Mono", "purpose": "Timecodes, stage numbers, counters, logs; tabular numerals." }
+    },
+    "fontStretch": [
+      { "name": "hero", "value": "70%", "purpose": "Landing hero headline." },
+      { "name": "head", "value": "72%", "purpose": "Chapter heads, page titles, closing." },
+      { "name": "title", "value": "75%", "purpose": "Product names, settings heading, wordmark, scores, monitor stage title." },
+      { "name": "small-title", "value": "78% to 80%", "purpose": "Viewer title, script sheet title." }
+    ],
+    "shadows": [
+      { "name": "paper-lift", "value": "0 30px 60px -30px rgba(0, 0, 0, .7)", "purpose": "The paper script sheet on the landing." },
+      { "name": "film-lift", "value": "0 24px 50px -24px rgba(0, 0, 0, .8)", "purpose": "The video inside the frame stage." },
+      { "name": "selection-inset", "value": "inset 0 0 0 1px #F2B42E", "purpose": "Selected segmented cell: an edge, not a glow." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(.22, 1, .36, 1)", "purpose": "The only easing; all transitions and loops." },
+      { "name": "state", "value": "200ms", "purpose": "Hover, border, colour and selection changes." },
+      { "name": "lift", "value": "350ms", "purpose": "Poster and gallery film rise of 4px on hover." },
+      { "name": "reveal", "value": "900ms, opacity + translateY(28px)", "purpose": "Below-the-fold landing blocks enter once." },
+      { "name": "roll", "value": "translateY(0 to -50%) linear, 46s / 52s / 58s reverse, infinite", "purpose": "Contact-sheet film rolls drifting at different speeds; pause on hover." },
+      { "name": "expose", "value": "background-position sweep 2.2s linear infinite (1.6s for skeletons)", "purpose": "Active reel frame and loading skeletons." },
+      { "name": "develop", "value": "gold 7% band sweeping down, 3.4s linear infinite", "purpose": "Monitor while a run renders." },
+      { "name": "breathe", "value": "opacity 1 to .35, 1.4 to 1.6s", "purpose": "Live dots and the current tick." },
+      { "name": "eq", "value": "bar height 30% to 100%, .9s alternate, staggered 150ms", "purpose": "Voice preview playing." },
+      { "name": "wait", "value": "3px gold 18% ring pulse, 1.8s", "purpose": "Reel frame waiting on human review." }
+    ],
+    "breakpoints": [
+      { "name": "wide", "value": "1180px" },
+      { "name": "tablet", "value": "900px" },
+      { "name": "mobile", "value": "720px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Gold Button",
+      "kind": "button",
+      "refersTo": "button-gold",
+      "description": "The single primary action in a region: Dựng phim, Mở Studio, Tải MP4.",
+      "html": "<button class=\"ds-btn-gold\">Dựng phim <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-gold { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #F2B42E; color: #1B1405; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 14.5px; font-weight: 600; cursor: pointer; transition: background .2s cubic-bezier(.22,1,.36,1), transform .2s cubic-bezier(.22,1,.36,1); } .ds-btn-gold:hover { background: #F7C350; transform: translateY(-1px); } .ds-btn-gold:active { transform: translateY(0); } .ds-btn-gold:focus-visible { outline: 2px solid #F2B42E; outline-offset: 3px; } .ds-btn-gold:disabled { background: #2A2823; color: #8F8879; cursor: not-allowed; transform: none; }"
+    },
+    {
+      "name": "Line Button",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Secondary actions: Workflow, Viết lại, monitor actions.",
+      "html": "<button class=\"ds-btn-line\">Workflow <svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/></svg></button>",
+      "css": ".ds-btn-line { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid #3D3932; border-radius: 10px; background: transparent; color: #EFE9DD; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 14.5px; font-weight: 600; cursor: pointer; transition: background .2s cubic-bezier(.22,1,.36,1), border-color .2s cubic-bezier(.22,1,.36,1); } .ds-btn-line:hover { border-color: #8F8879; background: #211F1B; } .ds-btn-line:focus-visible { outline: 2px solid #F2B42E; outline-offset: 3px; }"
+    },
+    {
+      "name": "Prompt Bar",
+      "kind": "input",
+      "refersTo": "prompt-bar",
+      "description": "Landing hero's working brief field with the gold action inside it.",
+      "html": "<form class=\"ds-prompt\"><input placeholder=\"Ví dụ: Vì sao bầu trời có màu xanh?\"/><button type=\"button\">Dựng phim</button></form>",
+      "css": ".ds-prompt { display: flex; align-items: center; gap: 8px; max-width: 620px; padding: 7px 7px 7px 20px; border: 1px solid #3D3932; border-radius: 14px; background: #191815; transition: border-color .2s cubic-bezier(.22,1,.36,1); } .ds-prompt:focus-within { border-color: #F2B42E; } .ds-prompt input { flex: 1; min-width: 0; height: 46px; border: 0; outline: 0; background: transparent; color: #EFE9DD; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 16.5px; caret-color: #F2B42E; } .ds-prompt input::placeholder { color: #8F8879; } .ds-prompt button { min-height: 46px; padding: 0 20px; border: 0; border-radius: 10px; background: #F2B42E; color: #1B1405; font: 600 15px 'Be Vietnam Pro', system-ui, sans-serif; cursor: pointer; } .ds-prompt button:hover { background: #F7C350; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segment-selected",
+      "description": "Aspect, quality and duration pickers. Selection is gold-soft plus a 1px gold inset edge.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button aria-pressed=\"true\">9:16<small>Shorts</small></button><button aria-pressed=\"false\">16:9<small>YouTube</small></button><button aria-pressed=\"false\">1:1<small>Bài đăng vuông</small></button></div>",
+      "css": ".ds-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid #3D3932; border-radius: 10px; overflow: hidden; } .ds-seg button { display: grid; justify-items: center; gap: 2px; padding: 10px 6px 9px; border: 0; border-right: 1px solid #3D3932; background: transparent; color: #EFE9DD; font: 600 14.5px 'Be Vietnam Pro', system-ui, sans-serif; cursor: pointer; transition: background .2s cubic-bezier(.22,1,.36,1); } .ds-seg button:last-child { border-right: 0; } .ds-seg button:hover { background: #191815; } .ds-seg button[aria-pressed='true'] { background: rgba(242,180,46,.14); box-shadow: inset 0 0 0 1px #F2B42E; } .ds-seg button:focus-visible { outline: 2px solid #F2B42E; outline-offset: -2px; } .ds-seg small { font-size: 11.5px; font-weight: 400; color: #8F8879; } .ds-seg button[aria-pressed='true'] small { color: #BDB6A7; }"
+    },
+    {
+      "name": "Voice Pick",
+      "kind": "custom",
+      "refersTo": "voice-pick-selected",
+      "description": "Voice tile with name, tone and a preview play button.",
+      "html": "<div class=\"ds-voice on\"><span><strong>Achird</strong><small>Thân thiện, gần gũi</small></span><button aria-label=\"Nghe thử\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><polygon points=\"6 3 20 12 6 21 6 3\"/></svg></button></div>",
+      "css": ".ds-voice { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; width: 240px; padding: 10px 10px 10px 14px; border: 1px solid #3D3932; border-radius: 10px; color: #EFE9DD; font-family: 'Be Vietnam Pro', system-ui, sans-serif; transition: border-color .2s cubic-bezier(.22,1,.36,1), background .2s cubic-bezier(.22,1,.36,1); } .ds-voice:hover { background: #191815; } .ds-voice.on { border-color: #F2B42E; background: rgba(242,180,46,.14); } .ds-voice strong { display: block; font-size: 14.5px; } .ds-voice small { display: block; color: #8F8879; font-size: 12px; } .ds-voice button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #3D3932; background: #12110F; color: #EFE9DD; cursor: pointer; } .ds-voice button:hover { background: #F2B42E; border-color: #F2B42E; color: #1B1405; } .ds-voice button:focus-visible { outline: 2px solid #F2B42E; outline-offset: 2px; }"
+    },
+    {
+      "name": "Header Navigation",
+      "kind": "nav",
+      "description": "Wordmark, centred route links with a gold underline on the current page, actions at the end.",
+      "html": "<header class=\"ds-nav\"><span class=\"ds-mark\">Kinora</span><nav><a aria-current=\"page\">Studio</a><a>Thư viện</a><a>Lượt chạy</a></nav><span class=\"ds-svc\"><i></i>n8n sẵn sàng</span></header>",
+      "css": ".ds-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; height: 68px; padding: 0 24px; background: rgba(18,17,15,.92); border-bottom: 1px solid #2E2B26; font-family: 'Be Vietnam Pro', system-ui, sans-serif; } .ds-mark { color: #EFE9DD; font-family: 'Archivo', sans-serif; font-stretch: 75%; font-weight: 800; font-size: 25px; } .ds-nav nav { display: flex; gap: 4px; } .ds-nav a { position: relative; padding: 8px 14px; color: #BDB6A7; font-size: 14.5px; font-weight: 500; cursor: pointer; transition: color .2s cubic-bezier(.22,1,.36,1); } .ds-nav a:hover, .ds-nav a[aria-current='page'] { color: #EFE9DD; } .ds-nav a[aria-current='page']::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: -15px; height: 2px; background: #F2B42E; } .ds-nav a:focus-visible { outline: 2px solid #F2B42E; outline-offset: 3px; border-radius: 6px; } .ds-svc { justify-self: end; display: inline-flex; align-items: center; gap: 8px; color: #BDB6A7; font-size: 13.5px; } .ds-svc i { width: 8px; height: 8px; border-radius: 50%; background: #9CC79E; }"
+    },
+    {
+      "name": "Example Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Prompt suggestions under the Studio composer.",
+      "html": "<button class=\"ds-chip\">Ba mẹo học lập trình hiệu quả cho sinh viên năm nhất.</button>",
+      "css": ".ds-chip { padding: 7px 13px; border: 1px solid #2E2B26; border-radius: 999px; background: transparent; color: #BDB6A7; font: 13.5px 'Be Vietnam Pro', system-ui, sans-serif; cursor: pointer; transition: border-color .2s cubic-bezier(.22,1,.36,1), color .2s cubic-bezier(.22,1,.36,1); } .ds-chip:hover { color: #EFE9DD; border-color: #3D3932; } .ds-chip:focus-visible { outline: 2px solid #F2B42E; outline-offset: 3px; }"
+    },
+    {
+      "name": "Stage Reel",
+      "kind": "custom",
+      "refersTo": "reel-frame",
+      "description": "Signature: darkroom tray with sprocket edges and numbered stage frames (done, active with expose sweep, waiting in gold, failed in red).",
+      "html": "<ol class=\"ds-reel\"><li class=\"done\"><span>01</span><strong>Tiếp nhận</strong><small>Webhook</small></li><li class=\"active\"><span>02</span><strong>Nghiên cứu</strong><small>Research Agent</small></li><li class=\"waiting\"><span>04</span><strong>Bạn duyệt</strong><small>Human review</small></li><li class=\"failed\"><span>05</span><strong>Giọng đọc</strong><small>Gemini TTS</small></li></ol>",
+      "css": ".ds-reel { position: relative; list-style: none; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 16px 12px; border-radius: 14px; background: #0C0B0A; border: 1px solid #2E2B26; font-family: 'Be Vietnam Pro', system-ui, sans-serif; } .ds-reel::before, .ds-reel::after { content: ''; position: absolute; left: 14px; right: 14px; height: 5px; background-image: linear-gradient(90deg, #2A2823 0 9px, transparent 9px 18px); background-size: 18px 5px; } .ds-reel::before { top: 5px; } .ds-reel::after { bottom: 5px; } .ds-reel li { display: grid; gap: 2px; min-height: 92px; padding: 11px 12px; border-radius: 7px; background: #191815; border: 1px solid #2E2B26; color: #EFE9DD; } .ds-reel span { font: 11px 'JetBrains Mono', monospace; color: #8F8879; } .ds-reel strong { margin-top: 8px; font-size: 14px; font-weight: 600; } .ds-reel small { font-size: 12px; color: #8F8879; } .ds-reel .done { background: #211F1B; border-color: #3D3932; } .ds-reel .done small { color: #BDB6A7; } .ds-reel .active { border-color: #EFE9DD; background: linear-gradient(100deg, #191815 25%, rgba(239,233,221,.14) 50%, #191815 75%); background-size: 260% 100%; animation: ds-expose 2.2s linear infinite; } .ds-reel .waiting { border-color: #F2B42E; background: rgba(242,180,46,.14); } .ds-reel .waiting span, .ds-reel .waiting small { color: #F2B42E; } .ds-reel .failed { border-color: rgba(232,112,92,.6); background: rgba(232,112,92,.12); } .ds-reel .failed span { color: #E8705C; } @keyframes ds-expose { from { background-position: 130% 0; } to { background-position: -130% 0; } } @media (prefers-reduced-motion: reduce) { .ds-reel .active { animation: none; } }"
+    },
+    {
+      "name": "Chapter Head",
+      "kind": "card",
+      "description": "Landing section opener: condensed headline with one gold phrase, lead on the right, hairline below. No kicker.",
+      "html": "<header class=\"ds-chapter\"><h2>Bốn công cụ, <em>một thước phim</em></h2><p>Mỗi phần của Kinora là một nút trong workflow n8n bạn có thể mở ra xem. Không có hộp đen.</p></header>",
+      "css": ".ds-chapter { display: grid; grid-template-columns: 7fr 5fr; gap: 32px; align-items: end; padding-bottom: 40px; border-bottom: 1px solid #2E2B26; background: #12110F; color: #EFE9DD; } .ds-chapter h2 { margin: 0; font-family: 'Archivo', sans-serif; font-stretch: 72%; font-weight: 800; font-size: 56px; line-height: 1.04; } .ds-chapter em { font-style: normal; color: #F2B42E; } .ds-chapter p { margin: 0; color: #BDB6A7; font: 17px/1.6 'Be Vietnam Pro', system-ui, sans-serif; max-width: 46ch; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Contact Sheet",
+    "overview": "Kinora presents itself the way a film studio presents its own work: real films rolling on a contact sheet, the credits of the agents that made them, and a cutting room where the operator writes the brief and signs off the script. The ground is warm charcoal, not blue-black; text is paper, not white; and one Kodak gold carries every primary action and every selection. Everything else is hairline rules, condensed display type, and the films themselves.\n\nThe system is editorial rather than dashboard-like. Pages are built from ruled bands (a chapter head over a 1px rule, a product row over another rule) with asymmetric 7/5 and 5/7 columns. Depth comes from tonal steps of charcoal and from the films, never from glow, glass, or gradient. The landing persuades with working artefacts (a prompt bar that actually opens Studio, voices that play, aspect ratios that switch the real export), and the app screens reuse the same parts at operating density.\n\nThis world replaces the earlier neon-dark \"Night Grading Suite\", which the owner rejected as AI-looking. Aurora violet/teal, neon glow, glass panels, and gradient text are out of this system.",
+    "keyCharacteristics": [
+      "Warm charcoal ground in four tonal steps, separated by hairlines rather than shadows.",
+      "Paper ink in three strengths; Kodak gold is the only accent.",
+      "Archivo set condensed (font-stretch 70 to 80 percent, weight 800) for every display line; Be Vietnam Pro for all reading text; JetBrains Mono for timecodes, counts and stage numbers.",
+      "Real Kinora films as the imagery: 9:16 video rolls, sample clips in the style picker, the stage reel in Studio.",
+      "Motion borrowed from film: rolls drift, frames expose, the monitor develops, sections reveal once."
+    ],
+    "rules": [
+      { "name": "The One Gold Rule", "body": "Gold is the only accent. Selection is always gold-soft fill plus a 1px gold edge (inset box-shadow on segments, border on picks); action is solid gold with gold-ink text. No second hue may be introduced for emphasis.", "section": "colors" },
+      { "name": "The Warm Dark Rule", "body": "Neutrals carry a yellow-brown cast (hue around 40 degrees). No blue-black, no pure #000 outside the video element itself, no pure #fff anywhere.", "section": "colors" },
+      { "name": "The Safelight Rule", "body": "Red appears only when something failed or is offline. It never decorates.", "section": "colors" },
+      { "name": "The Condensed Title Rule", "body": "Every display line is Archivo 800 set with font-stretch between 70% and 80%: tighter for larger sizes (70% hero, 72% chapter and page heads, 75% product, section, score, wordmark; 78 to 80% for small titles). Never set Archivo at normal width, and never set body copy in Archivo.", "section": "typography" },
+      { "name": "The Gold Word Rule", "body": "A headline may turn one phrase gold with <em> (no italic). One phrase per headline, never the whole line.", "section": "typography" },
+      { "name": "The No Kicker Rule", "body": "No eyebrows, kickers, or small uppercase labels above headings. A section opens with its headline.", "section": "typography" },
+      { "name": "The Ruled Band Rule", "body": "Sections and rows are divided by 1px hairlines, not by boxes. A card appears only when the content is a working object (runs card, review panel, monitor, frame stage).", "section": "layout" },
+      { "name": "The No Glow Rule", "body": "No coloured shadows, glows, neon bloom, glass panels, or gradient text. The only gradients are functional: the mask that fades the film rolls at top and bottom, the moving expose and develop sweeps, and the film-strip sprockets.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep gold as the only accent: solid gold with gold-ink text for the primary action, gold-soft plus a 1px gold edge (inset or border) for selection.",
+      "Do set every display line in Archivo 800 with font-stretch 70 to 80 percent, and keep all reading text in Be Vietnam Pro.",
+      "Do use JetBrains Mono with tabular numerals for timecodes, counters, stage numbers and logs.",
+      "Do show real Kinora output (videos, scripts, voices, runs) as the imagery; never placeholder art.",
+      "Do separate sections and rows with 1px hairlines and step depth through the charcoal tones.",
+      "Do reserve red for failure and offline states, green for passed and ready.",
+      "Do use the shared easing and the film-named motions (roll, expose, develop, reveal), and honour reduced motion."
+    ],
+    "donts": [
+      "Don't add glow, neon bloom, coloured shadows, glass panels, or gradient text.",
+      "Don't add kickers, eyebrows, or small uppercase labels above headings.",
+      "Don't bring back the aurora violet/teal palette or any blue-black ground.",
+      "Don't introduce a second accent hue, or use gold for decoration that is not action, selection, live state, or the one emphasised phrase.",
+      "Don't set Archivo at normal width or use it for body text.",
+      "Don't put white or paper text on gold; text on gold is gold-ink.",
+      "Don't centre a hero over a row of equal feature cards."
+    ]
+  }
+}

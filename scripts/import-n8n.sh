@@ -8,5 +8,12 @@ if lsof -nP -a -tiTCP:"${MOTION_N8N_PORT:-5689}" -sTCP:LISTEN >/dev/null 2>&1; t
   echo "Run npm run n8n:stop before importing. Then restart with npm run n8n:start."
   exit 1
 fi
-"$BIN" import:workflow --input="$ROOT/n8n/video-generation-workflow.json"
-"$BIN" publish:workflow --id=motionDeskVideoGen
+# Regenerate the Motion Agent workflows from n8n/build-motion-agent.mjs, then import + publish.
+node "$ROOT/n8n/build-motion-agent.mjs"
+"$BIN" import:workflow --input="$ROOT/n8n/motion-agent-error-workflow.json"
+"$BIN" import:workflow --input="$ROOT/n8n/motion-agent-workflow.json"
+"$BIN" publish:workflow --id=motionAgentErrors
+"$BIN" publish:workflow --id=motionAgentPipeline
+# n8n 2.40 keeps serving the previously published version on the first boot
+# after a CLI import; start, stop, and start again before testing.
+echo "Imported. Start n8n, then restart it once (npm run n8n:stop && npm run n8n:start) before testing."

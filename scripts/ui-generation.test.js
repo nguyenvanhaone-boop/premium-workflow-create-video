@@ -46,3 +46,14 @@ describe('UI generation input', () => {
     expect(args).not.toContain('--sandbox');
   });
 });
+
+describe('video options', () => {
+  it('keeps valid choices and falls back to safe defaults for unknown ones', async () => {
+    const {validateVideoOptions} = await import('./ui-generation.mjs');
+    expect(validateVideoOptions({aspect: '16:9', quality: '720p', voice: 'Puck', duration: 30, music: false}))
+      .toEqual({aspect: '16:9', quality: '720p', voice: 'Puck', duration: 30, music: false});
+    expect(validateVideoOptions({aspect: '4:3', quality: '4k', voice: 'Nobody', duration: 999}))
+      .toEqual({aspect: '9:16', quality: '1080p', voice: 'Achird', duration: 45, music: true});
+    expect(validateVideoOptions(undefined).aspect).toBe('9:16');
+  });
+});

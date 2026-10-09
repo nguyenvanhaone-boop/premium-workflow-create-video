@@ -29,7 +29,8 @@
     "motion:verify": "node scripts/verify-motion.mjs",
     "motion:verify-dom": "node scripts/verify-motion-dom.mjs",
     "desk:start": "node scripts/desk-services.mjs start",
-    "desk:status": "node scripts/desk-services.mjs status"
+    "desk:status": "node scripts/desk-services.mjs status",
+    "audit:ui": "node scripts/audit-ui-layout.mjs"
   },
   "dependencies": {
     "@google/genai": "2.5.0",

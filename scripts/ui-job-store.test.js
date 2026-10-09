@@ -39,7 +39,8 @@ describe('durable job history', () => {
 describe('honest pipeline progress', () => {
   it('does not interpret output paths or failure messages as completed render', async () => {
     expect(generationStageFromLog('Chưa tạo MP4. Coder failed; output/video.mp4')).toBeNull();
-    expect(generationStageFromLog('[motion-stage:coder]')).toBe('coder');
+    expect(generationStageFromLog('[motion-stage:review]')).toBe('review');
+    expect(generationStageFromLog('[motion-stage:coder]')).toBeNull();
     const dir = await mkdtemp(path.join(tmpdir(), 'desk-evidence-'));
     try {
       await mkdir(path.join(dir, 'videos/demo'), {recursive: true});

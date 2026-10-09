@@ -1,0 +1,59 @@
+{
+  "id": "motionAgentErrors",
+  "name": "Kinora · Error Handler",
+  "active": false,
+  "nodes": [
+    {
+      "id": "144a3e20-3fff-4764-9f43-c8b7fb9b38b0",
+      "name": "On Pipeline Error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b524f166-42da-4211-9fbe-a5c15ed5ef38",
+      "name": "Mark Job Failed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:4174/api/n8n/execution-failed",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({executionId: String($json.execution.id), node: $json.execution.lastNodeExecuted, message: $json.execution.error.message}) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "On Pipeline Error": {
+      "main": [
+        [
+          {
+            "node": "Mark Job Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

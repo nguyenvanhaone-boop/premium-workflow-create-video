@@ -4,7 +4,20 @@ import path from 'node:path';
 import {spawn} from 'node:child_process';
 
 export const AUDIO_MODES = ['template', 'full', 'music', 'sfx', 'voice-only'];
-export const GENERATION_STAGES = ['setup', 'planner', 'teller', 'audio', 'transcribe', 'spec', 'coder', 'render'];
+export const VIDEO_OPTIONS = {
+  aspect: ['9:16', '16:9', '1:1'],
+  quality: ['720p', '1080p'],
+  voice: ['Achird', 'Charon', 'Kore', 'Puck', 'Aoede', 'Sulafat'],
+  duration: [30, 45, 60],
+};
+
+/** Normalise user-chosen output options; unknown values fall back to safe defaults. */
+export function validateVideoOptions(input = {}) {
+  const pick = (key, fallback) => (VIDEO_OPTIONS[key].includes(input[key]) ? input[key] : fallback);
+  return {aspect: pick('aspect', '9:16'), quality: pick('quality', '1080p'), voice: pick('voice', 'Achird'), duration: pick('duration', 45), music: input.music !== false};
+}
+
+export const GENERATION_STAGES = ['setup', 'planner', 'teller', 'review', 'audio', 'transcribe', 'spec', 'render'];
 
 export async function loadTemplates(root) {
   const bundled = await build({
@@ -39,12 +52,12 @@ export function validateGenerationInput(input, templates) {
   const content = typeof input?.content === 'string' ? input.content.trim() : '';
   if (content.length < 20) throw new Error('Content cần ít nhất 20 ký tự để tạo video.');
   if (content.length > 40000) throw new Error('Content tối đa 40.000 ký tự.');
-  const templateId = typeof input?.templateId === 'string' && input.templateId ? input.templateId : 'creative/free-style';
+  const templateId = typeof input?.templateId === 'string' && input.templateId ? input.templateId : 'news/tech-dark';
   const template = templates.find((item) => item.id === templateId);
   if (!template) throw new Error(`Template không tồn tại: ${templateId}`);
   const audioMode = input?.audioMode === undefined || input.audioMode === '' ? 'template' : input.audioMode;
   if (!AUDIO_MODES.includes(audioMode)) throw new Error(`Audio mode phải là: ${AUDIO_MODES.join(', ')}`);
-  return {content, templateId, template, audioMode, slug: deriveGenerationSlug(content)};
+  return {content, templateId, template, audioMode, options: validateVideoOptions(input?.options), slug: deriveGenerationSlug(content)};
 }
 
 export async function assertGenerationSlugAvailable(root, slug) {
@@ -89,7 +102,7 @@ export async function generationStatus(root, slug) {
 }
 
 export function generationStageFromLog(line) {
-  const match = String(line).trim().match(/^\[motion-stage:(setup|planner|teller|audio|transcribe|spec|coder|render)\]$/);
+  const match = String(line).trim().match(/^\[motion-stage:(setup|planner|teller|review|audio|transcribe|spec|render)\]$/);
   return match?.[1] || null;
 }
 
@@ -115,10 +128,11 @@ export async function generationEvidence(root, job) {
   if (exists(`${base}/context.txt`)) completedStages.push('setup');
   if (exists(`${base}/plan.json`)) completedStages.push('planner');
   if (exists(`${base}/script/script.json`)) completedStages.push('teller');
+  if (job.approval?.status === 'approved') completedStages.push('review');
   if (exists(`public/${job.slug}/voice.mp3`)) completedStages.push('audio');
   if (exists(`public/${job.slug}/timeline.json`)) completedStages.push('transcribe');
   if (exists(`${base}/spec.json`)) completedStages.push('spec');
-  if (job.status === 'passed' && exists(`${base}/output/video.mp4`)) completedStages.push('coder', 'render');
+  if (job.status === 'passed' && exists(`${base}/output/video.mp4`)) completedStages.push('render');
   const failure = job.status === 'failed' ? generationFailure(job.log || []) : null;
   const stage = job.status === 'passed' ? 'render' : job.stageSource === 'marker' ? job.stage
     : GENERATION_STAGES.find(item => !completedStages.includes(item)) || 'render';

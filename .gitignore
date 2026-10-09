@@ -68,3 +68,9 @@ deliverables/
 public/20*/
 /*-audio.mp3
 ui/generation-recovery.json
+
+# Kinora: ship the real sample clips the UI plays (landing reels, style previews)
+!ui/looks/*.mp4
+!ui/reels/*.mp4
+# Design-review screenshots are regenerated locally (npm run audit:ui)
+.impeccable/review/

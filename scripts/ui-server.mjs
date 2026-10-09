@@ -8,6 +8,7 @@ import {randomUUID} from 'node:crypto';
 import {createServer as createViteServer} from 'vite';
 import {assertSlug, inside, loadValidators, saveMotion, revisionOf, sourceIsActive, parseRange, editableFields} from './ui-core.mjs';
 import {openJobStore, publicJob} from './ui-job-store.mjs';
+import {AGENT_TEMPLATES, saveTimeline, saveVoice, startRender, writeArtifact} from './ui-pipeline.mjs';
 import {AUDIO_MODES, GENERATION_STAGES, spawnGenerationRunner, generationPrompt, generationStageFromLog, generationEvidence, isN8nWebhook, loadTemplates, validateGenerationInput} from './ui-generation.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -20,11 +21,11 @@ const generationJobs = generationStore.jobs;
 const persistGenerationJobs = () => generationStore.save(generationJobs).catch(error => console.error('Cannot save job history:', error.message));
 let locked = false;
 const n8nPort = Number(process.env.MOTION_N8N_PORT || 5689);
-const defaultWebhook = process.env.N8N_WEBHOOK_URL || process.env.MOTION_N8N_WEBHOOK_URL || `http://127.0.0.1:${n8nPort}/webhook/motion-desk-generate`;
+const defaultWebhook = process.env.N8N_WEBHOOK_URL || process.env.MOTION_N8N_WEBHOOK_URL || `http://127.0.0.1:${n8nPort}/webhook/motion-agent-generate`;
 const json = (res, status, data) => {res.writeHead(status, {'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(JSON.stringify(data));};
-const body = async (req) => {
+const body = async (req, limit = 256000) => {
   let content = '';
-  for await (const chunk of req) {content += chunk; if (Buffer.byteLength(content) > 256000) throw new Error('Payload quá lớn.');}
+  for await (const chunk of req) {content += chunk; if (Buffer.byteLength(content) > limit) throw new Error('Payload quá lớn.');}
   return JSON.parse(content || '{}');
 };
 async function specData(slug) {
@@ -53,7 +54,7 @@ async function summary(slug) {
   const {spec,dir} = await specData(slug);
   const files = await mediaFiles(slug,dir);
   const scenes = spec.scenes || [];
-  return {slug,title:spec.video?.title || spec.title || spec.coreIdea || slug,templateId:spec.templateId || 'custom',fps:spec.fps || 30,width:spec.width || 1920,height:spec.height || 1080,totalFrames:spec.totalFrames || 0,sceneCount:scenes.length,hasMotion:Boolean(spec.motion?.beats?.length),motionBeats:spec.motion?.beats?.length || 0,hasPreview:files.some(f=>f.type==='mp4'),renderEnabled:await sourceIsActive(root,slug)};
+  return {slug,title:spec.video?.title || spec.title || spec.coreIdea || slug,templateId:spec.templateId || 'custom',fps:spec.fps || 30,width:spec.output?.width || spec.width || (String(spec.templateId).startsWith('news/') ? 1080 : 1920),height:spec.output?.height || spec.height || (String(spec.templateId).startsWith('news/') ? 1920 : 1080),totalFrames:spec.totalFrames || 0,output:spec.output || null,sceneCount:scenes.length,hasMotion:Boolean(spec.motion?.beats?.length),motionBeats:spec.motion?.beats?.length || 0,hasPreview:files.some(f=>f.type==='mp4'),previewUrl:files.find(f=>f.type==='mp4')?.url || null,modifiedAt:files[0]?.modified || null,renderEnabled:await sourceIsActive(root,slug)};
 }
 async function detail(slug) {
   const {dir,spec,revision} = await specData(slug);
@@ -157,11 +158,13 @@ async function startGeneration(input) {
   const validated = validateGenerationInput(input, templates);
   const slugPath = path.join(root, 'videos', validated.slug);
   if (await stat(slugPath).then(() => true).catch(() => false)) throw new Error(`Project đã tồn tại: videos/${validated.slug}`);
-  const provider = input.provider === 'n8n' ? 'n8n' : 'local';
+  // The Codex runner is retired: every generation goes through the n8n Motion Agent workflow.
+  const provider = 'n8n';
+  if (!AGENT_TEMPLATES.includes(validated.templateId)) throw new Error(`Template chưa hỗ trợ pipeline n8n: ${validated.templateId}. Chọn: ${AGENT_TEMPLATES.join(', ')}`);
   const webhook = input.n8nWebhook || defaultWebhook;
   if (provider === 'n8n' && !isN8nWebhook(webhook)) throw new Error('Cần n8n webhook URL hợp lệ hoặc đặt N8N_WEBHOOK_URL.');
   if (generationJobs.some((job) => job.status === 'running') || locked) throw Object.assign(new Error('Đang có tác vụ khác chạy.'), {status: 409});
-  const job = {id: randomUUID(), type: 'generation', provider, slug: validated.slug, templateId: validated.templateId, audioMode: validated.audioMode, input: validated, runnerToken: randomUUID(), status: 'running', stage: 'setup', progress: 0, startedAt: new Date().toISOString(), log: []};
+  const job = {id: randomUUID(), type: 'generation', provider, slug: validated.slug, brief: validated.content.slice(0, 280), options: validated.options, templateId: validated.templateId, audioMode: validated.audioMode, input: validated, runnerToken: randomUUID(), status: 'running', stage: 'setup', progress: 0, startedAt: new Date().toISOString(), log: []};
   generationJobs.unshift(job);
   persistGenerationJobs();
   if (provider === 'local') {
@@ -170,16 +173,16 @@ async function startGeneration(input) {
     const base = process.env.UI_CALLBACK_BASE_URL || `http://127.0.0.1:${port}`;
     const callbackUrl = `${base}/api/generation/${job.id}/event`;
     try {
-      const response = await fetch(webhook, {method: 'POST', signal: AbortSignal.timeout(15000), headers: {'content-type': 'application/json'}, body: JSON.stringify({jobId: job.id, slug: validated.slug, content: validated.content, templateId: validated.templateId, audioMode: validated.audioMode, callbackUrl, runnerToken: job.runnerToken, runnerUrl: `${base}/api/generation/${job.id}/runner`, statusUrl: `${base}/api/generation/${job.id}`})});
+      const response = await fetch(webhook, {method: 'POST', signal: AbortSignal.timeout(15000), headers: {'content-type': 'application/json'}, body: JSON.stringify({jobId: job.id, slug: validated.slug, content: validated.content, templateId: validated.templateId, audioMode: validated.audioMode, options: validated.options, callbackUrl, runnerToken: job.runnerToken, pipelineUrl: `${base}/api/pipeline/${job.id}`, statusUrl: `${base}/api/generation/${job.id}`})});
       if (!response.ok) throw new Error(`n8n webhook trả về HTTP ${response.status}`);
       appendGenerationLog(job, 'n8n đã nhận generation job');
       job.startupTimer = setTimeout(() => {
         if (job.status === 'running' && !job.runnerStarted) {
           job.status = 'failed'; job.finishedAt = new Date().toISOString();
-          job.log.push('n8n đã nhận webhook nhưng không khởi động runner trong 30 giây. Xem execution trong n8n.');
+          job.log.push('n8n đã nhận webhook nhưng không gọi pipeline API trong 60 giây. Xem execution trong n8n.');
           persistGenerationJobs();
         }
-      }, 30000);
+      }, 60000);
       job.startupTimer.unref();
     } catch (error) {
       job.status = 'failed';
@@ -229,9 +232,71 @@ async function startJob(slug, type, payload) {
   })();
   return jobView(job);
 }
+function pipelineLog(job, message) {
+  appendGenerationLog(job, `[n8n] ${message}`);
+}
+async function pipeline(req, res, jobId, action) {
+  const job = generationJobs.find((item) => item.id === jobId);
+  if (!job) return json(res, 404, {error: 'Generation job không tồn tại'});
+  if (req.headers['x-runner-token'] !== job.runnerToken) return json(res, 403, {error: 'Runner token không hợp lệ'});
+  if (job.status !== 'running') return json(res, 409, {error: 'Job đã kết thúc.'});
+  if (!job.runnerStarted) {job.runnerStarted = true; clearTimeout(job.startupTimer);}
+  if (req.headers['x-n8n-execution']) {
+    job.executionId = String(req.headers['x-n8n-execution']);
+    job.executionUrl = `http://127.0.0.1:${n8nPort}/workflow/motionAgentPipeline/executions/${encodeURIComponent(job.executionId)}`;
+  }
+  if (action === 'render' && req.method === 'GET') return json(res, 200, {render: job.render || {status: 'idle'}, outputUrl: job.render?.status === 'passed' ? `/api/projects/${job.slug}/media/output/video.mp4` : null});
+  if (action === 'voice' && req.method === 'GET') {res.setHeader('content-disposition', 'attachment; filename="voice.mp3"'); return stream(req, res, path.join(root, 'public', job.slug, 'voice.mp3'));}
+  if (req.method !== 'POST') return json(res, 405, {error: 'Method not allowed'});
+  const input = await body(req, action === 'voice' ? 40_000_000 : 2_000_000);
+  if (action === 'artifact') {
+    const written = await writeArtifact(root, job.slug, input.name, input.data);
+    pipelineLog(job, `đã lưu ${written}`);
+    persistGenerationJobs();
+    return json(res, 200, {ok: true, path: written});
+  }
+  if (action === 'voice') {
+    const saved = await saveVoice(root, job.slug, input);
+    pipelineLog(job, `voice.mp3 ${Math.round(saved.bytes / 1024)} KB`);
+    return json(res, 200, {ok: true, ...saved});
+  }
+  if (action === 'timeline') {
+    const saved = await saveTimeline(root, job.slug, input);
+    pipelineLog(job, `timeline ${saved.duration.toFixed(1)}s · ${saved.words} từ`);
+    return json(res, 200, {ok: true, ...saved});
+  }
+  if (action === 'render') {
+    const render = await startRender(root, job.slug, job);
+    job.stage = 'render';
+    pipelineLog(job, 'bắt đầu render SpecVideo');
+    persistGenerationJobs();
+    return json(res, 202, {render});
+  }
+  if (action === 'approval') {
+    if (input.script?.title) job.title = String(input.script.title).slice(0, 120);
+    job.approval = {status: 'pending', resumeUrl: String(input.resumeUrl || ''), script: input.script ?? null, critic: input.critic ?? null, requestedAt: new Date().toISOString()};
+    job.stage = 'review';
+    pipelineLog(job, 'chờ người duyệt kịch bản trên dashboard');
+    persistGenerationJobs();
+    return json(res, 200, {ok: true});
+  }
+  return json(res, 404, {error: 'Not found'});
+}
+async function decideApproval(res, jobId, input) {
+  const job = generationJobs.find((item) => item.id === jobId);
+  if (!job?.approval || job.approval.status !== 'pending') return json(res, 409, {error: 'Job không chờ duyệt.'});
+  const decision = input.decision === 'approve' ? 'approve' : 'reject';
+  const feedback = typeof input.feedback === 'string' ? input.feedback.slice(0, 2000) : '';
+  const response = await fetch(job.approval.resumeUrl, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({decision, feedback}), signal: AbortSignal.timeout(15000)});
+  if (!response.ok) return json(res, 502, {error: `n8n không nhận quyết định (HTTP ${response.status}).`});
+  job.approval = {...job.approval, status: decision === 'approve' ? 'approved' : 'rejected', feedback, decidedAt: new Date().toISOString()};
+  appendGenerationLog(job, decision === 'approve' ? 'Người dùng đã duyệt kịch bản.' : `Người dùng yêu cầu viết lại: ${feedback || '(không ghi chú)'}`);
+  persistGenerationJobs();
+  return json(res, 200, {job: generationView(job)});
+}
 async function stream(req,res,file) {
   const info=await stat(file);
-  const mime={'.mp4':'video/mp4','.png':'image/png','.srt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8'};
+  const mime={'.mp3':'audio/mpeg','.mp4':'video/mp4','.png':'image/png','.srt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8'};
   res.setHeader('content-type',mime[path.extname(file)]);res.setHeader('accept-ranges','bytes');
   let range;
   try{range=parseRange(req.headers.range,info.size);}catch{res.writeHead(416,{'content-range':`bytes */${info.size}`});return res.end();}
@@ -256,7 +321,7 @@ async function api(req,res,url) {
     return json(res, 200, {installed, running, port: n8nPort, editorUrl: `http://127.0.0.1:${n8nPort}`, webhookUrl: defaultWebhook});
   }
   if (url.pathname === '/api/templates' && req.method === 'GET') {
-    return json(res, 200, {audioModes: AUDIO_MODES, stages: GENERATION_STAGES, n8nConfigured: true, templates: templates.map(({id, name, description, category, behavior, aspectRatio, defaultBgMusic}) => ({id, name, description, category, behavior, aspectRatio, defaultBgMusic: defaultBgMusic ?? null}))});
+    return json(res, 200, {audioModes: AUDIO_MODES, stages: GENERATION_STAGES, n8nConfigured: true, templates: templates.filter(({id}) => AGENT_TEMPLATES.includes(id)).map(({id, name, description, category, behavior, aspectRatio, defaultBgMusic}) => ({id, name, description, category, behavior, aspectRatio, defaultBgMusic: defaultBgMusic ?? null}))});
   }
   if (url.pathname === '/api/generation' && req.method === 'POST') {
     return json(res, 202, {job: await startGeneration(await body(req))});
@@ -264,6 +329,21 @@ async function api(req,res,url) {
   if (url.pathname === '/api/generation' && req.method === 'GET') {
     return json(res, 200, {jobs: await generationHistory()});
   }
+  if (url.pathname === '/api/n8n/execution-failed' && req.method === 'POST') {
+    // Called by the "Motion Agent · Error Handler" workflow (n8n Error Trigger).
+    const event = await body(req);
+    const job = generationJobs.find((item) => item.executionId && item.executionId === String(event.executionId));
+    if (!job) return json(res, 404, {error: 'Không tìm thấy job cho execution này.'});
+    if (job.status === 'running') {
+      job.status = 'failed'; job.finishedAt = new Date().toISOString();
+      appendGenerationLog(job, `n8n lỗi tại node "${event.node || '?'}": ${event.message || 'không rõ'}`);
+    }
+    return json(res, 200, {ok: true});
+  }
+  const pipelineMatch = url.pathname.match(/^\/api\/pipeline\/([^/]+)\/(artifact|voice|timeline|render|approval)$/);
+  if (pipelineMatch) return pipeline(req, res, pipelineMatch[1], pipelineMatch[2]);
+  const approvalMatch = url.pathname.match(/^\/api\/generation\/([^/]+)\/approval$/);
+  if (approvalMatch && req.method === 'POST') return decideApproval(res, approvalMatch[1], await body(req));
   const runnerMatch = url.pathname.match(/^\/api\/generation\/([^/]+)\/runner$/);
   if (runnerMatch && req.method === 'POST') {
     const parent = generationJobs.find((item) => item.id === runnerMatch[1]);
@@ -345,7 +425,7 @@ async function listen(){
     try{await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',()=>{server.removeListener('error',reject);resolve();});});break;}
     catch(error){if(error.code!=='EADDRINUSE'||process.env.UI_PORT)throw error;port++;}
   }
-  console.log(`Motion Desk: http://127.0.0.1:${port}`);
+  console.log(`Kinora Studio: http://127.0.0.1:${port}`);
 }
 await listen();
 for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{

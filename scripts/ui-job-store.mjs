@@ -2,6 +2,8 @@ import {mkdir, readFile, rename, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 
 export function publicJob({child, input, runnerToken, startupTimer, ...job}) {
+  // The n8n resume URL lets anyone resume the paused execution; keep it server-side.
+  if (job.approval) {const {resumeUrl, ...approval} = job.approval; return {...job, approval};}
   return job;
 }
 
