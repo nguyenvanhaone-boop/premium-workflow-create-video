@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {ArrowRight, Check, CircleAlert, Clapperboard, Download, ExternalLink, LoaderCircle, Pause, Play, RotateCcw, ScrollText, Volume2, VolumeX} from 'lucide-react';
-import {ASPECTS, DEFAULT_OPTIONS, STAGES, TEMPLATE_LOOKS, VOICES, elapsed, explainFailure, jobTitle, lookSlug, postJson, type Aspect, type Job, type Services, type Template, type VideoOptions} from './api';
+import {ASPECTS, DEFAULT_OPTIONS, DURATIONS, durationLabel, STAGES, TEMPLATE_LOOKS, VOICES, elapsed, explainFailure, jobTitle, lookSlug, postJson, type Aspect, type Job, type Services, type Template, type VideoOptions} from './api';
 
 const EXAMPLES = [
   'Vì sao bầu trời có màu xanh? Giải thích tán xạ Rayleigh cho học sinh cấp 3.',
@@ -75,8 +75,13 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
       <Segmented label="Khung hình" disabled={Boolean(running)} value={options.aspect} onChange={(v) => setOption('aspect', v)} items={ASPECTS.map((a) => ({value: a.id, label: <><span className={`shape s-${a.id.replace(':', 'x')}`}/>{a.label}</>, hint: a.use.split(' · ')[0]}))}/>
       <div className="setting-pair">
         <Segmented label="Chất lượng" disabled={Boolean(running)} value={options.quality} onChange={(v) => setOption('quality', v)} items={[{value: '720p' as const, label: '720p', hint: 'Nhẹ'}, {value: '1080p' as const, label: '1080p', hint: 'Nét nhất'}]}/>
-        <Segmented label="Độ dài" disabled={Boolean(running)} value={options.duration} onChange={(v) => setOption('duration', v)} items={[30, 45, 60].map((d) => ({value: d as 30 | 45 | 60, label: `${d}s`, hint: ''}))}/>
+        <label className="duration-picker">Độ dài
+          <select disabled={Boolean(running)} value={options.duration} onChange={(e) => setOption('duration', Number(e.target.value) as VideoOptions['duration'])}>
+            {DURATIONS.map(duration => <option key={duration} value={duration}>{durationLabel(duration)}</option>)}
+          </select>
+        </label>
       </div>
+      <p className="duration-hint">Thời lượng mục tiêu; bản xuất theo giọng đọc thực tế.{options.duration > 60 ? ' Video dài được viết và đọc theo từng phần, cần thêm thời gian xử lý.' : ''}</p>
       <VoicePicker value={options.voice} disabled={Boolean(running)} onChange={(v) => setOption('voice', v)}/>
       <label className="switch">
         <input type="checkbox" checked={options.music} disabled={Boolean(running)} onChange={(e) => setOption('music', e.target.checked)}/>
@@ -131,7 +136,7 @@ function Preview({templateId, options}: {templateId: string; options: VideoOptio
   return <Stage aspect={options.aspect} quality={options.quality}
     video={<video key={src} src={src} autoPlay loop muted={muted} playsInline/>}
     overlay={<button type="button" className="stage-sound" onClick={() => setMuted((m) => !m)} aria-label={muted ? 'Bật tiếng' : 'Tắt tiếng'}>{muted ? <VolumeX size={16}/> : <Volume2 size={16}/>}</button>}
-    specs={[['Phong cách', TEMPLATE_LOOKS[templateId]?.label || templateId], ['Khung hình', options.aspect], ['Chất lượng', options.quality], ['Giọng đọc', `${voice?.name} · ${voice?.tone}`], ['Độ dài', `khoảng ${options.duration} giây`], ['Nhạc nền', options.music ? 'Có' : 'Không']]}
+    specs={[['Phong cách', TEMPLATE_LOOKS[templateId]?.label || templateId], ['Khung hình', options.aspect], ['Chất lượng', options.quality], ['Giọng đọc', `${voice?.name} · ${voice?.tone}`], ['Độ dài', `khoảng ${durationLabel(options.duration)}`], ['Nhạc nền', options.music ? 'Có' : 'Không']]}
     caption={<span><strong>Bản xem trước</strong> · clip mẫu Kinora dựng sẵn cho phong cách và khung hình bạn chọn</span>}/>;
 }
 
@@ -256,7 +261,7 @@ function ReviewPanel({job, onDecided}: {job: Job; onDecided: () => void}) {
   const score = approval.critic?.score;
   return <div className="review">
     <div className="review-head">
-      <div><h2>{approval.script?.title || jobTitle(job)}</h2><p className="review-meta">Chờ bạn duyệt <span className="mono">· {approval.script?.scenes.length || 0} cảnh · {words} từ · ~{Math.round(words / 2.6)} giây đọc</span></p></div>
+      <div><h2>{approval.script?.title || jobTitle(job)}</h2><p className="review-meta">Chờ bạn duyệt <span className="mono">· {approval.script?.scenes.length || 0} cảnh · {words} từ · ~{durationLabel(words / 2.6 < 60 ? Math.round(words / 2.6) : Math.round(words / 2.6 / 60) * 60)} đọc</span></p></div>
       {score !== undefined && <div className={`score ${score >= 7 ? 'good' : 'low'}`}><b>{score}</b><span>/10<br/>Critic</span></div>}
     </div>
     <ol className="scenes">

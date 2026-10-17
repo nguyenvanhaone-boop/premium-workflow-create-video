@@ -98,11 +98,14 @@ export async function startRender(root, slug, job) {
   const scale = quality === '720p' ? 2 / 3 : 1;
   job.render = {status: 'running', startedAt: new Date().toISOString()};
   const child = spawn(process.execPath, ['node_modules/@remotion/cli/remotion-cli.js', 'render', 'src/spec-video/index.ts', 'SpecVideo', output, `--props=${propsFile}`, '--codec=h264', '--audio-codec=aac', `--scale=${scale}`], {cwd: root, env: process.env, stdio: ['ignore', 'pipe', 'pipe']});
+  job.child = child;
+  child.once('error', error => {job.render = {...job.render, status: 'failed', error: error.message};});
   let tail = '';
   const keep = (chunk) => { tail = (tail + chunk).slice(-2000); };
   child.stdout.on('data', keep);
   child.stderr.on('data', keep);
   child.once('close', async (code) => {
+    delete job.child;
     const ok = code === 0 && await stat(output).then((info) => info.size > 0).catch(() => false);
     job.render = {...job.render, status: ok ? 'passed' : 'failed', finishedAt: new Date().toISOString(), error: ok ? undefined : tail.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, '').trim().split('\n').slice(-5).join('\n')};
   });

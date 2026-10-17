@@ -288,6 +288,10 @@ em { font-style: normal; color: var(--gold); }
 .look-name { font-size: 13px; color: var(--ink-2); }
 .look.selected .look-name { color: var(--paper); font-weight: 600; }
 .setting-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.duration-picker { display: grid; align-content: start; gap: 12px; color: var(--ink-2); font-size: 14px; font-weight: 600; min-width: 0; }
+.duration-picker select { width: 100%; min-height: 48px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--ground-2); color: var(--paper); }
+.duration-picker select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.duration-hint { color: var(--ink-3); font-size: 12px; line-height: 1.5; margin: 0; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; }
 .seg label { position: relative; display: grid; justify-items: center; gap: 1px; padding: 9px 4px 8px; cursor: pointer; border-right: 1px solid var(--line-2); text-align: center; transition: background .2s var(--ease); }
 .seg label:last-child { border-right: 0; }

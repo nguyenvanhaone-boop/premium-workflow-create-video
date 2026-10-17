@@ -67,7 +67,7 @@ Kinora is assembled from open-source tools and free-tier AI services. Every vers
 
 | Component | Version | Role in Kinora |
 |---|---|---|
-| [n8n](https://n8n.io) (self-hosted, project-local) | 2.40.7 | Runs the whole pipeline: 49-node workflow *Kinora · Prompt to Video* + *Kinora · Error Handler* |
+| [n8n](https://n8n.io) (self-hosted, project-local) | 2.40.7 | Runs the whole pipeline: 58-node workflow *Kinora · Prompt to Video* + *Kinora · Error Handler* |
 | n8n AI Agent node (LangChain) | v3.1 | **Research Agent** with a tool-calling loop |
 | n8n Basic LLM Chain | v1.7 | **Script Writer**, **Critic Agent**, **Director Agent** |
 | n8n Structured Output Parser | v1.3 | JSON-schema output with **autoFix** (a second model repairs malformed JSON) |
@@ -196,7 +196,7 @@ DESIGN.md · PRODUCT.md         design system and product brief
 Bạn nhập một chủ đề. Workflow n8n của Kinora biến nó thành một video MP4 hoàn chỉnh:
 
 1. **Research Agent** (AI Agent + tool Wikipedia) kiểm chứng dữ kiện và lập dàn ý 4–6 cảnh.
-2. **Script Writer** viết lời dẫn tiếng Việt theo độ dài bạn chọn (30 / 45 / 60 giây).
+2. **Script Writer** viết lời dẫn tiếng Việt theo độ dài bạn chọn (từ 30 giây đến 60 phút).
 3. **Critic Agent** chấm bản nháp trên thang 10; dưới 7 điểm thì trả lại cho Writer (tối đa 2 bản).
 4. **Bạn duyệt kịch bản** trong Kinora Studio, hoặc ghi góp ý để agent viết lại.
 5. **Gemini TTS** đọc kịch bản bằng một trong sáu giọng (có model TTS dự phòng).
@@ -221,7 +221,7 @@ Kinora được xây dựng từ các công cụ mã nguồn mở và dịch v�
 
 | Nhóm | Thành phần | Vai trò |
 |---|---|---|
-| Tự động hoá | **n8n 2.40.7** tự host trong project | Chạy toàn bộ pipeline: workflow 49 node *Kinora · Prompt to Video* và *Kinora · Error Handler* |
+| Tự động hoá | **n8n 2.40.7** tự host trong project | Chạy toàn bộ pipeline: workflow 58 node *Kinora · Prompt to Video* và *Kinora · Error Handler* |
 | Tự động hoá | AI Agent, Basic LLM Chain, Structured Output Parser, Wikipedia tool, Wait node của n8n | 4 agent (Research, Writer, Critic, Director), JSON có tự sửa lỗi, tra cứu dữ kiện, bước duyệt của người dùng |
 | AI | **Gemini** `3.5-flash-lite` · `3.1-flash-lite` · `flash-lite-latest` | Model chính, model dự phòng khi hết quota, model sửa JSON |
 | AI | **Gemini TTS** `3.1-flash-tts-preview` · `3.8-flash-lite-tts` | Giọng đọc tiếng Việt (6 giọng) và giọng dự phòng |
@@ -319,3 +319,23 @@ The repository still contains the original Remotion + AI‑agent CLI pipeline (`
 Repository vẫn giữ bộ công cụ CLI gốc (`/gen-video`, `/setup`, đồng bộ template, nhạc, logo). Xem `AGENTS.md` và `docs/SKILL-*.md`. Kinora không phụ thuộc vào phần này.
 
 </details>
+
+## Long videos / Video dài
+
+Studio supports target durations of 30/45 seconds and 1, 2, 3, 5, 10, 15, 20,
+30, 45, or 60 minutes. The final duration follows the generated narration;
+Kinora does not accelerate or repeat audio to force an exact duration.
+
+The workflow plans up to 60 sections, writes each section separately, and asks
+for human approval of the complete script. Speech is synthesized and transcribed
+in sequential parts of at most 180 words. The server decodes each part to PCM,
+joins the audio, and offsets timestamps by measured part duration (including
+pauses). The Director handles six scenes per request. Parts remain under
+`public/<slug>/parts/`; they do not provide automatic resume after restart.
+
+Long videos require more provider requests, quota, disk space and render time.
+Human approval allows 30–120 minutes depending on target length; the workflow
+execution timeout is 24 hours. After changing the workflow source, import it
+and restart n8n using the setup instructions. The local tests cover a 60-minute
+synthetic timeline and real audio concatenation; a full 60-minute AI generation
+requires separate end-to-end validation with provider quota.

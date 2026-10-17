@@ -8,7 +8,7 @@ export const VIDEO_OPTIONS = {
   aspect: ['9:16', '16:9', '1:1'],
   quality: ['720p', '1080p'],
   voice: ['Achird', 'Charon', 'Kore', 'Puck', 'Aoede', 'Sulafat'],
-  duration: [30, 45, 60],
+  duration: [30, 45, 60, 120, 180, 300, 600, 900, 1200, 1800, 2700, 3600],
 };
 
 /** Normalise user-chosen output options; unknown values fall back to safe defaults. */
@@ -64,6 +64,16 @@ export async function assertGenerationSlugAvailable(root, slug) {
   const target = path.join(root, 'videos', slug);
   if (await access(target).then(() => true).catch(() => false)) throw new Error(`Project đã tồn tại: videos/${slug}`);
   return slug;
+}
+
+/** Keep failed/superseded projects readable while allowing the same brief to run again. */
+export async function nextAvailableGenerationSlug(root, slug) {
+  if (!await access(path.join(root, 'videos', slug)).then(() => true).catch(() => false)) return slug;
+  for (let attempt = 2; attempt <= 9999; attempt++) {
+    const candidate = `${slug}-${attempt}`;
+    if (!await access(path.join(root, 'videos', candidate)).then(() => true).catch(() => false)) return candidate;
+  }
+  throw new Error(`Không tìm được mã project trống cho: ${slug}`);
 }
 
 export function generationPrompt({content, templateId, audioMode, slug}) {

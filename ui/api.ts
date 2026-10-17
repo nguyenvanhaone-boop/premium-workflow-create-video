@@ -13,7 +13,9 @@ export type Job = {
   completedStages?: string[]; brief?: string; title?: string; approval?: Approval; options?: VideoOptions;
 };
 export type Aspect = '9:16' | '16:9' | '1:1';
-export type VideoOptions = {aspect: Aspect; quality: '720p' | '1080p'; voice: string; duration: 30 | 45 | 60; music: boolean};
+export const DURATIONS = [30, 45, 60, 120, 180, 300, 600, 900, 1200, 1800, 2700, 3600] as const;
+export const durationLabel = (seconds: number) => seconds < 60 ? `${seconds} giây` : `${seconds / 60} phút`;
+export type VideoOptions = {aspect: Aspect; quality: '720p' | '1080p'; voice: string; duration: typeof DURATIONS[number]; music: boolean};
 export const DEFAULT_OPTIONS: VideoOptions = {aspect: '9:16', quality: '1080p', voice: 'Achird', duration: 45, music: true};
 export type Template = {id: string; name: string; description: string};
 export type Project = {slug: string; title: string; templateId: string; output?: {aspect?: Aspect; quality?: string; voice?: string} | null; sceneCount: number; totalFrames: number; fps: number; width: number; height: number; hasPreview: boolean; previewUrl: string | null; modifiedAt: number | null};
@@ -80,7 +82,7 @@ export function explainFailure(job: Job): {title: string; action: string} | null
   const last = [...job.log].reverse().find((line) => /lỗi|error|failed|quota|too many/i.test(line)) || job.log[job.log.length - 1] || '';
   if (/too many requests|quota|429/i.test(last)) return {title: 'Gemini đã hết lượt miễn phí cho model này', action: 'Đợi vài phút hoặc thử lại sau; workflow sẽ tự chuyển sang model dự phòng nếu còn quota.'};
   if (/high demand|503/i.test(last)) return {title: 'Gemini đang quá tải', action: 'Thử lại sau ít phút.'};
-  if (/Hết thời gian chờ duyệt/i.test(last)) return {title: 'Kịch bản không được duyệt trong 30 phút', action: 'Tạo lại lượt chạy khi bạn sẵn sàng duyệt.'};
+  if (/Hết thời gian chờ duyệt/i.test(last)) return {title: 'Hết thời gian chờ duyệt kịch bản', action: 'Thời gian duyệt là 30–120 phút tuỳ độ dài video. Tạo lại lượt chạy khi bạn sẵn sàng duyệt.'};
   if (job.status === 'interrupted') return {title: 'Lượt chạy bị gián đoạn', action: 'Kinora đã khởi động lại trong lúc chạy. Hãy tạo lại video.'};
   return {title: 'Pipeline dừng lại', action: last.replace(/^n8n lỗi tại node /, 'Lỗi ở bước ') || 'Mở execution trong n8n để xem chi tiết.'};
 }
