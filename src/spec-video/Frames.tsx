@@ -71,6 +71,38 @@ function SceneMark({index, total, c, u}: {index: number; total: number; c: Palet
   </div>;
 }
 
+/** A small deterministic Scanline Fill diagram for educational algorithm videos. */
+function ScanlineIllustration({index, c, u}: {index: number; c: Palette; u: number}) {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const p = enter(frame, fps, 4);
+  const phase = index % 4;
+  const scanY = 184 - ((frame * 1.8 + phase * 34) % 116);
+  const left = 86 + (scanY - 92) * 0.23;
+  const right = 332 - (scanY - 92) * 0.18;
+  const fill = phase === 0 || phase === 2;
+  const points = '112,70 300,74 372,184 286,304 108,278 58,168';
+  return <div style={{opacity: p, width: 360 * u, padding: 18 * u, borderRadius: 24 * u, background: c.panel, border: `${2 * u}px solid ${c.line}`, boxSizing: 'border-box'}}>
+    <svg viewBox="0 0 430 360" width="100%" role="img" aria-label="Minh hoạ đa giác và đường quét Scanline Fill">
+      <defs>
+        <linearGradient id={`scan-fill-${index}`} x1="0" x2="1">
+          <stop offset="0" stopColor={c.accent} stopOpacity=".18"/>
+          <stop offset="1" stopColor={c.accent2} stopOpacity=".42"/>
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="428" height="358" rx="20" fill="none" stroke={c.line}/>
+      {[56, 112, 168, 224, 280].map((y) => <line key={y} x1="34" x2="396" y1={y} y2={y} stroke={c.line} strokeDasharray="5 8"/>) }
+      {[72, 144, 216, 288, 360].map((x) => <line key={x} x1={x} x2={x} y1="30" y2="326" stroke={c.line} strokeDasharray="5 8"/>)}
+      {fill && <polygon points={points} fill={`url(#scan-fill-${index})`} opacity=".95"/>}
+      <polygon points={points} fill="none" stroke={c.text} strokeWidth="5" strokeLinejoin="round"/>
+      <line x1="34" x2="396" y1={scanY} y2={scanY} stroke={c.accent} strokeWidth="5"/>
+      <circle cx={left} cy={scanY} r="8" fill={c.accent}/><circle cx={right} cy={scanY} r="8" fill={c.accent}/>
+      {fill && <line x1={left} x2={right} y1={scanY} y2={scanY} stroke={c.accent} strokeWidth="14" strokeLinecap="round" opacity=".65"/>}
+      <text x="34" y="342" fill={c.muted} fontSize="18" fontWeight="700">{fill ? 'TÔ GIỮA CẶP GIAO ĐIỂM' : 'TÌM GIAO ĐIỂM TRÊN CẠNH'}</text>
+    </svg>
+  </div>;
+}
+
 function Scene({scene, index, total, c, date}: {scene: AutoScene; index: number; total: number; c: Palette; date: string}) {
   const {wide, u} = useLayout();
   const frame = useCurrentFrame();
@@ -82,6 +114,7 @@ function Scene({scene, index, total, c, date}: {scene: AutoScene; index: number;
   const badge = (scene.hook?.badge || scene.body?.badge)?.type;
   const stat = scene.body?.stat;
   const tags = scene.hook?.tags || scene.body?.tags;
+  const scanline = /scanline|đa giác|polygon|pixel/i.test(`${headline} ${text} ${tags?.join(' ') || ''}`);
   const pad = wide ? 120 * u : 84 * u;
 
   if (scene.type === 'ending') {
@@ -102,12 +135,12 @@ function Scene({scene, index, total, c, date}: {scene: AutoScene; index: number;
     {text && <Reveal delay={14}><div style={{fontSize: (wide ? 40 : 34) * u, lineHeight: 1.45, color: c.sub, maxWidth: wide ? 1050 * u : 920 * u}}>{text}</div></Reveal>}
     {scene.type === 'hook' && <Reveal delay={20}><Tags tags={tags} c={c} u={u}/></Reveal>}
   </div>;
-  const side = stat ? <StatBlock stat={stat} c={c} u={u} wide={wide}/> : <SceneMark index={index} total={total} c={c} u={u}/>;
+  const side = scanline ? <ScanlineIllustration index={index} c={c} u={u}/> : stat ? <StatBlock stat={stat} c={c} u={u} wide={wide}/> : <SceneMark index={index} total={total} c={c} u={u}/>;
 
   return <AbsoluteFill style={{opacity: exit, padding: wide ? `${150 * u}px ${pad}px ${230 * u}px` : `${150 * u}px ${pad}px ${250 * u}px`}}>
     {wide
       ? <div style={{display: 'grid', gridTemplateColumns: stat ? '1.35fr 1fr' : '1.9fr 1fr', gap: 80 * u, alignItems: 'end', height: '100%'}}>{copy}<div style={{display: 'grid', justifyItems: stat ? 'start' : 'end', alignSelf: stat ? 'end' : 'center'}}>{side}</div></div>
-      : <div style={{display: 'grid', gap: 44 * u, alignContent: 'center', height: '100%'}}>{copy}{stat && side}</div>}
+      : <div style={{display: 'grid', gap: 44 * u, alignContent: 'center', height: '100%'}}>{copy}{(stat || scanline) && side}</div>}
   </AbsoluteFill>;
 }
 
