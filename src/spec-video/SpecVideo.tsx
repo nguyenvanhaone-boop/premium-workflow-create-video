@@ -27,6 +27,8 @@ export interface AutoScene {
   startFrame: number;
   durationFrames: number;
   audioSegment?: {start: number; end: number; text: string};
+  /** Declarative visual selected by the Director; renderers must not infer it from copy. */
+  illustration?: {type: 'none' | 'scanline'};
   hook?: TechDark.SceneHookProps;
   body?: TechDark.SceneBodyProps;
   ending?: TechDark.SceneEndingProps;

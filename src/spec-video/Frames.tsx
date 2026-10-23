@@ -114,7 +114,7 @@ function Scene({scene, index, total, c, date}: {scene: AutoScene; index: number;
   const badge = (scene.hook?.badge || scene.body?.badge)?.type;
   const stat = scene.body?.stat;
   const tags = scene.hook?.tags || scene.body?.tags;
-  const scanline = /scanline|đa giác|polygon|pixel/i.test(`${headline} ${text} ${tags?.join(' ') || ''}`);
+  const scanline = scene.illustration?.type === 'scanline';
   const pad = wide ? 120 * u : 84 * u;
 
   if (scene.type === 'ending') {
