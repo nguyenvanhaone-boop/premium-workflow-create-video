@@ -1,12 +1,20 @@
 import React, {useMemo, useState} from 'react';
-import {ChevronRight, CircleAlert, ExternalLink, PlayCircle, Sparkles} from 'lucide-react';
-import {STAGES, TEMPLATE_LOOKS, elapsed, explainFailure, jobTitle, when, type Job} from './api';
+import {ChevronRight, CircleAlert, ExternalLink, LoaderCircle, PlayCircle, RotateCcw, Sparkles} from 'lucide-react';
+import {STAGES, TEMPLATE_LOOKS, elapsed, explainFailure, jobTitle, postJson, when, type Job} from './api';
 
 const STATUS: Record<string, string> = {running: 'Đang chạy', passed: 'Hoàn tất', failed: 'Lỗi', interrupted: 'Gián đoạn'};
 
 export function Runs({jobs, go}: {jobs: Job[]; go: (route: string) => void}) {
   const [openId, setOpenId] = useState('');
   const [filter, setFilter] = useState<'all' | 'passed' | 'failed'>('all');
+  const [resuming, setResuming] = useState('');
+  const [resumeError, setResumeError] = useState('');
+  const resume = async (job: Job) => {
+    setResuming(job.id); setResumeError('');
+    try { await postJson(`/api/generation/${job.id}/resume`, {}); go('studio'); }
+    catch (error) { setResumeError(error instanceof Error ? error.message : String(error)); }
+    finally { setResuming(''); }
+  };
   const stats = useMemo(() => {
     const finished = jobs.filter((j) => j.status !== 'running');
     const passed = jobs.filter((j) => j.status === 'passed' && j.finishedAt);
@@ -46,9 +54,11 @@ export function Runs({jobs, go}: {jobs: Job[]; go: (route: string) => void}) {
             <span role="cell" className="chev"><ChevronRight size={16}/></span>
           </button>
           {open && <div className="run-detail">
-            {failure && <p className="alert"><CircleAlert size={16}/><span><strong>{failure.title}</strong><br/>{failure.action}</span></p>}
+            {failure && <p className="alert"><CircleAlert size={16}/><span><strong>{failure.title}</strong><br/>{job.resumable ? 'Kịch bản đã được duyệt và các phần giọng đọc đã thu vẫn được giữ. Bấm Chạy tiếp để làm nốt phần còn lại.' : failure.action}</span></p>}
+            {open && resumeError && <p className="alert"><CircleAlert size={16}/><span>{resumeError}</span></p>}
             {job.brief && <p className="brief"><span>Câu lệnh</span>{job.brief}</p>}
             <div className="detail-actions">
+              {job.resumable && <button className="btn-gold" disabled={Boolean(resuming)} onClick={() => void resume(job)}>{resuming === job.id ? <LoaderCircle className="spin" size={15}/> : <RotateCcw size={15}/>} Chạy tiếp</button>}
               {job.status === 'passed' && <a className="btn-line" href={`/api/projects/${job.slug}/media/output/video.mp4`} target="_blank" rel="noreferrer"><PlayCircle size={15}/> Xem video</a>}
               {job.executionUrl && <a className="btn-line" href={job.executionUrl} target="_blank" rel="noreferrer"><ExternalLink size={15}/> Execution trong n8n</a>}
             </div>

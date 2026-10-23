@@ -34,7 +34,7 @@ describe('long video workflow', () => {
     expect(script.scenes).toHaveLength(240);
     expect(script.scenes[0].type).toBe('hook');
     expect(script.scenes.at(-1).type).toBe('ending');
-    const audio = code('Split Audio', {}, {'Package Draft': {script}});
+    const audio = code('Split Audio', {}, {'Script For Audio': {script}});
     expect(audio.length).toBeGreaterThan(50);
     expect(audio.every(item => item.json.narration.split(/\s+/).length <= 180)).toBe(true);
     expect(audio.map(item => item.json.narration).join(' ')).toBe(script.scenes.map(s => s.narration).join(' '));
@@ -87,13 +87,36 @@ describe('long video workflow', () => {
     expect(targets('Script Writer')).toEqual(['Writer Parts']);
     expect(targets('Writer Parts')).toEqual(['Collect Script']);
     expect(nodes['Writer Parts'].parameters.options.reset).toContain('Split Writing Plan');
-    expect(targets('Audio Parts', 1)).toEqual(['Build TTS Request']);
+    expect(targets('Audio Parts', 1)).toEqual(['Part Already Saved?']);
+    expect(targets('Part Already Saved?', 0)).toEqual(['Audio Parts']);
+    expect(targets('Part Already Saved?', 1)).toEqual(['Build TTS Request']);
     expect(targets('Save Timeline')).toEqual(['Audio Parts']);
     expect(targets('Audio Parts')).toEqual(['Join Audio & Timeline']);
     expect(targets('Director Agent')).toEqual(['Visual Parts']);
     expect(targets('Visual Parts')).toEqual(['Collect Visuals']);
     expect(workflow.settings.executionTimeout).toBe(86400);
     for (const node of workflow.nodes.filter(node => node.type === 'n8n-nodes-base.code')) expect(() => new Function(node.parameters.jsCode)).not.toThrow();
+  });
+  it('lets a resumed run skip research, writing and approval and reuse saved audio parts', () => {
+    const targets = (name, output = 0) => workflow.connections[name].main[output].map(edge => edge.node);
+    expect(targets('Validate Job Input')).toEqual(['Resume?']);
+    expect(targets('Resume?', 0)).toEqual(['Load Approved Script']);
+    expect(targets('Resume?', 1)).toEqual(['Save Context']);
+    expect(targets('Approved?', 0)).toEqual(['Approved Script']);
+    expect(targets('Approved Script')).toEqual(['Script For Audio']);
+    expect(targets('Load Approved Script')).toEqual(['Script For Audio']);
+    expect(targets('Script For Audio')).toEqual(['Report: Audio']);
+    const script = {title: 'T', scenes: [{type: 'hook', narration: 'a b c'}]};
+    const loaded = code('Load Approved Script', {}, {'Validate Job Input': {resume: {script, doneParts: [0, 2]}}})[0].json;
+    expect(loaded).toEqual({script, doneParts: [0, 2]});
+    expect(code('Script For Audio', loaded)[0].json.doneParts).toEqual([0, 2]);
+    expect(code('Approved Script', {}, {'Package Draft': {script}})[0].json).toEqual({script, doneParts: []});
+    // Nodes after "Script For Audio" must not reach back to nodes a resumed run skips.
+    const skipped = ['Package Draft', 'Collect Script', 'Prepare Writer Input', 'Research & Plan Agent'];
+    for (const name of ['Split Audio', 'Compute Scene Timing', 'Assemble & Validate Spec']) {
+      const source = JSON.stringify(nodes[name].parameters);
+      for (const node of skipped) expect(source.includes(`$('${node}')`)).toBe(false);
+    }
   });
   it('offsets timestamps by audio duration including pauses, not by the last spoken word', () => {
     const part = {duration: 60, words: [{word: 'test', start: 1, end: 58}], segments: [{text: 'test', start: 1, end: 58}]};

@@ -140,7 +140,7 @@ public/<slug>/
 
 Job history, trạng thái approval và `executionId` được lưu trong `n8n/data/motion-desk-jobs.json`. Mỗi request tới pipeline API phải gửi header `x-runner-token`; n8n cũng gửi `x-n8n-execution` để dashboard liên kết job với execution n8n.
 
-Critique nằm trong `script/script.json`; API có hỗ trợ ghi `critic.json` nhưng workflow hiện tại không tạo file đó riêng. Token và resume URL không được lưu trong job history. Nếu restart UI server giữa chừng, job đang chạy được đánh dấu `interrupted` và không tự resume.
+Critique nằm trong `script/script.json`; API có hỗ trợ ghi `critic.json` nhưng workflow hiện tại không tạo file đó riêng. Token và resume URL không được lưu trong job history. Nếu restart UI server giữa chừng, job đang chạy được đánh dấu `interrupted` và không tự resume. Lượt lỗi hoặc gián đoạn **sau khi kịch bản đã được duyệt** có thể bấm **Chạy tiếp** trong trang Lượt chạy: server gửi webhook mới kèm `resume: {script, doneParts}`; node **Resume?** bỏ qua nghiên cứu/viết/duyệt, đi thẳng vào **Script For Audio**, và **Part Already Saved?** bỏ qua các phần audio đã có `voice.mp3` + `timeline.json`.
 
 Pipeline hiện hỗ trợ bốn template: `news/tech-dark`, `news/tech-light`, `news/current-affairs-dark`, `news/current-affairs-light`. Remotion dùng renderer có sẵn tại `src/spec-video/`; workflow này không sinh lại các file scene TSX như luồng Codex cũ. Đầu ra hỗ trợ 9:16, 16:9, 1:1 và 720p/1080p.
 

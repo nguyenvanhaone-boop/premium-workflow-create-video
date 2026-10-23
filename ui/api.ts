@@ -11,6 +11,8 @@ export type Job = {
   id: string; type: 'generation'; slug: string; templateId: string; status: JobStatus; stage: StageId | string;
   progress: number; log: string[]; startedAt: string; finishedAt?: string; executionUrl?: string;
   completedStages?: string[]; brief?: string; title?: string; approval?: Approval; options?: VideoOptions;
+  /** Failed/interrupted after script approval: can continue from the voice step. */
+  resumable?: boolean; resumeOf?: string;
 };
 export type Aspect = '9:16' | '16:9' | '1:1';
 export const DURATIONS = [30, 45, 60, 120, 180, 300, 600, 900, 1200, 1800, 2700, 3600] as const;
