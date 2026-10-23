@@ -46,6 +46,20 @@ describe('Kinora API (no Vite, no n8n)', () => {
     expect(data.activeJobs).toBe(0);
   });
 
+  it('checks n8n health at N8N_INTERNAL_URL while showing the browser-facing editor URL', async () => {
+    const fakeN8n = createServer((req, res) => { res.statusCode = req.url === '/healthz' ? 200 : 404; res.end('{}'); });
+    await new Promise(resolve => fakeN8n.listen(0, '127.0.0.1', resolve));
+    try {
+      const store = await openJobStore(path.join(dir, 'jobs-status.json'));
+      const {api: statusApi} = createApi({root: dir, templates, validators: {}, generationStore: store, getPort: () => 0, n8nPort: 5689, n8nInternalUrl: `http://127.0.0.1:${fakeN8n.address().port}/`, defaultWebhook: 'http://n8n:5678/webhook/x'});
+      let sent;
+      await statusApi({method: 'GET'}, {writeHead() {}, end(body) { sent = JSON.parse(body); }}, new URL('http://x/api/n8n/status'));
+      expect(sent.running).toBe(true);
+      expect(sent.editorUrl).toBe('http://127.0.0.1:5689');
+      await store.save([]);
+    } finally { await new Promise(resolve => fakeN8n.close(resolve)); }
+  });
+
   it('lists only templates supported by the n8n pipeline', async () => {
     const data = await (await fetch(`${base}/api/templates`)).json();
     expect(data.templates.map(t => t.id)).toEqual(['news/tech-dark']);

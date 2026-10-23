@@ -9,7 +9,7 @@ if lsof -nP -a -tiTCP:"${MOTION_N8N_PORT:-5689}" -sTCP:LISTEN >/dev/null 2>&1; t
   exit 1
 fi
 # Regenerate the Motion Agent workflows from n8n/build-motion-agent.mjs, then import + publish.
-node "$ROOT/n8n/build-motion-agent.mjs"
+KINORA_UI_URL="${KINORA_UI_URL:-http://127.0.0.1:${UI_PORT:-4174}}" node "$ROOT/n8n/build-motion-agent.mjs"
 "$BIN" import:workflow --input="$ROOT/n8n/motion-agent-error-workflow.json"
 "$BIN" import:workflow --input="$ROOT/n8n/motion-agent-workflow.json"
 "$BIN" publish:workflow --id=motionAgentErrors

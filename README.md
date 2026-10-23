@@ -142,6 +142,8 @@ npm run n8n:import
 
 ### Run
 
+> **Docker:** `docker compose up --build` starts both services and imports credentials and workflows from `.env`. See [docs/DOCKER.md](docs/DOCKER.md).
+
 Open two terminals:
 
 ```bash
@@ -259,6 +261,8 @@ npm run n8n:import
 > **Lưu ý n8n 2.40:** sau khi import bằng CLI, lần khởi động đầu tiên vẫn chạy bản cũ. Hãy chạy n8n, tắt, rồi chạy lại trước khi thử.
 
 ### Chạy
+
+> **Docker:** `docker compose up --build` dựng cả hai service và tự import credential, workflow từ `.env`. Xem [docs/DOCKER.md](docs/DOCKER.md).
 
 Mở hai cửa sổ terminal:
 

@@ -10,7 +10,9 @@ import {createGeneration} from './ui-generation-jobs.mjs';
  * Builds the /api/* handler. Kept free of Vite and of the HTTP listener so it
  * can be exercised directly in tests.
  */
-export function createApi({root, templates, validators, generationStore, getPort, n8nPort = 5689, defaultWebhook}) {
+export function createApi({root, templates, validators, generationStore, getPort, n8nPort = 5689, n8nInternalUrl, defaultWebhook}) {
+  // Where this server reaches n8n; differs from the browser-facing editor URL under Docker.
+  const n8nBase = (n8nInternalUrl || `http://127.0.0.1:${n8nPort}`).replace(/\/$/, '');
   const state = {
     root,
     jobs: [],
@@ -32,7 +34,7 @@ export function createApi({root, templates, validators, generationStore, getPort
       const dataDir = path.join(n8nUserFolder, '.n8n', 'database.sqlite');
       const installed = await access(dataDir).then(() => true).catch(() => false);
       let running = false;
-      for (const candidate of [`http://127.0.0.1:${n8nPort}/healthz`, `http://127.0.0.1:${n8nPort}/rest/settings`]) {
+      for (const candidate of [`${n8nBase}/healthz`, `${n8nBase}/rest/settings`]) {
         try { const response = await fetch(candidate, {signal: AbortSignal.timeout(800)}); if (response.ok || response.status === 401) {running = true; break;} } catch { /* n8n is optional */ }
       }
       return json(res, 200, {installed, running, port: n8nPort, editorUrl: `http://127.0.0.1:${n8nPort}`, webhookUrl: defaultWebhook});
