@@ -1,0 +1,45 @@
+name: Báo lỗi · Bug report
+description: Có gì đó không chạy đúng
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Chuyện gì đã xảy ra · What happened
+      description: Mô tả lỗi và điều bạn mong đợi.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Các bước tái hiện · Steps to reproduce
+      placeholder: |
+        1. npm run ui
+        2. Mở Studio, nhập ...
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Khu vực · Area
+      options:
+        - UI (Studio / Thư viện / Lượt chạy)
+        - n8n workflow / agents
+        - TTS / STT
+        - Render (Remotion)
+        - Cài đặt / tài liệu
+        - Khác
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log / ảnh chụp · Logs or screenshots
+      description: Log terminal, lỗi trong trang Lượt chạy, hoặc link execution n8n. Xoá API key trước khi dán.
+      render: shell
+  - type: input
+    id: env
+    attributes:
+      label: Môi trường · Environment
+      placeholder: macOS 15, Node 24.1, n8n 2.40.7
