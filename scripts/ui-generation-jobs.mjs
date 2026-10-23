@@ -1,0 +1,148 @@
+import path from 'node:path';
+import {randomUUID} from 'node:crypto';
+import {publicJob} from './ui-job-store.mjs';
+import {AGENT_TEMPLATES, saveTimeline, saveVoice, startRender, writeArtifact} from './ui-pipeline.mjs';
+import {finalizeAudio, partIndex} from './ui-long-video.mjs';
+import {GENERATION_STAGES, generationStageFromLog, generationEvidence, isN8nWebhook, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
+import {body, json, stream, stripAnsi} from './ui-http.mjs';
+
+const generationView = publicJob;
+
+/** Generation jobs driven by the n8n workflow: start, progress events, pipeline API and approval. */
+export function createGeneration({root, state, templates, getPort, n8nPort, defaultWebhook}) {
+  async function refreshGeneration(job) { Object.assign(job, await generationEvidence(root, job)); return generationView(job); }
+
+  async function generationHistory() {
+    return Promise.all(state.generationJobs.map(refreshGeneration));
+  }
+
+  function appendGenerationLog(job, chunk) {
+    const lines = stripAnsi(chunk).split(/\r?\n/).filter(Boolean);
+    for (const line of lines) {
+      job.log.push(line);
+      const stage = generationStageFromLog(line);
+      if (stage) {
+        job.stage = stage;
+        job.stageSource = 'marker';
+        job.progress = Math.max(job.progress || 0, Math.round((GENERATION_STAGES.indexOf(stage) / Math.max(1, GENERATION_STAGES.length - 1)) * 100));
+      }
+    }
+    if (job.log.length > 160) job.log.splice(0, job.log.length - 160);
+    state.persist();
+  }
+
+  async function startGeneration(input) {
+    if (state.busy()) throw Object.assign(new Error('Đang có tác vụ khác chạy.'), {status: 409});
+    const validatedInput = validateGenerationInput(input, templates);
+    const validated = {...validatedInput, slug: await nextAvailableGenerationSlug(root, validatedInput.slug)};
+    // Every generation goes through the n8n Motion Agent workflow.
+    const provider = 'n8n';
+    if (!AGENT_TEMPLATES.includes(validated.templateId)) throw new Error(`Template chưa hỗ trợ pipeline n8n: ${validated.templateId}. Chọn: ${AGENT_TEMPLATES.join(', ')}`);
+    const webhook = input.n8nWebhook || defaultWebhook;
+    if (!isN8nWebhook(webhook)) throw new Error('Cần n8n webhook URL hợp lệ hoặc đặt N8N_WEBHOOK_URL.');
+    if (state.busy()) throw Object.assign(new Error('Đang có tác vụ khác chạy.'), {status: 409});
+    const job = {id: randomUUID(), type: 'generation', provider, slug: validated.slug, brief: validated.content.slice(0, 280), options: validated.options, templateId: validated.templateId, audioMode: validated.audioMode, input: validated, runnerToken: randomUUID(), status: 'running', stage: 'setup', progress: 0, startedAt: new Date().toISOString(), log: []};
+    state.generationJobs.unshift(job);
+    state.persist();
+    const base = process.env.UI_CALLBACK_BASE_URL || `http://127.0.0.1:${getPort()}`;
+    const callbackUrl = `${base}/api/generation/${job.id}/event`;
+    try {
+      const response = await fetch(webhook, {method: 'POST', signal: AbortSignal.timeout(15000), headers: {'content-type': 'application/json'}, body: JSON.stringify({jobId: job.id, slug: validated.slug, content: validated.content, templateId: validated.templateId, audioMode: validated.audioMode, options: validated.options, callbackUrl, runnerToken: job.runnerToken, pipelineUrl: `${base}/api/pipeline/${job.id}`, statusUrl: `${base}/api/generation/${job.id}`})});
+      if (!response.ok) throw new Error(`n8n webhook trả về HTTP ${response.status}`);
+      appendGenerationLog(job, 'n8n đã nhận generation job');
+      job.startupTimer = setTimeout(() => {
+        if (job.status === 'running' && !job.runnerStarted) {
+          job.status = 'failed'; job.finishedAt = new Date().toISOString();
+          job.log.push('n8n đã nhận webhook nhưng không gọi pipeline API trong 60 giây. Xem execution trong n8n.');
+          state.persist();
+        }
+      }, 60000);
+      job.startupTimer.unref();
+    } catch (error) {
+      job.status = 'failed';
+      job.finishedAt = new Date().toISOString();
+      job.log.push(error instanceof Error ? error.message : String(error));
+      state.persist();
+    }
+    return generationView(job);
+  }
+
+  function pipelineLog(job, message) {
+    appendGenerationLog(job, `[n8n] ${message}`);
+  }
+  async function pipeline(req, res, jobId, action) {
+    const job = state.generationJobs.find((item) => item.id === jobId);
+    if (!job) return json(res, 404, {error: 'Generation job không tồn tại'});
+    if (req.headers['x-runner-token'] !== job.runnerToken) return json(res, 403, {error: 'Runner token không hợp lệ'});
+    if (job.status !== 'running') return json(res, 409, {error: 'Job đã kết thúc.'});
+    if (!job.runnerStarted) {job.runnerStarted = true; clearTimeout(job.startupTimer);}
+    if (req.headers['x-n8n-execution']) {
+      job.executionId = String(req.headers['x-n8n-execution']);
+      job.executionUrl = `http://127.0.0.1:${n8nPort}/workflow/motionAgentPipeline/executions/${encodeURIComponent(job.executionId)}`;
+    }
+    if (action === 'render' && req.method === 'GET') return json(res, 200, {render: job.render || {status: 'idle'}, outputUrl: job.render?.status === 'passed' ? `/api/projects/${job.slug}/media/output/video.mp4` : null});
+    if (action === 'voice' && req.method === 'GET') {
+      const part = new URL(req.url, 'http://localhost').searchParams.get('part');
+      const folder = part === null ? job.slug : `${job.slug}/parts/${partIndex(Number(part))}`;
+      res.setHeader('content-disposition', 'attachment; filename="voice.mp3"');
+      return stream(req, res, path.join(root, 'public', folder, 'voice.mp3'));
+    }
+    if (req.method !== 'POST') return json(res, 405, {error: 'Method not allowed'});
+    const input = await body(req, action === 'voice' ? 40_000_000 : 2_000_000);
+    if (action === 'artifact') {
+      const written = await writeArtifact(root, job.slug, input.name, input.data);
+      pipelineLog(job, `đã lưu ${written}`);
+      state.persist();
+      return json(res, 200, {ok: true, path: written});
+    }
+    if (action === 'voice') {
+      const folder = input.part === undefined ? job.slug : `${job.slug}/parts/${partIndex(input.part)}`;
+      const saved = await saveVoice(root, folder, input);
+      pipelineLog(job, `voice.mp3 ${Math.round(saved.bytes / 1024)} KB`);
+      return json(res, 200, {ok: true, ...saved});
+    }
+    if (action === 'timeline') {
+      const folder = input.part === undefined ? job.slug : `${job.slug}/parts/${partIndex(input.part)}`;
+      const saved = await saveTimeline(root, folder, input);
+      pipelineLog(job, `timeline ${saved.duration.toFixed(1)}s · ${saved.words} từ`);
+      return json(res, 200, {ok: true, ...saved});
+    }
+    if (action === 'audio-finalize') {
+      // Idempotent while n8n retries a request whose response was interrupted.
+      job.audioFinalize ??= finalizeAudio(root, job.slug, input.count).finally(() => {delete job.audioFinalize;});
+      const timeline = await job.audioFinalize;
+      pipelineLog(job, `đã ghép ${input.count} phần audio · ${timeline.duration.toFixed(1)} giây`);
+      return json(res, 200, timeline);
+    }
+    if (action === 'render') {
+      const render = await startRender(root, job.slug, job);
+      job.stage = 'render';
+      pipelineLog(job, 'bắt đầu render SpecVideo');
+      state.persist();
+      return json(res, 202, {render});
+    }
+    if (action === 'approval') {
+      if (input.script?.title) job.title = String(input.script.title).slice(0, 120);
+      job.approval = {status: 'pending', resumeUrl: String(input.resumeUrl || ''), script: input.script ?? null, critic: input.critic ?? null, requestedAt: new Date().toISOString()};
+      job.stage = 'review';
+      pipelineLog(job, 'chờ người duyệt kịch bản trên dashboard');
+      state.persist();
+      return json(res, 200, {ok: true});
+    }
+    return json(res, 404, {error: 'Not found'});
+  }
+  async function decideApproval(res, jobId, input) {
+    const job = state.generationJobs.find((item) => item.id === jobId);
+    if (!job?.approval || job.approval.status !== 'pending') return json(res, 409, {error: 'Job không chờ duyệt.'});
+    const decision = input.decision === 'approve' ? 'approve' : 'reject';
+    const feedback = typeof input.feedback === 'string' ? input.feedback.slice(0, 2000) : '';
+    const response = await fetch(job.approval.resumeUrl, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({decision, feedback}), signal: AbortSignal.timeout(15000)});
+    if (!response.ok) return json(res, 502, {error: `n8n không nhận quyết định (HTTP ${response.status}).`});
+    job.approval = {...job.approval, status: decision === 'approve' ? 'approved' : 'rejected', feedback, decidedAt: new Date().toISOString()};
+    appendGenerationLog(job, decision === 'approve' ? 'Người dùng đã duyệt kịch bản.' : `Người dùng yêu cầu viết lại: ${feedback || '(không ghi chú)'}`);
+    state.persist();
+    return json(res, 200, {job: generationView(job)});
+  }
+
+  return {appendGenerationLog, decideApproval, generationHistory, pipeline, refreshGeneration, startGeneration};
+}
