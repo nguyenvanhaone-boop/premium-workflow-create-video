@@ -10,7 +10,7 @@ import {assertSlug, inside, loadValidators, saveMotion, revisionOf, sourceIsActi
 import {openJobStore, publicJob} from './ui-job-store.mjs';
 import {AGENT_TEMPLATES, saveTimeline, saveVoice, startRender, writeArtifact} from './ui-pipeline.mjs';
 import {finalizeAudio, partIndex} from './ui-long-video.mjs';
-import {AUDIO_MODES, GENERATION_STAGES, spawnGenerationRunner, generationPrompt, generationStageFromLog, generationEvidence, isN8nWebhook, loadTemplates, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
+import {AUDIO_MODES, GENERATION_STAGES, generationStageFromLog, generationEvidence, isN8nWebhook, loadTemplates, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 let port = Number(process.env.UI_PORT || 4174);
@@ -100,96 +100,43 @@ function appendGenerationLog(job, chunk) {
       job.stageSource = 'marker';
       job.progress = Math.max(job.progress || 0, Math.round((GENERATION_STAGES.indexOf(stage) / Math.max(1, GENERATION_STAGES.length - 1)) * 100));
     }
-    if (job.parentJobId) {
-      const parent = generationJobs.find((item) => item.id === job.parentJobId);
-      if (parent) {
-        parent.stage = job.stage;
-        parent.progress = Math.max(parent.progress || 0, Math.round((GENERATION_STAGES.indexOf(job.stage) / Math.max(1, GENERATION_STAGES.length - 1)) * 100));
-        parent.log.push(`[local] ${line}`);
-        if (parent.log.length > 160) parent.log.splice(0, parent.log.length - 160);
-      }
-    }
   }
   if (job.log.length > 160) job.log.splice(0, job.log.length - 160);
   persistGenerationJobs();
-}
-
-function startLocalGeneration(input, job) {
-  const prompt = generationPrompt(input);
-  // Current Codex CLI replaced the legacy --full-auto flag with --approve-for-me.
-  // That approval mode already selects the non-interactive workspace policy.
-  const child = spawnGenerationRunner(root, prompt);
-  job.child = child;
-  child.stdout.on('data', (chunk) => appendGenerationLog(job, chunk));
-  child.stderr.on('data', (chunk) => appendGenerationLog(job, chunk));
-  child.once('error', (error) => {
-    job.status = 'failed';
-    job.log.push(error.message);
-    persistGenerationJobs();
-  });
-  child.once('close', async (code) => {
-    job.exitCode = code;
-    const output = path.join(root, 'videos', job.slug, 'output', 'video.mp4');
-    const outputReady = await stat(output).then((info) => info.size > 0).catch(() => false);
-    job.status = code === 0 && outputReady ? 'passed' : 'failed';
-    if (code === 0 && !outputReady) job.log.push('Runner kết thúc nhưng chưa có output/video.mp4; chưa công nhận video hoàn tất.');
-    job.stage = job.status === 'passed' ? 'render' : job.stage;
-    if (job.status === 'passed') job.progress = 100;
-    else job.progress = Math.min(99, job.progress || 0);
-    job.finishedAt = new Date().toISOString();
-    delete job.child;
-    if (job.parentJobId) {
-      const parent = generationJobs.find((item) => item.id === job.parentJobId);
-      if (parent) {
-        parent.status = job.status;
-        parent.stage = job.stage;
-        parent.progress = job.status === 'passed' ? 100 : parent.progress;
-        parent.exitCode = code;
-        parent.finishedAt = job.finishedAt;
-        if (job.status === 'failed') parent.log.push(`[local] ${job.log[job.log.length - 1] || 'local child failed'}`);
-      }
-    }
-    await refreshGeneration(job);
-    persistGenerationJobs();
-  });
 }
 
 async function startGeneration(input) {
   if (generationJobs.some((job) => job.status === 'running') || locked) throw Object.assign(new Error('Đang có tác vụ khác chạy.'), {status: 409});
   const validatedInput = validateGenerationInput(input, templates);
   const validated = {...validatedInput, slug: await nextAvailableGenerationSlug(root, validatedInput.slug)};
-  // The Codex runner is retired: every generation goes through the n8n Motion Agent workflow.
+  // Every generation goes through the n8n Motion Agent workflow.
   const provider = 'n8n';
   if (!AGENT_TEMPLATES.includes(validated.templateId)) throw new Error(`Template chưa hỗ trợ pipeline n8n: ${validated.templateId}. Chọn: ${AGENT_TEMPLATES.join(', ')}`);
   const webhook = input.n8nWebhook || defaultWebhook;
-  if (provider === 'n8n' && !isN8nWebhook(webhook)) throw new Error('Cần n8n webhook URL hợp lệ hoặc đặt N8N_WEBHOOK_URL.');
+  if (!isN8nWebhook(webhook)) throw new Error('Cần n8n webhook URL hợp lệ hoặc đặt N8N_WEBHOOK_URL.');
   if (generationJobs.some((job) => job.status === 'running') || locked) throw Object.assign(new Error('Đang có tác vụ khác chạy.'), {status: 409});
   const job = {id: randomUUID(), type: 'generation', provider, slug: validated.slug, brief: validated.content.slice(0, 280), options: validated.options, templateId: validated.templateId, audioMode: validated.audioMode, input: validated, runnerToken: randomUUID(), status: 'running', stage: 'setup', progress: 0, startedAt: new Date().toISOString(), log: []};
   generationJobs.unshift(job);
   persistGenerationJobs();
-  if (provider === 'local') {
-    startLocalGeneration(validated, job);
-  } else {
-    const base = process.env.UI_CALLBACK_BASE_URL || `http://127.0.0.1:${port}`;
-    const callbackUrl = `${base}/api/generation/${job.id}/event`;
-    try {
-      const response = await fetch(webhook, {method: 'POST', signal: AbortSignal.timeout(15000), headers: {'content-type': 'application/json'}, body: JSON.stringify({jobId: job.id, slug: validated.slug, content: validated.content, templateId: validated.templateId, audioMode: validated.audioMode, options: validated.options, callbackUrl, runnerToken: job.runnerToken, pipelineUrl: `${base}/api/pipeline/${job.id}`, statusUrl: `${base}/api/generation/${job.id}`})});
-      if (!response.ok) throw new Error(`n8n webhook trả về HTTP ${response.status}`);
-      appendGenerationLog(job, 'n8n đã nhận generation job');
-      job.startupTimer = setTimeout(() => {
-        if (job.status === 'running' && !job.runnerStarted) {
-          job.status = 'failed'; job.finishedAt = new Date().toISOString();
-          job.log.push('n8n đã nhận webhook nhưng không gọi pipeline API trong 60 giây. Xem execution trong n8n.');
-          persistGenerationJobs();
-        }
-      }, 60000);
-      job.startupTimer.unref();
-    } catch (error) {
-      job.status = 'failed';
-      job.finishedAt = new Date().toISOString();
-      job.log.push(error instanceof Error ? error.message : String(error));
-      persistGenerationJobs();
-    }
+  const base = process.env.UI_CALLBACK_BASE_URL || `http://127.0.0.1:${port}`;
+  const callbackUrl = `${base}/api/generation/${job.id}/event`;
+  try {
+    const response = await fetch(webhook, {method: 'POST', signal: AbortSignal.timeout(15000), headers: {'content-type': 'application/json'}, body: JSON.stringify({jobId: job.id, slug: validated.slug, content: validated.content, templateId: validated.templateId, audioMode: validated.audioMode, options: validated.options, callbackUrl, runnerToken: job.runnerToken, pipelineUrl: `${base}/api/pipeline/${job.id}`, statusUrl: `${base}/api/generation/${job.id}`})});
+    if (!response.ok) throw new Error(`n8n webhook trả về HTTP ${response.status}`);
+    appendGenerationLog(job, 'n8n đã nhận generation job');
+    job.startupTimer = setTimeout(() => {
+      if (job.status === 'running' && !job.runnerStarted) {
+        job.status = 'failed'; job.finishedAt = new Date().toISOString();
+        job.log.push('n8n đã nhận webhook nhưng không gọi pipeline API trong 60 giây. Xem execution trong n8n.');
+        persistGenerationJobs();
+      }
+    }, 60000);
+    job.startupTimer.unref();
+  } catch (error) {
+    job.status = 'failed';
+    job.finishedAt = new Date().toISOString();
+    job.log.push(error instanceof Error ? error.message : String(error));
+    persistGenerationJobs();
   }
   return generationView(job);
 }
@@ -358,24 +305,6 @@ async function api(req,res,url) {
   if (pipelineMatch) return pipeline(req, res, pipelineMatch[1], pipelineMatch[2]);
   const approvalMatch = url.pathname.match(/^\/api\/generation\/([^/]+)\/approval$/);
   if (approvalMatch && req.method === 'POST') return decideApproval(res, approvalMatch[1], await body(req));
-  const runnerMatch = url.pathname.match(/^\/api\/generation\/([^/]+)\/runner$/);
-  if (runnerMatch && req.method === 'POST') {
-    const parent = generationJobs.find((item) => item.id === runnerMatch[1]);
-    if (!parent) return json(res, 404, {error: 'Generation parent job không tồn tại'});
-    if (parent.provider !== 'n8n' || parent.status !== 'running') return json(res, 409, {error: 'Parent n8n job không còn chạy'});
-    const input = await body(req);
-    if (input.token !== parent.runnerToken) return json(res, 403, {error: 'Runner token không hợp lệ'});
-    if (!parent.runnerStarted) {
-      parent.runnerStarted = true;
-      clearTimeout(parent.startupTimer);
-      parent.executionId = String(input.executionId || '');
-      parent.executionUrl = `http://127.0.0.1:${n8nPort}/workflow/motionDeskVideoGen/executions/${encodeURIComponent(parent.executionId)}`;
-      parent.log.push('n8n đã khởi động local Codex runner.');
-      startLocalGeneration(parent.input, parent);
-      persistGenerationJobs();
-    }
-    return json(res, 202, {job: generationView(parent)});
-  }
   const generationMatch = url.pathname.match(/^\/api\/generation\/([^/]+)(?:\/(event|jobs))?$/);
   if (generationMatch) {
     const job = generationJobs.find((item) => item.id === generationMatch[1]);

@@ -3,7 +3,7 @@ import {mkdtemp, readFile, rm, writeFile, mkdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {openJobStore} from './ui-job-store.mjs';
-import {generationEvidence, generationFailure, generationStageFromLog} from './ui-generation.mjs';
+import {generationEvidence, generationStageFromLog} from './ui-generation.mjs';
 
 describe('durable job history', () => {
   it('retains logs, removes runtime secrets and interrupts active jobs across restarts', async () => {
@@ -50,10 +50,5 @@ describe('honest pipeline progress', () => {
       expect(state.stage).toBe('planner');
       expect(state.progress).toBeLessThan(100);
     } finally { await rm(dir, {recursive: true, force: true}); }
-  });
-  it('distinguishes approval credential failures from generic HTTP errors', () => {
-    expect(generationFailure(['401 from TTS'])).toBeNull();
-    expect(generationFailure(['token_expired']).code).toBe('auth_expired');
-    expect(generationFailure(['token_expired', 'No active credentials for provider: openai']).code).toBe('approval_credentials');
   });
 });

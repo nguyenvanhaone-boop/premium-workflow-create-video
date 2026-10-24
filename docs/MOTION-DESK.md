@@ -1,4 +1,6 @@
-# Motion Desk
+# Motion Desk (legacy)
+
+> **Legacy.** This page describes the earlier Motion Desk flow that started a local Codex runner. Kinora no longer uses it: every generation now goes through the n8n Motion Agent workflow (`n8n/build-motion-agent.mjs`). See `README.md` and `CONTRIBUTING.md` for the current setup.
 
 Motion Desk is a local control panel for video projects in this repository. It edits existing motion specifications and launches the `/gen-video` pipeline through local Codex or the project-local n8n workflow.
 
