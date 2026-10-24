@@ -1,68 +1,104 @@
-# Local development
+# Contributing to Kinora
 
-Use Node.js 22.16+ (Node.js 24 is used on the current development machine), npm,
-Git, and Codex CLI. The service scripts use a POSIX shell and `lsof`; on Windows,
-use WSL. Install FFmpeg for video/audio verification.
+Kinora is a local web studio (`scripts/ui-server.mjs` + `ui/`) that drives a
+project-local n8n workflow (Gemini agents, Gemini TTS, Groq Whisper) and renders
+the result with Remotion. This guide covers the local setup and the pull-request
+flow. A Vietnamese step-by-step guide for running the UI is in
+[`docs/CHAY-UI.md`](docs/CHAY-UI.md).
+
+## Requirements
+
+- Node.js 22.16+ (Node 24 is used on the development machine) and npm
+- Git and FFmpeg on `PATH`
+- macOS or Linux; on Windows use WSL (the n8n scripts need a POSIX shell and `lsof`)
+- Your own free API keys: Gemini (<https://aistudio.google.com/app/apikey>) and
+  Groq (<https://console.groq.com/keys>)
+
+## First-time setup
 
 ```sh
 git clone https://github.com/nguyenvanhaone-boop/premium-workflow-create-video.git
 cd premium-workflow-create-video
 npm ci
-cp .env.example .env
 npm run n8n:install
-npm run desk:start
+cp .env.example .env          # set GEMINI_API_KEY and GROQ_API_KEY
+npm run n8n:import            # n8n must be stopped while importing
 ```
 
-Open `http://127.0.0.1:5689` and create your own local n8n owner account.
-Import and publish the supplied workflow with the instance stopped:
+Start n8n once, open <http://127.0.0.1:5689>, create your own owner account, and
+create the three credentials the workflow expects (exact names):
+
+| Credential | Type | Value |
+|---|---|---|
+| `motionGeminiPalm` | Google Gemini (PaLM) API | Gemini key |
+| `motionGeminiHeader` | Header Auth | name `x-goog-api-key`, value = Gemini key |
+| `motionGroqHeader` | Header Auth | name `Authorization`, value = `Bearer <Groq key>` |
+
+n8n 2.40 serves the previously published workflow on the first boot after a CLI
+import: start it, stop it, and start it again before testing.
+
+## Running
+
+Two terminals:
 
 ```sh
-npm run n8n:stop
-npm run n8n:import
-npm run desk:start
+npm run n8n:start             # n8n editor + webhooks → http://127.0.0.1:5689
+npm run ui                    # Kinora Studio         → http://127.0.0.1:4174
+```
+
+Or both in the background:
+
+```sh
+npm run desk:start            # note: the UI listens on 4182 in this mode
 npm run desk:status
 ```
 
-Open Motion Desk at `http://127.0.0.1:4182`. Use Generate to write a brief,
-choose a template and audio mode, then follow the job in Overview or Activity.
-The n8n workflow starts and polls one local Codex runner; the eight video stages
-are executed inside that runner.
+`npm run ui` moves to the next free port if 4174 is busy; set `UI_PORT` to pin it.
+The server only accepts requests addressed to `127.0.0.1` or `localhost`.
 
-Configure your own TTS/STT keys in `.env`. Run `codex login` to configure your own
-Codex account. Generation requires working model and approval-provider credentials;
-an expired session or missing approval credentials can stop generation even when
-the dashboard and n8n are online.
+## What is (not) in Git
 
-## Included source and local artifacts
+The repository holds the web app, workflow source and JSON, renderer, motion
+library, templates and their assets, and sample clips used by the UI.
+Generated voice files, transcripts, MP4 exports, job history, the n8n database
+and accounts, and `.env` stay local. Never commit API keys or copy your n8n
+database into the repository; every collaborator runs their own services with
+their own credentials.
 
-The repository includes the dashboard, workflow JSON, motion library, templates,
-template assets, and two example specs imported by the current video source.
-Generated voice files, transcripts, MP4 exports, job logs, n8n accounts/database,
-and `.env` are local and are not shared through Git. The example specs do not
-include their audio, so generate a new project or supply matching local media
-before attempting to render those example videos.
-
-Do not commit API keys or copy your n8n database into the repository. Each
-collaborator runs their own services and configures their own credentials.
-
-## Editing together
+## Pull requests
 
 ```sh
 git switch main
 git pull --ff-only
-git switch -c feat/your-change
-# Edit source, then validate:
-npm test
-npx tsc -p ui/tsconfig.json --noEmit
-node --check scripts/ui-server.mjs
-git add <changed-files>
-git commit -m "Describe the change"
-git push -u origin feat/your-change
+git switch -c <type>/<short-name>     # e.g. feat/resume-long-video, fix/tts-retry
 ```
 
-Open a pull request to `main` for review. Generation rewrites shared scene files;
-avoid simultaneous generation and manual scene edits in the same checkout.
-Preserve `src/motion/` and `src/visuals/` as shared libraries.
+Before pushing, run the same checks CI runs:
 
-An interrupted job remains visible in local history but does not resume
-automatically. Wait for active jobs to finish before restarting Motion Desk.
+```sh
+npx tsc -p tsconfig.json --noEmit
+npx tsc -p ui/tsconfig.json --noEmit
+for f in scripts/*.mjs n8n/build-motion-agent.mjs; do node --check "$f"; done
+npm test
+```
+
+For UI changes, also run `npm run audit:ui` (needs `npm run ui` running) and
+attach a screenshot to the pull request. If you change
+`n8n/build-motion-agent.mjs`, commit the regenerated workflow JSON as well.
+
+Then push and open a pull request against `main`:
+
+```sh
+git push -u origin <type>/<short-name>
+```
+
+Keep each pull request to one change, and describe how you tested it.
+
+## Working notes
+
+- Generation rewrites shared scene files; do not run a generation and edit
+  scenes by hand in the same checkout at the same time.
+- Treat `src/motion/` and `src/visuals/` as shared libraries; changes there
+  affect every template.
+- An interrupted job stays in the run history but does not resume
+  automatically. Wait for active jobs to finish before restarting the server.
