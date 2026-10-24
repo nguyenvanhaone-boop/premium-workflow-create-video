@@ -305,7 +305,7 @@ const visualParts = node('Visual Parts', 'n8n-nodes-base.splitInBatches', 3, {ba
 const collectVisuals = node('Collect Visuals', 'n8n-nodes-base.code', 2, {jsCode: `return [{json: {output: {scenes: $input.all().flatMap(item => item.json.output.scenes)}}}];`});
 const director = node('Director Agent', '@n8n/n8n-nodes-langchain.chainLlm', 1.7, {
   promptType: 'define', hasOutputParser: true,
-  text: `={{ 'Bạn là đạo diễn hình ảnh cho video tiếng Việt. Với mỗi cảnh, thiết kế chữ hiển thị trên màn hình (KHÔNG chép nguyên lời đọc).\\n\\nQUY TẮC:\\n- Trả về đúng ' + $('Visual Parts').first(1).json.scenes.length + ' phần tử, cùng thứ tự.\\n- headline: 4–9 từ, đặt 1 cụm nhấn trong ngoặc nhọn, ví dụ: "AI viết {kịch bản} trong 3 phút".\\n- text: 1 câu tóm tắt ≤ 22 từ.\\n- badge: breaking|event|analysis|exclusive|update|summary|ending (cảnh cuối dùng ending).\\n- tags: 0–3 hashtag ngắn không có dấu #.\\n- stat: chỉ khi lời đọc nêu MỘT con số cụ thể, ngược lại null. value là số, suffix như "%" hoặc " triệu".\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}`,
+  text: `={{ 'Bạn là đạo diễn hình ảnh cho video tiếng Việt. Với mỗi cảnh, thiết kế chữ hiển thị trên màn hình (KHÔNG chép nguyên lời đọc).\\n\\nQUY TẮC:\\n- Trả về đúng ' + $('Visual Parts').first(1).json.scenes.length + ' phần tử, cùng thứ tự.\\n- headline: 4–9 từ, đặt 1 cụm nhấn trong ngoặc nhọn, ví dụ: "AI viết {kịch bản} trong 3 phút".\\n- text: 1 câu tóm tắt ≤ 22 từ.\\n- badge: breaking|event|analysis|exclusive|update|summary|ending (cảnh cuối dùng ending).\\n- tags: 0–3 hashtag ngắn không có dấu #.\\n- stat: chỉ khi lời đọc nêu MỘT con số cụ thể, ngược lại null. value là số, suffix như "%" hoặc " triệu".\n- illustration: "scanline" chỉ khi cảnh giải thích đồ hoạ raster (tô đa giác theo dòng quét, scanline, pixel, rasterization); mọi cảnh khác "none".\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}`,
 }, retry);
 const directorParser = parser('Visual Schema', {
   type: 'object', required: ['scenes'],
@@ -314,6 +314,7 @@ const directorParser = parser('Visual Schema', {
     badge: {type: 'string', enum: ['breaking', 'event', 'analysis', 'exclusive', 'update', 'summary', 'ending']},
     tags: {type: 'array', items: {type: 'string'}, maxItems: 3},
     stat: {type: ['object', 'null'], properties: {value: {type: 'number'}, suffix: {type: 'string'}, label: {type: 'string'}}},
+    illustration: {type: 'string', enum: ['none', 'scanline'], description: 'Hình minh hoạ kèm cảnh; mặc định none'},
   }}}},
 }, 300);
 const assemble = node('Assemble & Validate Spec', 'n8n-nodes-base.code', 2, {jsCode: `// Deterministic assembly: the model only supplies wording; frames, template and
@@ -324,7 +325,7 @@ const visuals = $json.output.scenes;
 if (visuals.length !== timing.scenes.length) throw new Error('Director trả về ' + visuals.length + ' cảnh, cần ' + timing.scenes.length);
 const scenes = timing.scenes.map((s, i) => {
   const v = visuals[i];
-  const base = {type: s.type, startFrame: s.startFrame, durationFrames: s.durationFrames, audioSegment: s.audioSegment};
+  const base = {type: s.type, startFrame: s.startFrame, durationFrames: s.durationFrames, audioSegment: s.audioSegment, illustration: {type: v.illustration === 'scanline' ? 'scanline' : 'none'}};
   const badge = {type: v.badge, date: job.today};
   if (s.type === 'hook') return {...base, hook: {badge, headline: v.headline, lead: v.text, tags: v.tags}};
   if (s.type === 'ending') return {...base, ending: {headline: v.headline, body: v.text}};

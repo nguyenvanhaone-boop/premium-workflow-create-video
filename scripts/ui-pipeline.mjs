@@ -75,6 +75,7 @@ export function validateAutoSpec(spec, slug) {
   for (const [i, scene] of (spec.scenes || []).entries()) {
     if (!['hook', 'body', 'ending'].includes(scene.type)) errors.push(`scene ${i}: type không hợp lệ`);
     if (!scene[scene.type]) errors.push(`scene ${i}: thiếu object ${scene.type}`);
+    if (scene.illustration !== undefined && !['none', 'scanline'].includes(scene.illustration?.type)) errors.push(`scene ${i}: illustration không hợp lệ`);
     if (!Number.isInteger(scene.durationFrames) || scene.durationFrames < 1) errors.push(`scene ${i}: durationFrames không hợp lệ`);
     if (scene.startFrame !== cursor) errors.push(`scene ${i}: startFrame phải là ${cursor}`);
     cursor += scene.durationFrames || 0;
