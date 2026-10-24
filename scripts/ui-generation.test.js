@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {codexExecArgs, deriveGenerationSlug, generationPrompt, validateGenerationInput, spawnGenerationRunner} from './ui-generation.mjs';
+import {codexExecArgs, deriveGenerationSlug, generationPrompt, nextAvailableGenerationSlug, validateGenerationInput, spawnGenerationRunner} from './ui-generation.mjs';
 import {mkdtemp, writeFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {once} from 'node:events';
@@ -30,6 +30,18 @@ describe('UI generation input', () => {
     expect(validateGenerationInput({content: 'Nội dung đủ dài để tạo một video ngắn.', templateId: 'creative/free-style', audioMode: 'voice-only'}, templates).slug).toMatch(/^\d{4}-\d{2}-\d{2}-/);
     expect(() => validateGenerationInput({content: 'Nội dung đủ dài để tạo một video ngắn.', templateId: 'missing'}, templates)).toThrow('Template không tồn tại');
     expect(() => validateGenerationInput({content: 'ngắn'}, templates)).toThrow('ít nhất 20');
+  });
+
+  it('allocates a new slug when retrying an existing project', async () => {
+    const dir = await mkdtemp(tmpdir() + '/motion-slugs-');
+    try {
+      await writeFile(dir + '/marker', 'root');
+      const {mkdir} = await import('node:fs/promises');
+      await mkdir(dir + '/videos/2026-10-10-topic', {recursive: true});
+      await mkdir(dir + '/videos/2026-10-10-topic-2', {recursive: true});
+      expect(await nextAvailableGenerationSlug(dir, '2026-10-10-topic')).toBe('2026-10-10-topic-3');
+      expect(await nextAvailableGenerationSlug(dir, '2026-10-10-new')).toBe('2026-10-10-new');
+    } finally { await rm(dir, {recursive: true, force: true}); }
   });
 
   it('keeps user content delimited in the agent prompt', () => {

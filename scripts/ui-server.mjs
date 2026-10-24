@@ -9,7 +9,8 @@ import {createServer as createViteServer} from 'vite';
 import {assertSlug, inside, loadValidators, saveMotion, revisionOf, sourceIsActive, parseRange, editableFields} from './ui-core.mjs';
 import {openJobStore, publicJob} from './ui-job-store.mjs';
 import {AGENT_TEMPLATES, saveTimeline, saveVoice, startRender, writeArtifact} from './ui-pipeline.mjs';
-import {AUDIO_MODES, GENERATION_STAGES, spawnGenerationRunner, generationPrompt, generationStageFromLog, generationEvidence, isN8nWebhook, loadTemplates, validateGenerationInput} from './ui-generation.mjs';
+import {finalizeAudio, partIndex} from './ui-long-video.mjs';
+import {AUDIO_MODES, GENERATION_STAGES, spawnGenerationRunner, generationPrompt, generationStageFromLog, generationEvidence, isN8nWebhook, loadTemplates, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 let port = Number(process.env.UI_PORT || 4174);
@@ -155,9 +156,8 @@ function startLocalGeneration(input, job) {
 
 async function startGeneration(input) {
   if (generationJobs.some((job) => job.status === 'running') || locked) throw Object.assign(new Error('Đang có tác vụ khác chạy.'), {status: 409});
-  const validated = validateGenerationInput(input, templates);
-  const slugPath = path.join(root, 'videos', validated.slug);
-  if (await stat(slugPath).then(() => true).catch(() => false)) throw new Error(`Project đã tồn tại: videos/${validated.slug}`);
+  const validatedInput = validateGenerationInput(input, templates);
+  const validated = {...validatedInput, slug: await nextAvailableGenerationSlug(root, validatedInput.slug)};
   // The Codex runner is retired: every generation goes through the n8n Motion Agent workflow.
   const provider = 'n8n';
   if (!AGENT_TEMPLATES.includes(validated.templateId)) throw new Error(`Template chưa hỗ trợ pipeline n8n: ${validated.templateId}. Chọn: ${AGENT_TEMPLATES.join(', ')}`);
@@ -246,7 +246,12 @@ async function pipeline(req, res, jobId, action) {
     job.executionUrl = `http://127.0.0.1:${n8nPort}/workflow/motionAgentPipeline/executions/${encodeURIComponent(job.executionId)}`;
   }
   if (action === 'render' && req.method === 'GET') return json(res, 200, {render: job.render || {status: 'idle'}, outputUrl: job.render?.status === 'passed' ? `/api/projects/${job.slug}/media/output/video.mp4` : null});
-  if (action === 'voice' && req.method === 'GET') {res.setHeader('content-disposition', 'attachment; filename="voice.mp3"'); return stream(req, res, path.join(root, 'public', job.slug, 'voice.mp3'));}
+  if (action === 'voice' && req.method === 'GET') {
+    const part = new URL(req.url, 'http://localhost').searchParams.get('part');
+    const folder = part === null ? job.slug : `${job.slug}/parts/${partIndex(Number(part))}`;
+    res.setHeader('content-disposition', 'attachment; filename="voice.mp3"');
+    return stream(req, res, path.join(root, 'public', folder, 'voice.mp3'));
+  }
   if (req.method !== 'POST') return json(res, 405, {error: 'Method not allowed'});
   const input = await body(req, action === 'voice' ? 40_000_000 : 2_000_000);
   if (action === 'artifact') {
@@ -256,14 +261,23 @@ async function pipeline(req, res, jobId, action) {
     return json(res, 200, {ok: true, path: written});
   }
   if (action === 'voice') {
-    const saved = await saveVoice(root, job.slug, input);
+    const folder = input.part === undefined ? job.slug : `${job.slug}/parts/${partIndex(input.part)}`;
+    const saved = await saveVoice(root, folder, input);
     pipelineLog(job, `voice.mp3 ${Math.round(saved.bytes / 1024)} KB`);
     return json(res, 200, {ok: true, ...saved});
   }
   if (action === 'timeline') {
-    const saved = await saveTimeline(root, job.slug, input);
+    const folder = input.part === undefined ? job.slug : `${job.slug}/parts/${partIndex(input.part)}`;
+    const saved = await saveTimeline(root, folder, input);
     pipelineLog(job, `timeline ${saved.duration.toFixed(1)}s · ${saved.words} từ`);
     return json(res, 200, {ok: true, ...saved});
+  }
+  if (action === 'audio-finalize') {
+    // Idempotent while n8n retries a request whose response was interrupted.
+    job.audioFinalize ??= finalizeAudio(root, job.slug, input.count).finally(() => {delete job.audioFinalize;});
+    const timeline = await job.audioFinalize;
+    pipelineLog(job, `đã ghép ${input.count} phần audio · ${timeline.duration.toFixed(1)} giây`);
+    return json(res, 200, timeline);
   }
   if (action === 'render') {
     const render = await startRender(root, job.slug, job);
@@ -340,7 +354,7 @@ async function api(req,res,url) {
     }
     return json(res, 200, {ok: true});
   }
-  const pipelineMatch = url.pathname.match(/^\/api\/pipeline\/([^/]+)\/(artifact|voice|timeline|render|approval)$/);
+  const pipelineMatch = url.pathname.match(/^\/api\/pipeline\/([^/]+)\/(artifact|voice|timeline|audio-finalize|render|approval)$/);
   if (pipelineMatch) return pipeline(req, res, pipelineMatch[1], pipelineMatch[2]);
   const approvalMatch = url.pathname.match(/^\/api\/generation\/([^/]+)\/approval$/);
   if (approvalMatch && req.method === 'POST') return decideApproval(res, approvalMatch[1], await body(req));

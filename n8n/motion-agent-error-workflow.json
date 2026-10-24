@@ -4,7 +4,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "144a3e20-3fff-4764-9f43-c8b7fb9b38b0",
+      "id": "9e4f6bb9-b023-4008-9310-1cfb8641b5c7",
       "name": "On Pipeline Error",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
@@ -15,7 +15,7 @@
       "parameters": {}
     },
     {
-      "id": "b524f166-42da-4211-9fbe-a5c15ed5ef38",
+      "id": "d82c34cf-eabf-4a83-a111-edc0934b8e9c",
       "name": "Mark Job Failed",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -28,7 +28,7 @@
       "waitBetweenTries": 3000,
       "parameters": {
         "method": "POST",
-        "url": "http://127.0.0.1:4174/api/n8n/execution-failed",
+        "url": "http://127.0.0.1:4182/api/n8n/execution-failed",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({executionId: String($json.execution.id), node: $json.execution.lastNodeExecuted, message: $json.execution.error.message}) }}",
