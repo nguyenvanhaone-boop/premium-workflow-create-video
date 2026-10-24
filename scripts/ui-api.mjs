@@ -1,0 +1,95 @@
+import path from 'node:path';
+import {access, stat} from 'node:fs/promises';
+import {AGENT_TEMPLATES} from './ui-pipeline.mjs';
+import {AUDIO_MODES, GENERATION_STAGES} from './ui-generation.mjs';
+import {body, json} from './ui-http.mjs';
+import {createProjects, jobView} from './ui-projects.mjs';
+import {createGeneration} from './ui-generation-jobs.mjs';
+
+/**
+ * Builds the /api/* handler. Kept free of Vite and of the HTTP listener so it
+ * can be exercised directly in tests.
+ */
+export function createApi({root, templates, validators, generationStore, getPort, n8nPort = 5689, defaultWebhook}) {
+  const state = {
+    root,
+    jobs: [],
+    generationJobs: generationStore.jobs,
+    locked: false,
+    busy() { return this.locked || this.generationJobs.some(job => job.status === 'running'); },
+    persist: () => generationStore.save(generationStore.jobs).catch(error => console.error('Cannot save job history:', error.message)),
+  };
+  const projects = createProjects({root, state, validators});
+  const generation = createGeneration({root, state, templates, getPort, n8nPort, defaultWebhook});
+
+  async function api(req,res,url) {
+    if (url.pathname === '/api/activity' && req.method === 'GET') return json(res, 200, {jobs: [...await generation.generationHistory(), ...state.jobs.map(jobView)].sort((a,b) => b.startedAt.localeCompare(a.startedAt))});
+    if (url.pathname === '/api/health' && req.method === 'GET') {
+      return json(res, 200, {service: 'motion-desk', status: 'ok', root, activeJobs: state.generationJobs.filter(job => job.status === 'running').length + state.jobs.filter(job => job.status === 'running').length});
+    }
+    if (url.pathname === '/api/n8n/status' && req.method === 'GET') {
+      const n8nUserFolder = process.env.N8N_USER_FOLDER || path.join(root, 'n8n', 'data');
+      const dataDir = path.join(n8nUserFolder, '.n8n', 'database.sqlite');
+      const installed = await access(dataDir).then(() => true).catch(() => false);
+      let running = false;
+      for (const candidate of [`http://127.0.0.1:${n8nPort}/healthz`, `http://127.0.0.1:${n8nPort}/rest/settings`]) {
+        try { const response = await fetch(candidate, {signal: AbortSignal.timeout(800)}); if (response.ok || response.status === 401) {running = true; break;} } catch { /* n8n is optional */ }
+      }
+      return json(res, 200, {installed, running, port: n8nPort, editorUrl: `http://127.0.0.1:${n8nPort}`, webhookUrl: defaultWebhook});
+    }
+    if (url.pathname === '/api/templates' && req.method === 'GET') {
+      return json(res, 200, {audioModes: AUDIO_MODES, stages: GENERATION_STAGES, n8nConfigured: true, templates: templates.filter(({id}) => AGENT_TEMPLATES.includes(id)).map(({id, name, description, category, behavior, aspectRatio, defaultBgMusic}) => ({id, name, description, category, behavior, aspectRatio, defaultBgMusic: defaultBgMusic ?? null}))});
+    }
+    if (url.pathname === '/api/generation' && req.method === 'POST') {
+      return json(res, 202, {job: await generation.startGeneration(await body(req))});
+    }
+    if (url.pathname === '/api/generation' && req.method === 'GET') {
+      return json(res, 200, {jobs: await generation.generationHistory()});
+    }
+    if (url.pathname === '/api/n8n/execution-failed' && req.method === 'POST') {
+      // Called by the "Motion Agent · Error Handler" workflow (n8n Error Trigger).
+      const event = await body(req);
+      const job = state.generationJobs.find((item) => item.executionId && item.executionId === String(event.executionId));
+      if (!job) return json(res, 404, {error: 'Không tìm thấy job cho execution này.'});
+      if (job.status === 'running') {
+        job.status = 'failed'; job.finishedAt = new Date().toISOString();
+        generation.appendGenerationLog(job, `n8n lỗi tại node "${event.node || '?'}": ${event.message || 'không rõ'}`);
+      }
+      return json(res, 200, {ok: true});
+    }
+    const pipelineMatch = url.pathname.match(/^\/api\/pipeline\/([^/]+)\/(artifact|voice|timeline|audio-finalize|render|approval)$/);
+    if (pipelineMatch) return generation.pipeline(req, res, pipelineMatch[1], pipelineMatch[2]);
+    const approvalMatch = url.pathname.match(/^\/api\/generation\/([^/]+)\/approval$/);
+    if (approvalMatch && req.method === 'POST') return generation.decideApproval(res, approvalMatch[1], await body(req));
+    const generationMatch = url.pathname.match(/^\/api\/generation\/([^/]+)(?:\/(event|jobs))?$/);
+    if (generationMatch) {
+      const job = state.generationJobs.find((item) => item.id === generationMatch[1]);
+      if (!job) return json(res, 404, {error: 'Generation job không tồn tại'});
+      if (generationMatch[2] === 'event' && req.method === 'POST') {
+        const event = await body(req);
+        if (typeof event.stage === 'string' && GENERATION_STAGES.includes(event.stage)) job.stage = event.stage;
+        if (job.status !== 'running') return json(res, 409, {error: 'Job đã kết thúc.'});
+        if (typeof event.status === 'string' && ['running', 'passed', 'failed'].includes(event.status)) job.status = event.status;
+        if (job.status === 'passed' && !await stat(path.join(root, 'videos', job.slug, 'output/video.mp4')).then(info => info.size > 0).catch(() => false)) job.status = 'failed';
+        if (typeof event.progress === 'number' && Number.isFinite(event.progress)) job.progress = Math.max(0, Math.min(100, event.progress));
+        if (event.message) generation.appendGenerationLog(job, String(event.message));
+        await generation.refreshGeneration(job);
+        if (job.status === 'failed') job.progress = Math.min(99, job.progress || 0);
+        if (job.status !== 'running') job.finishedAt = new Date().toISOString();
+        state.persist();
+        return json(res, 200, {ok: true});
+      }
+      if (generationMatch[2] === 'jobs' && req.method === 'GET') return json(res, 200, {job: await generation.refreshGeneration(job)});
+      if (!generationMatch[2] && req.method === 'GET') return json(res, 200, {job: await generation.refreshGeneration(job)});
+    }
+    return projects.handle(req,res,url);
+  }
+
+  function shutdown() {
+    for (const job of state.jobs) job.child?.kill('SIGTERM');
+    for (const job of state.generationJobs) job.child?.kill('SIGTERM');
+    return state.persist();
+  }
+
+  return {api, shutdown, state};
+}
