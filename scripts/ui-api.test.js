@@ -13,7 +13,8 @@ const templates = [
 ];
 
 describe('Kinora API (no Vite, no n8n)', () => {
-  let dir, server, base, api, state;
+  let dir, server, base, api, state, n8n;
+  const webhookCalls = [];
   beforeAll(async () => {
     dir = await mkdtemp(path.join(tmpdir(), 'kinora-api-'));
     await mkdir(path.join(dir, 'videos/demo/output'), {recursive: true});
@@ -22,9 +23,15 @@ describe('Kinora API (no Vite, no n8n)', () => {
     await mkdir(path.join(dir, 'src'), {recursive: true});
     await writeFile(path.join(dir, 'src/Root.tsx'), '');
     await writeFile(path.join(dir, 'src/VideoContent.tsx'), '');
+    n8n = createServer(async (req, res) => {
+      let raw = ''; for await (const chunk of req) raw += chunk;
+      webhookCalls.push(JSON.parse(raw));
+      res.end('{}');
+    });
+    await new Promise(resolve => n8n.listen(0, '127.0.0.1', resolve));
     const generationStore = await openJobStore(path.join(dir, 'jobs.json'));
     let port = 0;
-    ({api, state} = createApi({root: dir, templates, validators: {}, generationStore, getPort: () => port, n8nPort: 1, defaultWebhook: 'http://127.0.0.1:1/webhook'}));
+    ({api, state} = createApi({root: dir, templates, validators: {}, generationStore, getPort: () => port, n8nPort: 1, defaultWebhook: `http://127.0.0.1:${n8n.address().port}/webhook`}));
     server = createServer(async (req, res) => {
       try { await api(req, res, new URL(req.url, 'http://127.0.0.1')); }
       catch (error) { json(res, error.status || 400, {error: error.message}); }
@@ -35,6 +42,7 @@ describe('Kinora API (no Vite, no n8n)', () => {
   });
   afterAll(async () => {
     await new Promise(resolve => server.close(resolve));
+    await new Promise(resolve => n8n.close(resolve));
     await state.persist();
     await rm(dir, {recursive: true, force: true});
   });
@@ -88,7 +96,7 @@ describe('Kinora API (no Vite, no n8n)', () => {
   });
 
   it('marks a job failed when the n8n webhook is unreachable', async () => {
-    const response = await fetch(`${base}/api/generation`, {method: 'POST', body: JSON.stringify({content: 'Một chủ đề đủ dài để tạo video ngắn.', templateId: 'news/tech-dark'})});
+    const response = await fetch(`${base}/api/generation`, {method: 'POST', body: JSON.stringify({content: 'Một chủ đề đủ dài để tạo video ngắn.', templateId: 'news/tech-dark', n8nWebhook: 'http://127.0.0.1:1/webhook'})});
     expect(response.status).toBe(202);
     const {job} = await response.json();
     expect(job.status).toBe('failed');
@@ -121,6 +129,44 @@ describe('Kinora API (no Vite, no n8n)', () => {
     const badPart = await fetch(`${base}/api/pipeline/job-1/voice?part=-1`, {headers});
     expect(badPart.status).toBe(400);
     job.status = 'passed';
+  });
+
+  it('continues a failed long video from the voice step, reusing saved audio parts', async () => {
+    const script = {title: 'Video dài', scenes: [{type: 'hook', narration: 'Mở đầu.'}, {type: 'ending', narration: 'Kết thúc.'}]};
+    const failed = {id: 'failed-1', type: 'generation', slug: 'long-run', templateId: 'news/tech-dark', audioMode: 'template', options: {duration: 600}, status: 'failed', stage: 'audio', progress: 50, startedAt: new Date().toISOString(), log: ['quota'], approval: {status: 'approved', script, critic: null}};
+    state.generationJobs.unshift(failed);
+    await mkdir(path.join(dir, 'videos/long-run'), {recursive: true});
+    await writeFile(path.join(dir, 'videos/long-run/context.txt'), 'Chủ đề gốc của người dùng');
+    for (const [part, files] of [['0000', ['voice.mp3', 'timeline.json']], ['0001', ['voice.mp3']], ['0002', ['voice.mp3', 'timeline.json']]]) {
+      await mkdir(path.join(dir, 'public/long-run/parts', part), {recursive: true});
+      for (const file of files) await writeFile(path.join(dir, 'public/long-run/parts', part, file), 'x');
+    }
+    const listed = (await (await fetch(`${base}/api/generation`)).json()).jobs.find(j => j.id === 'failed-1');
+    expect(listed.resumable).toBe(true);
+
+    const response = await fetch(`${base}/api/generation/failed-1/resume`, {method: 'POST', body: '{}'});
+    expect(response.status).toBe(202);
+    const {job} = await response.json();
+    expect(job.slug).toBe('long-run');
+    expect(job.resumeOf).toBe('failed-1');
+    expect(job.status).toBe('running');
+    expect(job.approval.status).toBe('approved');
+    const sent = webhookCalls.at(-1);
+    expect(sent.jobId).toBe(job.id);
+    expect(sent.content).toBe('Chủ đề gốc của người dùng');
+    expect(sent.resume.doneParts).toEqual([0, 2]);
+    expect(sent.resume.script.title).toBe('Video dài');
+    expect(sent.options.duration).toBe(600);
+
+    state.generationJobs.find(j => j.id === job.id).status = 'failed';
+    const again = await fetch(`${base}/api/generation/failed-1/resume`, {method: 'POST', body: '{}'});
+    expect(again.status).toBe(409);
+  });
+
+  it('refuses to resume a run whose script was never approved', async () => {
+    state.generationJobs.unshift({id: 'early-fail', slug: 'x', status: 'failed', startedAt: new Date().toISOString(), log: []});
+    expect((await fetch(`${base}/api/generation/early-fail/resume`, {method: 'POST', body: '{}'})).status).toBe(409);
+    expect((await fetch(`${base}/api/generation/missing/resume`, {method: 'POST', body: '{}'})).status).toBe(404);
   });
 
   it('returns 404 for unknown API paths', async () => {

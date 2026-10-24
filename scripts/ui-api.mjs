@@ -61,6 +61,8 @@ export function createApi({root, templates, validators, generationStore, getPort
     }
     const pipelineMatch = url.pathname.match(/^\/api\/pipeline\/([^/]+)\/(artifact|voice|timeline|audio-finalize|render|approval)$/);
     if (pipelineMatch) return generation.pipeline(req, res, pipelineMatch[1], pipelineMatch[2]);
+    const resumeMatch = url.pathname.match(/^\/api\/generation\/([^/]+)\/resume$/);
+    if (resumeMatch && req.method === 'POST') return json(res, 202, {job: await generation.resumeGeneration(resumeMatch[1])});
     const approvalMatch = url.pathname.match(/^\/api\/generation\/([^/]+)\/approval$/);
     if (approvalMatch && req.method === 'POST') return generation.decideApproval(res, approvalMatch[1], await body(req));
     const generationMatch = url.pathname.match(/^\/api\/generation\/([^/]+)(?:\/(event|jobs))?$/);

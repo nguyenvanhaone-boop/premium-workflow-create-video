@@ -335,7 +335,12 @@ for human approval of the complete script. Speech is synthesized and transcribed
 in sequential parts of at most 180 words. The server decodes each part to PCM,
 joins the audio, and offsets timestamps by measured part duration (including
 pauses). The Director handles six scenes per request. Parts remain under
-`public/<slug>/parts/`; they do not provide automatic resume after restart.
+`public/<slug>/parts/`. If a run fails or is interrupted after the script was
+approved (for example when the TTS quota runs out), open it in **Runs** and
+press **Chạy tiếp**: a new run reuses the approved script and the same slug,
+skips every part that already has both `voice.mp3` and `timeline.json`, and
+continues from the voice step. Re-import the workflow after updating
+(`npm run n8n:import`).
 
 Long videos require more provider requests, quota, disk space and render time.
 Human approval allows 30–120 minutes depending on target length; the workflow
