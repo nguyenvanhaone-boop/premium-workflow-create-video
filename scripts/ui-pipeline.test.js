@@ -37,3 +37,20 @@ describe('scene illustrations', () => {
     expect(validateAutoSpec(spec([scene({illustration: {type: 'confetti'}}), scene()]), 'demo')).toEqual(['scene 0: illustration không hợp lệ']);
   });
 });
+
+describe('workflow expressions', () => {
+  it('parse as JavaScript in every node', () => {
+    const broken = [];
+    const visit = (node, value) => {
+      if (typeof value === 'string') {
+        const whole = value.match(/^=\{\{([\s\S]*)\}\}$/);
+        if (whole && !value.slice(3, -2).includes('{{')) {
+          try { new Function('$', '$json', '$execution', '$now', `return (${whole[1]});`); }
+          catch (error) { broken.push(`${node}: ${error.message}`); }
+        }
+      } else if (value && typeof value === 'object') Object.values(value).forEach((item) => visit(node, item));
+    };
+    for (const node of workflow.nodes) visit(node.name, node.parameters);
+    expect(broken).toEqual([]);
+  });
+});
