@@ -1,0 +1,93 @@
+{
+  "$comment": "Source of truth for agent slash-command wrappers. Edit here, then run: npm run skills:sync",
+  "commands": [
+    {
+      "command": "add-music",
+      "body": "# /add-music — Add A Background Music Asset\n\nRead and follow `docs/SKILL-ADD-MUSIC.md`.\n",
+      "kiro": {
+        "name": "add-music",
+        "description": "Add an attached mp3 file to one public/assets category manifest. Trigger on the /add-music command."
+      }
+    },
+    {
+      "command": "ai-help",
+      "body": "# /ai-help — List Available AI Commands\n\nRead and follow `docs/SKILL-AI-HELP.md`.\n",
+      "kiro": {
+        "name": "ai-help",
+        "description": "List every supported AI slash command with usage and Vietnamese descriptions. Trigger on the /ai-help command."
+      }
+    },
+    {
+      "command": "gen-video",
+      "body": "# /gen-video [--template <id>] [--audio=<mode>] <context> — Video Generation Pipeline\n\nRead and execute all 8 steps in `docs/SKILL-GEN-VIDEO.md`.\n\nFollow its progressive-loading instructions. Do not load every template or\nRemotion rule; read only the selected template document and relevant rules.\n",
+      "kiro": {
+        "name": "video-gen",
+        "description": "Generate short-form videos with Remotion + AI voiceover from text context. Trigger on /gen-video or /setup commands.",
+        "tags": "remotion, video, react, animation, vietnamese, tts, stt, audio"
+      }
+    },
+    {
+      "command": "setup",
+      "body": "# /setup — Environment Setup\n\nRead and execute all steps in `docs/SKILL-SETUP.md`.\nAuto-detect OS — do NOT ask the user.\n"
+    },
+    {
+      "command": "sync-templates",
+      "body": "# /sync-templates [--package <package-folder>] — Sync Purchased Template Packages\n\nRead and follow `docs/SKILL-SYNC-TEMPLATES.md`.\n",
+      "kiro": {
+        "name": "sync-templates",
+        "description": "Sync purchased template packages from load-templates/ into the template registry. Trigger on the /sync-templates command."
+      }
+    },
+    {
+      "command": "templates",
+      "body": "# /templates — Available Video Templates\n\nRead and follow `docs/SKILL-TEMPLATES.md`.\n",
+      "kiro": {
+        "name": "templates",
+        "description": "List every registered video template as Vietnamese command and description columns. Trigger on the /templates command."
+      }
+    },
+    {
+      "command": "update-bg-music",
+      "body": "# /update-bg-music — Update Template Default Background Music\n\nRead and follow `docs/SKILL-UPDATE-BG-MUSIC.md`.\n",
+      "kiro": {
+        "name": "update-bg-music",
+        "description": "Update a registered template's default background music. Trigger on the /update-bg-music command."
+      }
+    },
+    {
+      "command": "update-config",
+      "body": "# /update-config — Update Environment Configuration\n\nRead and follow `docs/SKILL-UPDATE-CONFIG.md`.\n",
+      "kiro": {
+        "name": "update-config",
+        "description": "Update one key in the project .env file without printing secret values. Trigger on the /update-config command."
+      }
+    },
+    {
+      "command": "update-logo",
+      "body": "# /update-logo — Replace The Default Watermark Logo\n\nRead and follow `docs/SKILL-UPDATE-LOGO.md`.\n",
+      "kiro": {
+        "name": "update-logo",
+        "description": "Replace the shared public/watermark.png logo from a PNG staged in tmp-logo/. Trigger on the /update-logo command."
+      }
+    },
+    {
+      "command": "update-template-voice",
+      "body": "# /update-template-voice — Update Template TTS Voice\n\nRead and follow `docs/SKILL-UPDATE-TEMPLATE-VOICE.md`.\n",
+      "kiro": {
+        "name": "update-template-voice",
+        "description": "Update a registered template's Gemini and/or ElevenLabs TTS voice. Trigger on the /update-template-voice command."
+      }
+    },
+    {
+      "command": "update-version",
+      "body": "# /update-version — Apply Version Update Instructions\n\nRead and follow `docs/SKILL-UPDATE-VERSION.md`.\n",
+      "kiro": {
+        "name": "update-version",
+        "description": "Apply instructions from update-version/update-version.md once, then mark the file status updated. Trigger on the /update-version command."
+      }
+    }
+  ],
+  "sharedSkills": [
+    "remotion-best-practices"
+  ]
+}

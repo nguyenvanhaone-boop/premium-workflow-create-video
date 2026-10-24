@@ -78,6 +78,11 @@ description. Full instructions: [docs/SKILL-AI-HELP.md](docs/SKILL-AI-HELP.md)
 
 All agents use the canonical sources in `docs/`.
 
+The Kiro, Cursor and Claude Code wrappers (and the copies of
+`docs/remotion-best-practices/` under `.cursor/skills/` and `.kiro/skills/`)
+are generated from `docs/agent-commands.json`. Do not edit them by hand: change
+the manifest or the `docs/` source, then run `npm run skills:sync`.
+
 ---
 
 ## For Gemini and Codex

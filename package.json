@@ -23,6 +23,8 @@
     "update-config": "node scripts/update-config.mjs",
     "update-logo": "node scripts/update-logo.mjs",
     "update-version": "node scripts/update-version.mjs",
+    "skills:sync": "node scripts/sync-agent-skills.mjs",
+    "skills:check": "node scripts/sync-agent-skills.mjs --check",
     "tts": "node scripts/tts.mjs",
     "transcribe": "node scripts/transcribe.mjs",
     "motion:resolve": "node scripts/motion-tools.mjs resolve",
