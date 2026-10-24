@@ -1,0 +1,21 @@
+# Người review mặc định theo khu vực (xem docs/BAO-CAO-PHAN-CONG.md).
+# Dòng khớp sau cùng được ưu tiên.
+# TODO: thêm GitHub username của Nguyễn Hải Lâm (README, scripts n8n, ui/library.tsx),
+#       Nguyễn Đức Duy (TTS/STT, ui/voices/) và Lê Duy Khang (tests, audit, ui/runs.tsx).
+
+*                              @nguyenvanhaone-boop
+
+# M1 · Kiến trúc & AI agent trong n8n
+/n8n/                          @NgocThai-source
+/PRODUCT.md                    @NgocThai-source
+
+# M2 · Thương hiệu & giao diện
+/ui/                           @NgocThai-source
+/DESIGN.md                     @NgocThai-source
+
+# M3 · Luồng điều khiển n8n & Pipeline API
+/scripts/ui-pipeline.mjs       @NgocThai-source @nguyenvanhaone-boop
+/scripts/ui-server.mjs         @NgocThai-source @nguyenvanhaone-boop
+
+# M4 · Bộ dựng video
+/src/spec-video/               @nguyenvanhaone-boop
