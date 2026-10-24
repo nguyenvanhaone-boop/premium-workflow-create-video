@@ -1,0 +1,80 @@
+# One command for Kinora Studio + n8n: docker compose up --build
+# Needs GEMINI_API_KEY and GROQ_API_KEY in .env. See docs/DOCKER.md.
+name: kinora
+
+x-n8n-env: &n8n-env
+  GENERIC_TIMEZONE: Asia/Ho_Chi_Minh
+  N8N_DIAGNOSTICS_ENABLED: "false"
+  N8N_SECURE_COOKIE: "false"
+  N8N_EDITOR_BASE_URL: http://127.0.0.1:5689
+  # $execution.resumeUrl is built from this; the UI container calls it to resume the approval Wait node.
+  WEBHOOK_URL: http://n8n:5678/
+
+services:
+  # Builds the workflows for this network and writes credentials from .env.
+  setup:
+    build: .
+    image: kinora-ui
+    command: ["node", "scripts/docker-n8n-setup.mjs"]
+    env_file: .env
+    environment:
+      KINORA_UI_URL: http://ui:4174
+    volumes:
+      - n8n-import:/import
+    restart: "no"
+
+  # Imports credentials and workflows into n8n's database before n8n starts.
+  n8n-import:
+    image: n8nio/n8n:2.40.7
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    entrypoint: ["sh", "/import/import.sh"]
+    environment: *n8n-env
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - n8n-import:/import
+    restart: "no"
+
+  n8n:
+    image: n8nio/n8n:2.40.7
+    depends_on:
+      n8n-import:
+        condition: service_completed_successfully
+    environment: *n8n-env
+    ports:
+      - "127.0.0.1:5689:5678"
+    volumes:
+      - n8n-data:/home/node/.n8n
+    restart: unless-stopped
+
+  ui:
+    build: .
+    image: kinora-ui
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+      n8n:
+        condition: service_started
+    env_file: .env
+    environment:
+      UI_HOST: 0.0.0.0
+      UI_PORT: "4174"
+      # n8n calls the pipeline API at http://ui:4174; the browser uses localhost:4174.
+      UI_ALLOWED_HOSTS: ui:4174
+      UI_CALLBACK_BASE_URL: http://ui:4174
+      N8N_WEBHOOK_URL: http://n8n:5678/webhook/motion-agent-generate
+      N8N_INTERNAL_URL: http://n8n:5678
+      MOTION_N8N_PORT: "5689"
+    ports:
+      - "127.0.0.1:4174:4174"
+    volumes:
+      - ./videos:/app/videos
+      - ./public:/app/public
+      - kinora-jobs:/app/n8n/data
+    restart: unless-stopped
+
+volumes:
+  n8n-data:
+  n8n-import:
+  kinora-jobs:

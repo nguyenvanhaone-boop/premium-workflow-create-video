@@ -6,7 +6,9 @@ import {writeFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {VIDEO_OPTIONS} from '../scripts/ui-generation.mjs';
 
-const DESK = 'http://127.0.0.1:4182';
+// Where the Error Workflow reports failures. It has no job context, so the URL is
+// fixed at build time: npm run n8n:import sets it from UI_PORT (default 4174).
+const DESK = (process.env.KINORA_UI_URL || 'http://127.0.0.1:4174').replace(/\/$/, '');
 const CRED = {
   palm: {googlePalmApi: {id: 'motionGeminiPalm', name: 'Gemini (Motion Agent)'}},
   geminiHeader: {httpHeaderAuth: {id: 'motionGeminiHeader', name: 'Gemini API key header'}},
