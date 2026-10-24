@@ -94,6 +94,12 @@ const words = [Math.round(duration * 2.35), Math.round(duration * 2.85)];
 const options = {aspect: o.aspect || '9:16', quality: o.quality || '1080p', voice: o.voice || 'Achird', music: o.music !== false, duration, chapters: Math.ceil(duration / 60), minWords: words[0], maxWords: words[1]};
 return [{json: {...b, content: b.content.trim().slice(0, 8000), today, options}}];`});
 
+// A resumed run (Kinora "Chạy tiếp") carries the script the user already
+// approved and the audio parts already saved; it skips straight to the voice step.
+const resumeGate = ifTrue('Resume?', "Boolean($json.resume?.script?.scenes?.length)");
+const loadResume = node('Load Approved Script', 'n8n-nodes-base.code', 2, {jsCode: `const r = $('Validate Job Input').first().json.resume;
+return [{json: {script: r.script, doneParts: Array.isArray(r.doneParts) ? r.doneParts : []}}];`});
+
 const saveContext = desk('Save Context', 'artifact', `={{ JSON.stringify({name: 'context', data: ${JOB}.content}) }}`);
 const rPlanner = report('Report: Planner', 'planner', 15, "'Research & Plan Agent đang nghiên cứu chủ đề'");
 
@@ -206,9 +212,13 @@ const humanFeedback = node('Human Feedback', 'n8n-nodes-base.code', 2, {jsCode: 
 return [{json: {feedback: 'Người duyệt yêu cầu: ' + ($json.body.feedback || 'viết lại hấp dẫn và chính xác hơn')}}];`}, {row: 300});
 
 // ─── 5. Voice: Gemini TTS → Groq Whisper STT ────────────────────────────────
+// Both the normal path and a resumed run enter the voice step through
+// "Script For Audio", so later nodes never reference a node a resumed run skipped.
+const approvedScript = node('Approved Script', 'n8n-nodes-base.code', 2, {jsCode: `return [{json: {script: $('Package Draft').last().json.script, doneParts: []}}];`});
+const scriptForAudio = node('Script For Audio', 'n8n-nodes-base.code', 2, {jsCode: `return [{json: {script: $json.script, doneParts: $json.doneParts || []}}];`});
 const rAudio = report('Report: Audio', 'audio', 55, "'Gemini TTS đang đọc kịch bản'");
 const splitAudio = node('Split Audio', 'n8n-nodes-base.code', 2, {jsCode: `
-const scenes = $('Package Draft').last().json.script.scenes;
+const scenes = $('Script For Audio').first().json.script.scenes;
 const chunks = []; let words = [];
 for (const scene of scenes) for (const word of scene.narration.trim().split(/\\s+/)) {
   words.push(word);
@@ -217,6 +227,7 @@ for (const scene of scenes) for (const word of scene.narration.trim().split(/\\s
 if (words.length) chunks.push(words.join(' '));
 return chunks.map((narration, index) => ({json: {index, count: chunks.length, narration}}));`});
 const audioParts = node('Audio Parts', 'n8n-nodes-base.splitInBatches', 3, {batchSize: 1, options: {}});
+const partSaved = ifTrue('Part Already Saved?', "$('Script For Audio').first().json.doneParts.includes($('Audio Parts').first(1).json.index)");
 const ttsRequest = node('Build TTS Request', 'n8n-nodes-base.code', 2, {jsCode: `const part = $('Audio Parts').first(1).json;
 const voiceName = $('Validate Job Input').first().json.options.voice;
 return [{json: {ttsRequest: {
@@ -262,7 +273,7 @@ const timing = node('Compute Scene Timing', 'n8n-nodes-base.code', 2, {jsCode: `
 // script's word counts onto Whisper's word timestamps (proportionally, since
 // STT tokenisation never matches the script exactly).
 const FPS = 30;
-const scenes = $('Package Draft').last().json.script.scenes;
+const scenes = $('Script For Audio').first().json.script.scenes;
 const t = $('Join Audio & Timeline').first().json;
 const words = t.words || [];
 if (!words.length) throw new Error('STT không trả về word timestamps');
@@ -326,7 +337,7 @@ const k = job.options.quality === '720p' ? 2 / 3 : 1;
 const [width, height] = sizes[job.options.aspect].map((v) => Math.round((v * k) / 2) * 2);
 const spec = {templateId: job.templateId, slug: job.slug, fps: 30, width: 1080, height: 1920, totalFrames: timing.totalFrames,
   output: {aspect: job.options.aspect, quality: job.options.quality, width, height, voice: job.options.voice},
-  video: {title: $('Package Draft').last().json.script.title, date: job.today, bgMusic: job.options.music ? 'assets/news/music/news-ambient-01.mp3' : null}, scenes};
+  video: {title: $('Script For Audio').first().json.script.title, date: job.today, bgMusic: job.options.music ? 'assets/news/music/news-ambient-01.mp3' : null}, scenes};
 let cursor = 0;
 for (const s of scenes) { if (s.startFrame !== cursor) throw new Error('Spec timing không liên tục'); cursor += s.durationFrames; }
 if (cursor !== spec.totalFrames) throw new Error('totalFrames không khớp');
@@ -345,18 +356,25 @@ nodes.find((n) => n.name === done).parameters.jsonBody = "={{ JSON.stringify({st
 const renderFail = node('Render Failed', 'n8n-nodes-base.stopAndError', 1, {errorMessage: "={{ 'Render lỗi: ' + ($json.render.error || 'không rõ') }}"}, {row: 300});
 
 // ─── Wiring ──────────────────────────────────────────────────────────────────
-chain(trigger, validate, saveContext, rPlanner, planner, savePlan, prepWriter, rTeller, splitWriter, writerParts);
+chain(trigger, validate, resumeGate);
+link(resumeGate, loadResume, {output: 0});
+link(resumeGate, saveContext, {output: 1});
+chain(saveContext, rPlanner, planner, savePlan, prepWriter, rTeller, splitWriter, writerParts);
 link(writerParts, writer, {output: 1}); link(writer, writerParts);
 link(writerParts, collectScript); chain(collectScript, critic, pkg, gate);
 link(gate, saveScript, {output: 0});
 link(gate, criticFeedback, {output: 1});
 link(criticFeedback, prepWriter);
 chain(saveScript, askApproval, waitApproval, approved);
-link(approved, rAudio, {output: 0});
+link(approved, approvedScript, {output: 0});
+chain(approvedScript, scriptForAudio);
+chain(loadResume, scriptForAudio);
 link(approved, humanFeedback, {output: 1});
 link(humanFeedback, prepWriter);
-chain(rAudio, splitAudio, audioParts);
-link(audioParts, ttsRequest, {output: 1}); chain(ttsRequest, tts, hasAudio);
+chain(scriptForAudio, rAudio, splitAudio, audioParts);
+link(audioParts, partSaved, {output: 1});
+link(partSaved, audioParts, {output: 0});
+link(partSaved, ttsRequest, {output: 1}); chain(ttsRequest, tts, hasAudio);
 link(tts, ttsFallback, {output: 1});
 link(hasAudio, ttsFallback, {output: 1});
 link(ttsFallback, saveVoice);
@@ -386,7 +404,7 @@ link(directorParser, director, {type: 'ai_outputParser'});
 const panels = [
   {title: '01 · Tiếp nhận & nghiên cứu', x: 0, y: 0, color: 4, rows: [
     [trigger, validate, saveContext, rPlanner],
-    [planner, savePlan, null, null],
+    [planner, savePlan, resumeGate, loadResume],
     [wiki, planParser, null, null],
   ]},
   {title: '02 · Viết & kiểm duyệt', x: 1100, y: 0, color: 5, rows: [
@@ -397,14 +415,14 @@ const panels = [
   ]},
   {title: '03 · Bạn duyệt kịch bản', x: 2200, y: 0, color: 3, rows: [
     [saveScript, askApproval, waitApproval, approved],
-    [humanFeedback, null, null, null],
+    [humanFeedback, approvedScript, scriptForAudio, null],
     [model, fallbackModel, fixerModel, null],
   ]},
   {title: '04 · Giọng đọc & phụ đề', x: 0, y: 820, color: 6, rows: [
     [rAudio, splitAudio, audioParts, ttsRequest],
     [saveVoice, hasAudio, tts, ttsFallback],
     [rStt, getVoice, stt, saveTimeline],
-    [finalizeAudio, null, null, null],
+    [finalizeAudio, partSaved, null, null],
   ]},
   {title: '05 · Timing & dàn cảnh', x: 1100, y: 820, color: 4, rows: [
     [timing, rSpec, splitVisuals, visualParts],

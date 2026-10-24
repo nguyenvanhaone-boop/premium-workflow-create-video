@@ -1,5 +1,5 @@
 import {build} from 'esbuild';
-import {access, readFile, stat} from 'node:fs/promises';
+import {access, readdir, readFile, stat} from 'node:fs/promises';
 import path from 'node:path';
 
 export const AUDIO_MODES = ['template', 'full', 'music', 'sfx', 'voice-only'];
@@ -104,7 +104,25 @@ export async function generationEvidence(root, job) {
   const stage = job.status === 'passed' ? 'render' : job.stageSource === 'marker' ? job.stage
     : GENERATION_STAGES.find(item => !completedStages.includes(item)) || 'render';
   return {completedStages, stage, stageSource: job.stageSource === 'marker' ? 'marker' : 'artifacts',
-    progress: Math.round(completedStages.length / GENERATION_STAGES.length * 100)};
+    progress: Math.round(completedStages.length / GENERATION_STAGES.length * 100), resumable: canResume(job)};
+}
+
+/** A failed or interrupted run can continue from the voice step once its script was approved. */
+export function canResume(job) {
+  return ['failed', 'interrupted'].includes(job.status) && job.approval?.status === 'approved'
+    && Array.isArray(job.approval.script?.scenes) && job.approval.script.scenes.length > 0 && !job.resumedBy;
+}
+
+/** Indexes of long-video audio parts whose voice and word timestamps are both saved. */
+export async function completedAudioParts(root, slug) {
+  const folder = path.join(root, 'public', slug, 'parts');
+  const done = [];
+  for (const entry of await readdir(folder, {withFileTypes: true}).catch(() => [])) {
+    if (!entry.isDirectory() || !/^\d{4}$/.test(entry.name)) continue;
+    const saved = await Promise.all(['voice.mp3', 'timeline.json'].map((file) => stat(path.join(folder, entry.name, file)).then((info) => info.size > 0).catch(() => false)));
+    if (saved.every(Boolean)) done.push(Number(entry.name));
+  }
+  return done.sort((a, b) => a - b);
 }
 
 export function isN8nWebhook(value) {

@@ -1,9 +1,10 @@
 import path from 'node:path';
+import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {publicJob} from './ui-job-store.mjs';
 import {AGENT_TEMPLATES, saveTimeline, saveVoice, startRender, writeArtifact} from './ui-pipeline.mjs';
 import {finalizeAudio, partIndex} from './ui-long-video.mjs';
-import {GENERATION_STAGES, generationStageFromLog, generationEvidence, isN8nWebhook, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
+import {GENERATION_STAGES, canResume, completedAudioParts, generationStageFromLog, generationEvidence, isN8nWebhook, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
 import {body, json, stream, stripAnsi} from './ui-http.mjs';
 
 const generationView = publicJob;
@@ -44,10 +45,16 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
     const job = {id: randomUUID(), type: 'generation', provider, slug: validated.slug, brief: validated.content.slice(0, 280), options: validated.options, templateId: validated.templateId, audioMode: validated.audioMode, input: validated, runnerToken: randomUUID(), status: 'running', stage: 'setup', progress: 0, startedAt: new Date().toISOString(), log: []};
     state.generationJobs.unshift(job);
     state.persist();
+    await dispatch(job, webhook, {content: validated.content});
+    return generationView(job);
+  }
+
+  /** Hands a job to the n8n webhook and fails it if n8n never calls back. */
+  async function dispatch(job, webhook, payload) {
     const base = process.env.UI_CALLBACK_BASE_URL || `http://127.0.0.1:${getPort()}`;
     const callbackUrl = `${base}/api/generation/${job.id}/event`;
     try {
-      const response = await fetch(webhook, {method: 'POST', signal: AbortSignal.timeout(15000), headers: {'content-type': 'application/json'}, body: JSON.stringify({jobId: job.id, slug: validated.slug, content: validated.content, templateId: validated.templateId, audioMode: validated.audioMode, options: validated.options, callbackUrl, runnerToken: job.runnerToken, pipelineUrl: `${base}/api/pipeline/${job.id}`, statusUrl: `${base}/api/generation/${job.id}`})});
+      const response = await fetch(webhook, {method: 'POST', signal: AbortSignal.timeout(15000), headers: {'content-type': 'application/json'}, body: JSON.stringify({jobId: job.id, slug: job.slug, templateId: job.templateId, audioMode: job.audioMode, options: job.options, callbackUrl, runnerToken: job.runnerToken, pipelineUrl: `${base}/api/pipeline/${job.id}`, statusUrl: `${base}/api/generation/${job.id}`, ...payload})});
       if (!response.ok) throw new Error(`n8n webhook trả về HTTP ${response.status}`);
       appendGenerationLog(job, 'n8n đã nhận generation job');
       job.startupTimer = setTimeout(() => {
@@ -64,6 +71,25 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
       job.log.push(error instanceof Error ? error.message : String(error));
       state.persist();
     }
+  }
+
+  /**
+   * Continues a failed or interrupted run from the voice step: same slug, the
+   * script the user already approved, and only the audio parts not yet saved.
+   */
+  async function resumeGeneration(jobId) {
+    if (state.busy()) throw Object.assign(new Error('Đang có tác vụ khác chạy.'), {status: 409});
+    const previous = state.generationJobs.find((item) => item.id === jobId);
+    if (!previous) throw Object.assign(new Error('Generation job không tồn tại'), {status: 404});
+    if (!canResume(previous)) throw Object.assign(new Error('Chỉ chạy tiếp được lượt lỗi hoặc gián đoạn đã có kịch bản được duyệt.'), {status: 409});
+    const content = await readFile(path.join(root, 'videos', previous.slug, 'context.txt'), 'utf8').catch(() => previous.brief || previous.slug);
+    const doneParts = await completedAudioParts(root, previous.slug);
+    const job = {id: randomUUID(), type: 'generation', provider: 'n8n', slug: previous.slug, brief: previous.brief, title: previous.title, options: previous.options, templateId: previous.templateId, audioMode: previous.audioMode, resumeOf: previous.id, runnerToken: randomUUID(), status: 'running', stage: 'audio', progress: 0, startedAt: new Date().toISOString(), log: [],
+      approval: {status: 'approved', script: previous.approval.script, critic: previous.approval.critic ?? null, decidedAt: previous.approval.decidedAt}};
+    previous.resumedBy = job.id;
+    state.generationJobs.unshift(job);
+    appendGenerationLog(job, `Chạy tiếp lượt ${previous.id.slice(0, 8)}: dùng lại kịch bản đã duyệt, ${doneParts.length} phần audio đã có sẵn.`);
+    await dispatch(job, defaultWebhook, {content, resume: {script: previous.approval.script, doneParts}});
     return generationView(job);
   }
 
@@ -144,5 +170,5 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
     return json(res, 200, {job: generationView(job)});
   }
 
-  return {appendGenerationLog, decideApproval, generationHistory, pipeline, refreshGeneration, startGeneration};
+  return {appendGenerationLog, decideApproval, generationHistory, pipeline, refreshGeneration, resumeGeneration, startGeneration};
 }
