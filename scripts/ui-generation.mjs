@@ -34,9 +34,18 @@ export async function loadTemplates(root) {
   return module.TEMPLATE_REGISTRY;
 }
 
+// Bỏ dấu tiếng Việt thay vì xoá luôn ký tự: "Một video" -> "mot video".
+export function removeVietnameseTones(text) {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D');
+}
+
 export function deriveGenerationSlug(content, date = new Date()) {
   const day = date.toISOString().slice(0, 10);
-  const words = content
+  const words = removeVietnameseTones(content)
     .toLocaleLowerCase('en-US')
     .replace(/\s+/g, '-')
     .replace(/[^a-z0-9-]/g, '')
