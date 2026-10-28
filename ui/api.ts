@@ -1,5 +1,6 @@
 // Data layer for the Kinora dashboard: types mirror scripts/ui-server.mjs responses.
 import {useCallback, useEffect, useRef, useState} from 'react';
+import {MAX_CONTENT_CHARS} from '../shared/brief-limit.mjs';
 
 export type StageId = 'setup' | 'planner' | 'teller' | 'review' | 'audio' | 'transcribe' | 'spec' | 'render';
 export type JobStatus = 'running' | 'passed' | 'failed' | 'interrupted';
@@ -16,6 +17,7 @@ export type Job = {
 };
 export type Aspect = '9:16' | '16:9' | '1:1';
 export const DURATIONS = [30, 45, 60, 120, 180, 300, 600, 900, 1200, 1800, 2700, 3600] as const;
+export const MAX_BRIEF = MAX_CONTENT_CHARS;
 export const durationLabel = (seconds: number) => seconds < 60 ? `${seconds} giây` : `${seconds / 60} phút`;
 export type VideoOptions = {aspect: Aspect; quality: '720p' | '1080p'; voice: string; duration: typeof DURATIONS[number]; music: boolean};
 export const DEFAULT_OPTIONS: VideoOptions = {aspect: '9:16', quality: '1080p', voice: 'Achird', duration: 45, music: true};

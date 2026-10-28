@@ -4,7 +4,7 @@
 // Keeping the graph in code makes prompts, schemas and wiring reviewable in git.
 import {writeFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
-import {VIDEO_OPTIONS} from '../scripts/ui-generation.mjs';
+import {MAX_CONTENT_CHARS, VIDEO_OPTIONS} from '../scripts/ui-generation.mjs';
 
 // Where the Error Workflow reports failures. It has no job context, so the URL is
 // fixed at build time: npm run n8n:import sets it from UI_PORT (default 4174).
@@ -88,13 +88,15 @@ const required = ['jobId', 'slug', 'content', 'templateId', 'pipelineUrl', 'call
 const missing = required.filter((k) => typeof b[k] !== 'string' || !b[k].trim());
 if (missing.length) throw new Error('Thiếu trường: ' + missing.join(', '));
 if (!/^[a-z0-9-]+$/.test(b.slug)) throw new Error('Slug không hợp lệ');
+const content = b.content.trim();
+if (content.length > ${MAX_CONTENT_CHARS}) throw new Error('Content tối đa ${MAX_CONTENT_CHARS.toLocaleString('vi-VN')} ký tự (${MAX_CONTENT_CHARS}); đã nhận ' + content.length + ' ký tự sau khi loại bỏ khoảng trắng đầu/cuối.');
 const today = $now.setZone('Asia/Ho_Chi_Minh').toFormat('dd/LL/yyyy');
 // Output options chosen in Kinora Studio (already validated server-side; defaults keep old clients working).
 const o = b.options || {};
 const duration = ${JSON.stringify(VIDEO_OPTIONS.duration)}.includes(o.duration) ? o.duration : 45;
 const words = [Math.round(duration * 2.35), Math.round(duration * 2.85)];
 const options = {aspect: o.aspect || '9:16', quality: o.quality || '1080p', voice: o.voice || 'Achird', music: o.music !== false, duration, chapters: Math.ceil(duration / 60), minWords: words[0], maxWords: words[1]};
-return [{json: {...b, content: b.content.trim().slice(0, 8000), today, options}}];`});
+return [{json: {...b, content, today, options}}];`});
 
 // A resumed run (Kinora "Chạy tiếp") carries the script the user already
 // approved and the audio parts already saved; it skips straight to the voice step.

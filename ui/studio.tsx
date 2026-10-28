@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {ArrowRight, Check, CircleAlert, Clapperboard, Download, ExternalLink, LoaderCircle, Pause, Play, RotateCcw, ScrollText, Volume2, VolumeX} from 'lucide-react';
-import {ASPECTS, DEFAULT_OPTIONS, DURATIONS, durationLabel, STAGES, TEMPLATE_LOOKS, VOICES, elapsed, explainFailure, jobTitle, lookSlug, postJson, type Aspect, type Job, type Services, type Template, type VideoOptions} from './api';
+import {ASPECTS, DEFAULT_OPTIONS, DURATIONS, MAX_BRIEF, durationLabel, STAGES, TEMPLATE_LOOKS, VOICES, elapsed, explainFailure, jobTitle, lookSlug, postJson, type Aspect, type Job, type Services, type Template, type VideoOptions} from './api';
 
 const EXAMPLES = [
   'Vì sao bầu trời có màu xanh? Giải thích tán xạ Rayleigh cho học sinh cấp 3.',
@@ -33,7 +33,8 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
   const lastStatus = useRef(latest?.status);
   useEffect(() => { if (lastStatus.current === 'running' && latest?.status && latest.status !== 'running') setTab('result'); lastStatus.current = latest?.status; }, [latest?.status]);
   const length = brief.trim().length;
-  const blocker = !services.n8n ? 'n8n đang offline. Chạy npm run n8n:start rồi thử lại.' : running ? 'Đang có một lượt chạy. Đợi xong để dựng phim tiếp.' : length < 20 ? 'Viết chủ đề hoặc chọn một gợi ý để bắt đầu.' : '';
+  const tooLong = length > MAX_BRIEF;
+  const blocker = !services.n8n ? 'n8n đang offline. Chạy npm run n8n:start rồi thử lại.' : running ? 'Đang có một lượt chạy. Đợi xong để dựng phim tiếp.' : tooLong ? `Chủ đề vượt quá ${MAX_BRIEF.toLocaleString('vi-VN')} ký tự (đã nhập ${length}).` : length < 20 ? 'Viết chủ đề hoặc chọn một gợi ý để bắt đầu.' : '';
   const submit = async () => {
     if (blocker || submitting) return;
     setSubmitting(true); setError('');
@@ -46,7 +47,7 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
     <form className="promptbar" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
       <label htmlFor="brief" className="sr-only">Chủ đề video</label>
       <div className="promptbar-field">
-        <textarea id="brief" value={brief} maxLength={8000} rows={2} onChange={(event) => setBrief(event.target.value)}
+        <textarea id="brief" value={brief} maxLength={MAX_BRIEF} rows={2} onChange={(event) => setBrief(event.target.value)}
           onKeyDown={(event) => { if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) void submit(); }}
           placeholder="Bạn muốn kể câu chuyện gì? Mô tả chủ đề, người xem và điều bạn muốn họ nhớ…"/>
         <button className="btn-gold lg" type="submit" disabled={Boolean(blocker) || submitting}>
@@ -55,9 +56,9 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
       </div>
       <div className="promptbar-foot">
         <div className="examples" aria-label="Gợi ý">{EXAMPLES.map((example) => <button key={example} type="button" className="chip" onClick={() => setBrief(example)}>{example}</button>)}</div>
-        <span className={`mono count ${length > 0 && length < 20 ? 'short' : ''}`}>{length < 20 ? `${length} / 20` : `${brief.length.toLocaleString('vi-VN')} / 8.000`}</span>
+        <span className={`mono count ${length > 0 && length < 20 ? 'short' : ''} ${tooLong ? 'over' : ''}`}>{length < 20 ? `${length} / 20` : `${length.toLocaleString('vi-VN')} / ${MAX_BRIEF.toLocaleString('vi-VN')}`}</span>
       </div>
-      {(blocker && length > 0) || error ? <p className={error ? 'alert' : 'hint'} role={error ? 'alert' : undefined}>{error ? <><CircleAlert size={16}/>{error}</> : blocker}</p> : null}
+      {(blocker && length > 0) || error ? <p className={error || tooLong ? 'alert' : 'hint'} role={error || tooLong ? 'alert' : undefined}>{error ? <><CircleAlert size={16}/>{error}</> : blocker}</p> : null}
     </form>
 
     <aside className="inspector" aria-label="Thiết lập video">
