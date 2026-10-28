@@ -95,7 +95,10 @@ Then push and open a pull request against `main`:
 git push -u origin <type>/<short-name>
 ```
 
-Keep each pull request to one change, and describe how you tested it.
+Keep each pull request to one change, and describe how you tested it. Write the
+pull request title and description in English (a course requirement): the
+"PR description in English" check fails and explains why if Vietnamese prose is
+left in them. Vietnamese inside `code`, code blocks or HTML comments is fine.
 
 ## Review, merge and deploy
 

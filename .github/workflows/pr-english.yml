@@ -1,0 +1,58 @@
+name: PR language
+
+# Course requirement: pull request titles and descriptions are written in English.
+# Fails (and explains in a comment, in Vietnamese) when Vietnamese prose is found;
+# editing the title or description re-runs the check.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: pr-language-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  english:
+    name: PR description in English
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/pr-english.mjs
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const {findVietnamese} = await import(`${process.env.GITHUB_WORKSPACE}/scripts/pr-english.mjs`);
+            const pr = context.payload.pull_request;
+            const lines = findVietnamese({title: pr.title, body: pr.body});
+            const marker = '<!-- pr-language-check -->';
+            const {data: comments} = await github.rest.issues.listComments({...context.repo, issue_number: pr.number, per_page: 100});
+            const previous = comments.find((comment) => comment.body.includes(marker));
+            if (!lines.length) {
+              if (previous) await github.rest.issues.updateComment({...context.repo, comment_id: previous.id, body: `${marker}\n✅ Tiêu đề và mô tả PR đã là tiếng Anh. Cảm ơn bạn!`});
+              core.info('Title and description are in English.');
+              return;
+            }
+            const body = [
+              marker,
+              '### ❌ Tiêu đề và mô tả PR phải viết bằng tiếng Anh',
+              '',
+              'Theo yêu cầu của môn học, tiêu đề và mô tả Pull Request phải là tiếng Anh. Các dòng sau vẫn còn tiếng Việt:',
+              '',
+              ...lines.slice(0, 15).map((line) => `- ${line}`),
+              ...(lines.length > 15 ? [`- … và ${lines.length - 15} dòng khác`] : []),
+              '',
+              '**Cách sửa:** bấm **Edit** ở tiêu đề hoặc **⋯ → Edit** ở mô tả PR, viết lại bằng tiếng Anh rồi lưu. Kiểm tra sẽ tự chạy lại.',
+              'Tiếng Việt đặt trong `code`, khối ``` hoặc chú thích `<!-- -->` thì được giữ nguyên.',
+            ].join('\n');
+            if (previous) await github.rest.issues.updateComment({...context.repo, comment_id: previous.id, body});
+            else await github.rest.issues.createComment({...context.repo, issue_number: pr.number, body});
+            core.setFailed(`PR title/description contains Vietnamese (${lines.length} line(s)). See the comment on the pull request.`);
