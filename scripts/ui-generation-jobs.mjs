@@ -32,7 +32,7 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
     state.persist();
   }
 
-  async function startGeneration(input) {
+  async function startGeneration(input, createdBy) {
     if (state.busy()) throw Object.assign(new Error('Đang có tác vụ khác chạy.'), {status: 409});
     const validatedInput = validateGenerationInput(input, templates);
     const validated = {...validatedInput, slug: await nextAvailableGenerationSlug(root, validatedInput.slug)};
@@ -42,7 +42,7 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
     const webhook = input.n8nWebhook || defaultWebhook;
     if (!isN8nWebhook(webhook)) throw new Error('Cần n8n webhook URL hợp lệ hoặc đặt N8N_WEBHOOK_URL.');
     if (state.busy()) throw Object.assign(new Error('Đang có tác vụ khác chạy.'), {status: 409});
-    const job = {id: randomUUID(), type: 'generation', provider, slug: validated.slug, brief: validated.content.slice(0, 280), options: validated.options, templateId: validated.templateId, audioMode: validated.audioMode, input: validated, runnerToken: randomUUID(), status: 'running', stage: 'setup', progress: 0, startedAt: new Date().toISOString(), log: []};
+    const job = {id: randomUUID(), type: 'generation', provider, slug: validated.slug, brief: validated.content.slice(0, 280), options: validated.options, templateId: validated.templateId, audioMode: validated.audioMode, input: validated, ...(createdBy ? {createdBy} : {}), runnerToken: randomUUID(), status: 'running', stage: 'setup', progress: 0, startedAt: new Date().toISOString(), log: []};
     state.generationJobs.unshift(job);
     state.persist();
     await dispatch(job, webhook, {content: validated.content});

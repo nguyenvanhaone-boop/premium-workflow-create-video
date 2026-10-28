@@ -47,7 +47,7 @@ export function Runs({jobs, go}: {jobs: Job[]; go: (route: string) => void}) {
         return <div key={job.id} className={`run ${open ? 'open' : ''}`} role="rowgroup">
           <button className="run-row" role="row" onClick={() => setOpenId(open ? '' : job.id)} aria-expanded={open}>
             <span role="cell"><span className={`status ${job.status}`}><i/>{STATUS[job.status] || job.status}</span></span>
-            <span role="cell" className="run-title"><strong>{jobTitle(job)}</strong><small>{TEMPLATE_LOOKS[job.templateId]?.label || job.templateId}{!job.title && !job.brief && <span className="mono"> · {job.slug}</span>}</small></span>
+            <span role="cell" className="run-title"><strong>{jobTitle(job)}</strong><small>{TEMPLATE_LOOKS[job.templateId]?.label || job.templateId}{!job.title && !job.brief && <span className="mono"> · {job.slug}</span>}{job.createdBy && <> · {job.createdBy}</>}</small></span>
             <span role="cell" className="ticks" aria-label={`${reached}/${STAGES.length} bước`}>{STAGES.map((s, i) => <i key={s.id} className={i < reached ? 'on' : i === reached && job.status !== 'passed' ? job.status === 'running' ? 'now' : 'bad' : ''} title={s.label}/>)}</span>
             <span role="cell" className="mono muted">{when(job.startedAt)}</span>
             <span role="cell" className="mono">{elapsed(job.startedAt, job.finishedAt)}</span>

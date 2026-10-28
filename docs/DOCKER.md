@@ -50,6 +50,44 @@ docker compose up --build setup n8n-import
 docker compose restart n8n     # n8n 2.40 cần khởi động lại sau khi import
 ```
 
+## Đưa lên domain · Public domain
+
+Studio không bao giờ mở port ra ngoài (`127.0.0.1:4174`). Muốn dùng qua domain, đặt một
+reverse proxy HTTPS phía trước (ví dụ Cloudflare Tunnel trỏ tới `http://127.0.0.1:4174`) và
+khai báo domain trong `docker-compose.override.yml` (file riêng của máy chủ, không commit):
+
+```yaml
+services:
+  ui:
+    environment:
+      UI_PUBLIC_HOSTS: kinora.example.com      # mọi API trên domain này cần đăng nhập
+      N8N_PUBLIC_URL: https://n8n.example.com  # link "Workflow" trên thanh trên cùng
+  n8n:
+    environment:
+      N8N_EDITOR_BASE_URL: https://n8n.example.com
+      N8N_PROXY_HOPS: "1"
+```
+
+Truy cập qua `127.0.0.1` (SSH tunnel) và từ mạng Docker (`ui:4174`, n8n gọi ngược về) vẫn
+được tin cậy và không cần đăng nhập.
+
+### Tài khoản · Accounts
+
+| Vai trò | Quyền |
+|---|---|
+| Admin | Mọi thứ, quản lý thành viên ở trang **Thành viên** |
+| Biên tập (`editor`) | Tạo video, duyệt kịch bản, chạy tiếp lượt lỗi |
+| Xem (`viewer`) | Xem thư viện, lượt chạy, tải video |
+
+Tạo admin đầu tiên: mở `http://127.0.0.1:4174/#/team` qua SSH tunnel, hoặc chạy
+
+```bash
+docker compose exec ui node scripts/ui-users.mjs add <tên> --role admin
+docker compose exec ui node scripts/ui-users.mjs passwd <tên>   # quên mật khẩu
+```
+
+Tài khoản lưu trong volume `kinora-jobs` (`n8n/data/kinora-users.json`); tài khoản n8n là riêng.
+
 ## Dừng / xoá · Stop / reset
 
 ```bash

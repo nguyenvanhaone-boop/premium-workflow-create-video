@@ -78,3 +78,4 @@ ui/generation-recovery.json
 # Claude Code: máy cục bộ
 .claude/settings.local.json
 _to_delete/
+ui-dist/

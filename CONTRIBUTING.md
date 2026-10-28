@@ -54,7 +54,10 @@ npm run desk:status
 ```
 
 `npm run ui` moves to the next free port if 4174 is busy; set `UI_PORT` to pin it.
-The server only accepts requests addressed to `127.0.0.1` or `localhost`.
+The server only accepts requests addressed to `127.0.0.1` or `localhost`, plus the
+hosts in `UI_ALLOWED_HOSTS` (trusted, e.g. the Docker service name) and
+`UI_PUBLIC_HOSTS` (a public domain where every API call needs a Kinora account;
+see [`docs/DOCKER.md`](docs/DOCKER.md)).
 
 ## What is (not) in Git
 
