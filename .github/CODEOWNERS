@@ -1,5 +1,7 @@
 # Người review mặc định theo khu vực, theo bảng phân công trong docs/BAO-CAO-PHAN-CONG.md.
 # Dòng khớp sau cùng được ưu tiên, nên dòng cụ thể đặt sau dòng chung.
+# Repo private gói Free: GitHub không tự gán review từ file này. Khi mở PR, tự thêm
+# người phụ trách khu vực mình sửa vào mục Reviewers (xem CONTRIBUTING.md).
 #   Nguyễn Văn Hảo     @nguyenvanhaone-boop     (nhóm trưởng)
 #   Nguyễn Ngọc Thái   @NgocThai-source
 #   Nguyễn Hải Lâm     @nguyenhailamVKU-24IT

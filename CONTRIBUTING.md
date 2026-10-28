@@ -102,10 +102,12 @@ rules; the team follows them by agreement.
 1. **No direct pushes to `main`.** Every change, including the team lead's,
    goes through a pull request.
 2. **CI must be green** (type checks, script syntax, unit tests).
-3. **At least one approval from someone other than the author.** GitHub
-   requests a review from the owner of each touched area automatically
-   (`.github/CODEOWNERS`, based on `docs/BAO-CAO-PHAN-CONG.md`); any member may
-   review when the owner is unavailable.
+3. **At least one approval from someone other than the author.** When opening
+   the pull request, the author adds the owner of each touched area as a
+   reviewer (see `.github/CODEOWNERS`, based on `docs/BAO-CAO-PHAN-CONG.md`).
+   GitHub only requests code owners automatically on paid plans for private
+   repositories, so this step is manual. Any member may review when the owner
+   is unavailable.
 4. **The author merges after approval,** and does not merge an unapproved pull
    request. If `main` moved and the pull request conflicts, the author merges
    `main` into the branch, resolves the conflict and waits for CI again.
