@@ -1,5 +1,5 @@
 import {build} from 'esbuild';
-import {access, readdir, readFile, stat} from 'node:fs/promises';
+import {access, readdir, stat} from 'node:fs/promises';
 import path from 'node:path';
 
 export const AUDIO_MODES = ['template', 'full', 'music', 'sfx', 'voice-only'];
@@ -81,10 +81,10 @@ export async function nextAvailableGenerationSlug(root, slug) {
 
 export async function generationStatus(root, slug) {
   const spec = path.join(root, 'videos', slug, 'spec.json');
-  const output = path.join(root, 'videos', slug, 'output');
+  const video = path.join(root, 'videos', slug, 'output', 'video.mp4');
   const specExists = await access(spec).then(() => true).catch(() => false);
-  const outputFiles = await readFile(path.join(root, 'videos', slug, 'output', 'README.md'), 'utf8').catch(() => '');
-  return {specExists, outputReady: Boolean(outputFiles) || await access(output).then(() => true).catch(() => false)};
+  const outputReady = await access(video).then(() => true).catch(() => false);
+  return {specExists, outputReady};
 }
 
 export function generationStageFromLog(line) {
