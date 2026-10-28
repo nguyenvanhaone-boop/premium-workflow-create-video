@@ -87,8 +87,8 @@ export async function nextAvailableGenerationSlug(root, slug) {
 export async function generationStatus(root, slug) {
   const spec = path.join(root, 'videos', slug, 'spec.json');
   const video = path.join(root, 'videos', slug, 'output', 'video.mp4');
-  const specExists = await access(spec).then(() => true).catch(() => false);
-  const outputReady = await access(video).then(() => true).catch(() => false);
+  const specExists = await stat(spec).then((info) => info.isFile() && info.size > 0).catch(() => false);
+  const outputReady = await stat(video).then((info) => info.isFile() && info.size > 0).catch(() => false);
   return {specExists, outputReady};
 }
 
