@@ -4,7 +4,7 @@
   "active": true,
   "nodes": [
     {
-      "id": "6ab0e0c3-6288-4a03-8183-fb6486faab4a",
+      "id": "c145f496-ff12-4f19-a64c-d4bdb78b66f5",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -20,7 +20,7 @@
       }
     },
     {
-      "id": "40d49227-9093-4135-889e-14f3ad96a5a8",
+      "id": "5bb2e5d4-8442-4440-83fe-dc26dcac325e",
       "name": "Stage 2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -36,7 +36,7 @@
       }
     },
     {
-      "id": "7c333bc0-fb96-4859-9000-fa8ff243ea29",
+      "id": "2d5738d6-adc3-4f67-b7be-6efc67ba411f",
       "name": "Stage 3",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -52,7 +52,7 @@
       }
     },
     {
-      "id": "397e98fe-d63f-48de-a264-8f78d288c804",
+      "id": "f5b6747d-8a2d-4920-8475-3857748a590d",
       "name": "Stage 4",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -68,7 +68,7 @@
       }
     },
     {
-      "id": "e2efffe2-09c0-4e91-9d0a-5792ed647260",
+      "id": "e1c64240-d1e0-49ab-a027-0bd07a463bc4",
       "name": "Stage 5",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -84,7 +84,7 @@
       }
     },
     {
-      "id": "5a02cf14-ddad-4435-854d-cbc780107014",
+      "id": "eb70d49b-04e1-48fb-b64d-95d3b9520610",
       "name": "Stage 6",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -100,7 +100,7 @@
       }
     },
     {
-      "id": "b2368007-e864-4fc9-860b-e20e51da7b3d",
+      "id": "95f43a4b-90a2-43e9-9cf3-543226352cef",
       "name": "Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -122,7 +122,7 @@
       }
     },
     {
-      "id": "a2389204-8b9d-4d03-bf49-068eedd9002e",
+      "id": "8e411de9-a048-4ec5-826f-8add969a79f9",
       "name": "Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -144,7 +144,7 @@
       }
     },
     {
-      "id": "66dd9966-3c4a-479e-a681-c024587e32fe",
+      "id": "0524be56-1593-41fa-a3cc-4e1cd03f1162",
       "name": "Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -166,7 +166,7 @@
       }
     },
     {
-      "id": "b73047f7-779f-4ce3-b3c4-31b400287a6a",
+      "id": "e23b1e71-3f95-4dd3-8074-7289763ed9ad",
       "name": "Motion Desk Trigger",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -183,7 +183,7 @@
       "webhookId": "motion-agent-generate"
     },
     {
-      "id": "8e49d220-86d9-467d-b59c-8b3c7272056a",
+      "id": "e2aebfdf-05fd-4b55-975a-708489b96041",
       "name": "Validate Job Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -196,7 +196,7 @@
       }
     },
     {
-      "id": "a7e62c15-d49b-4c66-8798-4fb152795010",
+      "id": "a622b59e-c5e5-4750-a74b-169426f87094",
       "name": "Resume?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -214,7 +214,7 @@
           },
           "conditions": [
             {
-              "id": "0ebd9ddf-94d2-41dc-b659-a88e3badd8d8",
+              "id": "d4da4aac-f8d5-4a87-abf6-d1e32033a9f8",
               "leftValue": "={{ Boolean($json.resume?.script?.scenes?.length) }}",
               "rightValue": "",
               "operator": {
@@ -230,7 +230,7 @@
       }
     },
     {
-      "id": "670c9840-5841-497d-b597-742e1a999b71",
+      "id": "45b78f54-1695-452e-a848-becad39c9ec2",
       "name": "Load Approved Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -243,7 +243,7 @@
       }
     },
     {
-      "id": "21756c8b-5f5e-4dac-b8c7-c8e5f2469ea9",
+      "id": "c1b57c16-b17a-46bd-9e79-7332fab5f05b",
       "name": "Save Context",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -279,7 +279,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "64ff522c-0ef4-4a74-8b79-d1dda0b812f9",
+      "id": "adce65d1-2e72-415a-bdcc-1fe7e129bc03",
       "name": "Report: Planner",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -290,6 +290,19 @@
       "parameters": {
         "method": "POST",
         "url": "={{ $('Validate Job Input').first().json.callbackUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-runner-token",
+              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
+            },
+            {
+              "name": "x-n8n-execution",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({stage: 'planner', progress: 15, message: 'Research & Plan Agent đang nghiên cứu chủ đề'}) }}",
@@ -300,7 +313,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "86efa861-43a6-416c-94ad-c0c3506ec143",
+      "id": "365b3aa5-e5ff-41f9-baed-11f3870ddb99",
       "name": "Research & Plan Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
@@ -323,7 +336,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "d45a2ed7-d757-4eb1-b492-cfe2758e5259",
+      "id": "37ee05df-5b86-42d1-958f-97d11d70184a",
       "name": "Plan Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -338,7 +351,7 @@
       }
     },
     {
-      "id": "1588bbd7-7bf9-4921-9d85-aeeeeea1fb0f",
+      "id": "69f29977-5ae8-4a56-a11e-63d12bfd1b31",
       "name": "Wikipedia",
       "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
       "typeVersion": 1,
@@ -349,7 +362,7 @@
       "parameters": {}
     },
     {
-      "id": "eeef5ccf-ac2b-44d3-9401-ff818783fc59",
+      "id": "ae2d8c73-ce9b-4351-be4c-3e68c08c6f9e",
       "name": "Save Plan",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -385,7 +398,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "6578d075-40ee-462b-8f72-6cac76c2d82e",
+      "id": "0ffd5c50-aa93-4fcc-b490-769b76f60eb9",
       "name": "Prepare Writer Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -398,7 +411,7 @@
       }
     },
     {
-      "id": "50e401ff-72a7-444a-bc55-06462bfb6e86",
+      "id": "a882199d-4032-4160-93ca-9431ff40836c",
       "name": "Report: Writer",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -409,6 +422,19 @@
       "parameters": {
         "method": "POST",
         "url": "={{ $('Validate Job Input').first().json.callbackUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-runner-token",
+              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
+            },
+            {
+              "name": "x-n8n-execution",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({stage: 'teller', progress: 30, message: 'Script Writer đang viết lời thoại (lần ' + $('Prepare Writer Input').last().json.attempt + ')'}) }}",
@@ -419,7 +445,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "9592cd94-b83d-4136-a0ca-31205075cd7d",
+      "id": "c856b7fa-d158-4510-8b85-e941633f03a2",
       "name": "Split Writing Plan",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -432,7 +458,7 @@
       }
     },
     {
-      "id": "c64e66aa-3b7c-40b0-a580-f0ff2ecb0476",
+      "id": "20d6b0da-89ad-49a5-afe9-fced3757510e",
       "name": "Writer Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -448,7 +474,7 @@
       }
     },
     {
-      "id": "68e0153d-ad7f-44fd-b9f7-7ecc4870d0e2",
+      "id": "a9d64ace-7a9c-4207-ba2d-ea462d098ab0",
       "name": "Collect Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -461,7 +487,7 @@
       }
     },
     {
-      "id": "ee45286e-6edc-43ae-a5e5-a2ed4ac1f903",
+      "id": "b6a9a690-df8b-410d-978c-1caf302a9601",
       "name": "Script Writer",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -480,7 +506,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "2bae9b9e-2dfe-4d50-80b0-59a35dc53e78",
+      "id": "cba8f7bd-41be-4e5a-a2dc-f041a4acfbb3",
       "name": "Script Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -495,7 +521,7 @@
       }
     },
     {
-      "id": "3c297cb6-5710-4b7a-82d3-59ae9d289768",
+      "id": "7d566d5c-3f01-401b-92b4-4ad9df899821",
       "name": "Critic Agent",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -514,7 +540,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "d9ad707a-c377-4de3-8b93-c63005d99254",
+      "id": "233a4171-7649-4b16-8143-1aa458f25c29",
       "name": "Critique Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -529,7 +555,7 @@
       }
     },
     {
-      "id": "645fa571-7691-4d1f-a20b-0e810f2bfad9",
+      "id": "6abdcde1-97c2-4fe8-8826-219035c9244c",
       "name": "Package Draft",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -542,7 +568,7 @@
       }
     },
     {
-      "id": "2471955b-a82e-465e-8484-7443fc4a0d74",
+      "id": "0e05b96f-9448-4de6-9466-e3bb28c14de5",
       "name": "Quality Gate",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -560,7 +586,7 @@
           },
           "conditions": [
             {
-              "id": "f298249b-681f-44c1-9129-b0d335a6e5f7",
+              "id": "0e0df201-5459-4998-99c0-db4258146e2f",
               "leftValue": "={{ $json.passed }}",
               "rightValue": "",
               "operator": {
@@ -576,7 +602,7 @@
       }
     },
     {
-      "id": "5fde6cc1-93f9-4212-8422-c94383186627",
+      "id": "893fee02-9ffc-430d-8ca2-035bce91b87b",
       "name": "Critic Feedback",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -589,7 +615,7 @@
       }
     },
     {
-      "id": "bce4d585-b079-44a0-b1d4-c27b7850ef56",
+      "id": "7858977f-7692-4161-af32-7eac6fff62ba",
       "name": "Save Script",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -625,7 +651,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "d64d77e4-b17f-43d1-ab3f-ea67dcde2203",
+      "id": "8f42de31-9a24-46c3-86cb-4a8a95940df8",
       "name": "Request Human Approval",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -661,7 +687,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "48b96d25-36dc-431a-97b9-210a83c0646b",
+      "id": "c4082f01-44c6-4892-a0f1-c41cb1dacb82",
       "name": "Wait for Approval",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -681,7 +707,7 @@
       "webhookId": "motion-agent-approval"
     },
     {
-      "id": "b5ec11d3-7693-4872-bd9d-7c73dcd3292e",
+      "id": "8b5c08c4-412d-4e79-bde5-e6e134d15ec3",
       "name": "Approved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -699,7 +725,7 @@
           },
           "conditions": [
             {
-              "id": "c2c37788-2229-462c-bec7-f119ea74d6e8",
+              "id": "63c782e6-0654-4765-bcf9-710b4dfd40d3",
               "leftValue": "={{ $json.body?.decision === 'approve' }}",
               "rightValue": "",
               "operator": {
@@ -715,7 +741,7 @@
       }
     },
     {
-      "id": "26460de8-fab2-418b-8ffe-e62144c59f81",
+      "id": "18c3f72c-67cd-4817-905e-03a3174d25bd",
       "name": "Human Feedback",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -728,7 +754,7 @@
       }
     },
     {
-      "id": "8dbefd0d-9568-406e-9941-0bed17c9b907",
+      "id": "9997cfb8-ee73-4ab2-8f45-59e838401d5e",
       "name": "Approved Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -741,7 +767,7 @@
       }
     },
     {
-      "id": "19211cc3-2fc4-4d8b-89b2-d91eac1edc2c",
+      "id": "2aeb6eef-dbe8-4708-b6e0-8d1b6993c390",
       "name": "Script For Audio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -754,7 +780,7 @@
       }
     },
     {
-      "id": "f0763e01-adcc-48bc-9750-ab077cd30f06",
+      "id": "24846938-2391-4214-a695-dfd26afb8dc5",
       "name": "Report: Audio",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -765,6 +791,19 @@
       "parameters": {
         "method": "POST",
         "url": "={{ $('Validate Job Input').first().json.callbackUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-runner-token",
+              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
+            },
+            {
+              "name": "x-n8n-execution",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({stage: 'audio', progress: 55, message: 'Gemini TTS đang đọc kịch bản'}) }}",
@@ -775,7 +814,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "262dd669-6d45-4bfa-b09d-27550e91b2df",
+      "id": "5516ce9c-c482-42e6-a56a-f0631987a994",
       "name": "Split Audio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -788,7 +827,7 @@
       }
     },
     {
-      "id": "799bf26a-5eae-43b8-b73a-ddd5dd7d105c",
+      "id": "be59f0d0-c236-41d2-b8c8-1aba764bd572",
       "name": "Audio Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -802,7 +841,7 @@
       }
     },
     {
-      "id": "15925a6e-1cf0-4925-a6bd-e3012290c36a",
+      "id": "29085a46-21f1-481b-8346-b7701b731619",
       "name": "Part Already Saved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -820,7 +859,7 @@
           },
           "conditions": [
             {
-              "id": "3cba44d3-ce1c-4baa-9ab0-309b6036c4ee",
+              "id": "cc67577c-59ec-4caa-a365-f9bb73ee1520",
               "leftValue": "={{ $('Script For Audio').first().json.doneParts.includes($('Audio Parts').first(1).json.index) }}",
               "rightValue": "",
               "operator": {
@@ -836,7 +875,7 @@
       }
     },
     {
-      "id": "67596ee6-f4c1-43b3-bc26-96461c1a5e35",
+      "id": "2d974189-12fe-44bc-b530-04e12f564a62",
       "name": "Build TTS Request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -849,7 +888,7 @@
       }
     },
     {
-      "id": "57860ee9-1f73-4153-b18d-268d92cf99e6",
+      "id": "d4b4a73e-3afd-4ce3-98a0-868eaccbfe07",
       "name": "Gemini TTS",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -881,7 +920,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "c1e74a1e-437c-4edd-985c-2b9f12e3d95c",
+      "id": "711ecfb8-4e73-41ea-b260-65218d31c36b",
       "name": "Has Audio?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -899,7 +938,7 @@
           },
           "conditions": [
             {
-              "id": "ba6ace28-4cd0-48de-80e8-677672de0886",
+              "id": "3f52cc47-9e1a-4e6b-9070-9c9211f4a9b0",
               "leftValue": "={{ Boolean($json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data) }}",
               "rightValue": "",
               "operator": {
@@ -915,7 +954,7 @@
       }
     },
     {
-      "id": "593758b4-8cf4-4e75-b904-ad9e0a83bb5e",
+      "id": "d130657f-f1e3-4d9b-852b-36f72fab6e0d",
       "name": "Gemini TTS (fallback)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -946,7 +985,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "6fcb344b-81d5-4ca8-a23e-65037a677cd9",
+      "id": "c5b4570f-3749-4f4e-b692-4790eb35e806",
       "name": "Save Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -982,7 +1021,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "c27dbf43-e5fd-4683-bae5-94fbac4dc1a5",
+      "id": "2932d6dd-72c7-447f-a500-da6f5a77b620",
       "name": "Report: Transcribe",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -993,6 +1032,19 @@
       "parameters": {
         "method": "POST",
         "url": "={{ $('Validate Job Input').first().json.callbackUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-runner-token",
+              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
+            },
+            {
+              "name": "x-n8n-execution",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({stage: 'transcribe', progress: 65, message: 'Groq Whisper đang lấy word timestamps'}) }}",
@@ -1003,7 +1055,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "cc63b975-7237-471c-a3f7-7a8cfe653b77",
+      "id": "5d469a2a-3e1e-4887-a3b8-f102af0f7df0",
       "name": "Download Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1041,7 +1093,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "7c6fcb71-ead4-4721-92f6-103c803199da",
+      "id": "032410b3-e45a-46fd-b42c-7b9642443c8e",
       "name": "Groq Whisper STT",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1100,7 +1152,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "070eb381-a6af-4e46-8f61-c75a7080218c",
+      "id": "990a443e-5e36-4ec4-8e87-7428a16cf442",
       "name": "Save Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1136,7 +1188,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "7f0b453d-f52c-421f-89ef-d10fa0358c9a",
+      "id": "dcb1ba15-9b81-4f95-973a-631f2c06e804",
       "name": "Join Audio & Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1172,7 +1224,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "1332ce95-e0c8-409d-9f98-a9eaaa9c4e27",
+      "id": "1056b78b-2123-4271-b6ee-f25196391b46",
       "name": "Compute Scene Timing",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1185,7 +1237,7 @@
       }
     },
     {
-      "id": "32682051-8945-41cc-98da-d0f14126ded3",
+      "id": "2b0b4cda-8cd9-4737-a529-e283f3b8eccf",
       "name": "Report: Director",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1196,6 +1248,19 @@
       "parameters": {
         "method": "POST",
         "url": "={{ $('Validate Job Input').first().json.callbackUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-runner-token",
+              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
+            },
+            {
+              "name": "x-n8n-execution",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({stage: 'spec', progress: 75, message: 'Director Agent đang thiết kế từng cảnh'}) }}",
@@ -1206,7 +1271,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "aeef0766-c8fa-4a7b-94b2-f41f52631d00",
+      "id": "d0bf99ff-e9d2-4c07-8289-5afe806986ea",
       "name": "Split Visual Scenes",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1219,7 +1284,7 @@
       }
     },
     {
-      "id": "c37d12da-054f-43fa-982f-64c0ec56463b",
+      "id": "01f3c43c-d103-43b6-a545-70c82a08de5a",
       "name": "Visual Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -1233,7 +1298,7 @@
       }
     },
     {
-      "id": "68d54b05-8076-4bb1-bf48-31fa43bf9f67",
+      "id": "8cce25e9-292b-4480-b8df-08946c5252d5",
       "name": "Collect Visuals",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1246,7 +1311,7 @@
       }
     },
     {
-      "id": "e76c1139-7af7-4634-8632-472c04690d24",
+      "id": "6f9977d3-caf7-4bd4-98c7-4e1eb8d31394",
       "name": "Director Agent",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -1265,7 +1330,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "0ee8ad86-36f3-489a-8e82-0c0360ec34b8",
+      "id": "cb952f47-cda8-4e19-9fb5-c87504192e5a",
       "name": "Visual Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -1280,7 +1345,7 @@
       }
     },
     {
-      "id": "d68642ca-167d-45bf-b925-ffb38cfeb240",
+      "id": "a7d6bbcb-fa7a-4e59-9761-a02ea39cbaac",
       "name": "Assemble & Validate Spec",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1293,7 +1358,7 @@
       }
     },
     {
-      "id": "d1ca69d5-f4ea-4262-a236-a61654ae3a3a",
+      "id": "c634d38f-5ed1-4d90-ac8e-6251182fd0e6",
       "name": "Save Spec",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1329,7 +1394,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "654609ee-4876-424f-86ef-70a96e44a35e",
+      "id": "70f3f5d8-3382-4ebc-8dce-c80e2061b1b4",
       "name": "Start Render",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1365,7 +1430,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "995f4978-f2c6-4618-9b4a-de5312a02df9",
+      "id": "7779ac11-a6e4-4fa1-ad73-04a6a904d67f",
       "name": "Wait 5s",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -1381,7 +1446,7 @@
       "webhookId": "motion-agent-render-wait"
     },
     {
-      "id": "ac73530b-8272-497a-ad52-e7515374edec",
+      "id": "20285a57-5b2d-463a-9076-a83e545b5ef5",
       "name": "Read Render Status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1412,7 +1477,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "83a18afb-d2e2-4b3b-9c56-b7a1f561527a",
+      "id": "fa6ac7c9-b70d-4a3c-9096-79e811f67ce1",
       "name": "Still Rendering?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1430,7 +1495,7 @@
           },
           "conditions": [
             {
-              "id": "8de02904-9f98-4add-8e95-9ccd72b2a3e7",
+              "id": "47650262-2a2d-473c-8c01-792ee577976c",
               "leftValue": "={{ $json.render.status === 'running' && $runIndex < Math.ceil(Math.max(600, $('Validate Job Input').first().json.options.duration * 5) / 5) + 60 }}",
               "rightValue": "",
               "operator": {
@@ -1446,7 +1511,7 @@
       }
     },
     {
-      "id": "e1b6bc15-028a-439e-82dd-1866cc359260",
+      "id": "440c6672-34a1-48d9-9c72-8759446ae088",
       "name": "Render Passed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1464,7 +1529,7 @@
           },
           "conditions": [
             {
-              "id": "21429a8a-6f72-46de-80b1-96a75685fd9e",
+              "id": "fca7f5ea-75c8-4d47-bc47-2eaa86c3229f",
               "leftValue": "={{ $json.render.status === 'passed' }}",
               "rightValue": "",
               "operator": {
@@ -1480,7 +1545,7 @@
       }
     },
     {
-      "id": "a0790a60-de7c-4bbd-b3f3-31ca8a6d2e92",
+      "id": "befa8cd2-4c48-402d-afe3-6f50d732b1fb",
       "name": "Report: Video Ready",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1491,6 +1556,19 @@
       "parameters": {
         "method": "POST",
         "url": "={{ $('Validate Job Input').first().json.callbackUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-runner-token",
+              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
+            },
+            {
+              "name": "x-n8n-execution",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({stage: 'render', status: 'passed', progress: 100, message: 'Video hoàn tất'}) }}",
@@ -1501,7 +1579,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "bf696111-e140-48f9-a35a-b7841b10eeab",
+      "id": "85767ce6-2268-4661-a402-ce88682a802c",
       "name": "Render Failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,

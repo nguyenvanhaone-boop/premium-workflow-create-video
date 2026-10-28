@@ -1,10 +1,11 @@
 import path from 'node:path';
 import {access, stat} from 'node:fs/promises';
 import {AGENT_TEMPLATES} from './ui-pipeline.mjs';
-import {AUDIO_MODES, GENERATION_STAGES} from './ui-generation.mjs';
+import {AUDIO_MODES, GENERATION_STAGES, isNonEmptyFile} from './ui-generation.mjs';
 import {body, json} from './ui-http.mjs';
 import {createProjects, jobView} from './ui-projects.mjs';
 import {createGeneration} from './ui-generation-jobs.mjs';
+import {createRateLimit, suggestBriefs} from './ui-suggest.mjs';
 
 /**
  * Builds the /api/* handler. Kept free of Vite and of the HTTP listener so it
@@ -23,6 +24,7 @@ export function createApi({root, templates, validators, generationStore, getPort
   };
   const projects = createProjects({root, state, validators});
   const generation = createGeneration({root, state, templates, getPort, n8nPort, defaultWebhook});
+  const suggestAllowed = createRateLimit();
 
   async function api(req,res,url) {
     if (url.pathname === '/api/activity' && req.method === 'GET') return json(res, 200, {jobs: [...await generation.generationHistory(), ...state.jobs.map(jobView)].sort((a,b) => b.startedAt.localeCompare(a.startedAt))});
@@ -41,6 +43,10 @@ export function createApi({root, templates, validators, generationStore, getPort
     }
     if (url.pathname === '/api/templates' && req.method === 'GET') {
       return json(res, 200, {audioModes: AUDIO_MODES, stages: GENERATION_STAGES, n8nConfigured: true, templates: templates.filter(({id}) => AGENT_TEMPLATES.includes(id)).map(({id, name, description, category, behavior, aspectRatio, defaultBgMusic}) => ({id, name, description, category, behavior, aspectRatio, defaultBgMusic: defaultBgMusic ?? null}))});
+    }
+    if (url.pathname === '/api/suggest' && req.method === 'POST') {
+      if (!suggestAllowed(req.user?.username || 'local')) return json(res, 429, {error: 'Bạn xin gợi ý hơi nhanh, đợi một phút rồi thử lại.'});
+      return json(res, 200, await suggestBriefs(await body(req)));
     }
     if (url.pathname === '/api/generation' && req.method === 'POST') {
       const input = await body(req);
@@ -73,13 +79,15 @@ export function createApi({root, templates, validators, generationStore, getPort
       const job = state.generationJobs.find((item) => item.id === generationMatch[1]);
       if (!job) return json(res, 404, {error: 'Generation job không tồn tại'});
       if (generationMatch[2] === 'event' && req.method === 'POST') {
+        // Only the n8n execution holding this job's runner token may move it (same rule as /api/pipeline).
+        if (!job.runnerToken || req.headers['x-runner-token'] !== job.runnerToken) return json(res, 403, {error: 'Runner token không hợp lệ'});
         const event = await body(req);
         // Kiểm tra job còn đang chạy TRƯỚC khi áp dụng bất kỳ thay đổi nào từ
         // event, để một callback đến trễ không ghi đè stage của job đã kết thúc.
         if (job.status !== 'running') return json(res, 409, {error: 'Job đã kết thúc.'});
         if (typeof event.stage === 'string' && GENERATION_STAGES.includes(event.stage)) job.stage = event.stage;
         if (typeof event.status === 'string' && ['running', 'passed', 'failed'].includes(event.status)) job.status = event.status;
-        if (job.status === 'passed' && !await stat(path.join(root, 'videos', job.slug, 'output/video.mp4')).then(info => info.size > 0).catch(() => false)) job.status = 'failed';
+        if (job.status === 'passed' && !await isNonEmptyFile(path.join(root, 'videos', job.slug, 'output/video.mp4'))) job.status = 'failed';
         if (typeof event.progress === 'number' && Number.isFinite(event.progress)) job.progress = Math.max(0, Math.min(100, event.progress));
         if (event.message) generation.appendGenerationLog(job, String(event.message));
         await generation.refreshGeneration(job);
