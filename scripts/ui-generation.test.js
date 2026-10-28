@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {deriveGenerationSlug, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
+import {deriveGenerationSlug, generationStatus, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
 import {mkdtemp, writeFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 
@@ -33,6 +33,17 @@ describe('UI generation input', () => {
       await mkdir(dir + '/videos/2026-10-10-topic-2', {recursive: true});
       expect(await nextAvailableGenerationSlug(dir, '2026-10-10-topic')).toBe('2026-10-10-topic-3');
       expect(await nextAvailableGenerationSlug(dir, '2026-10-10-new')).toBe('2026-10-10-new');
+    } finally { await rm(dir, {recursive: true, force: true}); }
+  });
+
+  it('only marks output ready when the rendered video exists', async () => {
+    const dir = await mkdtemp(tmpdir() + '/motion-status-');
+    try {
+      const {mkdir} = await import('node:fs/promises');
+      await mkdir(dir + '/videos/demo/output', {recursive: true});
+      expect((await generationStatus(dir, 'demo')).outputReady).toBe(false);
+      await writeFile(dir + '/videos/demo/output/video.mp4', Buffer.from('video'));
+      expect((await generationStatus(dir, 'demo')).outputReady).toBe(true);
     } finally { await rm(dir, {recursive: true, force: true}); }
   });
 });
