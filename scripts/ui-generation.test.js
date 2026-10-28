@@ -49,8 +49,15 @@ describe('UI generation input', () => {
       const {mkdir} = await import('node:fs/promises');
       await mkdir(dir + '/videos/demo/output', {recursive: true});
       expect((await generationStatus(dir, 'demo')).outputReady).toBe(false);
+      await mkdir(dir + '/videos/demo/spec.json', {recursive: true});
+      expect((await generationStatus(dir, 'demo')).specExists).toBe(false);
+      await rm(dir + '/videos/demo/spec.json', {recursive: true, force: true});
+      await writeFile(dir + '/videos/demo/spec.json', Buffer.alloc(0));
+      expect((await generationStatus(dir, 'demo')).specExists).toBe(false);
       await writeFile(dir + '/videos/demo/output/video.mp4', Buffer.from('video'));
       expect((await generationStatus(dir, 'demo')).outputReady).toBe(true);
+      await writeFile(dir + '/videos/demo/spec.json', Buffer.from('{}'));
+      expect((await generationStatus(dir, 'demo')).specExists).toBe(true);
     } finally { await rm(dir, {recursive: true, force: true}); }
   });
 });
