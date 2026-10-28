@@ -49,6 +49,8 @@ describe('UI generation input', () => {
       const {mkdir} = await import('node:fs/promises');
       await mkdir(dir + '/videos/demo/output', {recursive: true});
       expect((await generationStatus(dir, 'demo')).outputReady).toBe(false);
+      await writeFile(dir + '/videos/demo/output/video.mp4', Buffer.alloc(0));
+      expect((await generationStatus(dir, 'demo')).outputReady).toBe(false);
       await writeFile(dir + '/videos/demo/output/video.mp4', Buffer.from('video'));
       expect((await generationStatus(dir, 'demo')).outputReady).toBe(true);
     } finally { await rm(dir, {recursive: true, force: true}); }
