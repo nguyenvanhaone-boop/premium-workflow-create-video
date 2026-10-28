@@ -10,6 +10,13 @@ describe('UI generation input', () => {
     expect(deriveGenerationSlug('Một video về AI và motion', new Date('2026-10-01T00:00:00Z'))).toBe('2026-10-01-mot-video-ve-ai-va-motion');
   });
 
+  it('keeps Vietnamese words readable by removing tones instead of letters', () => {
+    const date = new Date('2026-10-26T00:00:00Z');
+    expect(deriveGenerationSlug('Ba mẹo học lập trình hiệu quả cho sinh viên năm nhất.', date)).toBe('2026-10-26-ba-meo-hoc-lap-trinh-hieu-qua-cho');
+    expect(deriveGenerationSlug('Vì sao bầu trời có màu xanh? Giải thích tán xạ Rayleigh', date)).toBe('2026-10-26-vi-sao-bau-troi-co-mau-xanh-giai');
+    expect(deriveGenerationSlug('Đường đi ngắn nhất: thuật toán Dijkstra', date)).toBe('2026-10-26-duong-di-ngan-nhat-thuat-toan-dijkstra');
+  });
+
   it('normalizes Vietnamese characters in generated slugs', () => {
     expect(deriveGenerationSlug('Đường đi của dữ liệu', new Date('2026-10-01T00:00:00Z'))).toBe('2026-10-01-duong-di-cua-du-lieu');
   });
