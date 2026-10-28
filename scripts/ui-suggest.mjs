@@ -4,15 +4,16 @@
 //    OpenAlex (peer-reviewed literature).
 // 3. A model writes the briefs from those findings only, citing which sources each uses.
 // Groq has its own free quota, separate from the Gemini models the workflow spends; Gemini
-// is the fallback. The user's own text is always the starting point.
+// and then Cloudflare Workers AI (10k free neurons a day) are the fallbacks. The user's own text is always the starting point.
 
 export const MIN_IDEA = 5;
 const MAX_IDEA = 2000;
 const SOURCE_CHARS = 700;
 const USER_AGENT = 'KinoraStudio/1.0 (student project; brief suggestions)';
+const CF_MODEL = process.env.SUGGEST_CF_MODEL || '@cf/openai/gpt-oss-120b';
 const MODELS = {
-  keywords: [['groq', process.env.SUGGEST_GROQ_FAST_MODEL || 'openai/gpt-oss-20b'], ['gemini', process.env.SUGGEST_GEMINI_MODEL || 'gemini-3.5-flash-lite']],
-  write: [['groq', process.env.SUGGEST_GROQ_MODEL || 'openai/gpt-oss-120b'], ['groq', process.env.SUGGEST_GROQ_FAST_MODEL || 'openai/gpt-oss-20b'], ['gemini', process.env.SUGGEST_GEMINI_MODEL || 'gemini-3.5-flash-lite']],
+  keywords: [['groq', process.env.SUGGEST_GROQ_FAST_MODEL || 'openai/gpt-oss-20b'], ['gemini', process.env.SUGGEST_GEMINI_MODEL || 'gemini-3.5-flash-lite'], ['cloudflare', CF_MODEL]],
+  write: [['groq', process.env.SUGGEST_GROQ_MODEL || 'openai/gpt-oss-120b'], ['groq', process.env.SUGGEST_GROQ_FAST_MODEL || 'openai/gpt-oss-20b'], ['gemini', process.env.SUGGEST_GEMINI_MODEL || 'gemini-3.5-flash-lite'], ['cloudflare', CF_MODEL]],
 };
 
 const durationText = (seconds) => seconds < 60 ? `${seconds} giây` : `${seconds / 60} phút`;
@@ -21,16 +22,20 @@ const clip = (text, max) => { const t = String(text || '').replace(/\s+/g, ' ').
 
 // ─── Models ──────────────────────────────────────────────────────────────────
 
-async function askGroq(model, prompt, key, fetchImpl) {
-  const response = await fetchImpl('https://api.groq.com/openai/v1/chat/completions', {
+/** OpenAI-compatible chat endpoints (Groq, Cloudflare Workers AI). */
+async function askChat(label, url, model, prompt, key, fetchImpl, extra = {}) {
+  const response = await fetchImpl(url, {
     method: 'POST',
     headers: {'content-type': 'application/json', authorization: `Bearer ${key}`},
-    body: JSON.stringify({model, temperature: 0.7, reasoning_effort: 'low', response_format: {type: 'json_object'}, messages: [{role: 'user', content: prompt}]}),
+    body: JSON.stringify({model, temperature: 0.7, max_tokens: 4096, response_format: {type: 'json_object'}, messages: [{role: 'user', content: prompt}], ...extra}),
     signal: AbortSignal.timeout(30000),
   });
-  if (!response.ok) throw new Error(`Groq ${model} ${response.status}`);
+  if (!response.ok) throw new Error(`${label} ${model} ${response.status}`);
   return (await response.json()).choices?.[0]?.message?.content || '';
 }
+
+const askGroq = (model, prompt, key, fetchImpl) => askChat('Groq', 'https://api.groq.com/openai/v1/chat/completions', model, prompt, key, fetchImpl, {reasoning_effort: 'low'});
+const askCloudflare = (model, prompt, {account, token}, fetchImpl) => askChat('Cloudflare', `https://api.cloudflare.com/client/v4/accounts/${account}/ai/v1/chat/completions`, model, prompt, token, fetchImpl);
 
 async function askGemini(model, prompt, key, fetchImpl) {
   const response = await fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
@@ -47,13 +52,15 @@ const parseJson = (text) => { const start = text.indexOf('{'); return JSON.parse
 
 /** Tries each configured model in order until one returns JSON that `read` accepts. */
 async function askJson(chain, prompt, read, {env, fetchImpl}) {
-  const keys = {groq: env.GROQ_API_KEY?.trim(), gemini: env.GEMINI_API_KEY?.trim()};
+  const account = env.CLOUDFLARE_ACCOUNT_ID?.trim(), token = env.CLOUDFLARE_API_TOKEN?.trim();
+  const keys = {groq: env.GROQ_API_KEY?.trim(), gemini: env.GEMINI_API_KEY?.trim(), cloudflare: account && token && {account, token}};
+  const ask = {groq: askGroq, gemini: askGemini, cloudflare: askCloudflare};
   const usable = chain.filter(([provider]) => keys[provider]);
-  if (!usable.length) throw failure('Chưa cấu hình GROQ_API_KEY hoặc GEMINI_API_KEY.', 503);
+  if (!usable.length) throw failure('Chưa cấu hình GROQ_API_KEY, GEMINI_API_KEY hoặc Cloudflare Workers AI.', 503);
   const errors = [];
   for (const [provider, model] of usable) {
     try {
-      const text = await (provider === 'groq' ? askGroq : askGemini)(model, prompt, keys[provider], fetchImpl);
+      const text = await ask[provider](model, prompt, keys[provider], fetchImpl);
       return read(parseJson(text));
     } catch (error) { errors.push(error.message); }
   }
