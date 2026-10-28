@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {deriveGenerationSlug, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
+import {deriveGenerationSlug, generationStatus, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
 import {mkdtemp, writeFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 
@@ -17,6 +17,14 @@ describe('UI generation input', () => {
     expect(deriveGenerationSlug('Đường đi ngắn nhất: thuật toán Dijkstra', date)).toBe('2026-10-26-duong-di-ngan-nhat-thuat-toan-dijkstra');
   });
 
+  it('normalizes Vietnamese characters in generated slugs', () => {
+    expect(deriveGenerationSlug('Đường đi của dữ liệu', new Date('2026-10-01T00:00:00Z'))).toBe('2026-10-01-duong-di-cua-du-lieu');
+  });
+
+  it('uses a fallback slug when content has no ASCII letters or numbers', () => {
+    expect(deriveGenerationSlug('😀✨!!!', new Date('2026-10-01T00:00:00Z'))).toBe('2026-10-01-video');
+  });
+
   it('validates template and audio mode before starting a job', () => {
     expect(validateGenerationInput({content: 'Nội dung đủ dài để tạo một video ngắn.', templateId: 'creative/free-style', audioMode: 'voice-only'}, templates).slug).toMatch(/^\d{4}-\d{2}-\d{2}-/);
     expect(() => validateGenerationInput({content: 'Nội dung đủ dài để tạo một video ngắn.', templateId: 'missing'}, templates)).toThrow('Template không tồn tại');
@@ -32,6 +40,17 @@ describe('UI generation input', () => {
       await mkdir(dir + '/videos/2026-10-10-topic-2', {recursive: true});
       expect(await nextAvailableGenerationSlug(dir, '2026-10-10-topic')).toBe('2026-10-10-topic-3');
       expect(await nextAvailableGenerationSlug(dir, '2026-10-10-new')).toBe('2026-10-10-new');
+    } finally { await rm(dir, {recursive: true, force: true}); }
+  });
+
+  it('only marks output ready when the rendered video exists', async () => {
+    const dir = await mkdtemp(tmpdir() + '/motion-status-');
+    try {
+      const {mkdir} = await import('node:fs/promises');
+      await mkdir(dir + '/videos/demo/output', {recursive: true});
+      expect((await generationStatus(dir, 'demo')).outputReady).toBe(false);
+      await writeFile(dir + '/videos/demo/output/video.mp4', Buffer.from('video'));
+      expect((await generationStatus(dir, 'demo')).outputReady).toBe(true);
     } finally { await rm(dir, {recursive: true, force: true}); }
   });
 });
