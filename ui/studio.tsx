@@ -34,7 +34,7 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
   useEffect(() => { if (lastStatus.current === 'running' && latest?.status && latest.status !== 'running') setTab('result'); lastStatus.current = latest?.status; }, [latest?.status]);
   const length = brief.trim().length;
   const tooLong = length > MAX_BRIEF;
-  const blocker = !services.n8n ? 'n8n đang offline. Chạy npm run n8n:start rồi thử lại.' : running ? 'Đang có một lượt chạy. Đợi xong để dựng phim tiếp.' : tooLong ? `Chủ đề vượt quá ${MAX_BRIEF.toLocaleString('vi-VN')} ký tự (đã nhập ${length}).` : length < 20 ? 'Viết chủ đề hoặc chọn một gợi ý để bắt đầu.' : '';
+  const blocker = tooLong ? `Chủ đề vượt quá ${MAX_BRIEF.toLocaleString('vi-VN')} ký tự (đã nhập ${length}).` : !services.n8n ? 'n8n đang offline. Chạy npm run n8n:start rồi thử lại.' : running ? 'Đang có một lượt chạy. Đợi xong để dựng phim tiếp.' : length < 20 ? 'Viết chủ đề hoặc chọn một gợi ý để bắt đầu.' : '';
   const submit = async () => {
     if (blocker || submitting) return;
     setSubmitting(true); setError('');
