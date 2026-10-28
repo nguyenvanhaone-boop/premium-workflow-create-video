@@ -44,6 +44,8 @@ const server=createServer(async(req,res)=>{
     const url=new URL(req.url,'http://127.0.0.1');
     const local=!publicHosts.includes(req.headers.host);
     if(url.pathname.startsWith('/api/auth/'))return await auth.handle(req,res,url,{local});
+    // The n8n Error Workflow has no job token, so its callback is only accepted from loopback or the Docker network.
+    if(!local && url.pathname==='/api/n8n/execution-failed')return json(res,403,{error:'Chỉ n8n nội bộ được gọi endpoint này.'});
     if(url.pathname.startsWith('/api/')){
       if(!local && !(req.user=await auth.guard(req,res,url)))return;
       return await api(req,res,url);

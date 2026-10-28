@@ -73,6 +73,8 @@ export function createApi({root, templates, validators, generationStore, getPort
       const job = state.generationJobs.find((item) => item.id === generationMatch[1]);
       if (!job) return json(res, 404, {error: 'Generation job không tồn tại'});
       if (generationMatch[2] === 'event' && req.method === 'POST') {
+        // Only the n8n execution holding this job's runner token may move it (same rule as /api/pipeline).
+        if (!job.runnerToken || req.headers['x-runner-token'] !== job.runnerToken) return json(res, 403, {error: 'Runner token không hợp lệ'});
         const event = await body(req);
         // Kiểm tra job còn đang chạy TRƯỚC khi áp dụng bất kỳ thay đổi nào từ
         // event, để một callback đến trễ không ghi đè stage của job đã kết thúc.
