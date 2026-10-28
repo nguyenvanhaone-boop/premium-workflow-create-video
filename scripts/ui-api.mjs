@@ -71,8 +71,10 @@ export function createApi({root, templates, validators, generationStore, getPort
       if (!job) return json(res, 404, {error: 'Generation job không tồn tại'});
       if (generationMatch[2] === 'event' && req.method === 'POST') {
         const event = await body(req);
-        if (typeof event.stage === 'string' && GENERATION_STAGES.includes(event.stage)) job.stage = event.stage;
+        // Kiểm tra job còn đang chạy TRƯỚC khi áp dụng bất kỳ thay đổi nào từ
+        // event, để một callback đến trễ không ghi đè stage của job đã kết thúc.
         if (job.status !== 'running') return json(res, 409, {error: 'Job đã kết thúc.'});
+        if (typeof event.stage === 'string' && GENERATION_STAGES.includes(event.stage)) job.stage = event.stage;
         if (typeof event.status === 'string' && ['running', 'passed', 'failed'].includes(event.status)) job.status = event.status;
         if (job.status === 'passed' && !await stat(path.join(root, 'videos', job.slug, 'output/video.mp4')).then(info => info.size > 0).catch(() => false)) job.status = 'failed';
         if (typeof event.progress === 'number' && Number.isFinite(event.progress)) job.progress = Math.max(0, Math.min(100, event.progress));

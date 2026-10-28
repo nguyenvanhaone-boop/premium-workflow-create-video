@@ -131,6 +131,16 @@ describe('Kinora API (no Vite, no n8n)', () => {
     job.status = 'passed';
   });
 
+  it('refuses an n8n event callback once the job has already finished, without touching its stage', async () => {
+    const job = {id: 'finished-1', slug: 'demo', status: 'failed', stage: 'render', progress: 80, startedAt: new Date().toISOString(), log: []};
+    state.generationJobs.unshift(job);
+    const response = await fetch(`${base}/api/generation/finished-1/event`, {method: 'POST', body: JSON.stringify({stage: 'setup', status: 'running', progress: 10})});
+    expect(response.status).toBe(409);
+    expect(job.stage).toBe('render');
+    expect(job.status).toBe('failed');
+    expect(job.progress).toBe(80);
+  });
+
   it('continues a failed long video from the voice step, reusing saved audio parts', async () => {
     const script = {title: 'Video dài', scenes: [{type: 'hook', narration: 'Mở đầu.'}, {type: 'ending', narration: 'Kết thúc.'}]};
     const failed = {id: 'failed-1', type: 'generation', slug: 'long-run', templateId: 'news/tech-dark', audioMode: 'template', options: {duration: 600}, status: 'failed', stage: 'audio', progress: 50, startedAt: new Date().toISOString(), log: ['quota'], approval: {status: 'approved', script, critic: null}};
