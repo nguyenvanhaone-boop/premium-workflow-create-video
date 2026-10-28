@@ -1,21 +1,50 @@
-# Người review mặc định theo khu vực (xem docs/BAO-CAO-PHAN-CONG.md).
-# Dòng khớp sau cùng được ưu tiên.
-# TODO: thêm GitHub username của Nguyễn Hải Lâm (README, scripts n8n, ui/library.tsx),
-#       Nguyễn Đức Duy (TTS/STT, ui/voices/) và Lê Duy Khang (tests, audit, ui/runs.tsx).
+# Người review mặc định theo khu vực, theo bảng phân công trong docs/BAO-CAO-PHAN-CONG.md.
+# Dòng khớp sau cùng được ưu tiên, nên dòng cụ thể đặt sau dòng chung.
+# Repo private gói Free: GitHub không tự gán review từ file này. Khi mở PR, tự thêm
+# người phụ trách khu vực mình sửa vào mục Reviewers (xem CONTRIBUTING.md).
+#   Nguyễn Văn Hảo     @nguyenvanhaone-boop     (nhóm trưởng)
+#   Nguyễn Ngọc Thái   @NgocThai-source
+#   Nguyễn Hải Lâm     @nguyenhailamVKU-24IT
+#   Nguyễn Đức Duy     @NguyenDucDuy050
+#   Lê Duy Khang       @LeDuyKhang2004
 
-*                              @nguyenvanhaone-boop
+*                                  @nguyenvanhaone-boop
 
-# M1 · Kiến trúc & AI agent trong n8n
-/n8n/                          @NgocThai-source
-/PRODUCT.md                    @NgocThai-source
+# M1 · Kiến trúc & AI agent trong n8n (Thái) · M6 · node TTS/STT trong workflow (Duy)
+/n8n/                              @NgocThai-source @NguyenDucDuy050
+/PRODUCT.md                        @NgocThai-source
 
 # M2 · Thương hiệu & giao diện
-/ui/                           @NgocThai-source
-/DESIGN.md                     @NgocThai-source
+/ui/                               @NgocThai-source
+/DESIGN.md                         @NgocThai-source
 
 # M3 · Luồng điều khiển n8n & Pipeline API
-/scripts/ui-pipeline.mjs       @NgocThai-source @nguyenvanhaone-boop
-/scripts/ui-server.mjs         @NgocThai-source @nguyenvanhaone-boop
+/scripts/ui-pipeline.mjs           @NgocThai-source @nguyenvanhaone-boop
+/scripts/ui-server.mjs             @NgocThai-source @nguyenvanhaone-boop
+/scripts/ui-auth.mjs               @nguyenvanhaone-boop
 
 # M4 · Bộ dựng video
-/src/spec-video/               @nguyenvanhaone-boop
+/src/spec-video/                   @nguyenvanhaone-boop
+
+# M5 · Hạ tầng n8n, Docker, nội dung mẫu & tài liệu
+/scripts/import-n8n.sh             @nguyenhailamVKU-24IT
+/scripts/start-n8n.sh              @nguyenhailamVKU-24IT
+/scripts/stop-n8n.sh               @nguyenhailamVKU-24IT
+/Dockerfile                        @nguyenhailamVKU-24IT @nguyenvanhaone-boop
+/docker-compose.yml                @nguyenhailamVKU-24IT @nguyenvanhaone-boop
+/docs/DOCKER.md                    @nguyenhailamVKU-24IT
+/README.md                         @nguyenhailamVKU-24IT
+/ui/library.tsx                    @nguyenhailamVKU-24IT
+
+# M6 · Giọng đọc & nhận dạng giọng nói
+/ui/voices/                        @NguyenDucDuy050
+
+# M7 · Kiểm thử & giám sát
+/scripts/*.test.js                 @LeDuyKhang2004
+/scripts/audit-ui-layout.mjs       @LeDuyKhang2004
+/ui/runs.tsx                       @LeDuyKhang2004
+/.github/workflows/                @LeDuyKhang2004 @nguyenvanhaone-boop
+
+# Quy tắc review và chính file này: nhóm trưởng
+/.github/CODEOWNERS                @nguyenvanhaone-boop
+/CONTRIBUTING.md                   @nguyenvanhaone-boop

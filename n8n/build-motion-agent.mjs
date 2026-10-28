@@ -42,6 +42,7 @@ const retry = {retryOnFail: true, maxTries: 3, waitBetweenTries: 5000};
 /** POST progress to Motion Desk; failures here must never stop the pipeline. */
 const report = (name, stage, progress, message, row = 0) => node(name, 'n8n-nodes-base.httpRequest', 4.2, {
   method: 'POST', url: `={{ ${JOB}.callbackUrl }}`,
+  sendHeaders: true, headerParameters: deskHeaders,
   sendBody: true, specifyBody: 'json',
   jsonBody: `={{ JSON.stringify({stage: '${stage}', progress: ${progress}, message: ${message}}) }}`,
   options: {timeout: 10000},

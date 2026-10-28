@@ -1,5 +1,12 @@
 # Agent Instructions
 
+> **New machine / first-time install (Windows or macOS):** if the user asks to
+> install, set up or run this project from scratch ("cài project", "cài đặt",
+> "setup từ đầu"), read [README-SETUP.md](README-SETUP.md) and follow it step by
+> step. It covers Git/GitHub, Node 24, ffmpeg, n8n credentials and workflows,
+> the demo, Jira and the pull-request flow. `/setup` below is the older CLI
+> toolchain setup and does not configure n8n.
+
 This project provides eleven commands that any AI coding agent can execute.
 All workflow documentation lives in `docs/` — read it before executing any command.
 

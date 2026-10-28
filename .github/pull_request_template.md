@@ -1,24 +1,26 @@
-## Mô tả · What
+<!-- Viết tiêu đề và mô tả PR bằng tiếng Anh: kiểm tra "PR description in English" sẽ báo đỏ nếu còn tiếng Việt. -->
 
-<!-- Thay đổi gì và vì sao. Liên kết issue nếu có: Closes #123 -->
+## What
 
-## Loại thay đổi · Type
+<!-- What changed and why. Link an issue if there is one: Closes #123 -->
 
-- [ ] Sửa lỗi · Bug fix
-- [ ] Tính năng mới · Feature
-- [ ] Tài liệu · Docs
-- [ ] Refactor / dọn dẹp · Chore
+## Type
 
-## Đã kiểm tra · How it was tested
+- [ ] Bug fix
+- [ ] Feature
+- [ ] Docs
+- [ ] Chore / refactor
 
-- [ ] `npx tsc -p tsconfig.json --noEmit` và `npx tsc -p ui/tsconfig.json --noEmit`
+## How it was tested
+
+- [ ] `npx tsc -p tsconfig.json --noEmit` and `npx tsc -p ui/tsconfig.json --noEmit`
 - [ ] `npm test`
-- [ ] Sửa giao diện: đã chạy `npm run audit:ui` và đính kèm ảnh chụp bên dưới
-- [ ] Sửa `n8n/build-motion-agent.mjs`: đã commit file workflow JSON được sinh lại
-- [ ] Đã chạy thử một lượt tạo video đầu-cuối (nếu đổi pipeline)
+- [ ] UI change: ran `npm run audit:ui` and attached screenshots below
+- [ ] Changed `n8n/build-motion-agent.mjs`: committed the regenerated workflow JSON
+- [ ] Ran one end-to-end video generation (if the pipeline changed)
 
-## Ảnh chụp · Screenshots
+## Screenshots
 
-<!-- Trước / sau, nếu có thay đổi giao diện hoặc video -->
+<!-- Before / after, for UI or video changes -->
 
-## Ghi chú cho người review · Notes for reviewers
+## Notes for reviewers

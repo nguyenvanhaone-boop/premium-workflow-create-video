@@ -131,6 +131,39 @@ describe('Kinora API (no Vite, no n8n)', () => {
     job.status = 'passed';
   });
 
+  it('refuses an n8n event callback once the job has already finished, without touching its stage', async () => {
+    const job = {id: 'finished-1', slug: 'demo', status: 'failed', stage: 'render', progress: 80, runnerToken: 'tok-finished', startedAt: new Date().toISOString(), log: []};
+    state.generationJobs.unshift(job);
+    const response = await fetch(`${base}/api/generation/finished-1/event`, {method: 'POST', headers: {'x-runner-token': 'tok-finished'}, body: JSON.stringify({stage: 'setup', status: 'running', progress: 10})});
+    expect(response.status).toBe(409);
+    expect(job.stage).toBe('render');
+    expect(job.status).toBe('failed');
+    expect(job.progress).toBe(80);
+  });
+
+  it('rejects n8n event callbacks without the job runner token', async () => {
+    const job = {id: 'running-ev', slug: 'demo', status: 'running', stage: 'planner', progress: 15, runnerToken: 'tok-ev', startedAt: new Date().toISOString(), log: []};
+    state.generationJobs.unshift(job);
+    const send = (headers) => fetch(`${base}/api/generation/running-ev/event`, {method: 'POST', headers, body: JSON.stringify({stage: 'render', status: 'failed', progress: 99, message: 'forged'})});
+    expect((await send({})).status).toBe(403);
+    expect((await send({'x-runner-token': 'wrong'})).status).toBe(403);
+    expect(job).toMatchObject({status: 'running', stage: 'planner', progress: 15});
+    expect(job.log).not.toContain('forged');
+    const ok = await send({'x-runner-token': 'tok-ev'});
+    expect(ok.status).toBe(200);
+    expect(job.log).toContain('forged');
+    job.status = 'failed';
+  });
+
+  it('rejects a directory named video.mp4 when n8n reports a passed job', async () => {
+    const job = {id: 'directory-output-1', slug: 'directory-output', status: 'running', stage: 'render', progress: 90, runnerToken: 'tok-dir', startedAt: new Date().toISOString(), log: []};
+    state.generationJobs.unshift(job);
+    await mkdir(path.join(dir, 'videos/directory-output/output/video.mp4'), {recursive: true});
+    const response = await fetch(`${base}/api/generation/directory-output-1/event`, {method: 'POST', headers: {'x-runner-token': 'tok-dir'}, body: JSON.stringify({status: 'passed', progress: 100})});
+    expect(response.status).toBe(200);
+    expect(job.status).toBe('failed');
+  });
+
   it('continues a failed long video from the voice step, reusing saved audio parts', async () => {
     const script = {title: 'Video dài', scenes: [{type: 'hook', narration: 'Mở đầu.'}, {type: 'ending', narration: 'Kết thúc.'}]};
     const failed = {id: 'failed-1', type: 'generation', slug: 'long-run', templateId: 'news/tech-dark', audioMode: 'template', options: {duration: 600}, status: 'failed', stage: 'audio', progress: 50, startedAt: new Date().toISOString(), log: ['quota'], approval: {status: 'approved', script, critic: null}};

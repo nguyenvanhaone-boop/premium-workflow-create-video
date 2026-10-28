@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {ArrowRight, Check, CircleAlert, Clapperboard, Download, ExternalLink, LoaderCircle, Pause, Play, RotateCcw, ScrollText, Volume2, VolumeX} from 'lucide-react';
+import {ArrowRight, Check, CircleAlert, Clapperboard, Download, ExternalLink, LoaderCircle, Pause, Play, RotateCcw, ScrollText, Sparkles, Volume2, X, VolumeX} from 'lucide-react';
 import {ASPECTS, DEFAULT_OPTIONS, DURATIONS, MAX_BRIEF, durationLabel, STAGES, TEMPLATE_LOOKS, VOICES, elapsed, explainFailure, jobTitle, lookSlug, postJson, type Aspect, type Job, type Services, type Template, type VideoOptions} from './api';
 
 const EXAMPLES = [
@@ -15,6 +15,8 @@ const readSettings = (): {templateId: string; options: VideoOptions} => {
 /** Sample clip rendered by Kinora for a look and frame (ui/looks, see README there). */
 export const sampleClip = (templateId: string, aspect: Aspect) => `/looks/${lookSlug(templateId)}${aspect === '9:16' ? '' : `-${aspect.replace(':', 'x')}`}.mp4`;
 
+type Source = {title: string; url: string; publisher: string};
+type SuggestResult = {suggestions: {angle: string; brief: string; sources: Source[]}[]; sources: Source[]};
 type Props = {jobs: Job[]; templates: Template[]; services: Services; onChanged: () => void; go: (route: string) => void};
 type Tab = 'preview' | 'result';
 
@@ -33,6 +35,16 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
   const lastStatus = useRef(latest?.status);
   useEffect(() => { if (lastStatus.current === 'running' && latest?.status && latest.status !== 'running') setTab('result'); lastStatus.current = latest?.status; }, [latest?.status]);
   const length = brief.trim().length;
+  // AI rewrites of the user's own idea; picking one replaces the brief.
+  const [suggestions, setSuggestions] = useState<SuggestResult | null>(null);
+  const [suggesting, setSuggesting] = useState(false);
+  const suggest = async () => {
+    if (length < 5 || suggesting) return;
+    setSuggesting(true); setError('');
+    try { setSuggestions(await postJson<SuggestResult>('/api/suggest', {idea: brief, duration: options.duration, aspect: options.aspect, look: TEMPLATE_LOOKS[templateId]?.label})); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); }
+    finally { setSuggesting(false); }
+  };
   const tooLong = length > MAX_BRIEF;
   const blocker = tooLong ? `Chủ đề vượt quá ${MAX_BRIEF.toLocaleString('vi-VN')} ký tự (đã nhập ${length}).` : !services.n8n ? 'n8n đang offline. Chạy npm run n8n:start rồi thử lại.' : running ? 'Đang có một lượt chạy. Đợi xong để dựng phim tiếp.' : length < 20 ? 'Viết chủ đề hoặc chọn một gợi ý để bắt đầu.' : '';
   const submit = async () => {
@@ -50,10 +62,25 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
         <textarea id="brief" value={brief} maxLength={MAX_BRIEF} rows={2} onChange={(event) => setBrief(event.target.value)}
           onKeyDown={(event) => { if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) void submit(); }}
           placeholder="Bạn muốn kể câu chuyện gì? Mô tả chủ đề, người xem và điều bạn muốn họ nhớ…"/>
+        <button className="btn-line suggest-btn" type="button" onClick={() => void suggest()} disabled={length < 5 || suggesting}
+          title={length < 5 ? 'Gõ ý tưởng của bạn trước, AI sẽ viết lại thành vài phương án' : 'AI viết lại ý tưởng thành vài mô tả hay hơn để bạn chọn'}>
+          {suggesting ? <><LoaderCircle className="spin" size={16}/> Đang tra cứu…</> : <><Sparkles size={16}/> Gợi ý bằng AI</>}
+        </button>
         <button className="btn-gold lg" type="submit" disabled={Boolean(blocker) || submitting}>
           {submitting ? <LoaderCircle className="spin" size={18}/> : null} Dựng phim <ArrowRight size={18}/>
         </button>
       </div>
+      {suggestions && <div className="suggestions" aria-label="Gợi ý mô tả từ AI">
+        <div className="suggestions-head"><span>{suggestions.sources.length ? `Đã tra ${suggestions.sources.length} nguồn (${[...new Set(suggestions.sources.map((s) => s.publisher.startsWith('Wikipedia') ? 'Wikipedia' : 'bài báo khoa học'))].join(', ')}).` : 'Không tìm thấy nguồn phù hợp; gợi ý chỉ dựa trên ý tưởng của bạn.'} Chọn một phương án để thay vào ô mô tả, rồi sửa thêm nếu muốn.</span>
+          <button type="button" className="btn-line sm icon" aria-label="Đóng gợi ý" onClick={() => setSuggestions(null)}><X size={14}/></button></div>
+        {suggestions.suggestions.map((item) => <div key={item.brief} className="suggestion">
+          <button type="button" onClick={() => { setBrief(item.brief); setSuggestions(null); }}>
+            {item.angle && <strong>{item.angle}</strong>}<span>{item.brief}</span>
+          </button>
+          {item.sources.length > 0 && <ul className="suggestion-sources" aria-label="Nguồn">{item.sources.map((source) => <li key={source.url}>
+            <a href={source.url} target="_blank" rel="noreferrer" title={source.title}>{source.publisher}: {source.title}</a></li>)}</ul>}
+        </div>)}
+      </div>}
       <div className="promptbar-foot">
         <div className="examples" aria-label="Gợi ý">{EXAMPLES.map((example) => <button key={example} type="button" className="chip" onClick={() => setBrief(example)}>{example}</button>)}</div>
         <span className={`mono count ${length > 0 && length < 20 ? 'short' : ''} ${tooLong ? 'over' : ''}`}>{length < 20 ? `${length} / 20` : `${length.toLocaleString('vi-VN')} / ${MAX_BRIEF.toLocaleString('vi-VN')}`}</span>

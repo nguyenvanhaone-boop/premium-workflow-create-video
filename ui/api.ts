@@ -14,6 +14,8 @@ export type Job = {
   completedStages?: string[]; brief?: string; title?: string; approval?: Approval; options?: VideoOptions;
   /** Failed/interrupted after script approval: can continue from the voice step. */
   resumable?: boolean; resumeOf?: string;
+  /** Display name of the member who started the run (absent for local runs). */
+  createdBy?: string;
 };
 export type Aspect = '9:16' | '16:9' | '1:1';
 export const DURATIONS = [30, 45, 60, 120, 180, 300, 600, 900, 1200, 1800, 2700, 3600] as const;
@@ -23,7 +25,16 @@ export type VideoOptions = {aspect: Aspect; quality: '720p' | '1080p'; voice: st
 export const DEFAULT_OPTIONS: VideoOptions = {aspect: '9:16', quality: '1080p', voice: 'Achird', duration: 45, music: true};
 export type Template = {id: string; name: string; description: string};
 export type Project = {slug: string; title: string; templateId: string; output?: {aspect?: Aspect; quality?: string; voice?: string} | null; sceneCount: number; totalFrames: number; fps: number; width: number; height: number; hasPreview: boolean; previewUrl: string | null; modifiedAt: number | null};
-export type Services = {desk: boolean; n8n: boolean};
+export type Services = {desk: boolean; n8n: boolean; n8nEditor?: string};
+export type Role = 'admin' | 'editor' | 'viewer';
+export type User = {username: string; name: string; role: Role; disabled: boolean; createdAt?: string};
+export const ROLE_LABELS: Record<Role, {label: string; can: string}> = {
+  admin: {label: 'Admin', can: 'Toàn quyền, quản lý thành viên'},
+  editor: {label: 'Biên tập', can: 'Tạo video, duyệt kịch bản, chạy lại'},
+  viewer: {label: 'Xem', can: 'Xem thư viện, lượt chạy và tải video'},
+};
+/** Fired when the session expires so the shell can show the sign-in screen. */
+export const SIGNED_OUT = 'kinora:signed-out';
 
 export const STAGES: {id: StageId; label: string; agent: string}[] = [
   {id: 'setup', label: 'Tiếp nhận', agent: 'Webhook'},
@@ -47,10 +58,11 @@ export const TEMPLATE_LOOKS: Record<string, {bg: string; ink: string; accent: st
 export async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);
   const data = await response.json().catch(() => ({}));
+  if (response.status === 401 && !url.startsWith('/api/auth/')) window.dispatchEvent(new Event(SIGNED_OUT));
   if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
   return data as T;
 }
-export const postJson = <T,>(url: string, body: unknown) => api<T>(url, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+export const postJson = <T,>(url: string, body: unknown, method = 'POST') => api<T>(url, {method, headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
 
 /** Poll an endpoint; the interval shortens while `fast` is true (a run is active). */
 export function usePoll<T>(load: () => Promise<T>, fast: boolean, slowMs = 6000, fastMs = 1500) {

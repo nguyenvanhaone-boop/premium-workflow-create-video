@@ -5,6 +5,8 @@ project-local n8n workflow (Gemini agents, Gemini TTS, Groq Whisper) and renders
 the result with Remotion. This guide covers the local setup and the pull-request
 flow. A Vietnamese step-by-step guide for running the UI is in
 [`docs/CHAY-UI.md`](docs/CHAY-UI.md).
+The team's day-to-day process (Jira → branch → pull request → review → merge →
+deploy, who may do what) is in [`docs/QUY-TRINH-VAN-HANH.md`](docs/QUY-TRINH-VAN-HANH.md).
 
 ## Requirements
 
@@ -54,7 +56,10 @@ npm run desk:status
 ```
 
 `npm run ui` moves to the next free port if 4174 is busy; set `UI_PORT` to pin it.
-The server only accepts requests addressed to `127.0.0.1` or `localhost`.
+The server only accepts requests addressed to `127.0.0.1` or `localhost`, plus the
+hosts in `UI_ALLOWED_HOSTS` (trusted, e.g. the Docker service name) and
+`UI_PUBLIC_HOSTS` (a public domain where every API call needs a Kinora account;
+see [`docs/DOCKER.md`](docs/DOCKER.md)).
 
 ## What is (not) in Git
 
@@ -92,7 +97,33 @@ Then push and open a pull request against `main`:
 git push -u origin <type>/<short-name>
 ```
 
-Keep each pull request to one change, and describe how you tested it.
+Keep each pull request to one change, and describe how you tested it. Write the
+pull request title and description in English (a course requirement): the
+"PR description in English" check fails and explains why if Vietnamese prose is
+left in them. Vietnamese inside `code`, code blocks or HTML comments is fine.
+
+## Review, merge and deploy
+
+`main` is protected by two GitHub rulesets (Settings → Rules → Rulesets).
+
+1. **No direct pushes to `main`.** Every change, including the team lead's,
+   goes through a pull request, and CI (Node 22 and Node 24) must be green.
+2. **Members' pull requests:** the author adds the owner of each touched area
+   as a reviewer (`.github/CODEOWNERS`, based on `docs/BAO-CAO-PHAN-CONG.md`;
+   GitHub requests them automatically). The team lead reviews and approves.
+3. **The team lead's pull requests:** the team lead requests all members. At
+   least one member must approve before the merge.
+4. **Every review conversation must be resolved** before merging, so feedback
+   is either applied or answered.
+5. **Only the team lead merges,** and only through a pull request. If `main`
+   moved and a pull request conflicts, its author merges `main` into the
+   branch, resolves the conflict and waits for CI again.
+6. **Only the team lead deploys.** `main` must always be deployable; the team
+   lead decides when to update the shared server
+   (`https://kinora.khobot247.cc`) and is the only one with SSH access to it.
+   Never change the server by hand without a pull request, and never edit
+   workflows in the server's n8n editor: every deploy re-imports them from
+   `n8n/`.
 
 ## Working notes
 

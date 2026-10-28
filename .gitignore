@@ -74,3 +74,8 @@ ui/generation-recovery.json
 !ui/reels/*.mp4
 # Design-review screenshots are regenerated locally (npm run audit:ui)
 .impeccable/review/
+
+# Claude Code: máy cục bộ
+.claude/settings.local.json
+_to_delete/
+ui-dist/

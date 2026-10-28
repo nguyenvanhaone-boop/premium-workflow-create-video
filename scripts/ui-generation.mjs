@@ -1,5 +1,5 @@
 import {build} from 'esbuild';
-import {access, readdir, readFile, stat} from 'node:fs/promises';
+import {access, readdir, stat} from 'node:fs/promises';
 import path from 'node:path';
 import {MAX_CONTENT_CHARS} from '../shared/brief-limit.mjs';
 
@@ -20,6 +20,10 @@ export function validateVideoOptions(input = {}) {
 
 export const GENERATION_STAGES = ['setup', 'planner', 'teller', 'review', 'audio', 'transcribe', 'spec', 'render'];
 
+export async function isNonEmptyFile(file) {
+  return stat(file).then((info) => info.isFile() && info.size > 0).catch(() => false);
+}
+
 export async function loadTemplates(root) {
   const bundled = await build({
     stdin: {
@@ -36,9 +40,18 @@ export async function loadTemplates(root) {
   return module.TEMPLATE_REGISTRY;
 }
 
+// Bỏ dấu tiếng Việt thay vì xoá luôn ký tự: "Một video" -> "mot video".
+export function removeVietnameseTones(text) {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D');
+}
+
 export function deriveGenerationSlug(content, date = new Date()) {
   const day = date.toISOString().slice(0, 10);
-  const words = content
+  const words = removeVietnameseTones(content)
     .toLocaleLowerCase('en-US')
     .replace(/\s+/g, '-')
     .replace(/[^a-z0-9-]/g, '')
@@ -46,7 +59,7 @@ export function deriveGenerationSlug(content, date = new Date()) {
     .filter(Boolean)
     .slice(0, 8)
     .join('-');
-  return `${day}-${words}`;
+  return `${day}-${words || 'video'}`;
 }
 
 export function validateGenerationInput(input, templates) {
@@ -81,10 +94,10 @@ export async function nextAvailableGenerationSlug(root, slug) {
 
 export async function generationStatus(root, slug) {
   const spec = path.join(root, 'videos', slug, 'spec.json');
-  const output = path.join(root, 'videos', slug, 'output');
-  const specExists = await access(spec).then(() => true).catch(() => false);
-  const outputFiles = await readFile(path.join(root, 'videos', slug, 'output', 'README.md'), 'utf8').catch(() => '');
-  return {specExists, outputReady: Boolean(outputFiles) || await access(output).then(() => true).catch(() => false)};
+  const video = path.join(root, 'videos', slug, 'output', 'video.mp4');
+  const specExists = await isNonEmptyFile(spec);
+  const outputReady = await isNonEmptyFile(video);
+  return {specExists, outputReady};
 }
 
 export function generationStageFromLog(line) {
