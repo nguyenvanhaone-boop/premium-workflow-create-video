@@ -5,6 +5,8 @@ project-local n8n workflow (Gemini agents, Gemini TTS, Groq Whisper) and renders
 the result with Remotion. This guide covers the local setup and the pull-request
 flow. A Vietnamese step-by-step guide for running the UI is in
 [`docs/CHAY-UI.md`](docs/CHAY-UI.md).
+The team's day-to-day process (Jira → branch → pull request → review → merge →
+deploy, who may do what) is in [`docs/QUY-TRINH-VAN-HANH.md`](docs/QUY-TRINH-VAN-HANH.md).
 
 ## Requirements
 

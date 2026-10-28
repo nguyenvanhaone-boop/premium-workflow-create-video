@@ -4,7 +4,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "31e73cec-9077-4499-9891-d5da488ee8db",
+      "id": "b5b3b6f7-c7b1-40e5-8de7-361ec37d04d9",
       "name": "On Pipeline Error",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
@@ -15,7 +15,7 @@
       "parameters": {}
     },
     {
-      "id": "3780020d-8652-4106-801c-1101ebeb166d",
+      "id": "d0bb9235-6a2a-4a6a-b565-cbcaf38f53d3",
       "name": "Mark Job Failed",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,

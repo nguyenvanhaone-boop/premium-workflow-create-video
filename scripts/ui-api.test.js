@@ -155,6 +155,15 @@ describe('Kinora API (no Vite, no n8n)', () => {
     job.status = 'failed';
   });
 
+  it('rejects a directory named video.mp4 when n8n reports a passed job', async () => {
+    const job = {id: 'directory-output-1', slug: 'directory-output', status: 'running', stage: 'render', progress: 90, runnerToken: 'tok-dir', startedAt: new Date().toISOString(), log: []};
+    state.generationJobs.unshift(job);
+    await mkdir(path.join(dir, 'videos/directory-output/output/video.mp4'), {recursive: true});
+    const response = await fetch(`${base}/api/generation/directory-output-1/event`, {method: 'POST', headers: {'x-runner-token': 'tok-dir'}, body: JSON.stringify({status: 'passed', progress: 100})});
+    expect(response.status).toBe(200);
+    expect(job.status).toBe('failed');
+  });
+
   it('continues a failed long video from the voice step, reusing saved audio parts', async () => {
     const script = {title: 'Video dài', scenes: [{type: 'hook', narration: 'Mở đầu.'}, {type: 'ending', narration: 'Kết thúc.'}]};
     const failed = {id: 'failed-1', type: 'generation', slug: 'long-run', templateId: 'news/tech-dark', audioMode: 'template', options: {duration: 600}, status: 'failed', stage: 'audio', progress: 50, startedAt: new Date().toISOString(), log: ['quota'], approval: {status: 'approved', script, critic: null}};

@@ -18,6 +18,10 @@ export function validateVideoOptions(input = {}) {
 
 export const GENERATION_STAGES = ['setup', 'planner', 'teller', 'review', 'audio', 'transcribe', 'spec', 'render'];
 
+export async function isNonEmptyFile(file) {
+  return stat(file).then((info) => info.isFile() && info.size > 0).catch(() => false);
+}
+
 export async function loadTemplates(root) {
   const bundled = await build({
     stdin: {
@@ -87,8 +91,8 @@ export async function nextAvailableGenerationSlug(root, slug) {
 export async function generationStatus(root, slug) {
   const spec = path.join(root, 'videos', slug, 'spec.json');
   const video = path.join(root, 'videos', slug, 'output', 'video.mp4');
-  const specExists = await access(spec).then(() => true).catch(() => false);
-  const outputReady = await access(video).then(() => true).catch(() => false);
+  const specExists = await isNonEmptyFile(spec);
+  const outputReady = await isNonEmptyFile(video);
   return {specExists, outputReady};
 }
 
