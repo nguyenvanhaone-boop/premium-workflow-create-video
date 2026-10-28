@@ -94,6 +94,29 @@ git push -u origin <type>/<short-name>
 
 Keep each pull request to one change, and describe how you tested it.
 
+## Review, merge and deploy
+
+`main` is protected by two GitHub rulesets (Settings → Rules → Rulesets).
+
+1. **No direct pushes to `main`.** Every change, including the team lead's,
+   goes through a pull request, and CI (Node 22 and Node 24) must be green.
+2. **Members' pull requests:** the author adds the owner of each touched area
+   as a reviewer (`.github/CODEOWNERS`, based on `docs/BAO-CAO-PHAN-CONG.md`;
+   GitHub requests them automatically). The team lead reviews and approves.
+3. **The team lead's pull requests:** the team lead requests all members. At
+   least one member must approve before the merge.
+4. **Every review conversation must be resolved** before merging, so feedback
+   is either applied or answered.
+5. **Only the team lead merges,** and only through a pull request. If `main`
+   moved and a pull request conflicts, its author merges `main` into the
+   branch, resolves the conflict and waits for CI again.
+6. **Only the team lead deploys.** `main` must always be deployable; the team
+   lead decides when to update the shared server
+   (`https://kinora.khobot247.cc`) and is the only one with SSH access to it.
+   Never change the server by hand without a pull request, and never edit
+   workflows in the server's n8n editor: every deploy re-imports them from
+   `n8n/`.
+
 ## Working notes
 
 - Generation rewrites shared scene files; do not run a generation and edit
