@@ -54,3 +54,15 @@ describe('workflow expressions', () => {
     expect(broken).toEqual([]);
   });
 });
+
+describe('callbacks to Kinora', () => {
+  it('send the job runner token from every node that calls the callback or pipeline API', () => {
+    const calls = workflow.nodes.filter((node) => /callbackUrl|pipelineUrl/.test(node.parameters?.url || ''));
+    expect(calls.length).toBeGreaterThan(10);
+    for (const node of calls) {
+      const names = (node.parameters.headerParameters?.parameters || []).map((header) => header.name);
+      expect(node.parameters.sendHeaders, node.name).toBe(true);
+      expect(names, node.name).toContain('x-runner-token');
+    }
+  });
+});

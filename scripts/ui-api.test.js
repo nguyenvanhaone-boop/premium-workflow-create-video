@@ -132,13 +132,27 @@ describe('Kinora API (no Vite, no n8n)', () => {
   });
 
   it('refuses an n8n event callback once the job has already finished, without touching its stage', async () => {
-    const job = {id: 'finished-1', slug: 'demo', status: 'failed', stage: 'render', progress: 80, startedAt: new Date().toISOString(), log: []};
+    const job = {id: 'finished-1', slug: 'demo', status: 'failed', stage: 'render', progress: 80, runnerToken: 'tok-finished', startedAt: new Date().toISOString(), log: []};
     state.generationJobs.unshift(job);
-    const response = await fetch(`${base}/api/generation/finished-1/event`, {method: 'POST', body: JSON.stringify({stage: 'setup', status: 'running', progress: 10})});
+    const response = await fetch(`${base}/api/generation/finished-1/event`, {method: 'POST', headers: {'x-runner-token': 'tok-finished'}, body: JSON.stringify({stage: 'setup', status: 'running', progress: 10})});
     expect(response.status).toBe(409);
     expect(job.stage).toBe('render');
     expect(job.status).toBe('failed');
     expect(job.progress).toBe(80);
+  });
+
+  it('rejects n8n event callbacks without the job runner token', async () => {
+    const job = {id: 'running-ev', slug: 'demo', status: 'running', stage: 'planner', progress: 15, runnerToken: 'tok-ev', startedAt: new Date().toISOString(), log: []};
+    state.generationJobs.unshift(job);
+    const send = (headers) => fetch(`${base}/api/generation/running-ev/event`, {method: 'POST', headers, body: JSON.stringify({stage: 'render', status: 'failed', progress: 99, message: 'forged'})});
+    expect((await send({})).status).toBe(403);
+    expect((await send({'x-runner-token': 'wrong'})).status).toBe(403);
+    expect(job).toMatchObject({status: 'running', stage: 'planner', progress: 15});
+    expect(job.log).not.toContain('forged');
+    const ok = await send({'x-runner-token': 'tok-ev'});
+    expect(ok.status).toBe(200);
+    expect(job.log).toContain('forged');
+    job.status = 'failed';
   });
 
   it('continues a failed long video from the voice step, reusing saved audio parts', async () => {
