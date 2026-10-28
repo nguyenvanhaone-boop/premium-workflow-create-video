@@ -264,6 +264,17 @@ em { font-style: normal; color: var(--gold); }
 .promptbar textarea { flex: 1; min-width: 0; min-height: 56px; padding: 8px 0; border: 0; outline: 0; resize: none; background: transparent; color: var(--paper); font-size: 17px; line-height: 1.55; caret-color: var(--gold); }
 .promptbar textarea::placeholder { color: var(--ink-3); }
 .promptbar .btn-gold { align-self: center; }
+.promptbar .suggest-btn { align-self: center; }
+.suggestions { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; }
+.suggestions-head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--ink-2); font-size: 13.5px; }
+.suggestion { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--ground-2); transition: border-color .2s var(--ease); }
+.suggestion:hover, .suggestion:focus-within { border-color: var(--gold); }
+.suggestion > button { display: flex; flex-direction: column; gap: 6px; padding: 0; border: 0; background: transparent; color: var(--ink-2); font-size: 14px; line-height: 1.5; text-align: left; }
+.suggestion > button:hover, .suggestion > button:focus-visible { color: var(--paper); }
+.suggestion strong { color: var(--gold); font-size: 12.5px; letter-spacing: .02em; text-transform: uppercase; }
+.suggestion-sources { display: grid; gap: 4px; margin: 0; padding: 8px 0 0; border-top: 1px solid var(--line); list-style: none; font-size: 12.5px; }
+.suggestion-sources a { display: block; overflow: hidden; color: var(--ink-3); text-overflow: ellipsis; white-space: nowrap; }
+.suggestion-sources a:hover { color: var(--gold); }
 .promptbar-foot { display: flex; align-items: center; gap: 16px; margin-top: 10px; min-width: 0; }
 .promptbar-foot .examples { flex: 1; min-width: 0; margin: 0; }
 .count { flex: none; color: var(--ink-3); font-size: 12.5px; }

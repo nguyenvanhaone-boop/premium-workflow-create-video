@@ -5,6 +5,7 @@ import {AUDIO_MODES, GENERATION_STAGES, isNonEmptyFile} from './ui-generation.mj
 import {body, json} from './ui-http.mjs';
 import {createProjects, jobView} from './ui-projects.mjs';
 import {createGeneration} from './ui-generation-jobs.mjs';
+import {createRateLimit, suggestBriefs} from './ui-suggest.mjs';
 
 /**
  * Builds the /api/* handler. Kept free of Vite and of the HTTP listener so it
@@ -23,6 +24,7 @@ export function createApi({root, templates, validators, generationStore, getPort
   };
   const projects = createProjects({root, state, validators});
   const generation = createGeneration({root, state, templates, getPort, n8nPort, defaultWebhook});
+  const suggestAllowed = createRateLimit();
 
   async function api(req,res,url) {
     if (url.pathname === '/api/activity' && req.method === 'GET') return json(res, 200, {jobs: [...await generation.generationHistory(), ...state.jobs.map(jobView)].sort((a,b) => b.startedAt.localeCompare(a.startedAt))});
@@ -41,6 +43,10 @@ export function createApi({root, templates, validators, generationStore, getPort
     }
     if (url.pathname === '/api/templates' && req.method === 'GET') {
       return json(res, 200, {audioModes: AUDIO_MODES, stages: GENERATION_STAGES, n8nConfigured: true, templates: templates.filter(({id}) => AGENT_TEMPLATES.includes(id)).map(({id, name, description, category, behavior, aspectRatio, defaultBgMusic}) => ({id, name, description, category, behavior, aspectRatio, defaultBgMusic: defaultBgMusic ?? null}))});
+    }
+    if (url.pathname === '/api/suggest' && req.method === 'POST') {
+      if (!suggestAllowed(req.user?.username || 'local')) return json(res, 429, {error: 'Bạn xin gợi ý hơi nhanh, đợi một phút rồi thử lại.'});
+      return json(res, 200, await suggestBriefs(await body(req)));
     }
     if (url.pathname === '/api/generation' && req.method === 'POST') {
       const input = await body(req);
