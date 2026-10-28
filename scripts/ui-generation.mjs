@@ -48,7 +48,7 @@ export function deriveGenerationSlug(content, date = new Date()) {
     .filter(Boolean)
     .slice(0, 8)
     .join('-');
-  return `${day}-${words}`;
+  return `${day}-${words || 'video'}`;
 }
 
 export function validateGenerationInput(input, templates) {
