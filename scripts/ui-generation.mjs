@@ -36,7 +36,11 @@ export async function loadTemplates(root) {
 
 export function deriveGenerationSlug(content, date = new Date()) {
   const day = date.toISOString().slice(0, 10);
-  const words = content
+  const normalizedContent = content
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd');
+  const words = normalizedContent
     .toLocaleLowerCase('en-US')
     .replace(/\s+/g, '-')
     .replace(/[^a-z0-9-]/g, '')

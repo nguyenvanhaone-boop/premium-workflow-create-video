@@ -7,7 +7,11 @@ const templates = [{id: 'creative/free-style', name: 'Free Style'}];
 
 describe('UI generation input', () => {
   it('derives a deterministic date-prefixed slug', () => {
-    expect(deriveGenerationSlug('Một video về AI và motion', new Date('2026-10-01T00:00:00Z'))).toBe('2026-10-01-mt-video-v-ai-v-motion');
+    expect(deriveGenerationSlug('Một video về AI và motion', new Date('2026-10-01T00:00:00Z'))).toBe('2026-10-01-mot-video-ve-ai-va-motion');
+  });
+
+  it('normalizes Vietnamese characters in generated slugs', () => {
+    expect(deriveGenerationSlug('Đường đi của dữ liệu', new Date('2026-10-01T00:00:00Z'))).toBe('2026-10-01-duong-di-cua-du-lieu');
   });
 
   it('validates template and audio mode before starting a job', () => {
