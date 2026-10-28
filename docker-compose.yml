@@ -62,6 +62,8 @@ services:
       UI_PORT: "4174"
       # n8n calls the pipeline API at http://ui:4174; the browser uses localhost:4174.
       UI_ALLOWED_HOSTS: ui:4174
+      # Public domain behind an HTTPS proxy; requires a Kinora account (docs/DOCKER.md).
+      # UI_PUBLIC_HOSTS: kinora.example.com
       UI_CALLBACK_BASE_URL: http://ui:4174
       N8N_WEBHOOK_URL: http://n8n:5678/webhook/motion-agent-generate
       N8N_INTERNAL_URL: http://n8n:5678

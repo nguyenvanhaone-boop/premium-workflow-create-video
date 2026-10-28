@@ -19,7 +19,8 @@ RUN npm ci --no-audit --no-fund
 RUN npx remotion browser ensure
 
 COPY . .
+RUN node scripts/ui-build.mjs
 
-ENV UI_HOST=0.0.0.0 UI_PORT=4174
+ENV UI_HOST=0.0.0.0 UI_PORT=4174 UI_PREBUILT=1
 EXPOSE 4174
 CMD ["node", "scripts/ui-server.mjs"]

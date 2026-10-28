@@ -7,12 +7,18 @@ import {openJobStore} from './ui-job-store.mjs';
 import {loadTemplates} from './ui-generation.mjs';
 import {json} from './ui-http.mjs';
 import {createApi} from './ui-api.mjs';
+import {createAuth, openUserStore} from './ui-auth.mjs';
+import {createStatic} from './ui-static.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 let port = Number(process.env.UI_PORT || 4174);
 // Docker: bind to 0.0.0.0 and accept the service name n8n calls back on (e.g. UI_ALLOWED_HOSTS=ui:4174).
 const host = process.env.UI_HOST || '127.0.0.1';
 const extraHosts = (process.env.UI_ALLOWED_HOSTS || '').split(',').map(item => item.trim()).filter(Boolean);
+// Public domains behind an HTTPS proxy (e.g. UI_PUBLIC_HOSTS=kinora.example.com): every API call there needs a Kinora login.
+// Loopback and the Docker service name stay trusted so n8n callbacks and SSH tunnels keep working.
+const publicHosts = (process.env.UI_PUBLIC_HOSTS || '').split(',').map(item => item.trim()).filter(Boolean);
+const auth = createAuth({store: await openUserStore(path.join(root, 'n8n', 'data', 'kinora-users.json'))});
 const n8nPort = Number(process.env.MOTION_N8N_PORT || 5689);
 const defaultWebhook = process.env.N8N_WEBHOOK_URL || process.env.MOTION_N8N_WEBHOOK_URL || `http://127.0.0.1:${n8nPort}/webhook/motion-agent-generate`;
 const {api, shutdown} = createApi({
@@ -26,14 +32,23 @@ const {api, shutdown} = createApi({
   defaultWebhook,
 });
 const uiRoot=path.join(root,'ui');
-const vite=await createViteServer({root:uiRoot,configFile:false,server:{middlewareMode:true,fs:{strict:true,allow:[uiRoot,path.join(root,'node_modules')],deny:['**/.env*','**/videos/**','**/public/**','**/scripts/**']}},appType:'spa',esbuild:{jsx:'automatic'}});
+// UI_PREBUILT=1 (Docker) serves ui-dist/ from scripts/ui-build.mjs: one gzipped bundle instead of
+// hundreds of dev modules, which matters over slow links. Otherwise Vite serves ui/ with HMR.
+const serveStatic=process.env.UI_PREBUILT==='1'?createStatic({dist:path.join(root,'ui-dist'),uiRoot}):null;
+const vite=serveStatic?null:await createViteServer({root:uiRoot,configFile:false,server:{middlewareMode:true,allowedHosts:[...extraHosts,...publicHosts].map(item=>item.split(':')[0]),fs:{strict:true,allow:[uiRoot,path.join(root,'node_modules')],deny:['**/.env*','**/videos/**','**/public/**','**/scripts/**']}},appType:'spa',esbuild:{jsx:'automatic'}});
 const server=createServer(async(req,res)=>{
   res.setHeader('x-content-type-options','nosniff');
-  const allowed=new Set([`127.0.0.1:${port}`,`localhost:${port}`,...extraHosts]);
-  if(!allowed.has(req.headers.host)|| (req.headers.origin && ![...allowed].some(host=>req.headers.origin===`http://${host}`)))return json(res,403,{error:'Chỉ chấp nhận truy cập local cùng origin.'});
+  const allowed=new Set([`127.0.0.1:${port}`,`localhost:${port}`,...extraHosts,...publicHosts]);
+  if(!allowed.has(req.headers.host)|| (req.headers.origin && ![...allowed].some(host=>[`http://${host}`,`https://${host}`].includes(req.headers.origin))))return json(res,403,{error:'Chỉ chấp nhận truy cập local cùng origin.'});
   try{
     const url=new URL(req.url,'http://127.0.0.1');
-    if(url.pathname.startsWith('/api/'))return await api(req,res,url);
+    const local=!publicHosts.includes(req.headers.host);
+    if(url.pathname.startsWith('/api/auth/'))return await auth.handle(req,res,url,{local});
+    if(url.pathname.startsWith('/api/')){
+      if(!local && !(req.user=await auth.guard(req,res,url)))return;
+      return await api(req,res,url);
+    }
+    if(serveStatic)return await serveStatic(req,res,url);
     vite.middlewares(req,res,()=>{res.statusCode=404;res.end();});
   }catch(error){json(res,error.status || 400,{error:error.message});}
 });
@@ -46,5 +61,5 @@ async function listen(){
 }
 await listen();
 for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{
-  server.close();void Promise.all([vite.close(), shutdown()]).finally(()=>process.exit(0));
+  server.close();void Promise.all([vite?.close(), shutdown()]).finally(()=>process.exit(0));
 });

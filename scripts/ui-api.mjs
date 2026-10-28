@@ -37,13 +37,16 @@ export function createApi({root, templates, validators, generationStore, getPort
       for (const candidate of [`${n8nBase}/healthz`, `${n8nBase}/rest/settings`]) {
         try { const response = await fetch(candidate, {signal: AbortSignal.timeout(800)}); if (response.ok || response.status === 401) {running = true; break;} } catch { /* n8n is optional */ }
       }
-      return json(res, 200, {installed, running, port: n8nPort, editorUrl: `http://127.0.0.1:${n8nPort}`, webhookUrl: defaultWebhook});
+      return json(res, 200, {installed, running, port: n8nPort, editorUrl: (process.env.N8N_PUBLIC_URL || `http://127.0.0.1:${n8nPort}`).replace(/\/$/, ''), webhookUrl: defaultWebhook});
     }
     if (url.pathname === '/api/templates' && req.method === 'GET') {
       return json(res, 200, {audioModes: AUDIO_MODES, stages: GENERATION_STAGES, n8nConfigured: true, templates: templates.filter(({id}) => AGENT_TEMPLATES.includes(id)).map(({id, name, description, category, behavior, aspectRatio, defaultBgMusic}) => ({id, name, description, category, behavior, aspectRatio, defaultBgMusic: defaultBgMusic ?? null}))});
     }
     if (url.pathname === '/api/generation' && req.method === 'POST') {
-      return json(res, 202, {job: await generation.startGeneration(await body(req))});
+      const input = await body(req);
+      // Signed-in (public) callers cannot point the job at another webhook.
+      if (req.user) delete input.n8nWebhook;
+      return json(res, 202, {job: await generation.startGeneration(input, req.user?.name)});
     }
     if (url.pathname === '/api/generation' && req.method === 'GET') {
       return json(res, 200, {jobs: await generation.generationHistory()});

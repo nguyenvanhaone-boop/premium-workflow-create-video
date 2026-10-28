@@ -16,3 +16,4 @@ load-templates
 !ui/reels/*.mp4
 *.log
 .DS_Store
+ui-dist

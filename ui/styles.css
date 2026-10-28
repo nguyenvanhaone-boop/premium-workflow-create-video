@@ -488,6 +488,42 @@ button.run-row:hover, .run.open > .run-row { background: var(--ground-2); }
 .skeleton-grid span, .skeleton-rows span { background: linear-gradient(100deg, var(--ground-2) 30%, var(--ground-3) 50%, var(--ground-2) 70%); background-size: 300% 100%; animation: expose 1.6s linear infinite; }
 
 /* ── Responsive ───────────────────────────────────────────────────────── */
+/* Sign-in, account menu, members */
+.login, .account-pop, .team { --field: var(--ground-3); }
+.login input, .account-pop input, .team input, .team select { width: 100%; min-height: 40px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: var(--field); color: var(--paper); font: inherit; font-size: 14.5px; }
+.login input:focus-visible, .account-pop input:focus-visible, .team input:focus-visible, .team select:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.login label, .account-pop label, .team-add label { display: grid; gap: 6px; font-size: 13.5px; color: var(--ink-2); }
+.login { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+.login-card { width: min(380px, 100%); display: grid; gap: 16px; padding: 32px 28px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ground-2); }
+.login-card h1 { margin-top: 8px; font-family: var(--display); font-stretch: 72%; font-weight: 800; font-size: 36px; line-height: 1; }
+.login-card > p { color: var(--ink-3); font-size: 14px; margin-top: -8px; }
+.login-card .alert { margin-top: 0; }
+.account { position: relative; }
+.account summary { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; padding: 3px; border-radius: 999px; }
+.account summary::-webkit-details-marker { display: none; }
+.account summary:focus-visible { outline: 2px solid var(--gold); }
+.avatar { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--gold-soft); color: var(--gold); font-weight: 700; font-size: 14px; }
+.account-name { font-size: 14px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 260px; display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--ground-2); box-shadow: 0 18px 40px rgba(0,0,0,.4); }
+.account-pop p { display: grid; gap: 2px; }
+.account-pop small { color: var(--ink-3); font-size: 12.5px; }
+.account-pop form { display: grid; gap: 10px; }
+.team { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+.team > .alert { grid-column: 1 / -1; margin-top: 0; }
+.team-list { display: grid; gap: 8px; }
+.member { display: grid; grid-template-columns: auto minmax(0, 1fr) 150px auto; gap: 14px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--ground-2); }
+.member.off { opacity: .55; }
+.member-name { display: grid; gap: 2px; min-width: 0; }
+.member-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.member-name small { color: var(--ink-3); font-size: 12.5px; font-weight: 400; }
+.member-actions, .member-actions form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.member-actions input { width: 160px; min-height: 34px; }
+.member-actions .btn-gold { min-height: 34px; padding: 0 12px; font-size: 13.5px; }
+.btn-line.danger { border-color: var(--red); color: #F6C3B8; }
+.team-add { display: grid; gap: 14px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ground-2); }
+.team-add h2 { display: flex; align-items: center; gap: 8px; font-size: 17px; }
+.team-add small { font-size: 12.5px; }
+
 @media (max-width: 1180px) {
   .studio { grid-template-columns: 300px minmax(0, 1fr); }
   .strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -499,6 +535,10 @@ button.run-row:hover, .run.open > .run-row { background: var(--ground-2); }
   .run-row > :nth-child(4) { display: none; }
 }
 @media (max-width: 900px) {
+  .team { grid-template-columns: 1fr; }
+  .member { grid-template-columns: auto minmax(0, 1fr); }
+  .member select, .member-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .account-name { display: none; }
   .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 40px; }
   .rolls { height: 380px; grid-template-columns: repeat(3, 1fr); }
   .chapter-head, .product { grid-template-columns: 1fr; }
