@@ -3,7 +3,10 @@ import {MAX_CONTENT_CHARS, deriveGenerationSlug, generationStatus, nextAvailable
 import {mkdtemp, writeFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 
-const templates = [{id: 'creative/free-style', name: 'Free Style'}];
+const templates = [
+  {id: 'creative/free-style', name: 'Free Style'},
+  {id: 'news/tech-dark', name: 'Tech Dark'},
+];
 
 describe('UI generation input', () => {
   it('accepts the exact limit and rejects oversized content without truncating it', () => {
