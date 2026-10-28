@@ -94,6 +94,28 @@ git push -u origin <type>/<short-name>
 
 Keep each pull request to one change, and describe how you tested it.
 
+## Review, merge and deploy
+
+The repository is private on the free plan, so GitHub cannot enforce these
+rules; the team follows them by agreement.
+
+1. **No direct pushes to `main`.** Every change, including the team lead's,
+   goes through a pull request.
+2. **CI must be green** (type checks, script syntax, unit tests).
+3. **At least one approval from someone other than the author.** GitHub
+   requests a review from the owner of each touched area automatically
+   (`.github/CODEOWNERS`, based on `docs/BAO-CAO-PHAN-CONG.md`); any member may
+   review when the owner is unavailable.
+4. **The author merges after approval,** and does not merge an unapproved pull
+   request. If `main` moved and the pull request conflicts, the author merges
+   `main` into the branch, resolves the conflict and waits for CI again.
+5. **Only the team lead deploys.** `main` must always be deployable; the team
+   lead decides when to update the shared server
+   (`https://kinora.khobot247.cc`) from `main` and is the only one with SSH
+   access to it. Never change the server by hand without a pull request, and
+   never edit workflows in the server's n8n editor: every deploy re-imports
+   them from `n8n/`.
+
 ## Working notes
 
 - Generation rewrites shared scene files; do not run a generation and edit
