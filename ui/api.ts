@@ -17,6 +17,8 @@ export type Job = {
   createdBy?: string;
 };
 export type Aspect = '9:16' | '16:9' | '1:1';
+/** Mirrors MAX_CONTENT_CHARS in scripts/ui-generation.mjs. */
+export const MAX_BRIEF = 8000;
 export const DURATIONS = [30, 45, 60, 120, 180, 300, 600, 900, 1200, 1800, 2700, 3600] as const;
 export const durationLabel = (seconds: number) => seconds < 60 ? `${seconds} giây` : `${seconds / 60} phút`;
 export type VideoOptions = {aspect: Aspect; quality: '720p' | '1080p'; voice: string; duration: typeof DURATIONS[number]; music: boolean};

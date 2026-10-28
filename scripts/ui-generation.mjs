@@ -16,6 +16,9 @@ export function validateVideoOptions(input = {}) {
   return {aspect: pick('aspect', '9:16'), quality: pick('quality', '1080p'), voice: pick('voice', 'Achird'), duration: pick('duration', 45), music: input.music !== false};
 }
 
+/** Longest brief the n8n workflow accepts; Studio (ui/api.ts) and the workflow use the same limit. */
+export const MAX_CONTENT_CHARS = 8000;
+
 export const GENERATION_STAGES = ['setup', 'planner', 'teller', 'review', 'audio', 'transcribe', 'spec', 'render'];
 
 export async function loadTemplates(root) {
@@ -59,7 +62,7 @@ export function deriveGenerationSlug(content, date = new Date()) {
 export function validateGenerationInput(input, templates) {
   const content = typeof input?.content === 'string' ? input.content.trim() : '';
   if (content.length < 20) throw new Error('Content cần ít nhất 20 ký tự để tạo video.');
-  if (content.length > 40000) throw new Error('Content tối đa 40.000 ký tự.');
+  if (content.length > MAX_CONTENT_CHARS) throw new Error(`Content tối đa ${MAX_CONTENT_CHARS.toLocaleString('vi-VN')} ký tự (hiện có ${content.length.toLocaleString('vi-VN')}).`);
   const templateId = typeof input?.templateId === 'string' && input.templateId ? input.templateId : 'news/tech-dark';
   const template = templates.find((item) => item.id === templateId);
   if (!template) throw new Error(`Template không tồn tại: ${templateId}`);

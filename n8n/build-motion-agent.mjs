@@ -4,7 +4,7 @@
 // Keeping the graph in code makes prompts, schemas and wiring reviewable in git.
 import {writeFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
-import {VIDEO_OPTIONS} from '../scripts/ui-generation.mjs';
+import {MAX_CONTENT_CHARS, VIDEO_OPTIONS} from '../scripts/ui-generation.mjs';
 
 // Where the Error Workflow reports failures. It has no job context, so the URL is
 // fixed at build time: npm run n8n:import sets it from UI_PORT (default 4174).
@@ -94,7 +94,7 @@ const o = b.options || {};
 const duration = ${JSON.stringify(VIDEO_OPTIONS.duration)}.includes(o.duration) ? o.duration : 45;
 const words = [Math.round(duration * 2.35), Math.round(duration * 2.85)];
 const options = {aspect: o.aspect || '9:16', quality: o.quality || '1080p', voice: o.voice || 'Achird', music: o.music !== false, duration, chapters: Math.ceil(duration / 60), minWords: words[0], maxWords: words[1]};
-return [{json: {...b, content: b.content.trim().slice(0, 8000), today, options}}];`});
+return [{json: {...b, content: b.content.trim().slice(0, ${MAX_CONTENT_CHARS}), today, options}}];`});
 
 // A resumed run (Kinora "Chạy tiếp") carries the script the user already
 // approved and the audio parts already saved; it skips straight to the voice step.

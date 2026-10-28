@@ -1,11 +1,24 @@
 import {describe, expect, it} from 'vitest';
-import {deriveGenerationSlug, generationStatus, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
+import {MAX_CONTENT_CHARS, deriveGenerationSlug, generationStatus, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
+import {MAX_BRIEF} from '../ui/api';
 import {mkdtemp, writeFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 
 const templates = [{id: 'creative/free-style', name: 'Free Style'}];
 
 describe('UI generation input', () => {
+  it('accepts briefs up to the limit the n8n workflow reads, and rejects longer ones', () => {
+    const input = (length) => ({content: 'a'.repeat(length), templateId: 'creative/free-style'});
+    expect(validateGenerationInput(input(MAX_CONTENT_CHARS), templates).content).toHaveLength(MAX_CONTENT_CHARS);
+    expect(() => validateGenerationInput(input(MAX_CONTENT_CHARS + 1), templates)).toThrow(`tối đa ${MAX_CONTENT_CHARS.toLocaleString('vi-VN')} ký tự`);
+    // Surrounding whitespace is trimmed before counting, as Studio does.
+    expect(validateGenerationInput({...input(MAX_CONTENT_CHARS), content: `  ${'a'.repeat(MAX_CONTENT_CHARS)}\n`}, templates).content).toHaveLength(MAX_CONTENT_CHARS);
+  });
+
+  it('keeps the Studio limit in sync with the server', () => {
+    expect(MAX_BRIEF).toBe(MAX_CONTENT_CHARS);
+  });
+
   it('derives a deterministic date-prefixed slug', () => {
     expect(deriveGenerationSlug('Một video về AI và motion', new Date('2026-10-01T00:00:00Z'))).toBe('2026-10-01-mot-video-ve-ai-va-motion');
   });
