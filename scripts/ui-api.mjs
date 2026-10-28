@@ -1,7 +1,7 @@
 import path from 'node:path';
 import {access, stat} from 'node:fs/promises';
 import {AGENT_TEMPLATES} from './ui-pipeline.mjs';
-import {AUDIO_MODES, GENERATION_STAGES} from './ui-generation.mjs';
+import {AUDIO_MODES, GENERATION_STAGES, isNonEmptyFile} from './ui-generation.mjs';
 import {body, json} from './ui-http.mjs';
 import {createProjects, jobView} from './ui-projects.mjs';
 import {createGeneration} from './ui-generation-jobs.mjs';
@@ -79,7 +79,7 @@ export function createApi({root, templates, validators, generationStore, getPort
         if (job.status !== 'running') return json(res, 409, {error: 'Job đã kết thúc.'});
         if (typeof event.stage === 'string' && GENERATION_STAGES.includes(event.stage)) job.stage = event.stage;
         if (typeof event.status === 'string' && ['running', 'passed', 'failed'].includes(event.status)) job.status = event.status;
-        if (job.status === 'passed' && !await stat(path.join(root, 'videos', job.slug, 'output/video.mp4')).then(info => info.size > 0).catch(() => false)) job.status = 'failed';
+        if (job.status === 'passed' && !await isNonEmptyFile(path.join(root, 'videos', job.slug, 'output/video.mp4'))) job.status = 'failed';
         if (typeof event.progress === 'number' && Number.isFinite(event.progress)) job.progress = Math.max(0, Math.min(100, event.progress));
         if (event.message) generation.appendGenerationLog(job, String(event.message));
         await generation.refreshGeneration(job);
