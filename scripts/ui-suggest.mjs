@@ -6,6 +6,8 @@
 // Groq has its own free quota, separate from the Gemini models the workflow spends; Gemini
 // and then Cloudflare Workers AI (10k free neurons a day) are the fallbacks. The user's own text is always the starting point.
 
+import {readAttachments} from './ui-attachments.mjs';
+
 export const MIN_IDEA = 5;
 const MAX_IDEA = 2000;
 const SOURCE_CHARS = 700;
@@ -118,6 +120,7 @@ export function suggestPrompt({idea, duration, aspect, look, sources}) {
     'Người dùng đưa ra một ý tưởng thô. Hãy viết 4 bản mô tả (brief) theo 4 hướng tiếp cận khác nhau để đưa cho AI dựng phim.',
     'Giữ đúng chủ đề và mọi chi tiết người dùng đã nêu.',
     'Mỗi brief 3–5 câu: chủ đề, người xem, góc kể/cấu trúc, 1–3 dữ kiện cụ thể lấy từ NGUỒN bên dưới, và điều người xem cần nhớ.',
+    'Nguồn có nhãn "Tài liệu đính kèm" là tài liệu chính người dùng đưa: ưu tiên bám sát nó.',
     'Chỉ dùng dữ kiện được viết rõ trong nguồn; con số nào không có nguyên văn trong nguồn thì KHÔNG được đưa vào. Nguồn không liên quan thì bỏ qua.',
     'Không ghi ký hiệu [1], [2] hay chữ "nguồn" trong brief; ghi số thứ tự nguồn vào trường sources.',
     `Video dài khoảng ${durationText(duration)}, khung ${aspect}${look ? `, phong cách "${look}"` : ''}; độ sâu nội dung phải vừa thời lượng này.`,
@@ -153,7 +156,9 @@ export async function suggestBriefs(input, {env = process.env, fetchImpl = fetch
   const short = idea.slice(0, 200);
   const keywords = await askJson(MODELS.keywords, keywordPrompt(idea), (data) => ({vi: clip(data.vi, 120) || short, en: clip(data.en, 120) || short}), deps)
     .catch((error) => { if (error.status === 503) throw error; return {vi: short, en: short}; });
-  const sources = await research(keywords, fetchImpl);
+  // The user's own files come first, then what the research found.
+  const attached = readAttachments(input.attachments).map((file) => ({title: file.name, url: `attachment:${file.name}`, publisher: 'Tài liệu đính kèm', text: clip(file.text, 1500)}));
+  const sources = [...attached, ...await research(keywords, fetchImpl)];
   const prompt = suggestPrompt({
     idea,
     duration: Number(input.duration) || 45,

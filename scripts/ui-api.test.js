@@ -205,4 +205,14 @@ describe('Kinora API (no Vite, no n8n)', () => {
   it('returns 404 for unknown API paths', async () => {
     expect((await fetch(`${base}/api/nope`)).status).toBe(404);
   });
+  it('reads an attached file and sends it to n8n after the brief', async () => {
+    for (const job of state.generationJobs) if (job.status === 'running') job.status = 'failed';
+    const upload = await fetch(`${base}/api/attachments?name=${encodeURIComponent('ghi-chu.txt')}`, {method: 'POST', headers: {'content-type': 'text/plain'}, body: 'Caffeine chặn thụ thể adenosine.'});
+    expect(await upload.json()).toEqual({name: 'ghi-chu.txt', kind: 'document', text: 'Caffeine chặn thụ thể adenosine.', truncated: false});
+    const response = await fetch(`${base}/api/generation`, {method: 'POST', body: JSON.stringify({content: 'Tóm tắt cho học sinh lớp 10', templateId: 'news/tech-dark', attachments: [{name: 'ghi-chu.txt', text: 'Caffeine chặn thụ thể adenosine.'}]})});
+    expect(response.status).toBe(202);
+    const sent = webhookCalls.at(-1);
+    expect(sent.content).toBe('Tóm tắt cho học sinh lớp 10\n\nTÀI LIỆU NGƯỜI DÙNG ĐÍNH KÈM (nguồn chính, ưu tiên hơn kiến thức chung):\n\n### ghi-chu.txt\nCaffeine chặn thụ thể adenosine.');
+    expect(sent.attachments).toBeUndefined();
+  });
 });
