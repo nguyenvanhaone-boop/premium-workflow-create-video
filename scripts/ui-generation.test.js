@@ -10,6 +10,10 @@ describe('UI generation input', () => {
     expect(deriveGenerationSlug('Một video về AI và motion', new Date('2026-10-01T00:00:00Z'))).toBe('2026-10-01-mt-video-v-ai-v-motion');
   });
 
+  it('uses a fallback slug when content has no ASCII letters or numbers', () => {
+    expect(deriveGenerationSlug('😀✨!!!', new Date('2026-10-01T00:00:00Z'))).toBe('2026-10-01-video');
+  });
+
   it('validates template and audio mode before starting a job', () => {
     expect(validateGenerationInput({content: 'Nội dung đủ dài để tạo một video ngắn.', templateId: 'creative/free-style', audioMode: 'voice-only'}, templates).slug).toMatch(/^\d{4}-\d{2}-\d{2}-/);
     expect(() => validateGenerationInput({content: 'Nội dung đủ dài để tạo một video ngắn.', templateId: 'missing'}, templates)).toThrow('Template không tồn tại');
