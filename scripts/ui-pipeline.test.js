@@ -17,7 +17,8 @@ const visual = (extra = {}) => ({headline: 'Tiêu đề {nhấn}', text: 'Tóm t
 describe('scene illustrations', () => {
   it('copies the Director choice into the spec and defaults to none', () => {
     const output = {scenes: [visual({illustration: 'scanline'}), visual(), visual({illustration: 'confetti'})]};
-    const {spec} = runCode('Assemble & Validate Spec', {output}, {'Validate Job Input': job, 'Compute Scene Timing': timing, 'Script For Audio': {script: {title: 'Demo'}}})[0].json;
+    // Visuals come from "Collect Visuals"; $json is the "Fetch Media" response.
+    const {spec} = runCode('Assemble & Validate Spec', {media: {}}, {'Validate Job Input': job, 'Compute Scene Timing': timing, 'Collect Visuals': {output}, 'Script For Audio': {script: {title: 'Demo'}}})[0].json;
     expect(spec.scenes.map(s => s.illustration.type)).toEqual(['scanline', 'none', 'none']);
     expect(validateAutoSpec(spec, 'demo')).toEqual([]);
   });
@@ -26,7 +27,8 @@ describe('scene illustrations', () => {
     const schema = JSON.parse(nodes['Visual Schema'].parameters.inputSchema);
     expect(schema.properties.scenes.items.properties.illustration.enum).toEqual(['none', 'scanline']);
     expect(schema.properties.scenes.items.required).not.toContain('illustration');
-    expect(nodes['Director Agent'].parameters.text).toContain('illustration: "scanline"');
+    // The rules are embedded with JSON.stringify, so their quotes arrive escaped.
+    expect(nodes['Director Agent'].parameters.text).toContain('illustration: \\"scanline\\"');
   });
 
   it('rejects unknown illustrations but accepts specs written before the field existed', () => {

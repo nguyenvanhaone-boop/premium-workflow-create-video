@@ -4,7 +4,7 @@
   "active": true,
   "nodes": [
     {
-      "id": "d1b5693f-10bb-4006-a810-50ac7ad1f229",
+      "id": "199e0346-d557-454a-a4b5-abe7b47056a0",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -20,7 +20,7 @@
       }
     },
     {
-      "id": "d77f4813-4a51-4191-ab79-9db541dfb903",
+      "id": "282e7c50-2dce-4c52-9260-4fc53f91d231",
       "name": "Stage 2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -36,7 +36,7 @@
       }
     },
     {
-      "id": "c019609a-7151-4a41-9631-d3467436e168",
+      "id": "132e09c7-e6cb-4bc4-bc38-11449563b633",
       "name": "Stage 3",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -52,7 +52,7 @@
       }
     },
     {
-      "id": "7ed840be-1314-4567-acfb-b48c4d8ed395",
+      "id": "53735e23-f940-4fd8-afa1-e34882772849",
       "name": "Stage 4",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -68,7 +68,7 @@
       }
     },
     {
-      "id": "1241d26b-9c20-44d7-afce-9fff9d56f3d1",
+      "id": "878bfc57-c7ff-4ced-9f5c-1dc3a7ebf268",
       "name": "Stage 5",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -84,7 +84,7 @@
       }
     },
     {
-      "id": "15eb12bb-8e68-44e5-b955-bb17114d47f6",
+      "id": "0122b926-18f6-4ee2-a0a9-eacdc6b97c9f",
       "name": "Stage 6",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -100,7 +100,7 @@
       }
     },
     {
-      "id": "b117b515-cca0-462b-adaf-cfa54baea17e",
+      "id": "82c5fc8e-eecf-4952-b8d4-c2af7103c088",
       "name": "Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -122,7 +122,7 @@
       }
     },
     {
-      "id": "03c8d56c-f5b1-4856-8321-24b13fa744ab",
+      "id": "1290cac0-b629-448d-b833-c6b9c9e53693",
       "name": "Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -144,7 +144,7 @@
       }
     },
     {
-      "id": "e0e47695-09f1-48ac-9b31-d93027b9f4d4",
+      "id": "e9f18e0b-a283-4b0f-bb10-a374f07ac26e",
       "name": "Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -166,7 +166,7 @@
       }
     },
     {
-      "id": "2a6858f1-6e17-4dde-a55b-92ae1ef11056",
+      "id": "1ee3212e-795b-447c-8bcf-8f9f9d66d314",
       "name": "Motion Desk Trigger",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -183,7 +183,7 @@
       "webhookId": "motion-agent-generate"
     },
     {
-      "id": "7573b3c2-0a25-41e3-b111-6bbb8fe96fb6",
+      "id": "e065a188-0ca0-474b-bbc5-854ff503d5ac",
       "name": "Validate Job Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -196,7 +196,7 @@
       }
     },
     {
-      "id": "208a0977-be9d-451a-a04c-5ee5527570bc",
+      "id": "e32eb5bc-d66a-4ee2-bd89-aaa3e4482584",
       "name": "Resume?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -214,7 +214,7 @@
           },
           "conditions": [
             {
-              "id": "5b34cde0-6dc8-4b75-bb41-d2413ea7a250",
+              "id": "78b5f844-4a5a-4194-b9ba-4720561daaf8",
               "leftValue": "={{ Boolean($json.resume?.script?.scenes?.length) }}",
               "rightValue": "",
               "operator": {
@@ -230,7 +230,7 @@
       }
     },
     {
-      "id": "db4fb5f2-507e-4f12-8e5d-cb103bcdd8f0",
+      "id": "6d8e8a03-45c4-4eb5-a7e8-5d37a3b22a7e",
       "name": "Load Approved Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -243,7 +243,7 @@
       }
     },
     {
-      "id": "ec47c16f-136d-4514-ba81-459d712558eb",
+      "id": "d8d907a9-897d-4a2e-9d26-b142abbb112d",
       "name": "Save Context",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -279,7 +279,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "07457b86-06fc-4ebd-af51-652a08f60629",
+      "id": "b82d1a13-dae0-4519-86a1-b988dbb0c52a",
       "name": "Report: Planner",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -313,7 +313,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "659f4f09-e73d-4e62-8805-55e9a7ac4569",
+      "id": "a53acd5e-fab3-4d79-846b-557be7f6e22b",
       "name": "Research & Plan Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
@@ -336,7 +336,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "aee8185d-5721-4fc0-b0e0-42e0bf77d71c",
+      "id": "230caf13-ca8e-4bea-97ae-db9b6f333f09",
       "name": "Plan Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -351,7 +351,7 @@
       }
     },
     {
-      "id": "f73b622e-febd-416e-8560-9ad0f30c7c62",
+      "id": "b76c417d-47ca-423a-950c-ae8e22a25c81",
       "name": "Wikipedia",
       "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
       "typeVersion": 1,
@@ -362,7 +362,7 @@
       "parameters": {}
     },
     {
-      "id": "4993bd41-b8fb-4842-9305-6f85f6ab6722",
+      "id": "af195b4a-7c2c-4849-9a8e-6184aa94ae8c",
       "name": "Save Plan",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -398,7 +398,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "43f2122e-3040-4c03-8359-1f376c9f5514",
+      "id": "0e796824-af28-462f-bfc5-e459b3076896",
       "name": "Prepare Writer Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -411,7 +411,7 @@
       }
     },
     {
-      "id": "4547f944-99be-490c-a47f-b6621c8c4738",
+      "id": "041127be-8338-4691-a1cf-eaefd1d1abac",
       "name": "Report: Writer",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -445,7 +445,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "93daedbd-57c9-46eb-826b-eab6dbd5b5f6",
+      "id": "d0a1ce33-8b0d-44b1-b18a-33cb545d6450",
       "name": "Split Writing Plan",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -458,7 +458,7 @@
       }
     },
     {
-      "id": "8e4a4a1c-d54c-4400-bce0-b251a664047c",
+      "id": "42ffe25c-5276-475d-9b45-722e8838547f",
       "name": "Writer Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -474,7 +474,7 @@
       }
     },
     {
-      "id": "fb37761a-9e68-45ec-8557-e19592c40ce6",
+      "id": "62297f5f-02b1-43cc-bf32-771cab91aea2",
       "name": "Collect Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -487,7 +487,7 @@
       }
     },
     {
-      "id": "9c3dd718-7952-4f2b-8d64-36cc3ab7ce9a",
+      "id": "6f9d3ca8-d773-4ad9-812b-05afc366edd3",
       "name": "Script Writer",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -506,7 +506,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "9c909610-7df4-4de7-bec9-294bd7578c2c",
+      "id": "69264196-92e3-440f-97b0-2fe57f99a8dc",
       "name": "Script Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -521,7 +521,7 @@
       }
     },
     {
-      "id": "4c82063a-17a6-4eec-8675-b59da75b9427",
+      "id": "77df9e6a-fae3-47ec-a536-af3cec6bcec3",
       "name": "Critic Agent",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -540,7 +540,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "fa0a2a3d-3b05-4df8-b502-4152ed4a4a8b",
+      "id": "84441be8-491a-4ccd-864a-0219b95c3c7a",
       "name": "Critique Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -555,7 +555,7 @@
       }
     },
     {
-      "id": "b6206d42-8cdd-4b99-8451-8e3b918fd366",
+      "id": "f5621c2d-2425-4263-8219-f1d0efbe43c0",
       "name": "Package Draft",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -568,7 +568,7 @@
       }
     },
     {
-      "id": "6ff9541c-4431-4be8-9e68-33cdfee9615b",
+      "id": "d977bea2-879b-4d15-b9ee-0fa3c10915f2",
       "name": "Quality Gate",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -586,7 +586,7 @@
           },
           "conditions": [
             {
-              "id": "f2fc52ed-0492-413e-b16a-3d14a04c74a4",
+              "id": "75116137-0595-4941-a63c-32f28f942898",
               "leftValue": "={{ $json.passed }}",
               "rightValue": "",
               "operator": {
@@ -602,7 +602,7 @@
       }
     },
     {
-      "id": "ef61e000-4c66-4ce8-afe0-d2284059f051",
+      "id": "047eaab4-64ce-483a-8767-a94b27461240",
       "name": "Critic Feedback",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -615,7 +615,7 @@
       }
     },
     {
-      "id": "c43c2a4c-d3c5-43d5-922c-e8d1990e6cbd",
+      "id": "b9022820-8add-493c-a1ef-033c6c4da2d8",
       "name": "Save Script",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -651,7 +651,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "e89dc4b4-d4de-461f-a59c-c3920b970783",
+      "id": "ee82c7b2-9c3c-48ca-9b95-a428630325ff",
       "name": "Request Human Approval",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -687,7 +687,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "4a6a8080-df35-4d1f-8349-9bd71b0e7678",
+      "id": "c5b443b1-1695-4a31-a8a1-4597c154a0bb",
       "name": "Wait for Approval",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -707,7 +707,7 @@
       "webhookId": "motion-agent-approval"
     },
     {
-      "id": "108ed878-dec0-4bf0-875e-0c9be2603ed2",
+      "id": "479ea677-c05f-47b4-9feb-e119b0167157",
       "name": "Approved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -725,7 +725,7 @@
           },
           "conditions": [
             {
-              "id": "093a740d-e45d-4357-a053-116e59c1355a",
+              "id": "37461eb0-ee4a-455a-8967-35867dc11aa0",
               "leftValue": "={{ $json.body?.decision === 'approve' }}",
               "rightValue": "",
               "operator": {
@@ -741,7 +741,7 @@
       }
     },
     {
-      "id": "7b524f39-3b35-49ca-a3dc-051a46f80352",
+      "id": "077fa324-9540-458a-a30d-8e9891719931",
       "name": "Human Feedback",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -754,7 +754,7 @@
       }
     },
     {
-      "id": "c9ee9f7c-8822-4f72-a549-69fabe8faea7",
+      "id": "1d66992b-b29b-4145-9c22-4b43c2747eaa",
       "name": "Approved Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -767,7 +767,7 @@
       }
     },
     {
-      "id": "a2edca20-339d-4248-9c54-cf1fd494f563",
+      "id": "03f6c10e-2e04-4035-9839-36b07fc2dbdf",
       "name": "Script For Audio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -780,7 +780,7 @@
       }
     },
     {
-      "id": "db0a6f9e-0802-4fe9-9bb4-deb28e1722d1",
+      "id": "b80fcc13-8291-4d99-99ac-739699be3131",
       "name": "Report: Audio",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -814,7 +814,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "df391b74-3abd-4a0f-a77d-092f5a3022bf",
+      "id": "39271851-b7f4-44af-af36-6520a3df36ce",
       "name": "Split Audio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -827,7 +827,7 @@
       }
     },
     {
-      "id": "4e7f7832-21b6-407f-bacf-60087edfefea",
+      "id": "8d0daf51-cfd1-4125-b89e-b7f543755895",
       "name": "Audio Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -841,7 +841,7 @@
       }
     },
     {
-      "id": "97fe616e-ce68-418a-b9ca-3e448f607c9f",
+      "id": "3139a92a-7a00-4fd2-b555-a29973ae1a48",
       "name": "Part Already Saved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -859,7 +859,7 @@
           },
           "conditions": [
             {
-              "id": "7d9b0e91-b7fe-489e-b2ba-84009a00b951",
+              "id": "223fb311-9961-4ae1-b808-35ddfbb2e2a5",
               "leftValue": "={{ $('Script For Audio').first().json.doneParts.includes($('Audio Parts').first(1).json.index) }}",
               "rightValue": "",
               "operator": {
@@ -875,7 +875,7 @@
       }
     },
     {
-      "id": "0d904eb3-d6ee-4a83-9e7f-7df3141934e4",
+      "id": "361e7d99-30f3-45ef-a0b3-dc066f94b3e7",
       "name": "Build TTS Request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -888,7 +888,7 @@
       }
     },
     {
-      "id": "9ba28395-5746-4385-b6bf-4f4edd819dfa",
+      "id": "be0b345f-ac74-482a-9a59-e3babfd97cf4",
       "name": "Gemini TTS",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -920,7 +920,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "30af31fb-f761-4f42-999e-ba72690607c7",
+      "id": "c27bebef-e991-4d88-a62f-c68408a74209",
       "name": "Has Audio?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -938,7 +938,7 @@
           },
           "conditions": [
             {
-              "id": "9c856aaf-ee3b-46e3-8671-9392f2e2d102",
+              "id": "b492fc79-dc40-4c60-a819-97803431ee78",
               "leftValue": "={{ Boolean($json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data) }}",
               "rightValue": "",
               "operator": {
@@ -954,7 +954,7 @@
       }
     },
     {
-      "id": "083d6eb9-708c-419b-b18e-ccaab9312b7f",
+      "id": "606461bc-4b8f-44da-9cee-2d83562a98a6",
       "name": "Gemini TTS (fallback)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -985,7 +985,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "99d7e93f-8b61-49f5-bf8b-cbfb01b5719b",
+      "id": "cf6bd15d-6e87-4da4-aaf5-f2e109003014",
       "name": "Save Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1021,7 +1021,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "5090bff6-aa88-483a-a72f-61e87cc099cd",
+      "id": "d3985bfa-31d3-4425-a1e8-431c0609e81a",
       "name": "Report: Transcribe",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1055,7 +1055,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "2de05eb3-4a07-4672-99d3-560dcf3a96e5",
+      "id": "2be1266d-ab54-4948-b281-e75a22f0979b",
       "name": "Download Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1093,7 +1093,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "42a824f6-ca9d-4b03-8da8-2013451cfc12",
+      "id": "944443ea-da89-49ba-8af6-2ee10f886db9",
       "name": "Groq Whisper STT",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1152,7 +1152,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "7254c815-ca27-4cf4-9f02-6b528c73cbec",
+      "id": "5f6c38f1-8030-48a8-82b6-324aa56fafc2",
       "name": "Save Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1188,7 +1188,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "aaa02e40-30ac-43f6-8372-b736bdc6c315",
+      "id": "222954f8-31da-4cf1-8d2b-3df7b849c115",
       "name": "Join Audio & Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1224,7 +1224,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "8389d04f-87d1-4ca5-8d21-e3781218fc9c",
+      "id": "8d79cfee-5115-418d-9eea-63a7b6043bb8",
       "name": "Compute Scene Timing",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1237,7 +1237,7 @@
       }
     },
     {
-      "id": "f6c6c226-c4c4-4825-92dc-ae1f129aa39b",
+      "id": "8cd08e3e-a76c-4063-82c1-0692f4af4098",
       "name": "Report: Director",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1271,7 +1271,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "84f616db-c68f-42bf-ad48-77b7b3580f19",
+      "id": "64d79df9-cb9d-4747-817e-2a55219c2f24",
       "name": "Split Visual Scenes",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1284,7 +1284,7 @@
       }
     },
     {
-      "id": "cc52c390-798f-4630-b99a-a4778b3dd27c",
+      "id": "45af9a5b-5510-4aee-8fe3-30d95e9a0428",
       "name": "Visual Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -1298,7 +1298,7 @@
       }
     },
     {
-      "id": "d6c426f7-46e3-4e49-8866-9dbcc76f0a04",
+      "id": "11079bd4-49a0-4fcc-9860-835432262b14",
       "name": "Collect Visuals",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1311,7 +1311,7 @@
       }
     },
     {
-      "id": "fd3b3c07-5c7c-4154-9035-bd5560af4d6d",
+      "id": "df329bbe-b52c-47e2-a537-0002ec8d7bfe",
       "name": "Director Agent",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -1322,7 +1322,7 @@
       "parameters": {
         "promptType": "define",
         "hasOutputParser": true,
-        "text": "={{ 'Bạn là đạo diễn hình ảnh cho video tiếng Việt. Với mỗi cảnh, thiết kế chữ hiển thị trên màn hình (KHÔNG chép nguyên lời đọc).\\n\\nQUY TẮC:\\n- Trả về đúng ' + $('Visual Parts').first(1).json.scenes.length + ' phần tử, cùng thứ tự.\\n- headline: 4–9 từ, đặt 1 cụm nhấn trong ngoặc nhọn, ví dụ: \"AI viết {kịch bản} trong 3 phút\".\\n- text: 1 câu tóm tắt ≤ 22 từ.\\n- badge: breaking|event|analysis|exclusive|update|summary|ending (cảnh cuối dùng ending).\\n- tags: 0–3 hashtag ngắn không có dấu #.\\n- stat: chỉ khi lời đọc nêu MỘT con số cụ thể, ngược lại null. value là số, suffix như \"%\" hoặc \" triệu\".\\n- illustration: \"scanline\" chỉ khi cảnh giải thích đồ hoạ raster (tô đa giác theo dòng quét, scanline, pixel, rasterization); mọi cảnh khác \"none\".\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}",
+        "text": "={{ ($('Validate Job Input').first().json.templateId.startsWith('motion/') ? \"Bạn là motion designer cho video giải thích tiếng Việt. Với mỗi cảnh, chọn MỘT kiểu hình động (kind) diễn đạt lời đọc rõ nhất rồi điền dữ liệu cho kiểu đó.\\nKIỂU CẢNH:\\n- steps: quy trình, các bước nối tiếp → items 2–5 {label ≤ 6 từ, detail ≤ 12 từ, icon}.\\n- icons: 2–6 ý ngang hàng → items {icon, label ≤ 5 từ}.\\n- timeline: các mốc thời gian → items 2–6 {when (năm hoặc ngày, ngắn), label ≤ 8 từ}.\\n- stat: MỘT con số nổi bật → value (số), prefix, suffix (vd \\\"%\\\", \\\" triệu\\\"), label, context.\\n- chart: 2–8 số liệu so sánh được → chart \\\"bar\\\" hoặc \\\"line\\\", unit, points [{label, value}].\\n- compare: so sánh hai đối tượng → left và right, mỗi bên {label, items 2–4 ý ngắn}.\\n- map: nói về quốc gia, khu vực → countries [{name: tên quốc gia tiếng Anh, label ngắn}].\\n- quote: một câu nói hoặc định nghĩa đáng nhớ → quote, author, highlight (cụm cần nhấn).\\n- image: sự vật, địa điểm, con người cụ thể → imageQuery; text làm chú thích ảnh.\\n- title: khi không kiểu nào hợp.\\nRIÊNG CHO MOTION:\\n- Cảnh hook (đầu) và ending (cuối): kind \\\"title\\\".\\n- Hai cảnh liền nhau không cùng kind; cả video dùng ít nhất 3 kind khác nhau.\\n- cue (tuỳ chọn) cho mỗi item: 1–3 từ lấy NGUYÊN VĂN từ lời đọc của cảnh, đúng chỗ ý đó được nói, để hình hiện đúng lúc.\\n- icon chỉ chọn trong danh sách: Brain, Cpu, Globe, Users, User, Heart, Shield, Lock, Zap, Clock, Calendar, TrendingUp, TrendingDown, DollarSign, Coins, ChartBar, ChartPie, Lightbulb, BookOpen, GraduationCap, School, Briefcase, Building, House, Car, Plane, Leaf, Sun, Moon, Cloud, Droplet, Flame, Coffee, Utensils, Phone, Smartphone, Laptop, Wifi, Search, Target, Flag, MapPin, CircleCheck, CircleX, TriangleAlert, Star, Gift, ShoppingCart, Music, Camera, MessageCircle, Rocket, Settings, Wrench, Factory, Sprout, Hospital, Pill, Activity, Scale, Recycle, Battery, Gauge, Atom, Dna, Microscope, Bus, Ship, Bike, Baby, PiggyBank, Landmark, Newspaper, Video, Gamepad2, Dumbbell, Trophy, Bug, Code, Database, Server, Bot, Eye, Hand.\" : \"Bạn là đạo diễn hình ảnh cho bản tin video tiếng Việt. Với mỗi cảnh, thiết kế chữ hiển thị và chọn phần minh hoạ (kind).\\nKIỂU MINH HOẠ (kind):\\n- text: mặc định, chỉ có chữ.\\n- stat: lời đọc nêu MỘT con số cụ thể → value (số), suffix (vd \\\"%\\\", \\\" triệu\\\"), label.\\n- chart: 2–6 số liệu so sánh được → points [{label, value}], unit.\\n- compare: so sánh hai đối tượng → left và right, mỗi bên {label, items 2–4 ý ngắn}.\\n- image: cảnh nói về sự vật, địa điểm, con người cụ thể → imageQuery.\\nRIÊNG CHO BẢN TIN:\\n- Cảnh đầu và cảnh cuối dùng kind \\\"text\\\". Các cảnh giữa nên đổi kind khi có dữ liệu phù hợp.\\n- badge: breaking|event|analysis|exclusive|update|summary|ending (cảnh cuối dùng ending).\\n- tags: 0–3 hashtag ngắn không có dấu #.\\n- illustration: \\\"scanline\\\" chỉ khi cảnh giải thích đồ hoạ raster (tô đa giác theo dòng quét, scanline, pixel, rasterization); mọi cảnh khác \\\"none\\\".\") + '\\n\\n' + \"QUY TẮC CHUNG:\\n- Trả về đúng số phần tử như số cảnh, cùng thứ tự.\\n- headline 3–9 từ, đặt 1 cụm nhấn trong ngoặc nhọn, ví dụ: \\\"AI viết {kịch bản} trong 3 phút\\\".\\n- text: 1 câu tóm tắt ≤ 20 từ, KHÔNG chép nguyên lời đọc.\\n- Mọi con số phải có trong lời đọc của cảnh; KHÔNG bịa số liệu. Không có số thì không chọn stat hay chart.\\n- Chỉ viết chữ tiếng Việt hoặc chữ Latin; không dùng chữ của ngôn ngữ khác, không emoji.\\n- imageQuery: 2–5 từ TIẾNG ANH mô tả thứ nhìn thấy được (vd \\\"roasted coffee beans\\\"), chỉ khi kind là image.\" + '\\n- Số cảnh: ' + $('Visual Parts').first(1).json.scenes.length + '.\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}",
         "needsFallback": true
       },
       "retryOnFail": true,
@@ -1330,7 +1330,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "1f9390f6-659e-491a-aa40-82e5168bd4d7",
+      "id": "bc9c282f-00f3-40f7-b197-254d14e52c69",
       "name": "Visual Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -1340,12 +1340,49 @@
       ],
       "parameters": {
         "schemaType": "manual",
-        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"scenes\"\n  ],\n  \"properties\": {\n    \"scenes\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"headline\",\n          \"text\",\n          \"badge\",\n          \"tags\"\n        ],\n        \"properties\": {\n          \"headline\": {\n            \"type\": \"string\"\n          },\n          \"text\": {\n            \"type\": \"string\"\n          },\n          \"badge\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"breaking\",\n              \"event\",\n              \"analysis\",\n              \"exclusive\",\n              \"update\",\n              \"summary\",\n              \"ending\"\n            ]\n          },\n          \"tags\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"string\"\n            },\n            \"maxItems\": 3\n          },\n          \"stat\": {\n            \"type\": [\n              \"object\",\n              \"null\"\n            ],\n            \"properties\": {\n              \"value\": {\n                \"type\": \"number\"\n              },\n              \"suffix\": {\n                \"type\": \"string\"\n              },\n              \"label\": {\n                \"type\": \"string\"\n              }\n            }\n          },\n          \"illustration\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"none\",\n              \"scanline\"\n            ],\n            \"description\": \"Hình minh hoạ kèm cảnh; mặc định none\"\n          }\n        }\n      }\n    }\n  }\n}",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"scenes\"\n  ],\n  \"properties\": {\n    \"scenes\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"kind\",\n          \"headline\",\n          \"text\"\n        ],\n        \"properties\": {\n          \"kind\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"title\",\n              \"text\",\n              \"steps\",\n              \"icons\",\n              \"timeline\",\n              \"stat\",\n              \"chart\",\n              \"compare\",\n              \"map\",\n              \"quote\",\n              \"image\"\n            ]\n          },\n          \"headline\": {\n            \"type\": \"string\"\n          },\n          \"text\": {\n            \"type\": \"string\"\n          },\n          \"badge\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"breaking\",\n              \"event\",\n              \"analysis\",\n              \"exclusive\",\n              \"update\",\n              \"summary\",\n              \"ending\"\n            ]\n          },\n          \"tags\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"string\"\n            },\n            \"maxItems\": 3\n          },\n          \"illustration\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"none\",\n              \"scanline\"\n            ],\n            \"description\": \"Hình minh hoạ kèm cảnh; mặc định none\"\n          },\n          \"highlight\": {\n            \"type\": \"string\",\n            \"description\": \"Cụm cần nhấn\"\n          },\n          \"items\": {\n            \"type\": \"array\",\n            \"maxItems\": 6,\n            \"items\": {\n              \"type\": \"object\",\n              \"properties\": {\n                \"label\": {\n                  \"type\": \"string\"\n                },\n                \"detail\": {\n                  \"type\": \"string\"\n                },\n                \"icon\": {\n                  \"type\": \"string\"\n                },\n                \"when\": {\n                  \"type\": \"string\"\n                },\n                \"cue\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"value\": {\n            \"type\": [\n              \"number\",\n              \"null\"\n            ]\n          },\n          \"prefix\": {\n            \"type\": \"string\"\n          },\n          \"suffix\": {\n            \"type\": \"string\"\n          },\n          \"label\": {\n            \"type\": \"string\"\n          },\n          \"context\": {\n            \"type\": \"string\"\n          },\n          \"chart\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"bar\",\n              \"line\"\n            ]\n          },\n          \"unit\": {\n            \"type\": \"string\"\n          },\n          \"points\": {\n            \"type\": \"array\",\n            \"maxItems\": 8,\n            \"items\": {\n              \"type\": \"object\",\n              \"properties\": {\n                \"label\": {\n                  \"type\": \"string\"\n                },\n                \"value\": {\n                  \"type\": \"number\"\n                }\n              }\n            }\n          },\n          \"left\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"label\": {\n                \"type\": \"string\"\n              },\n              \"items\": {\n                \"type\": \"array\",\n                \"items\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"right\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"label\": {\n                \"type\": \"string\"\n              },\n              \"items\": {\n                \"type\": \"array\",\n                \"items\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"countries\": {\n            \"type\": \"array\",\n            \"maxItems\": 8,\n            \"items\": {\n              \"type\": \"object\",\n              \"properties\": {\n                \"name\": {\n                  \"type\": \"string\"\n                },\n                \"label\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"quote\": {\n            \"type\": \"string\"\n          },\n          \"author\": {\n            \"type\": \"string\"\n          },\n          \"imageQuery\": {\n            \"type\": \"string\",\n            \"description\": \"2–5 từ tiếng Anh để tìm ảnh, chỉ khi kind là image\"\n          }\n        }\n      }\n    }\n  }\n}",
         "autoFix": true
       }
     },
     {
-      "id": "97ea7348-ceea-4239-b10a-9412ded6a673",
+      "id": "9edcd9e4-8b2a-48bf-857e-4b3d39a7cb10",
+      "name": "Fetch Media",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1410,
+        1310
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Validate Job Input').first().json.pipelineUrl }}/media",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-runner-token",
+              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
+            },
+            {
+              "name": "x-n8n-execution",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({queries: $json.output.scenes.map((v, i) => v.kind === 'image' && v.imageQuery ? {scene: i, query: v.imageQuery} : null).filter(Boolean)}) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "23c65d19-1185-4412-83fb-17ff5ec4cd1d",
       "name": "Assemble & Validate Spec",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1354,11 +1391,11 @@
         1135
       ],
       "parameters": {
-        "jsCode": "// Deterministic assembly: the model only supplies wording; frames, template and\n// structure come from code so the renderer always receives a valid spec.\nconst job = $('Validate Job Input').first().json;\nconst timing = $('Compute Scene Timing').first().json;\nconst visuals = $json.output.scenes;\nif (visuals.length !== timing.scenes.length) throw new Error('Director trả về ' + visuals.length + ' cảnh, cần ' + timing.scenes.length);\nconst scenes = timing.scenes.map((s, i) => {\n  const v = visuals[i];\n  const base = {type: s.type, startFrame: s.startFrame, durationFrames: s.durationFrames, audioSegment: s.audioSegment, illustration: {type: v.illustration === 'scanline' ? 'scanline' : 'none'}};\n  const badge = {type: v.badge, date: job.today};\n  if (s.type === 'hook') return {...base, hook: {badge, headline: v.headline, lead: v.text, tags: v.tags}};\n  if (s.type === 'ending') return {...base, ending: {headline: v.headline, body: v.text}};\n  const body = {badge, headline: v.headline, body: v.text, tags: v.tags};\n  if (v.stat && Number.isFinite(v.stat.value)) body.stat = {value: v.stat.value, suffix: v.stat.suffix || '', label: v.stat.label || ''};\n  return {...base, body};\n});\nconst sizes = {'9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080]};\nconst k = job.options.quality === '720p' ? 2 / 3 : 1;\nconst [width, height] = sizes[job.options.aspect].map((v) => Math.round((v * k) / 2) * 2);\nconst spec = {templateId: job.templateId, slug: job.slug, fps: 30, width: 1080, height: 1920, totalFrames: timing.totalFrames,\n  output: {aspect: job.options.aspect, quality: job.options.quality, width, height, voice: job.options.voice},\n  video: {title: $('Script For Audio').first().json.script.title, date: job.today, bgMusic: job.options.music ? 'assets/news/music/news-ambient-01.mp3' : null}, scenes};\nlet cursor = 0;\nfor (const s of scenes) { if (s.startFrame !== cursor) throw new Error('Spec timing không liên tục'); cursor += s.durationFrames; }\nif (cursor !== spec.totalFrames) throw new Error('totalFrames không khớp');\nreturn [{json: {spec}}];"
+        "jsCode": "// Deterministic assembly: the model only supplies wording and data; frames,\n// template and structure come from code so the renderer always receives a valid spec.\n// buildScene is generated from scripts/ui-motion.mjs (edit it there).\nconst buildScene = function buildScene(base, v, media, templateId, today) {\n  // Small models now and then slip in another script (e.g. \"Sô-cô-لا\"); the fonts only cover\n  // Latin and Vietnamese, so anything else is dropped rather than drawn as missing glyphs.\n  const clean = (x) => x.replace(/[^\\u0009-\\u024F\\u0300-\\u036F\\u1E00-\\u1EFF\\u2000-\\u206F\\u20A0-\\u20CF\\u2190-\\u21FF\\u00B0\\u00D7]/g, '');\n  const str = (x, max) => (typeof x === 'string' ? clean(x).replace(/\\s+/g, ' ').trim().slice(0, max) : '');\n  // Prefix and suffix keep a leading space (\" triệu\") but not a trailing one.\n  const affix = (x, max) => (typeof x === 'string' ? clean(x).replace(/\\s+/g, ' ').trimEnd().slice(0, max) : '');\n  const list = (x, max) => (Array.isArray(x) ? x.slice(0, max) : []);\n  const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);\n  const raw = str(v.headline, 120) || str(v.text, 120) || 'Kinora';\n  // \"AI viết {kịch bản}\": braces mark the accent phrase in news templates and the highlight in motion ones.\n  const plain = raw.replace(/[{}]/g, '');\n  const brace = (raw.match(/\\{([^}]+)\\}/) || [])[1];\n  const text = str(v.text, 220);\n  const cue = (x) => (str(x, 40) ? {cue: str(x, 40)} : {});\n  const image = media && media.src ? {src: media.src, credit: str(media.credit, 80) || 'Wikimedia Commons'} : null;\n  const value = num(v.value);\n\n  if (templateId.startsWith('motion/')) {\n    const title = {kind: 'title', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {sub: text} : {})};\n    if (base.type === 'ending') return {...base, motion: {kind: 'ending', headline: plain, ...(text ? {sub: text} : {})}};\n    if (base.type === 'hook') return {...base, motion: image && v.kind === 'image' ? {kind: 'image', headline: plain, caption: text, image} : title};\n    const items = list(v.items, 6).map((item) => ({...item, label: str(item && item.label, 60)})).filter((item) => item.label);\n    let motion = null;\n    switch (v.kind) {\n      case 'steps': if (items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.detail, 90) ? {detail: str(i.detail, 90)} : {}), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;\n      case 'icons': if (items.length >= 2) motion = {kind: 'icons', headline: plain, items: items.map((i) => ({icon: str(i.icon, 30) || 'Sparkles', label: i.label, ...cue(i.cue)}))}; break;\n      case 'timeline': if (items.length >= 2) motion = {kind: 'timeline', headline: plain, items: items.map((i) => ({when: str(i.when, 24) || '—', label: i.label, ...cue(i.cue)}))}; break;\n      case 'stat': if (value !== null) motion = {kind: 'stat', headline: plain, value, ...(affix(v.prefix, 6) ? {prefix: affix(v.prefix, 6)} : {}), ...(affix(v.suffix, 16) ? {suffix: affix(v.suffix, 16)} : {}), label: str(v.label, 80) || text, ...(str(v.context, 100) ? {context: str(v.context, 100)} : {})}; break;\n      case 'quote': if (str(v.quote, 220) || text) motion = {kind: 'quote', text: str(v.quote, 220) || text, ...(str(v.author, 60) ? {author: str(v.author, 60)} : {}), ...(str(v.highlight, 60) ? {highlight: str(v.highlight, 60)} : {})}; break;\n      case 'image': motion = image ? {kind: 'image', headline: plain, ...(text ? {caption: text} : {}), image} : null; break;\n      case 'chart': {\n        const points = list(v.points, 8).map((p) => ({label: str(p && p.label, 30), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);\n        if (points.length >= 2) motion = {kind: 'chart', headline: plain, chart: v.chart === 'line' ? 'line' : 'bar', ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {}), points};\n        break;\n      }\n      case 'compare': {\n        const side = (s) => ({label: str(s && s.label, 40), items: list(s && s.items, 5).map((x) => str(x, 70)).filter(Boolean)});\n        const left = side(v.left), right = side(v.right);\n        if (left.label && right.label && left.items.length && right.items.length) motion = {kind: 'compare', headline: plain, left, right};\n        break;\n      }\n      case 'map': {\n        const countries = list(v.countries, 8).map((c) => ({name: str(c && c.name, 60), ...(str(c && c.label, 30) ? {label: str(c.label, 30)} : {})})).filter((c) => c.name);\n        if (countries.length) motion = {kind: 'map', headline: plain, countries, ...(text ? {note: text} : {})};\n        break;\n      }\n    }\n    return {...base, motion: motion || title};\n  }\n\n  // News templates: the original text cards, plus a stat, chart, comparison or image when the Director gives one.\n  const badge = {type: v.badge || (base.type === 'ending' ? 'ending' : 'update'), date: today};\n  const tags = list(v.tags, 3).map((t) => str(t, 30)).filter(Boolean);\n  const illustration = {type: v.illustration === 'scanline' ? 'scanline' : 'none'};\n  if (base.type === 'hook') return {...base, illustration, hook: {badge, headline: raw, lead: text, tags}};\n  if (base.type === 'ending') return {...base, illustration, ending: {headline: raw, body: text}};\n  const body = {badge, headline: raw, body: text, tags};\n  if (value !== null && (v.kind === 'stat' || !v.kind)) body.stat = {value, suffix: affix(v.suffix, 16), label: str(v.label, 80)};\n  if (v.kind === 'chart') {\n    const bars = list(v.points, 6).map((p) => ({label: str(p && p.label, 24), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);\n    if (bars.length >= 2) body.chart = {bars, ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {})};\n  }\n  if (v.kind === 'compare' && v.left && v.right) {\n    const items = (s) => list(s.items, 4).map((x) => str(x, 60)).filter(Boolean);\n    if (str(v.left.label, 30) && str(v.right.label, 30) && items(v.left).length && items(v.right).length) {\n      body.compare = {leftLabel: str(v.left.label, 30), leftItems: items(v.left), rightLabel: str(v.right.label, 30), rightItems: items(v.right)};\n    }\n  }\n  if (v.kind === 'image' && image) body.image = {src: image.src, credit: image.credit, mediaType: 'ẢNH'};\n  return {...base, illustration, body};\n};\nconst job = $('Validate Job Input').first().json;\nconst timing = $('Compute Scene Timing').first().json;\nconst visuals = $('Collect Visuals').first().json.output.scenes;\nconst media = $json.media || {};\nif (visuals.length !== timing.scenes.length) throw new Error('Director trả về ' + visuals.length + ' cảnh, cần ' + timing.scenes.length);\nconst scenes = timing.scenes.map((s, i) => buildScene({type: s.type, startFrame: s.startFrame, durationFrames: s.durationFrames, audioSegment: s.audioSegment}, visuals[i] || {}, media[i] || null, job.templateId, job.today));\nconst sizes = {'9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080]};\nconst k = job.options.quality === '720p' ? 2 / 3 : 1;\nconst [width, height] = sizes[job.options.aspect].map((v) => Math.round((v * k) / 2) * 2);\nconst spec = {templateId: job.templateId, slug: job.slug, fps: 30, width: 1080, height: 1920, totalFrames: timing.totalFrames,\n  output: {aspect: job.options.aspect, quality: job.options.quality, width, height, voice: job.options.voice},\n  video: {title: $('Script For Audio').first().json.script.title, date: job.today, bgMusic: job.options.music ? 'assets/news/music/news-ambient-01.mp3' : null, sfx: job.templateId.startsWith('motion/')}, scenes};\nlet cursor = 0;\nfor (const s of scenes) { if (s.startFrame !== cursor) throw new Error('Spec timing không liên tục'); cursor += s.durationFrames; }\nif (cursor !== spec.totalFrames) throw new Error('totalFrames không khớp');\nreturn [{json: {spec}}];"
       }
     },
     {
-      "id": "128409b4-bef1-439c-bce6-042f05ce3412",
+      "id": "a74465e5-3ee1-4805-9ae6-e3bf064b81b3",
       "name": "Save Spec",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1394,7 +1431,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "3af7408a-7f17-4868-863d-6ed56412f1f8",
+      "id": "b79ee574-a0dc-4cf7-b72f-561072ec0b28",
       "name": "Start Render",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1430,7 +1467,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "a2ebd8c8-c0f0-42f2-961e-c55bddfa640d",
+      "id": "44ffbb83-0a69-414a-86f0-35a0bc58437b",
       "name": "Wait 5s",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -1446,7 +1483,7 @@
       "webhookId": "motion-agent-render-wait"
     },
     {
-      "id": "c322a74c-878c-474d-9403-8ffaa6ad3fee",
+      "id": "5d0ac9c3-0941-47c0-925f-96cb9a2f409d",
       "name": "Read Render Status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1477,7 +1514,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "4f0dade5-45f4-45f7-9348-0ce6f63e2f2c",
+      "id": "34bc54cf-4f88-4166-a900-ae98dc6151d7",
       "name": "Still Rendering?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1495,7 +1532,7 @@
           },
           "conditions": [
             {
-              "id": "1a1634fa-95a8-417b-9053-aed9fedca22a",
+              "id": "9dd3cd2e-4785-4efd-acb3-aff535b2cb84",
               "leftValue": "={{ $json.render.status === 'running' }}",
               "rightValue": "",
               "operator": {
@@ -1511,7 +1548,7 @@
       }
     },
     {
-      "id": "f3fc588f-b90c-4e1c-a49f-8f45f38801bd",
+      "id": "b7f5880b-25b3-4776-8023-5a598d314346",
       "name": "Render Passed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1529,7 +1566,7 @@
           },
           "conditions": [
             {
-              "id": "58d1c5d7-4214-4e83-8252-c6c776cd72e0",
+              "id": "3e802979-454f-46f1-a616-2af849f32219",
               "leftValue": "={{ $json.render.status === 'passed' }}",
               "rightValue": "",
               "operator": {
@@ -1545,7 +1582,7 @@
       }
     },
     {
-      "id": "5767276a-8901-4bbc-b5ce-246e09fbe15a",
+      "id": "69164729-2e7b-4842-ad4d-d4876dc7d6e1",
       "name": "Report: Video Ready",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1579,7 +1616,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "3a233862-4a3d-48e1-900a-30dd415a9825",
+      "id": "dea3bb0e-b946-43d3-9df3-8a957bf17abe",
       "name": "Render Failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -2141,6 +2178,17 @@
       ]
     },
     "Collect Visuals": {
+      "main": [
+        [
+          {
+            "node": "Fetch Media",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Media": {
       "main": [
         [
           {

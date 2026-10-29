@@ -5,6 +5,8 @@
 import {writeFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {MAX_CONTENT_CHARS, VIDEO_OPTIONS} from '../scripts/ui-generation.mjs';
+import {buildScene} from '../scripts/ui-motion.mjs';
+import {MOTION_ICONS} from '../shared/motion-icons.mjs';
 
 // Where the Error Workflow reports failures. It has no job context, so the URL is
 // fixed at build time: npm run n8n:import sets it from UI_PORT (default 4174).
@@ -308,42 +310,97 @@ const parts = []; for (let i = 0; i < scenes.length; i += 6) parts.push({json: {
 return parts;`});
 const visualParts = node('Visual Parts', 'n8n-nodes-base.splitInBatches', 3, {batchSize: 1, options: {}});
 const collectVisuals = node('Collect Visuals', 'n8n-nodes-base.code', 2, {jsCode: `return [{json: {output: {scenes: $input.all().flatMap(item => item.json.output.scenes)}}}];`});
+// The Director picks a kind of visual per scene. Motion templates draw every kind
+// (src/spec-video/motion); news templates add a stat, chart, comparison or image to
+// their text cards. scripts/ui-motion.mjs turns the answer into scene data.
+const SHARED_RULES = [
+  'QUY TẮC CHUNG:',
+  '- Trả về đúng số phần tử như số cảnh, cùng thứ tự.',
+  '- headline 3–9 từ, đặt 1 cụm nhấn trong ngoặc nhọn, ví dụ: "AI viết {kịch bản} trong 3 phút".',
+  '- text: 1 câu tóm tắt ≤ 20 từ, KHÔNG chép nguyên lời đọc.',
+  '- Mọi con số phải có trong lời đọc của cảnh; KHÔNG bịa số liệu. Không có số thì không chọn stat hay chart.',
+  '- Chỉ viết chữ tiếng Việt hoặc chữ Latin; không dùng chữ của ngôn ngữ khác, không emoji.',
+  '- imageQuery: 2–5 từ TIẾNG ANH mô tả thứ nhìn thấy được (vd "roasted coffee beans"), chỉ khi kind là image.',
+].join('\n');
+const MOTION_RULES = [
+  'Bạn là motion designer cho video giải thích tiếng Việt. Với mỗi cảnh, chọn MỘT kiểu hình động (kind) diễn đạt lời đọc rõ nhất rồi điền dữ liệu cho kiểu đó.',
+  'KIỂU CẢNH:',
+  '- steps: quy trình, các bước nối tiếp → items 2–5 {label ≤ 6 từ, detail ≤ 12 từ, icon}.',
+  '- icons: 2–6 ý ngang hàng → items {icon, label ≤ 5 từ}.',
+  '- timeline: các mốc thời gian → items 2–6 {when (năm hoặc ngày, ngắn), label ≤ 8 từ}.',
+  '- stat: MỘT con số nổi bật → value (số), prefix, suffix (vd "%", " triệu"), label, context.',
+  '- chart: 2–8 số liệu so sánh được → chart "bar" hoặc "line", unit, points [{label, value}].',
+  '- compare: so sánh hai đối tượng → left và right, mỗi bên {label, items 2–4 ý ngắn}.',
+  '- map: nói về quốc gia, khu vực → countries [{name: tên quốc gia tiếng Anh, label ngắn}].',
+  '- quote: một câu nói hoặc định nghĩa đáng nhớ → quote, author, highlight (cụm cần nhấn).',
+  '- image: sự vật, địa điểm, con người cụ thể → imageQuery; text làm chú thích ảnh.',
+  '- title: khi không kiểu nào hợp.',
+  'RIÊNG CHO MOTION:',
+  '- Cảnh hook (đầu) và ending (cuối): kind "title".',
+  '- Hai cảnh liền nhau không cùng kind; cả video dùng ít nhất 3 kind khác nhau.',
+  '- cue (tuỳ chọn) cho mỗi item: 1–3 từ lấy NGUYÊN VĂN từ lời đọc của cảnh, đúng chỗ ý đó được nói, để hình hiện đúng lúc.',
+  '- icon chỉ chọn trong danh sách: ' + MOTION_ICONS.join(', ') + '.',
+].join('\n');
+const NEWS_RULES = [
+  'Bạn là đạo diễn hình ảnh cho bản tin video tiếng Việt. Với mỗi cảnh, thiết kế chữ hiển thị và chọn phần minh hoạ (kind).',
+  'KIỂU MINH HOẠ (kind):',
+  '- text: mặc định, chỉ có chữ.',
+  '- stat: lời đọc nêu MỘT con số cụ thể → value (số), suffix (vd "%", " triệu"), label.',
+  '- chart: 2–6 số liệu so sánh được → points [{label, value}], unit.',
+  '- compare: so sánh hai đối tượng → left và right, mỗi bên {label, items 2–4 ý ngắn}.',
+  '- image: cảnh nói về sự vật, địa điểm, con người cụ thể → imageQuery.',
+  'RIÊNG CHO BẢN TIN:',
+  '- Cảnh đầu và cảnh cuối dùng kind "text". Các cảnh giữa nên đổi kind khi có dữ liệu phù hợp.',
+  '- badge: breaking|event|analysis|exclusive|update|summary|ending (cảnh cuối dùng ending).',
+  '- tags: 0–3 hashtag ngắn không có dấu #.',
+  '- illustration: "scanline" chỉ khi cảnh giải thích đồ hoạ raster (tô đa giác theo dòng quét, scanline, pixel, rasterization); mọi cảnh khác "none".',
+].join('\n');
+if ([SHARED_RULES, MOTION_RULES, NEWS_RULES].some((rules) => rules.includes('}}'))) throw new Error('Director rules must not contain "}}" (n8n expression delimiter).');
 const director = node('Director Agent', '@n8n/n8n-nodes-langchain.chainLlm', 1.7, {
   promptType: 'define', hasOutputParser: true,
-  text: `={{ 'Bạn là đạo diễn hình ảnh cho video tiếng Việt. Với mỗi cảnh, thiết kế chữ hiển thị trên màn hình (KHÔNG chép nguyên lời đọc).\\n\\nQUY TẮC:\\n- Trả về đúng ' + $('Visual Parts').first(1).json.scenes.length + ' phần tử, cùng thứ tự.\\n- headline: 4–9 từ, đặt 1 cụm nhấn trong ngoặc nhọn, ví dụ: "AI viết {kịch bản} trong 3 phút".\\n- text: 1 câu tóm tắt ≤ 22 từ.\\n- badge: breaking|event|analysis|exclusive|update|summary|ending (cảnh cuối dùng ending).\\n- tags: 0–3 hashtag ngắn không có dấu #.\\n- stat: chỉ khi lời đọc nêu MỘT con số cụ thể, ngược lại null. value là số, suffix như "%" hoặc " triệu".\\n- illustration: "scanline" chỉ khi cảnh giải thích đồ hoạ raster (tô đa giác theo dòng quét, scanline, pixel, rasterization); mọi cảnh khác "none".\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}`,
+  text: `={{ ($('Validate Job Input').first().json.templateId.startsWith('motion/') ? ${JSON.stringify(MOTION_RULES)} : ${JSON.stringify(NEWS_RULES)}) + '\\n\\n' + ${JSON.stringify(SHARED_RULES)} + '\\n- Số cảnh: ' + $('Visual Parts').first(1).json.scenes.length + '.\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}`,
 }, retry);
+const described = (description) => ({type: 'string', description});
 const directorParser = parser('Visual Schema', {
   type: 'object', required: ['scenes'],
-  properties: {scenes: {type: 'array', items: {type: 'object', required: ['headline', 'text', 'badge', 'tags'], properties: {
+  properties: {scenes: {type: 'array', items: {type: 'object', required: ['kind', 'headline', 'text'], properties: {
+    kind: {type: 'string', enum: ['title', 'text', 'steps', 'icons', 'timeline', 'stat', 'chart', 'compare', 'map', 'quote', 'image']},
     headline: {type: 'string'}, text: {type: 'string'},
     badge: {type: 'string', enum: ['breaking', 'event', 'analysis', 'exclusive', 'update', 'summary', 'ending']},
     tags: {type: 'array', items: {type: 'string'}, maxItems: 3},
-    stat: {type: ['object', 'null'], properties: {value: {type: 'number'}, suffix: {type: 'string'}, label: {type: 'string'}}},
     illustration: {type: 'string', enum: ['none', 'scanline'], description: 'Hình minh hoạ kèm cảnh; mặc định none'},
+    highlight: described('Cụm cần nhấn'),
+    items: {type: 'array', maxItems: 6, items: {type: 'object', properties: {label: {type: 'string'}, detail: {type: 'string'}, icon: {type: 'string'}, when: {type: 'string'}, cue: {type: 'string'}}}},
+    value: {type: ['number', 'null']}, prefix: {type: 'string'}, suffix: {type: 'string'}, label: {type: 'string'}, context: {type: 'string'},
+    chart: {type: 'string', enum: ['bar', 'line']}, unit: {type: 'string'},
+    points: {type: 'array', maxItems: 8, items: {type: 'object', properties: {label: {type: 'string'}, value: {type: 'number'}}}},
+    left: {type: 'object', properties: {label: {type: 'string'}, items: {type: 'array', items: {type: 'string'}}}},
+    right: {type: 'object', properties: {label: {type: 'string'}, items: {type: 'array', items: {type: 'string'}}}},
+    countries: {type: 'array', maxItems: 8, items: {type: 'object', properties: {name: {type: 'string'}, label: {type: 'string'}}}},
+    quote: {type: 'string'}, author: {type: 'string'},
+    imageQuery: described('2–5 từ tiếng Anh để tìm ảnh, chỉ khi kind là image'),
   }}}},
 }, 300);
-const assemble = node('Assemble & Validate Spec', 'n8n-nodes-base.code', 2, {jsCode: `// Deterministic assembly: the model only supplies wording; frames, template and
-// structure come from code so the renderer always receives a valid spec.
+// Images for "image" scenes; a failed search only leaves those scenes without a picture.
+const fetchMedia = desk('Fetch Media', 'media', "={{ JSON.stringify({queries: $json.output.scenes.map((v, i) => v.kind === 'image' && v.imageQuery ? {scene: i, query: v.imageQuery} : null).filter(Boolean)}) }}", {onError: 'continueRegularOutput'});
+const sceneSource = buildScene.toString();
+if (sceneSource.includes('`') || sceneSource.includes('${')) throw new Error('buildScene is inlined into a template literal; keep backticks out of it.');
+const assemble = node('Assemble & Validate Spec', 'n8n-nodes-base.code', 2, {jsCode: `// Deterministic assembly: the model only supplies wording and data; frames,
+// template and structure come from code so the renderer always receives a valid spec.
+// buildScene is generated from scripts/ui-motion.mjs (edit it there).
+const buildScene = ${sceneSource};
 const job = $('Validate Job Input').first().json;
 const timing = $('Compute Scene Timing').first().json;
-const visuals = $json.output.scenes;
+const visuals = $('Collect Visuals').first().json.output.scenes;
+const media = $json.media || {};
 if (visuals.length !== timing.scenes.length) throw new Error('Director trả về ' + visuals.length + ' cảnh, cần ' + timing.scenes.length);
-const scenes = timing.scenes.map((s, i) => {
-  const v = visuals[i];
-  const base = {type: s.type, startFrame: s.startFrame, durationFrames: s.durationFrames, audioSegment: s.audioSegment, illustration: {type: v.illustration === 'scanline' ? 'scanline' : 'none'}};
-  const badge = {type: v.badge, date: job.today};
-  if (s.type === 'hook') return {...base, hook: {badge, headline: v.headline, lead: v.text, tags: v.tags}};
-  if (s.type === 'ending') return {...base, ending: {headline: v.headline, body: v.text}};
-  const body = {badge, headline: v.headline, body: v.text, tags: v.tags};
-  if (v.stat && Number.isFinite(v.stat.value)) body.stat = {value: v.stat.value, suffix: v.stat.suffix || '', label: v.stat.label || ''};
-  return {...base, body};
-});
+const scenes = timing.scenes.map((s, i) => buildScene({type: s.type, startFrame: s.startFrame, durationFrames: s.durationFrames, audioSegment: s.audioSegment}, visuals[i] || {}, media[i] || null, job.templateId, job.today));
 const sizes = {'9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080]};
 const k = job.options.quality === '720p' ? 2 / 3 : 1;
 const [width, height] = sizes[job.options.aspect].map((v) => Math.round((v * k) / 2) * 2);
 const spec = {templateId: job.templateId, slug: job.slug, fps: 30, width: 1080, height: 1920, totalFrames: timing.totalFrames,
   output: {aspect: job.options.aspect, quality: job.options.quality, width, height, voice: job.options.voice},
-  video: {title: $('Script For Audio').first().json.script.title, date: job.today, bgMusic: job.options.music ? 'assets/news/music/news-ambient-01.mp3' : null}, scenes};
+  video: {title: $('Script For Audio').first().json.script.title, date: job.today, bgMusic: job.options.music ? 'assets/news/music/news-ambient-01.mp3' : null, sfx: job.templateId.startsWith('motion/')}, scenes};
 let cursor = 0;
 for (const s of scenes) { if (s.startFrame !== cursor) throw new Error('Spec timing không liên tục'); cursor += s.durationFrames; }
 if (cursor !== spec.totalFrames) throw new Error('totalFrames không khớp');
@@ -387,7 +444,7 @@ link(ttsFallback, saveVoice);
 chain(hasAudio, saveVoice, rStt, getVoice, stt, saveTimeline, audioParts);
 chain(audioParts, finalizeAudio, timing, rSpec, splitVisuals, visualParts);
 link(visualParts, director, {output: 1}); link(director, visualParts);
-chain(visualParts, collectVisuals, assemble, saveSpec, startRender, waitRender, renderStatus, stillRendering);
+chain(visualParts, collectVisuals, fetchMedia, assemble, saveSpec, startRender, waitRender, renderStatus, stillRendering);
 link(stillRendering, waitRender, {output: 0});
 link(stillRendering, renderOk, {output: 1});
 link(renderOk, done, {output: 0});
@@ -433,7 +490,7 @@ const panels = [
   {title: '05 · Timing & dàn cảnh', x: 1100, y: 820, color: 4, rows: [
     [timing, rSpec, splitVisuals, visualParts],
     [assemble, collectVisuals, null, director],
-    [saveSpec, null, null, directorParser],
+    [saveSpec, fetchMedia, null, directorParser],
   ]},
   {title: '06 · Render & kết quả', x: 2200, y: 820, color: 7, rows: [
     [startRender, waitRender, renderStatus, stillRendering],

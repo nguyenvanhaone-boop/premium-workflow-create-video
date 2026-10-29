@@ -12,6 +12,8 @@ import * as TechLight from '../templates/news/tech-light';
 import * as CurrentAffairsDark from '../templates/news/current-affairs-dark';
 import * as CurrentAffairsLight from '../templates/news/current-affairs-light';
 import {FramesVideo} from './Frames';
+import {MotionVideo, type MotionSpec} from './motion/MotionVideo';
+import type {MotionScene} from './motion/types';
 
 type SceneKit = Pick<typeof TechDark, 'Layout' | 'SceneHook' | 'SceneBody' | 'SceneEnding'>;
 
@@ -32,6 +34,8 @@ export interface AutoScene {
   hook?: TechDark.SceneHookProps;
   body?: TechDark.SceneBodyProps;
   ending?: TechDark.SceneEndingProps;
+  /** motion/* templates only (src/spec-video/motion). */
+  motion?: MotionScene['motion'];
 }
 
 export interface AutoSpec {
@@ -40,7 +44,7 @@ export interface AutoSpec {
   fps?: number;
   totalFrames: number;
   output?: {aspect?: '9:16' | '16:9' | '1:1'; quality?: string};
-  video: {title: string; date: string; bgMusic?: string | null};
+  video: {title: string; date: string; bgMusic?: string | null; sfx?: boolean; voice?: boolean; captions?: boolean};
   scenes: AutoScene[];
 }
 
@@ -61,6 +65,8 @@ export const SpecVideo: React.FC<SpecVideoProps> = ({slug, spec}) => {
   if (!spec) {
     return <AbsoluteFill style={{background: '#0B0C10', color: '#fff', justifyContent: 'center', alignItems: 'center', fontSize: 48}}>No spec provided</AbsoluteFill>;
   }
+  // Kinora Motion draws every aspect itself.
+  if (spec.templateId.startsWith('motion/')) return <MotionVideo slug={slug} spec={spec as unknown as MotionSpec}/>;
   // Wide and square videos get layouts made for their frame, in the template's palette.
   if (spec.output?.aspect && spec.output.aspect !== '9:16') return <FramesVideo slug={slug} spec={spec}/>;
   const kit = SPEC_TEMPLATES[spec.templateId] ?? SPEC_TEMPLATES['news/tech-dark'];

@@ -47,12 +47,14 @@ export const STAGES: {id: StageId; label: string; agent: string}[] = [
   {id: 'render', label: 'Xuất phim', agent: 'Remotion'},
 ];
 
-/** Swatches mirror each template's real tokens (src/templates/news/<id>/tokens.ts). */
+/** Swatches mirror each template's real tokens (src/templates/news/<id>/tokens.ts, src/spec-video/motion/theme.ts). */
 export const TEMPLATE_LOOKS: Record<string, {bg: string; ink: string; accent: string; accent2: string; label: string}> = {
   'news/tech-dark': {bg: '#0B0C10', ink: '#EEF0F8', accent: '#00D4FF', accent2: '#4F7FFF', label: 'Tech · tối'},
   'news/tech-light': {bg: '#F5F4F2', ink: '#1A1A2E', accent: '#CC1B1B', accent2: '#1A2744', label: 'Tech · sáng'},
   'news/current-affairs-dark': {bg: '#08111C', ink: '#F3F0E8', accent: '#F0B429', accent2: '#38BDF8', label: 'Thời sự · tối'},
-  'news/current-affairs-light': {bg: '#F7F2E8', ink: '#171C26', accent: '#B3261E', accent2: '#183A59', label: 'Thời sự · sáng'},
+  'news/current-affairs-light': {bg: '#F7F2E8', ink: '#171C26', accent: '#B3261E', accent2: '#183A59', label: 'Thời sự · sáng'},  // Kinora Motion (src/spec-video/motion/theme.ts).
+  'motion/paper': {bg: '#F4EFE4', ink: '#1F2430', accent: '#D94F30', accent2: '#2F6F9F', label: 'Hình động · giấy'},
+  'motion/night': {bg: '#0E1117', ink: '#EDEFF5', accent: '#5EEAD4', accent2: '#A78BFA', label: 'Hình động · đêm'},
 };
 
 export async function api<T>(url: string, init?: RequestInit): Promise<T> {

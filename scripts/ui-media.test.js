@@ -1,0 +1,49 @@
+import {afterAll, describe, expect, it} from 'vitest';
+import {mkdtemp, readFile, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {fetchSceneMedia} from './ui-media.mjs';
+
+const dirs = [];
+const root = async () => { const dir = await mkdtemp(path.join(tmpdir(), 'kinora-media-')); dirs.push(dir); return dir; };
+afterAll(() => Promise.all(dirs.map((dir) => rm(dir, {recursive: true, force: true}))));
+
+const ok = (data) => ({ok: true, status: 200, json: async () => data});
+const image = (type = 'image/jpeg') => ({ok: true, status: 200, headers: new Headers({'content-type': type}), arrayBuffer: async () => new TextEncoder().encode('jpeg-bytes').buffer});
+const commons = (url, width = 1280) => ok({query: {pages: {7: {index: 1, imageinfo: [{mime: 'image/jpeg', width, thumburl: url, extmetadata: {Artist: {value: '<a href="#">Jane</a>'}, LicenseShortName: {value: 'CC BY-SA 4.0'}}}]}}}});
+
+describe('scene images', () => {
+  it('saves a Commons image under public/<slug>/media with its credit', async () => {
+    const dir = await root();
+    const fetchImpl = async (url) => url.startsWith('https://commons.wikimedia.org') ? commons('https://upload.wikimedia.org/a.jpg') : image();
+    const {media, misses} = await fetchSceneMedia(dir, 'clip', [{scene: 2, query: 'coffee beans'}], {env: {}, fetchImpl});
+    expect(misses).toEqual([]);
+    expect(media).toEqual({2: {src: 'clip/media/scene-2.jpg', credit: 'Jane · CC BY-SA 4.0 · Wikimedia Commons'}});
+    expect(await readFile(path.join(dir, 'public/clip/media/scene-2.jpg'), 'utf8')).toBe('jpeg-bytes');
+  });
+
+  it('falls back to Pexels only when a key is set', async () => {
+    const dir = await root();
+    const fetchImpl = async (url) => url.startsWith('https://commons') ? ok({query: {pages: {}}}) : url.startsWith('https://api.pexels.com') ? ok({photos: [{photographer: 'Ann', src: {large2x: 'https://images.pexels.com/p.jpeg'}}]}) : image();
+    expect((await fetchSceneMedia(dir, 'clip', [{scene: 1, query: 'city'}], {env: {}, fetchImpl})).media).toEqual({});
+    expect((await fetchSceneMedia(dir, 'clip', [{scene: 1, query: 'city'}], {env: {PEXELS_API_KEY: 'k'}, fetchImpl})).media[1]).toEqual({src: 'clip/media/scene-1.jpg', credit: 'Ann · Pexels'});
+  });
+
+  it('never downloads from other hosts or non-image responses', async () => {
+    const dir = await root();
+    const evil = async (url) => url.startsWith('https://commons') ? commons('https://169.254.169.254/latest/meta-data') : image();
+    const result = await fetchSceneMedia(dir, 'clip', [{scene: 0, query: 'x'}], {env: {}, fetchImpl: evil});
+    expect(result.media).toEqual({});
+    expect(result.misses[0]).toContain('169.254.169.254');
+    const html = async (url) => url.startsWith('https://commons') ? commons('https://upload.wikimedia.org/a.jpg') : image('text/html');
+    expect((await fetchSceneMedia(dir, 'clip', [{scene: 0, query: 'x'}], {env: {}, fetchImpl: html})).misses[0]).toContain('Không phải ảnh');
+  });
+
+  it('ignores malformed queries and caps how many are fetched', async () => {
+    const dir = await root();
+    let searches = 0;
+    const fetchImpl = async (url) => { if (url.startsWith('https://commons')) { searches++; return ok({query: {pages: {}}}); } return image(); };
+    await fetchSceneMedia(dir, 'clip', [{scene: -1, query: 'a'}, {scene: 1, query: ' '}, {query: 'b'}, ...Array.from({length: 12}, (_, i) => ({scene: i, query: 'q'}))], {env: {}, fetchImpl});
+    expect(searches).toBe(8);
+  });
+});

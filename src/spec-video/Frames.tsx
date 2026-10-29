@@ -146,7 +146,7 @@ function Scene({scene, index, total, c, date}: {scene: AutoScene; index: number;
 
 type Word = {word: string; start: number; end: number};
 /** Caption bar with word highlight; sits on its own backdrop so it reads on light and dark palettes. */
-function Captions({slug, c}: {slug: string; c: Palette}) {
+export function Captions({slug, c}: {slug: string; c: Pick<Palette, 'accent'>}) {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const {wide, u} = useLayout();

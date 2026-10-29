@@ -1,0 +1,49 @@
+/**
+ * The two looks of Kinora Motion. `sketchy` decides whether shapes are drawn
+ * with rough.js strokes (hand-drawn) or clean vector lines; every scene reads
+ * the theme instead of hard-coding colours or fonts.
+ */
+import {loadFont as loadHand} from '@remotion/google-fonts/PatrickHand';
+import {loadFont as loadSans} from '@remotion/google-fonts/BeVietnamPro';
+import type {MotionTemplateId} from './types';
+
+const {fontFamily: HAND} = loadHand('normal', {weights: ['400'], subsets: ['latin', 'vietnamese']});
+const {fontFamily: SANS} = loadSans('normal', {weights: ['400', '600', '800'], subsets: ['latin', 'vietnamese']});
+
+export type MotionTheme = {
+  id: MotionTemplateId;
+  sketchy: boolean;
+  bg: string;
+  panel: string;
+  ink: string;
+  muted: string;
+  accent: string;
+  accent2: string;
+  /** Marker colour behind highlighted words. */
+  marker: string;
+  line: string;
+  /** Text on an accent fill. */
+  onAccent: string;
+  font: string;
+  /** Headline font; the paper look keeps the hand-written face for everything. */
+  display: string;
+  headlineWeight: number;
+};
+
+export const MOTION_THEMES: Record<MotionTemplateId, MotionTheme> = {
+  'motion/paper': {
+    id: 'motion/paper', sketchy: true,
+    bg: '#F4EFE4', panel: '#FBF8F1', ink: '#1F2430', muted: '#6B6A66', accent: '#D94F30', accent2: '#2F6F9F',
+    marker: 'rgba(255, 196, 61, .55)', line: 'rgba(31, 36, 48, .18)', onAccent: '#FFFFFF',
+    font: HAND, display: HAND, headlineWeight: 400,
+  },
+  'motion/night': {
+    id: 'motion/night', sketchy: false,
+    bg: '#0E1117', panel: '#161B24', ink: '#EDEFF5', muted: '#9AA3B5', accent: '#5EEAD4', accent2: '#A78BFA',
+    marker: 'rgba(94, 234, 212, .22)', line: 'rgba(237, 239, 245, .12)', onAccent: '#06201B',
+    font: SANS, display: SANS, headlineWeight: 800,
+  },
+};
+
+export const motionTheme = (templateId: string): MotionTheme =>
+  MOTION_THEMES[templateId as MotionTemplateId] ?? MOTION_THEMES['motion/night'];

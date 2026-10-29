@@ -1,0 +1,113 @@
+// Turns the Visual Director's flat per-scene answer into the scene data each
+// template renders, and checks Kinora Motion scenes before a render.
+//
+// `buildScene` runs inside the n8n "Assemble & Validate Spec" Code node: the
+// workflow builder inlines its source with Function.prototype.toString(), so it
+// must stay self-contained (no imports, no outer variables). The renderer-side
+// types live in src/spec-video/motion/types.ts; keep the two in sync.
+
+export const MOTION_TEMPLATES = ['motion/paper', 'motion/night'];
+export const MOTION_KINDS = ['title', 'steps', 'icons', 'stat', 'quote', 'image', 'ending', 'chart', 'map', 'compare', 'timeline'];
+/** What the Director may pick for each family of templates (hook and ending scenes are fixed). */
+export const DIRECTOR_KINDS = {
+  motion: ['steps', 'icons', 'stat', 'quote', 'image', 'chart', 'map', 'compare', 'timeline', 'title'],
+  news: ['text', 'stat', 'chart', 'compare', 'image'],
+};
+
+/**
+ * One scene for the spec. `v` is the Director's answer for the scene, `media`
+ * the image the pipeline fetched for it (or null). Missing or unusable data
+ * falls back to a simpler kind instead of failing the run.
+ */
+export function buildScene(base, v, media, templateId, today) {
+  // Small models now and then slip in another script (e.g. "Sô-cô-لا"); the fonts only cover
+  // Latin and Vietnamese, so anything else is dropped rather than drawn as missing glyphs.
+  const clean = (x) => x.replace(/[^\u0009-\u024F\u0300-\u036F\u1E00-\u1EFF\u2000-\u206F\u20A0-\u20CF\u2190-\u21FF\u00B0\u00D7]/g, '');
+  const str = (x, max) => (typeof x === 'string' ? clean(x).replace(/\s+/g, ' ').trim().slice(0, max) : '');
+  // Prefix and suffix keep a leading space (" triệu") but not a trailing one.
+  const affix = (x, max) => (typeof x === 'string' ? clean(x).replace(/\s+/g, ' ').trimEnd().slice(0, max) : '');
+  const list = (x, max) => (Array.isArray(x) ? x.slice(0, max) : []);
+  const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+  const raw = str(v.headline, 120) || str(v.text, 120) || 'Kinora';
+  // "AI viết {kịch bản}": braces mark the accent phrase in news templates and the highlight in motion ones.
+  const plain = raw.replace(/[{}]/g, '');
+  const brace = (raw.match(/\{([^}]+)\}/) || [])[1];
+  const text = str(v.text, 220);
+  const cue = (x) => (str(x, 40) ? {cue: str(x, 40)} : {});
+  const image = media && media.src ? {src: media.src, credit: str(media.credit, 80) || 'Wikimedia Commons'} : null;
+  const value = num(v.value);
+
+  if (templateId.startsWith('motion/')) {
+    const title = {kind: 'title', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {sub: text} : {})};
+    if (base.type === 'ending') return {...base, motion: {kind: 'ending', headline: plain, ...(text ? {sub: text} : {})}};
+    if (base.type === 'hook') return {...base, motion: image && v.kind === 'image' ? {kind: 'image', headline: plain, caption: text, image} : title};
+    const items = list(v.items, 6).map((item) => ({...item, label: str(item && item.label, 60)})).filter((item) => item.label);
+    let motion = null;
+    switch (v.kind) {
+      case 'steps': if (items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.detail, 90) ? {detail: str(i.detail, 90)} : {}), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;
+      case 'icons': if (items.length >= 2) motion = {kind: 'icons', headline: plain, items: items.map((i) => ({icon: str(i.icon, 30) || 'Sparkles', label: i.label, ...cue(i.cue)}))}; break;
+      case 'timeline': if (items.length >= 2) motion = {kind: 'timeline', headline: plain, items: items.map((i) => ({when: str(i.when, 24) || '—', label: i.label, ...cue(i.cue)}))}; break;
+      case 'stat': if (value !== null) motion = {kind: 'stat', headline: plain, value, ...(affix(v.prefix, 6) ? {prefix: affix(v.prefix, 6)} : {}), ...(affix(v.suffix, 16) ? {suffix: affix(v.suffix, 16)} : {}), label: str(v.label, 80) || text, ...(str(v.context, 100) ? {context: str(v.context, 100)} : {})}; break;
+      case 'quote': if (str(v.quote, 220) || text) motion = {kind: 'quote', text: str(v.quote, 220) || text, ...(str(v.author, 60) ? {author: str(v.author, 60)} : {}), ...(str(v.highlight, 60) ? {highlight: str(v.highlight, 60)} : {})}; break;
+      case 'image': motion = image ? {kind: 'image', headline: plain, ...(text ? {caption: text} : {}), image} : null; break;
+      case 'chart': {
+        const points = list(v.points, 8).map((p) => ({label: str(p && p.label, 30), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);
+        if (points.length >= 2) motion = {kind: 'chart', headline: plain, chart: v.chart === 'line' ? 'line' : 'bar', ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {}), points};
+        break;
+      }
+      case 'compare': {
+        const side = (s) => ({label: str(s && s.label, 40), items: list(s && s.items, 5).map((x) => str(x, 70)).filter(Boolean)});
+        const left = side(v.left), right = side(v.right);
+        if (left.label && right.label && left.items.length && right.items.length) motion = {kind: 'compare', headline: plain, left, right};
+        break;
+      }
+      case 'map': {
+        const countries = list(v.countries, 8).map((c) => ({name: str(c && c.name, 60), ...(str(c && c.label, 30) ? {label: str(c.label, 30)} : {})})).filter((c) => c.name);
+        if (countries.length) motion = {kind: 'map', headline: plain, countries, ...(text ? {note: text} : {})};
+        break;
+      }
+    }
+    return {...base, motion: motion || title};
+  }
+
+  // News templates: the original text cards, plus a stat, chart, comparison or image when the Director gives one.
+  const badge = {type: v.badge || (base.type === 'ending' ? 'ending' : 'update'), date: today};
+  const tags = list(v.tags, 3).map((t) => str(t, 30)).filter(Boolean);
+  const illustration = {type: v.illustration === 'scanline' ? 'scanline' : 'none'};
+  if (base.type === 'hook') return {...base, illustration, hook: {badge, headline: raw, lead: text, tags}};
+  if (base.type === 'ending') return {...base, illustration, ending: {headline: raw, body: text}};
+  const body = {badge, headline: raw, body: text, tags};
+  if (value !== null && (v.kind === 'stat' || !v.kind)) body.stat = {value, suffix: affix(v.suffix, 16), label: str(v.label, 80)};
+  if (v.kind === 'chart') {
+    const bars = list(v.points, 6).map((p) => ({label: str(p && p.label, 24), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);
+    if (bars.length >= 2) body.chart = {bars, ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {})};
+  }
+  if (v.kind === 'compare' && v.left && v.right) {
+    const items = (s) => list(s.items, 4).map((x) => str(x, 60)).filter(Boolean);
+    if (str(v.left.label, 30) && str(v.right.label, 30) && items(v.left).length && items(v.right).length) {
+      body.compare = {leftLabel: str(v.left.label, 30), leftItems: items(v.left), rightLabel: str(v.right.label, 30), rightItems: items(v.right)};
+    }
+  }
+  if (v.kind === 'image' && image) body.image = {src: image.src, credit: image.credit, mediaType: 'ẢNH'};
+  return {...base, illustration, body};
+}
+
+/** Problems with one Kinora Motion scene's data; empty when it can be rendered. */
+export function validateMotionVisual(m) {
+  if (!m || typeof m !== 'object') return ['thiếu motion'];
+  if (!MOTION_KINDS.includes(m.kind)) return [`motion.kind không hợp lệ: ${m.kind}`];
+  const errors = [];
+  const text = (x) => typeof x === 'string' && x.trim().length > 0;
+  const items = (min, max) => Array.isArray(m.items) && m.items.length >= min && m.items.length <= max;
+  if (m.kind !== 'quote' && !text(m.headline)) errors.push('thiếu headline');
+  if (m.kind === 'steps' && !(items(2, 5) && m.items.every((i) => text(i.label)))) errors.push('steps cần 2–5 bước có label');
+  if (m.kind === 'icons' && !(items(2, 6) && m.items.every((i) => text(i.label) && text(i.icon)))) errors.push('icons cần 2–6 mục có icon và label');
+  if (m.kind === 'timeline' && !(items(2, 6) && m.items.every((i) => text(i.when) && text(i.label)))) errors.push('timeline cần 2–6 mốc có when và label');
+  if (m.kind === 'stat' && !(Number.isFinite(m.value) && text(m.label))) errors.push('stat cần value là số và label');
+  if (m.kind === 'quote' && !text(m.text)) errors.push('quote cần text');
+  if (m.kind === 'image' && m.image && !(text(m.image.src) && text(m.image.credit))) errors.push('image cần src và credit');
+  if (m.kind === 'chart' && !(['bar', 'line'].includes(m.chart) && Array.isArray(m.points) && m.points.length >= 2 && m.points.length <= 8 && m.points.every((p) => text(p.label) && Number.isFinite(p.value)))) errors.push('chart cần bar|line và 2–8 điểm số');
+  if (m.kind === 'compare' && !(m.left && m.right && text(m.left.label) && text(m.right.label) && m.left.items?.length && m.right.items?.length)) errors.push('compare cần hai bên có label và items');
+  if (m.kind === 'map' && !(Array.isArray(m.countries) && m.countries.length >= 1 && m.countries.every((c) => text(c.name)))) errors.push('map cần ít nhất 1 quốc gia');
+  return errors;
+}
