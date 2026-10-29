@@ -1,16 +1,17 @@
 # Làm một cảnh Kinora Motion
 
-Tài liệu cho 4 bạn làm 4 loại cảnh còn lại. Mỗi bạn một file brief:
+Tài liệu cho các loại cảnh giao cho thành viên. Mỗi cảnh một file brief:
 
-| Bạn | Cảnh | Brief | File cần sửa |
-|---|---|---|---|
-| Thái | Biểu đồ | [chart.md](chart.md) | `ChartScene` |
-| Lâm | Bản đồ | [map.md](map.md) | `MapScene` |
-| Duy | So sánh | [compare.md](compare.md) | `CompareScene` |
-| Khang | Timeline | [timeline.md](timeline.md) | `TimelineScene` |
+| Bạn | Cảnh | Brief | File | Trạng thái |
+|---|---|---|---|---|
+| Thái | Biểu đồ | [chart.md](chart.md) | `chart.tsx` | Đã làm (nhóm trưởng) |
+| Lâm | Bản đồ | [map.md](map.md) | `MapScene` trong `placeholders.tsx` | Đang chờ |
+| Duy | So sánh | [compare.md](compare.md) | `compare.tsx` | Đã làm (nhóm trưởng) |
+| Khang | Timeline | [timeline.md](timeline.md) | `TimelineScene` trong `placeholders.tsx` | Đang chờ |
 
-Cả 4 component đang là **bản tạm** trong `src/spec-video/motion/placeholders.tsx`
+Cảnh nào còn "Đang chờ" là **bản tạm** trong `src/spec-video/motion/placeholders.tsx`
 (chỉ hiện dữ liệu dạng danh sách). Việc của bạn: thay bản tạm bằng cảnh hình động thật.
+`chart.tsx` và `compare.tsx` là ví dụ hoàn chỉnh để tham khảo cách tách file, dùng clip mask, tính bố cục theo khung.
 
 ## Kiến trúc trong 1 phút
 

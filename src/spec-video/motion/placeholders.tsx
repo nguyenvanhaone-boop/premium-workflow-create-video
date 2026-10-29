@@ -1,17 +1,16 @@
 /**
- * PLACEHOLDERS for the four scene kinds owned by team members. Each shows its
+ * PLACEHOLDERS for the scene kinds still owned by team members. Each shows its
  * data plainly so videos still render while the real scene is being built.
  *
  * Owner replaces the body of their component (keep the name and props) and
  * deletes the "Tạm thời" tag. Brief, contract and checklist: docs/motion/.
- *   ChartScene    → Thái   (docs/motion/chart.md)
  *   MapScene      → Lâm    (docs/motion/map.md)
- *   CompareScene  → Duy    (docs/motion/compare.md)
  *   TimelineScene → Khang  (docs/motion/timeline.md)
+ * Chart and compare are done: chart.tsx, compare.tsx.
  */
 import React from 'react';
 import {Headline, Reveal, useItemFrames, useMotion} from './primitives';
-import type {ChartVisual, CompareVisual, MapVisual, TimelineVisual} from './types';
+import type {MapVisual, TimelineVisual} from './types';
 
 function Rows({headline, rows, delays}: {headline: string; rows: [string, string][]; delays?: number[]}) {
   const {theme, u} = useMotion();
@@ -28,17 +27,8 @@ function Rows({headline, rows, delays}: {headline: string; rows: [string, string
   </div>;
 }
 
-export function ChartScene({v}: {v: ChartVisual}) {
-  return <Rows headline={v.headline} rows={v.points.map((p) => [p.label, `${p.value.toLocaleString('vi-VN')}${v.unit ? ` ${v.unit}` : ''}`])}/>;
-}
-
 export function MapScene({v}: {v: MapVisual}) {
   return <Rows headline={v.headline} rows={v.countries.map((c) => [c.name, c.label ?? ''])}/>;
-}
-
-export function CompareScene({v}: {v: CompareVisual}) {
-  const rows: [string, string][] = Array.from({length: Math.max(v.left.items.length, v.right.items.length)}, (_, i) => [v.left.items[i] ?? '', v.right.items[i] ?? '']);
-  return <Rows headline={v.headline} rows={[[v.left.label, v.right.label], ...rows]}/>;
 }
 
 export function TimelineScene({v}: {v: TimelineVisual}) {

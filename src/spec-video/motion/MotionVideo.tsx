@@ -10,7 +10,9 @@ import {TRANSITION_SFX} from '../../templates/creative/free-style-sfx';
 import {Captions} from '../Frames';
 import {MotionProvider} from './primitives';
 import {EndingScene, IconsScene, ImageScene, QuoteScene, StatScene, StepsScene, TitleScene} from './scenes';
-import {ChartScene, CompareScene, MapScene, TimelineScene} from './placeholders';
+import {ChartScene} from './chart';
+import {CompareScene} from './compare';
+import {MapScene, TimelineScene} from './placeholders';
 import {motionTheme, type MotionTheme} from './theme';
 import type {MotionScene, MotionVisual, Word} from './types';
 
