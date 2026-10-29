@@ -10,7 +10,7 @@ afterAll(() => Promise.all(dirs.map((dir) => rm(dir, {recursive: true, force: tr
 
 const ok = (data) => ({ok: true, status: 200, json: async () => data});
 const image = (type = 'image/jpeg') => ({ok: true, status: 200, headers: new Headers({'content-type': type}), arrayBuffer: async () => new TextEncoder().encode('jpeg-bytes').buffer});
-const commons = (url, width = 1280) => ok({query: {pages: {7: {index: 1, imageinfo: [{mime: 'image/jpeg', width, thumburl: url, extmetadata: {Artist: {value: '<a href="#">Jane</a>'}, LicenseShortName: {value: 'CC BY-SA 4.0'}}}]}}}});
+const commons = (url, width = 1280) => ok({query: {pages: {7: {index: 1, imageinfo: [{mime: 'image/jpeg', width, thumburl: url, extmetadata: {Artist: {value: '<a href="#">Jane</a> (<a href="#">more from this user</a>)'}, LicenseShortName: {value: 'CC BY-SA 4.0'}}}]}}}});
 
 describe('scene images', () => {
   it('saves a Commons image under public/<slug>/media with its credit', async () => {
@@ -20,6 +20,12 @@ describe('scene images', () => {
     expect(misses).toEqual([]);
     expect(media).toEqual({2: {src: 'clip/media/scene-2.jpg', credit: 'Jane · CC BY-SA 4.0 · Wikimedia Commons'}});
     expect(await readFile(path.join(dir, 'public/clip/media/scene-2.jpg'), 'utf8')).toBe('jpeg-bytes');
+  });
+
+  it('accepts Commons thumbnails served from thumb.wikimedia.org', async () => {
+    const dir = await root();
+    const fetchImpl = async (url) => url.startsWith('https://commons.wikimedia.org') ? commons('https://thumb.wikimedia.org/x/1280px-a.jpg') : image();
+    expect((await fetchSceneMedia(dir, 'clip', [{scene: 0, query: 'coffee'}], {env: {}, fetchImpl})).media[0].src).toBe('clip/media/scene-0.jpg');
   });
 
   it('falls back to Pexels only when a key is set', async () => {
