@@ -354,12 +354,14 @@ const waitRender = node('Wait 5s', 'n8n-nodes-base.wait', 1.1, {resume: 'timeInt
 const renderStatus = node('Read Render Status', 'n8n-nodes-base.httpRequest', 4.2, {
   method: 'GET', url: `={{ ${JOB}.pipelineUrl }}/render`, sendHeaders: true, headerParameters: deskHeaders, options: {},
 }, retry);
-const stillRendering = ifTrue('Still Rendering?', "$json.render.status === 'running'");
+// Backstop for the server's render timeout (scripts/ui-pipeline.mjs, 4× length):
+// give up after 5× the requested length plus 5 minutes of 5-second polls.
+const stillRendering = ifTrue('Still Rendering?', "$json.render.status === 'running' && $runIndex < Math.ceil(Math.max(600, $('Validate Job Input').first().json.options.duration * 5) / 5) + 60");
 const renderOk = ifTrue('Render Passed?', "$json.render.status === 'passed'", 300);
 const done = report('Report: Video Ready', 'render', 100, "'Video hoàn tất: ' + $json.outputUrl");
 // mark job passed (separate field so the stage report stays generic)
 nodes.find((n) => n.name === done).parameters.jsonBody = "={{ JSON.stringify({stage: 'render', status: 'passed', progress: 100, message: 'Video hoàn tất'}) }}";
-const renderFail = node('Render Failed', 'n8n-nodes-base.stopAndError', 1, {errorMessage: "={{ 'Render lỗi: ' + ($json.render.error || 'không rõ') }}"}, {row: 300});
+const renderFail = node('Render Failed', 'n8n-nodes-base.stopAndError', 1, {errorMessage: "={{ 'Render lỗi: ' + ($json.render.error || ($json.render.status === 'running' ? 'quá thời gian chờ render' : 'không rõ')) }}"}, {row: 300});
 
 // ─── Wiring ──────────────────────────────────────────────────────────────────
 chain(trigger, validate, resumeGate);
