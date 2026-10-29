@@ -4,8 +4,9 @@
 import {spawn} from 'node:child_process';
 import {mkdir, readFile, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
+import {MOTION_TEMPLATES, validateMotionVisual} from './ui-motion.mjs';
 
-export const AGENT_TEMPLATES = ['news/tech-dark', 'news/tech-light', 'news/current-affairs-dark', 'news/current-affairs-light'];
+export const AGENT_TEMPLATES = ['news/tech-dark', 'news/tech-light', 'news/current-affairs-dark', 'news/current-affairs-light', ...MOTION_TEMPLATES];
 
 const ARTIFACTS = {
   context: (slug) => `videos/${slug}/context.txt`,
@@ -74,7 +75,8 @@ export function validateAutoSpec(spec, slug) {
   let cursor = 0;
   for (const [i, scene] of (spec.scenes || []).entries()) {
     if (!['hook', 'body', 'ending'].includes(scene.type)) errors.push(`scene ${i}: type không hợp lệ`);
-    if (!scene[scene.type]) errors.push(`scene ${i}: thiếu object ${scene.type}`);
+    if (MOTION_TEMPLATES.includes(spec.templateId)) for (const problem of validateMotionVisual(scene.motion)) errors.push(`scene ${i}: ${problem}`);
+    else if (!scene[scene.type]) errors.push(`scene ${i}: thiếu object ${scene.type}`);
     if (scene.illustration !== undefined && !['none', 'scanline'].includes(scene.illustration?.type)) errors.push(`scene ${i}: illustration không hợp lệ`);
     if (!Number.isInteger(scene.durationFrames) || scene.durationFrames < 1) errors.push(`scene ${i}: durationFrames không hợp lệ`);
     if (scene.startFrame !== cursor) errors.push(`scene ${i}: startFrame phải là ${cursor}`);

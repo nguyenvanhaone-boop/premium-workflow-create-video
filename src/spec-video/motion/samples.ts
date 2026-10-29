@@ -1,0 +1,47 @@
+/**
+ * Sample data for every scene kind, used by the preview Studio
+ * (npm run motion:preview) and by the tests. When you build a scene kind,
+ * tune its sample here so the preview shows realistic content.
+ */
+import type {MotionTemplateId, MotionVisual} from './types';
+import type {MotionSpec} from './MotionVideo';
+
+export const SAMPLE_VISUALS: Record<MotionVisual['kind'], MotionVisual> = {
+  title: {kind: 'title', headline: 'Vì sao cà phê làm bạn tỉnh táo?', highlight: 'tỉnh táo', sub: 'Câu trả lời nằm ở một phân tử tên adenosine.'},
+  steps: {kind: 'steps', headline: 'Caffeine chặn cơn buồn ngủ thế nào', items: [
+    {label: 'Adenosine tích tụ', detail: 'Não càng làm việc, càng nhiều adenosine', icon: 'Brain'},
+    {label: 'Caffeine chiếm chỗ', detail: 'Gắn vào thụ thể thay adenosine', icon: 'Coffee'},
+    {label: 'Não vẫn tỉnh', detail: 'Tín hiệu “mệt” không được gửi đi', icon: 'Zap'},
+  ]},
+  icons: {kind: 'icons', headline: 'Caffeine có trong', items: [
+    {icon: 'Coffee', label: 'Cà phê'}, {icon: 'Leaf', label: 'Trà xanh'}, {icon: 'Droplet', label: 'Nước tăng lực'}, {icon: 'Gift', label: 'Sô-cô-la'},
+  ]},
+  stat: {kind: 'stat', headline: 'Lượng an toàn mỗi ngày', value: 400, suffix: ' mg', label: 'cho người trưởng thành', context: 'Khoảng 4 tách cà phê pha phin'},
+  quote: {kind: 'quote', text: 'Caffeine không tạo ra năng lượng, nó chỉ che đi cảm giác mệt.', highlight: 'che đi cảm giác mệt'},
+  image: {kind: 'image', headline: 'Hạt cà phê rang', caption: 'Một hạt cà phê chứa khoảng 1–2% caffeine.'},
+  ending: {kind: 'ending', headline: 'Uống đúng lúc, tỉnh đúng cách', sub: 'Tránh cà phê 6 tiếng trước khi ngủ.'},
+  chart: {kind: 'chart', headline: 'Caffeine trong mỗi ly', chart: 'bar', unit: 'mg', points: [
+    {label: 'Espresso', value: 63}, {label: 'Cà phê phin', value: 95}, {label: 'Trà xanh', value: 28}, {label: 'Nước tăng lực', value: 80},
+  ]},
+  map: {kind: 'map', headline: 'Nơi trồng nhiều cà phê nhất', countries: [
+    {name: 'Brazil', label: '#1'}, {name: 'Vietnam', label: '#2'}, {name: 'Colombia', label: '#3'}, {name: 'Indonesia', label: '#4'},
+  ], note: 'Theo sản lượng hằng năm'},
+  compare: {kind: 'compare', headline: 'Cà phê hay trà?', left: {label: 'Cà phê', items: ['Nhiều caffeine hơn', 'Tỉnh nhanh', 'Dễ mất ngủ']}, right: {label: 'Trà', items: ['Ít caffeine hơn', 'Tỉnh từ từ', 'Có L-theanine giúp thư giãn']}},
+  timeline: {kind: 'timeline', headline: 'Hành trình của cà phê', items: [
+    {when: 'Thế kỷ 9', label: 'Phát hiện ở Ethiopia'}, {when: '1500s', label: 'Quán cà phê ở Trung Đông'}, {when: '1857', label: 'Người Pháp mang vào Việt Nam'}, {when: 'Nay', label: 'Việt Nam xuất khẩu thứ 2 thế giới'},
+  ]},
+};
+
+const SECONDS_PER_SCENE = 5;
+
+/** One scene per kind (or only `kinds`), five seconds each, without narration. */
+export function sampleSpec(templateId: MotionTemplateId, kinds = Object.keys(SAMPLE_VISUALS) as MotionVisual['kind'][], aspect: '9:16' | '16:9' | '1:1' = '9:16'): MotionSpec {
+  const fps = 30;
+  const length = SECONDS_PER_SCENE * fps;
+  return {
+    templateId, slug: 'motion-preview', fps, totalFrames: kinds.length * length,
+    output: {aspect, quality: '1080p'},
+    video: {title: 'Kinora Motion · bản xem trước', date: '29/10/2026', bgMusic: null, sfx: false, voice: false, captions: false},
+    scenes: kinds.map((kind, i) => ({type: i === 0 ? 'hook' : i === kinds.length - 1 ? 'ending' : 'body', startFrame: i * length, durationFrames: length, motion: SAMPLE_VISUALS[kind]})),
+  };
+}

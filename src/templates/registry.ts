@@ -495,6 +495,37 @@ export const TEMPLATE_REGISTRY: TemplateRegistryEntry[] = [
         elevenLabsVoiceId: "K7ewtjKRNtwwt3lKQ6M0",
         geminiVoice: "Achird",
       },
+    },  {
+      id: "motion/paper",
+      behavior: "fixed",
+      name: "Kinora Motion Paper",
+      category: "motion",
+      description:
+        "Video giải thích hình động vẽ tay trên nền giấy: quy trình, lưới icon, con số, trích dẫn, ảnh, biểu đồ, bản đồ, so sánh, timeline; hình hiện theo lời đọc.",
+      aspectRatio: "9:16",
+      assetManifestPath: null,
+      defaultBgMusic: "assets/news/music/news-ambient-01.mp3",
+      specDocPath: "docs/templates/motion/kinora-motion.md",
+      voice: {
+        elevenLabsVoiceId: "K7ewtjKRNtwwt3lKQ6M0",
+        geminiVoice: "Achird",
+      },
+    },
+  {
+      id: "motion/night",
+      behavior: "fixed",
+      name: "Kinora Motion Night",
+      category: "motion",
+      description:
+        "Video giải thích hình động nét sạch trên nền tối: quy trình, lưới icon, con số, trích dẫn, ảnh, biểu đồ, bản đồ, so sánh, timeline; hình hiện theo lời đọc.",
+      aspectRatio: "9:16",
+      assetManifestPath: null,
+      defaultBgMusic: "assets/news/music/news-ambient-01.mp3",
+      specDocPath: "docs/templates/motion/kinora-motion.md",
+      voice: {
+        elevenLabsVoiceId: "K7ewtjKRNtwwt3lKQ6M0",
+        geminiVoice: "Achird",
+      },
     },
 ];
 

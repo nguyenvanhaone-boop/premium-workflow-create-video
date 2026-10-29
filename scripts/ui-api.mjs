@@ -77,7 +77,7 @@ export function createApi({root, templates, validators, generationStore, getPort
       }
       return json(res, 200, {ok: true});
     }
-    const pipelineMatch = url.pathname.match(/^\/api\/pipeline\/([^/]+)\/(artifact|voice|timeline|audio-finalize|render|approval)$/);
+    const pipelineMatch = url.pathname.match(/^\/api\/pipeline\/([^/]+)\/(artifact|voice|timeline|audio-finalize|render|approval|media)$/);
     if (pipelineMatch) return generation.pipeline(req, res, pipelineMatch[1], pipelineMatch[2]);
     const resumeMatch = url.pathname.match(/^\/api\/generation\/([^/]+)\/resume$/);
     if (resumeMatch && req.method === 'POST') return json(res, 202, {job: await generation.resumeGeneration(resumeMatch[1])});

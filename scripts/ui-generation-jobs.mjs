@@ -6,6 +6,7 @@ import {AGENT_TEMPLATES, saveTimeline, saveVoice, startRender, writeArtifact} fr
 import {finalizeAudio, partIndex} from './ui-long-video.mjs';
 import {GENERATION_STAGES, canResume, completedAudioParts, generationStageFromLog, generationEvidence, isN8nWebhook, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
 import {body, json, stream, stripAnsi} from './ui-http.mjs';
+import {fetchSceneMedia} from './ui-media.mjs';
 
 const generationView = publicJob;
 
@@ -115,6 +116,11 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
     }
     if (req.method !== 'POST') return json(res, 405, {error: 'Method not allowed'});
     const input = await body(req, action === 'voice' ? 40_000_000 : 2_000_000);
+    if (action === 'media') {
+      const {media, misses} = await fetchSceneMedia(root, job.slug, input.queries, {aspect: job.options?.aspect});
+      pipelineLog(job, `ảnh minh hoạ: ${Object.keys(media).length} cảnh${misses.length ? ` (bỏ qua ${misses.length})` : ''}`);
+      return json(res, 200, {media, misses});
+    }
     if (action === 'artifact') {
       const written = await writeArtifact(root, job.slug, input.name, input.data);
       pipelineLog(job, `đã lưu ${written}`);
