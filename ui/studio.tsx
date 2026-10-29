@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {ArrowRight, Check, CircleAlert, Clapperboard, Download, ExternalLink, FileText, LoaderCircle, Paperclip, Pause, Play, RotateCcw, ScrollText, Sparkles, Volume2, VolumeX, X} from 'lucide-react';
-import {api, ASPECTS, DEFAULT_OPTIONS, DURATIONS, durationLabel, STAGES, TEMPLATE_LOOKS, VOICES, elapsed, explainFailure, jobTitle, lookSlug, postJson, type Aspect, type Job, type Services, type Template, type VideoOptions} from './api';
+import {api, ASPECTS, DEFAULT_OPTIONS, DURATIONS, MAX_BRIEF, durationLabel, STAGES, TEMPLATE_LOOKS, VOICES, elapsed, explainFailure, jobTitle, lookSlug, postJson, type Aspect, type Job, type Services, type Template, type VideoOptions} from './api';
 
 const EXAMPLES = [
   'Vì sao bầu trời có màu xanh? Giải thích tán xạ Rayleigh cho học sinh cấp 3.',
@@ -74,7 +74,8 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
     catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); }
     finally { setSuggesting(false); }
   };
-  const blocker = !services.n8n ? 'n8n đang offline. Chạy npm run n8n:start rồi thử lại.' : running ? 'Đang có một lượt chạy. Đợi xong để dựng phim tiếp.' : reading ? 'Đang đọc file đính kèm…' : length < minLength ? (ready.length ? 'Viết một câu yêu cầu cho tài liệu đính kèm, ví dụ: tóm tắt cho học sinh.' : 'Viết chủ đề, đính kèm tài liệu hoặc chọn một gợi ý để bắt đầu.') : '';
+  const tooLong = length > MAX_BRIEF;
+  const blocker = tooLong ? `Chủ đề vượt quá ${MAX_BRIEF.toLocaleString('vi-VN')} ký tự (đã nhập ${length}).` : !services.n8n ? 'n8n đang offline. Chạy npm run n8n:start rồi thử lại.' : running ? 'Đang có một lượt chạy. Đợi xong để dựng phim tiếp.' : reading ? 'Đang đọc file đính kèm…' : length < minLength ? (ready.length ? 'Viết một câu yêu cầu cho tài liệu đính kèm, ví dụ: tóm tắt cho học sinh.' : 'Viết chủ đề, đính kèm tài liệu hoặc chọn một gợi ý để bắt đầu.') : '';
   const submit = async () => {
     if (blocker || submitting) return;
     setSubmitting(true); setError('');
@@ -96,7 +97,7 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
             <small>{file.status === 'reading' ? (file.kind === 'image' ? 'AI đang đọc ảnh…' : 'Đang đọc…') : file.status === 'error' ? file.error : `${file.text.length.toLocaleString('vi-VN')} ký tự`}</small></span>
           <button type="button" aria-label={`Bỏ ${file.name}`} onClick={() => removeFile(file.id)}><X size={14}/></button>
         </li>)}</ul>}
-        <textarea id="brief" value={brief} maxLength={8000} rows={2} onChange={(event) => setBrief(event.target.value)}
+        <textarea id="brief" value={brief} maxLength={MAX_BRIEF} rows={2} onChange={(event) => setBrief(event.target.value)}
           onKeyDown={(event) => { if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) void submit(); }}
           onPaste={(event) => { if (event.clipboardData.files.length) { event.preventDefault(); attach(event.clipboardData.files); } }}
           placeholder="Bạn muốn kể câu chuyện gì? Mô tả chủ đề, người xem và điều bạn muốn họ nhớ… (có thể kéo thả tài liệu, ảnh vào đây)"/>
@@ -108,13 +109,13 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
             title={length < 5 ? 'Gõ ý tưởng của bạn trước, AI sẽ viết lại thành vài phương án' : 'AI tra cứu rồi viết lại ý tưởng thành vài mô tả hay hơn để bạn chọn'}>
             {suggesting ? <><LoaderCircle className="spin" size={16}/> Đang tra cứu…</> : <><Sparkles size={16}/> Gợi ý bằng AI</>}
           </button>
-          <span className={`mono count ${length > 0 && length < minLength ? 'short' : ''}`}>{length < minLength ? `${length} / ${minLength}` : `${brief.length.toLocaleString('vi-VN')} / 8.000`}</span>
+          <span className={`mono count ${length > 0 && length < minLength ? 'short' : ''} ${tooLong ? 'over' : ''}`}>{length < minLength ? `${length} / ${minLength}` : `${length.toLocaleString('vi-VN')} / ${MAX_BRIEF.toLocaleString('vi-VN')}`}</span>
           <button className="btn-gold lg" type="submit" disabled={Boolean(blocker) || submitting}>
             {submitting ? <LoaderCircle className="spin" size={18}/> : null} Dựng phim <ArrowRight size={18}/>
           </button>
         </div>
       </div>
-      {attachedChars + brief.length > 8000 && <p className="hint">Tài liệu dài {attachedChars.toLocaleString('vi-VN')} ký tự; AI sẽ đọc khoảng 8.000 ký tự đầu, chia đều cho các file.</p>}
+      {attachedChars + length > MAX_BRIEF && <p className="hint">Tài liệu dài {attachedChars.toLocaleString('vi-VN')} ký tự; AI sẽ đọc khoảng {MAX_BRIEF.toLocaleString('vi-VN')} ký tự đầu, chia đều cho các file.</p>}
       {suggestions && <div className="suggestions" aria-label="Gợi ý mô tả từ AI">
         <div className="suggestions-head"><span>{suggestions.sources.length ? `Đã dùng ${suggestions.sources.length} nguồn (${[...new Set(suggestions.sources.map((s) => s.url.startsWith('attachment:') ? 'tài liệu của bạn' : s.publisher.startsWith('Wikipedia') ? 'Wikipedia' : 'bài báo khoa học'))].join(', ')}).` : 'Không tìm thấy nguồn phù hợp; gợi ý chỉ dựa trên ý tưởng của bạn.'} Chọn một phương án để thay vào ô mô tả, rồi sửa thêm nếu muốn.</span>
           <button type="button" className="btn-line sm icon" aria-label="Đóng gợi ý" onClick={() => setSuggestions(null)}><X size={14}/></button></div>
@@ -130,7 +131,7 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
       <div className="promptbar-foot">
         <div className="examples" aria-label="Gợi ý">{EXAMPLES.map((example) => <button key={example} type="button" className="chip" onClick={() => setBrief(example)}>{example}</button>)}</div>
       </div>
-      {(blocker && length > 0) || error ? <p className={error ? 'alert' : 'hint'} role={error ? 'alert' : undefined}>{error ? <><CircleAlert size={16}/>{error}</> : blocker}</p> : null}
+      {(blocker && length > 0) || error ? <p className={error || tooLong ? 'alert' : 'hint'} role={error || tooLong ? 'alert' : undefined}>{error ? <><CircleAlert size={16}/>{error}</> : blocker}</p> : null}
     </form>
 
     <aside className="inspector" aria-label="Thiết lập video">

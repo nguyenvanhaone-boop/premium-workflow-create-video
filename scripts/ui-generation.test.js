@@ -1,11 +1,27 @@
 import {describe, expect, it} from 'vitest';
-import {deriveGenerationSlug, generationStatus, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
+import {MAX_CONTENT_CHARS, deriveGenerationSlug, generationStatus, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
 import {mkdtemp, writeFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 
-const templates = [{id: 'creative/free-style', name: 'Free Style'}];
+const templates = [
+  {id: 'creative/free-style', name: 'Free Style'},
+  {id: 'news/tech-dark', name: 'Tech Dark'},
+];
 
 describe('UI generation input', () => {
+  it('accepts the exact limit and rejects oversized content without truncating it', () => {
+    const exact = 'x'.repeat(MAX_CONTENT_CHARS);
+    expect(validateGenerationInput({content: exact}, templates).content).toHaveLength(MAX_CONTENT_CHARS);
+    const oversized = 'x'.repeat(MAX_CONTENT_CHARS + 1);
+    expect(() => validateGenerationInput({content: oversized}, templates)).toThrow(/8\.000.*8000.*8001/);
+  });
+
+  it('normalizes surrounding whitespace before applying the limit', () => {
+    const exactAfterTrim = ` \n${'x'.repeat(MAX_CONTENT_CHARS)}\t `;
+    expect(validateGenerationInput({content: exactAfterTrim}, templates).content).toHaveLength(MAX_CONTENT_CHARS);
+    expect(() => validateGenerationInput({content: ` ${'x'.repeat(MAX_CONTENT_CHARS + 1)} `}, templates)).toThrow(/8001/);
+  });
+
   it('derives a deterministic date-prefixed slug', () => {
     expect(deriveGenerationSlug('Một video về AI và motion', new Date('2026-10-01T00:00:00Z'))).toBe('2026-10-01-mot-video-ve-ai-va-motion');
   });
@@ -29,6 +45,7 @@ describe('UI generation input', () => {
     expect(validateGenerationInput({content: 'Nội dung đủ dài để tạo một video ngắn.', templateId: 'creative/free-style', audioMode: 'voice-only'}, templates).slug).toMatch(/^\d{4}-\d{2}-\d{2}-/);
     expect(() => validateGenerationInput({content: 'Nội dung đủ dài để tạo một video ngắn.', templateId: 'missing'}, templates)).toThrow('Template không tồn tại');
     expect(() => validateGenerationInput({content: 'ngắn'}, templates)).toThrow('ít nhất 20');
+    expect(() => validateGenerationInput({content: ''}, templates)).toThrow('ít nhất 20');
   });
 
   it('allocates a new slug when retrying an existing project', async () => {

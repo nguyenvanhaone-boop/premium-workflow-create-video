@@ -4,11 +4,12 @@
 import path from 'node:path';
 import yauzl from 'yauzl';
 import {extractText, getDocumentProxy} from 'unpdf';
+import {MAX_CONTENT_CHARS} from '../shared/brief-limit.mjs';
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const MAX_ATTACHMENTS = 5;
-/** The n8n workflow keeps the first 8,000 characters of a job's content. */
-export const CONTENT_BUDGET = 8000;
+/** The whole job content (brief plus attachments) must fit the shared limit the workflow enforces. */
+export const CONTENT_BUDGET = MAX_CONTENT_CHARS;
 const MAX_TEXT = 40000;
 
 const TEXT_TYPES = new Set(['.txt', '.md', '.markdown', '.csv', '.tsv', '.json', '.srt', '.vtt', '.html', '.htm', '.xml']);
