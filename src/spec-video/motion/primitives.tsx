@@ -101,6 +101,14 @@ export function SketchLine({x1, y1, x2, y2, arrow = false, ...props}: ShapeProps
   return <Strokes build={build} clean={clean} {...props}/>;
 }
 
+/** An open polyline through `points` (line charts, routes). */
+export function SketchPath({points, ...props}: ShapeProps & {points: [number, number][]}) {
+  const key = points.map((p) => p.join(',')).join(' ');
+  const build = useMemo(() => (o: object) => generator.linearPath(points, o), [key]);
+  const clean = points.map(([x, y], i) => `${i ? 'L' : 'M'}${x},${y}`).join('');
+  return <Strokes build={build} clean={clean} {...props}/>;
+}
+
 /** Full-size SVG layer in scene units; children use the same 0..width/height space. */
 export function Canvas({width, height, children, style}: {width: number; height: number; children: React.ReactNode; style?: React.CSSProperties}) {
   return <svg viewBox={`0 0 ${width} ${height}`} width="100%" style={{overflow: 'visible', ...style}}>{children}</svg>;

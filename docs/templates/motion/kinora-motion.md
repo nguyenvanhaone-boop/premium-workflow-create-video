@@ -30,9 +30,9 @@ Mỗi cảnh: `{type, startFrame, durationFrames, audioSegment, motion}`. Kiểu
 | `quote` | text, author, highlight | nhóm trưởng |
 | `image` | headline, caption, image {src, credit} | nhóm trưởng |
 | `ending` | headline, sub | nhóm trưởng |
-| `chart` | chart bar/line, unit, 2–8 points | Thái ([brief](../../motion/chart.md)) |
+| `chart` | chart bar/line, unit, 2–8 points | nhóm trưởng ([brief](../../motion/chart.md)) |
 | `map` | countries [{name, label}], note | Lâm ([brief](../../motion/map.md)) |
-| `compare` | left/right {label, items} | Duy ([brief](../../motion/compare.md)) |
+| `compare` | left/right {label, items} | nhóm trưởng ([brief](../../motion/compare.md)) |
 | `timeline` | 2–6 mốc {when, label, cue} | Khang ([brief](../../motion/timeline.md)) |
 
 `cue` là 1–3 từ nguyên văn trong lời đọc; mục đó hiện lên đúng lúc cụm từ được nói
