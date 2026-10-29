@@ -86,6 +86,39 @@ export function validateAutoSpec(spec, slug) {
   return errors;
 }
 
+/** Longest a render may run: 4× the video length, at least 10 minutes. Override with RENDER_TIMEOUT_MS. */
+export function renderTimeoutMs(spec, env = process.env) {
+  if (Number(env.RENDER_TIMEOUT_MS) > 0) return Number(env.RENDER_TIMEOUT_MS);
+  const seconds = (Number(spec?.totalFrames) || 0) / (Number(spec?.fps) || 30);
+  return Math.max(10 * 60_000, Math.ceil(seconds * 4) * 1000);
+}
+
+/**
+ * Tracks a render process on job.render and kills it after timeoutMs, so a hung
+ * Remotion cannot hold the one-job-at-a-time lock until n8n's 24-hour limit.
+ */
+export function superviseRender(child, job, output, timeoutMs) {
+  job.child = child;
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, timeoutMs);
+  timer.unref?.();
+  child.once('error', error => {clearTimeout(timer); job.render = {...job.render, status: 'failed', error: error.message};});
+  let tail = '';
+  const keep = (chunk) => { tail = (tail + chunk).slice(-2000); };
+  child.stdout?.on('data', keep);
+  child.stderr?.on('data', keep);
+  return new Promise((resolve) => child.once('close', async (code) => {
+    clearTimeout(timer);
+    delete job.child;
+    const ok = !timedOut && code === 0 && await stat(output).then((info) => info.size > 0).catch(() => false);
+    const error = ok ? undefined : timedOut
+      ? `Render quá thời gian (${Math.round(timeoutMs / 60_000)} phút) nên đã bị dừng.`
+      : tail.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, '').trim().split('\n').slice(-5).join('\n');
+    job.render = {...job.render, status: ok ? 'passed' : 'failed', finishedAt: new Date().toISOString(), error};
+    resolve(job.render);
+  }));
+}
+
 export async function startRender(root, slug, job) {
   const spec = JSON.parse(await readFile(path.join(root, ARTIFACTS.spec(slug)), 'utf8'));
   const errors = validateAutoSpec(spec, slug);
@@ -101,16 +134,6 @@ export async function startRender(root, slug, job) {
   const scale = quality === '720p' ? 2 / 3 : 1;
   job.render = {status: 'running', startedAt: new Date().toISOString()};
   const child = spawn(process.execPath, ['node_modules/@remotion/cli/remotion-cli.js', 'render', 'src/spec-video/index.ts', 'SpecVideo', output, `--props=${propsFile}`, '--codec=h264', '--audio-codec=aac', `--scale=${scale}`], {cwd: root, env: process.env, stdio: ['ignore', 'pipe', 'pipe']});
-  job.child = child;
-  child.once('error', error => {job.render = {...job.render, status: 'failed', error: error.message};});
-  let tail = '';
-  const keep = (chunk) => { tail = (tail + chunk).slice(-2000); };
-  child.stdout.on('data', keep);
-  child.stderr.on('data', keep);
-  child.once('close', async (code) => {
-    delete job.child;
-    const ok = code === 0 && await stat(output).then((info) => info.size > 0).catch(() => false);
-    job.render = {...job.render, status: ok ? 'passed' : 'failed', finishedAt: new Date().toISOString(), error: ok ? undefined : tail.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, '').trim().split('\n').slice(-5).join('\n')};
-  });
+  void superviseRender(child, job, output, renderTimeoutMs(spec));
   return job.render;
 }

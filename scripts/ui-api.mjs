@@ -6,6 +6,7 @@ import {body, json} from './ui-http.mjs';
 import {createProjects, jobView} from './ui-projects.mjs';
 import {createGeneration} from './ui-generation-jobs.mjs';
 import {createRateLimit, suggestBriefs} from './ui-suggest.mjs';
+import {composeContent, extractAttachment, readBuffer} from './ui-attachments.mjs';
 
 /**
  * Builds the /api/* handler. Kept free of Vite and of the HTTP listener so it
@@ -25,6 +26,7 @@ export function createApi({root, templates, validators, generationStore, getPort
   const projects = createProjects({root, state, validators});
   const generation = createGeneration({root, state, templates, getPort, n8nPort, defaultWebhook});
   const suggestAllowed = createRateLimit();
+  const attachAllowed = createRateLimit({limit: 20});
 
   async function api(req,res,url) {
     if (url.pathname === '/api/activity' && req.method === 'GET') return json(res, 200, {jobs: [...await generation.generationHistory(), ...state.jobs.map(jobView)].sort((a,b) => b.startedAt.localeCompare(a.startedAt))});
@@ -46,12 +48,19 @@ export function createApi({root, templates, validators, generationStore, getPort
     }
     if (url.pathname === '/api/suggest' && req.method === 'POST') {
       if (!suggestAllowed(req.user?.username || 'local')) return json(res, 429, {error: 'Bạn xin gợi ý hơi nhanh, đợi một phút rồi thử lại.'});
-      return json(res, 200, await suggestBriefs(await body(req)));
+      return json(res, 200, await suggestBriefs(await body(req, 1_000_000)));
+    }
+    if (url.pathname === '/api/attachments' && req.method === 'POST') {
+      // Raw file body; the name comes in the query string. Returns the text the agents will read.
+      if (!attachAllowed(req.user?.username || 'local')) return json(res, 429, {error: 'Bạn tải file hơi nhanh, đợi một phút rồi thử lại.'});
+      return json(res, 200, await extractAttachment(url.searchParams.get('name'), await readBuffer(req)));
     }
     if (url.pathname === '/api/generation' && req.method === 'POST') {
-      const input = await body(req);
+      const input = await body(req, 1_000_000);
       // Signed-in (public) callers cannot point the job at another webhook.
       if (req.user) delete input.n8nWebhook;
+      input.content = composeContent(String(input.content || ''), input.attachments);
+      delete input.attachments;
       return json(res, 202, {job: await generation.startGeneration(input, req.user?.name)});
     }
     if (url.pathname === '/api/generation' && req.method === 'GET') {

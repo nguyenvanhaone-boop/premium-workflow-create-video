@@ -259,12 +259,26 @@ em { font-style: normal; color: var(--gold); }
 /* Studio — an editor: prompt bar, inspector, stage, reel */
 .studio { display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-areas: 'prompt prompt' 'inspector stage' 'reel reel'; gap: 22px 28px; align-items: start; padding-top: 8px; }
 .promptbar { grid-area: prompt; min-width: 0; }
-.promptbar-field { display: flex; align-items: stretch; gap: 10px; padding: 10px 10px 10px 20px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--ground-2); transition: border-color .2s var(--ease); }
-.promptbar-field:focus-within { border-color: var(--gold); }
-.promptbar textarea { flex: 1; min-width: 0; min-height: 56px; padding: 8px 0; border: 0; outline: 0; resize: none; background: transparent; color: var(--paper); font-size: 17px; line-height: 1.55; caret-color: var(--gold); }
+.composer { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 10px 18px; border: 1px solid var(--line-2); border-radius: 18px; background: var(--ground-2); transition: border-color .2s var(--ease); }
+.composer:focus-within { border-color: var(--gold); }
+.promptbar.dragging .composer { border-color: var(--gold); border-style: dashed; }
+.promptbar.dragging .composer::after { content: 'Thả tài liệu hoặc ảnh vào đây'; position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: color-mix(in srgb, var(--ground-2) 88%, transparent); color: var(--gold); font-weight: 600; pointer-events: none; }
+.promptbar textarea { width: 100%; min-height: 56px; max-height: 40vh; padding: 4px 0; border: 0; outline: 0; resize: none; field-sizing: content; background: transparent; color: var(--paper); font-size: 17px; line-height: 1.55; caret-color: var(--gold); }
 .promptbar textarea::placeholder { color: var(--ink-3); }
-.promptbar .btn-gold { align-self: center; }
-.promptbar .suggest-btn { align-self: center; }
+.composer-bar { display: flex; align-items: center; gap: 8px; }
+.composer-bar .count { margin-left: auto; }
+.attach-btn { width: 40px; padding: 0; }
+.attachments { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.attachment { display: flex; align-items: center; gap: 10px; max-width: 260px; padding: 6px 6px 6px 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--ground-3); }
+.attachment img, .attachment-icon { flex: none; width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }
+.attachment-icon { display: grid; place-items: center; background: var(--ground-2); color: var(--gold); }
+.attachment-name { display: flex; flex-direction: column; min-width: 0; font-size: 13px; line-height: 1.35; }
+.attachment-name strong { overflow: hidden; color: var(--paper); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.attachment-name small { overflow: hidden; color: var(--ink-3); text-overflow: ellipsis; white-space: nowrap; }
+.attachment.error { border-color: var(--red); }
+.attachment.error small { color: #F6C3B8; }
+.attachment > button { flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--ink-3); }
+.attachment > button:hover { background: var(--ground-2); color: var(--paper); }
 .suggestions { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; }
 .suggestions-head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--ink-2); font-size: 13.5px; }
 .suggestion { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--ground-2); transition: border-color .2s var(--ease); }
@@ -600,9 +614,9 @@ button.run-row:hover, .run.open > .run-row { background: var(--ground-2); }
   .stage-frame.a-1x1 { height: auto; width: 100%; }
   .spec-sheet { grid-template-columns: 1fr 1fr; }
   .stage-area { position: static; }
-  .promptbar-field { flex-direction: column; }
   .promptbar textarea { min-height: 96px; }
-  .promptbar .btn-gold { align-self: stretch; }
+  .composer-bar { flex-wrap: wrap; }
+  .composer-bar .btn-gold { flex: 1 0 100%; }
   .stage-actions { margin-left: 0; }
   .reel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .review { padding: 20px 18px; }

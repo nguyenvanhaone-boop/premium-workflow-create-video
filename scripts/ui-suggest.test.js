@@ -9,7 +9,7 @@ const wiki = (lang) => ok({query: {pages: {1: {index: 1, title: `Bài ${lang}`, 
 const paper = ok({results: [{title: 'Sleep study', doi: 'https://doi.org/10.1/x', publication_year: 2024, abstract_inverted_index: {Teens: [0], sleep: [1], less: [2]}, primary_location: {source: {display_name: 'Pediatrics'}}}]});
 
 /** Fake network: answers each host like the real API and records what was asked. */
-function network({groqFails = false, writeReply = written} = {}) {
+function network({groqFails = false, geminiFails = false, writeReply = written} = {}) {
   const calls = [];
   const fetchImpl = async (url, init) => {
     calls.push({url, body: init?.body && JSON.parse(init.body)});
@@ -17,7 +17,8 @@ function network({groqFails = false, writeReply = written} = {}) {
       if (groqFails) return fail(429);
       return groq(JSON.parse(init.body).messages[0].content.startsWith('Trích từ khoá') ? {vi: 'giấc ngủ', en: 'teen sleep'} : writeReply);
     }
-    if (url.includes('generativelanguage')) return ok({candidates: [{content: {parts: [{text: JSON.stringify(written)}]}}]});
+    if (url.includes('generativelanguage')) return geminiFails ? fail(429) : ok({candidates: [{content: {parts: [{text: JSON.stringify(written)}]}}]});
+    if (url.includes('api.cloudflare.com')) return groq(written);
     if (url.includes('vi.wikipedia')) return wiki('vi');
     if (url.includes('en.wikipedia')) return wiki('en');
     if (url.includes('openalex')) return paper;
@@ -52,6 +53,15 @@ describe('AI brief suggestions', () => {
     expect(result.suggestions).toHaveLength(4);
     expect(result.sources).toHaveLength(2);
     expect(calls.some((c) => c.url.includes('generativelanguage'))).toBe(true);
+  });
+
+  it('uses Cloudflare Workers AI when Groq and Gemini are both out of quota', async () => {
+    const {calls, fetchImpl} = network({groqFails: true, geminiFails: true});
+    const result = await suggestBriefs({idea: 'Ba mẹo học tiếng Anh'}, {env: {GROQ_API_KEY: 'k', GEMINI_API_KEY: 'g', CLOUDFLARE_ACCOUNT_ID: 'acc', CLOUDFLARE_API_TOKEN: 't'}, fetchImpl});
+    expect(result.suggestions).toHaveLength(4);
+    const cf = calls.filter((c) => c.url.includes('api.cloudflare.com'));
+    expect(cf.at(-1).url).toBe('https://api.cloudflare.com/client/v4/accounts/acc/ai/v1/chat/completions');
+    expect(cf.at(-1).body.model).toBe('@cf/openai/gpt-oss-120b');
   });
 
   it('reports a clear error when no model is configured or every model fails', async () => {
