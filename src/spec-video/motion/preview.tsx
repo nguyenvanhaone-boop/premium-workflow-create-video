@@ -5,6 +5,7 @@ import React from 'react';
 import {Composition, Folder, registerRoot} from 'remotion';
 import {MotionVideo, type MotionSpec} from './MotionVideo';
 import {SAMPLE_VISUALS, sampleSpec} from './samples';
+import {COMPARE_SAMPLES} from './compare-samples';
 import {MOTION_TEMPLATES, type MotionVisual} from './types';
 
 const SIZES = {'9x16': [1080, 1920], '16x9': [1920, 1080], '1x1': [1080, 1080]} as const;
@@ -18,6 +19,11 @@ const PreviewRoot: React.FC = () => <>
     {(Object.keys(SIZES) as (keyof typeof SIZES)[]).map((size) => {
       const all: MotionSpec = sampleSpec(templateId, undefined, ASPECT[size]);
       return <Folder key={size} name={size}>
+        {Object.entries(COMPARE_SAMPLES).map(([name, motion]) => {
+          const base = sampleSpec(templateId, ['compare'], ASPECT[size]);
+          const spec = {...base, scenes: [{...base.scenes[0], motion}]};
+          return <Composition key={name} id={`${templateId.replace('/', '-')}-${size}-compare-${name}`} component={Preview} durationInFrames={spec.totalFrames} fps={30} width={SIZES[size][0]} height={SIZES[size][1]} defaultProps={{slug: 'motion-preview', spec}}/>;
+        })}
         <Composition id={`${templateId.replace('/', '-')}-${size}-showcase`} component={Preview} durationInFrames={showcase(templateId, size).totalFrames} fps={30} width={SIZES[size][0]} height={SIZES[size][1]} defaultProps={{slug: 'motion-preview', spec: showcase(templateId, size)}}/>
         <Composition id={`${templateId.replace('/', '-')}-${size}-all`} component={Preview} durationInFrames={all.totalFrames} fps={30} width={SIZES[size][0]} height={SIZES[size][1]} defaultProps={{slug: 'motion-preview', spec: all}}/>
         {(Object.keys(SAMPLE_VISUALS) as MotionVisual['kind'][]).map((kind) => {

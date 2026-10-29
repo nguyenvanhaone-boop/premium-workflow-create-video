@@ -1,80 +1,104 @@
-/**
- * Compare scene (kind "compare"): two sides slide in, a divider draws itself
- * with a VS badge, then the points appear in pairs on shared rows so the two
- * columns never drift apart. Brief: docs/motion/compare.md.
- */
+/** Paired comparison panels, with shared row geometry in all three formats. */
 import React from 'react';
-import {Headline, SketchCircle, SketchLine, useDraw, useEnter, useMotion} from './primitives';
+import {spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {SketchCircle, SketchLine, SketchRect, useDraw, useMotion} from './primitives';
+import {compareLayout, compareTiming} from './compare-layout';
 import type {CompareVisual} from './types';
 
-const FIRST_ROW = 26;
+type Layout = ReturnType<typeof compareLayout>;
+type Timing = ReturnType<typeof compareTiming>;
+
+// useEnter has no duration argument; bound these springs so short scenes
+// finish their reveals before the reading hold begins.
+function useCompareEnter(delay: number, duration: number, pop = false) {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  return spring({frame: frame - delay, fps, durationInFrames: duration,
+    config: pop ? {damping: 14, mass: 0.6} : {damping: 200, mass: 0.7}});
+}
 
 export function CompareScene({v}: {v: CompareVisual}) {
-  const {theme, u, wide} = useMotion();
-  const rows = Math.max(v.left.items.length, v.right.items.length);
-  // Pairs are spread so the last one is in by about 70% of a five-second scene.
-  const step = Math.max(10, Math.min(24, Math.round(80 / Math.max(1, rows))));
-  const left = useEnter(4), right = useEnter(8);
-  const divider = useDraw(10, 22);
-  const gutter = (wide ? 150 : 96) * u;
-  return <div style={{display: 'grid', gap: 46 * u, alignContent: 'center', height: '100%'}}>
-    <Headline text={v.headline} size={wide ? 80 : 72}/>
-    <div style={{position: 'relative', display: 'grid', gridTemplateColumns: `1fr ${gutter}px 1fr`, rowGap: (wide ? 26 : 34) * u}}>
-      <svg viewBox="0 0 10 100" preserveAspectRatio="none" style={{position: 'absolute', left: '50%', top: 0, width: 10, height: '100%', transform: 'translateX(-50%)', overflow: 'visible'}}>
-        <SketchLine x1={5} y1={0} x2={5} y2={100} progress={divider} color={theme.line} width={theme.sketchy ? 2 : 1.5}/>
+  const {theme, u, wide, inner, scene} = useMotion();
+  const {width, height, fps} = useVideoConfig();
+  const portrait = height / width >= 1.2;
+  // Match SceneFrame's caption/progress safe area without changing shared types.
+  const safeHeight = height / u - (wide ? 350 : portrait ? 490 : 450);
+  const layout = compareLayout(v, inner / u, safeHeight, portrait);
+  const timing = compareTiming(scene.durationFrames, fps, layout.pairs.length);
+  const title = useCompareEnter(0, timing.enter);
+  const divider = useDraw(timing.vs, timing.enter);
+  const {stacked, panelHeight, panelWidth, boardHeight, gap} = layout;
+  return <div data-compare-layout={stacked ? 'stacked' : 'columns'} style={{height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', minWidth: 0, overflow: 'hidden'}}>
+    <div data-compare-text="headline" style={{flex: 'none', height: layout.headlineHeight * u, marginBottom: layout.titleGap * u,
+      fontFamily: theme.display, fontSize: layout.headlineFont * u, lineHeight: 1.12, fontWeight: theme.headlineWeight,
+      overflowWrap: 'anywhere', opacity: title, transform: `translateY(${(1 - title) * 16 * u}px)`}}>{v.headline}</div>
+    <div style={{position: 'relative', flex: 'none', width: inner, height: boardHeight * u}}>
+      <Panel side={-1} label={v.left.label} layout={layout} timing={timing}/>
+      <Panel side={1} label={v.right.label} layout={layout} timing={timing}/>
+      <svg width={inner} height={boardHeight * u} viewBox={`0 0 ${layout.width} ${boardHeight}`} style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}>
+        {stacked
+          ? <SketchLine x1={12} y1={panelHeight + gap / 2} x2={layout.width - 12} y2={panelHeight + gap / 2} progress={divider} color={theme.line}/>
+          : <SketchLine x1={panelWidth + gap / 2} y1={12} x2={panelWidth + gap / 2} y2={boardHeight - 12} progress={divider} color={theme.line}/>}
       </svg>
-      <Side label={v.left.label} color={theme.accent} p={left} from={-1}/>
-      <Versus/>
-      <Side label={v.right.label} color={theme.accent2} p={right} from={1}/>
-      {Array.from({length: rows}, (_, i) => <Pair key={i} left={v.left.items[i]} right={v.right.items[i]} delay={FIRST_ROW + i * step} index={i}/>)}
+      <Versus layout={layout} timing={timing}/>
     </div>
   </div>;
 }
 
-function Side({label, color, p, from}: {label: string; color: string; p: number; from: -1 | 1}) {
+function Panel({side, label, layout, timing}: {side: -1 | 1; label: string; layout: Layout; timing: Timing}) {
   const {theme, u} = useMotion();
-  return <div style={{opacity: p, transform: `translateX(${(1 - p) * from * 120 * u}px)`, display: 'flex', justifyContent: from < 0 ? 'flex-end' : 'flex-start'}}>
-    <span style={{display: 'inline-block', padding: `${12 * u}px ${30 * u}px`, borderRadius: theme.sketchy ? `${10 * u}px ${22 * u}px ${12 * u}px ${20 * u}px` : 999,
-      background: theme.sketchy ? 'transparent' : color, color: theme.sketchy ? color : theme.onAccent, border: theme.sketchy ? `${4 * u}px solid ${color}` : 'none',
-      fontFamily: theme.display, fontSize: 58 * u * (theme.sketchy ? 1.15 : 1), fontWeight: theme.sketchy ? 400 : 800, lineHeight: 1.1, textAlign: 'center'}}>{label}</span>
-  </div>;
-}
-
-function Versus() {
-  const {theme, u} = useMotion();
-  const pop = useEnter(16, true);
-  const ring = useDraw(16, 14);
-  const d = 118 * u;
-  return <div style={{alignSelf: 'center', justifySelf: 'center', position: 'relative', width: d, height: d, display: 'grid', placeItems: 'center', zIndex: 1}}>
-    <svg viewBox="0 0 100 100" width={d} height={d} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
-      <circle cx={50} cy={50} r={46} fill={theme.bg} opacity={ring}/>
-      <SketchCircle cx={50} cy={50} d={90} progress={ring} color={theme.ink} width={theme.sketchy ? 3 : 2} seed={77}/>
-    </svg>
-    <span style={{position: 'relative', transform: `scale(${pop})`, fontFamily: theme.display, fontSize: 46 * u * (theme.sketchy ? 1.15 : 1), fontWeight: 800, color: theme.ink}}>VS</span>
-  </div>;
-}
-
-function Pair({left, right, delay, index}: {left?: string; right?: string; delay: number; index: number}) {
-  return <>
-    <Point text={left} delay={delay} side={-1} index={index}/>
-    <div/>
-    <Point text={right} delay={delay} side={1} index={index}/>
-  </>;
-}
-
-function Point({text, delay, side, index}: {text?: string; delay: number; side: -1 | 1; index: number}) {
-  const {theme, u, wide} = useMotion();
-  const p = useEnter(delay);
-  const tick = useDraw(delay + 4, 10);
-  if (!text) return <div/>;
+  const delay = side < 0 ? timing.left : timing.right;
+  const p = useCompareEnter(delay, timing.enter);
+  const draw = useDraw(delay, timing.enter);
   const color = side < 0 ? theme.accent : theme.accent2;
-  // Night gives each point a soft card; paper keeps it as hand-written text.
-  return <div style={{display: 'flex', flexDirection: side < 0 ? 'row-reverse' : 'row', alignItems: 'flex-start', gap: 20 * u, textAlign: side < 0 ? 'right' : 'left',
-    opacity: p, transform: `translateX(${(1 - p) * side * 40 * u}px)`,
-    ...(theme.sketchy ? {} : {padding: wide ? `${18 * u}px ${24 * u}px` : `${14 * u}px ${16 * u}px`, borderRadius: 20 * u, background: theme.panel, border: `${2 * u}px solid ${theme.line}`})}}>
-    <svg viewBox="0 0 40 40" width={40 * u} height={40 * u} style={{flex: 'none', marginTop: 10 * u, overflow: 'visible'}}>
-      <SketchCircle cx={20} cy={20} d={34} progress={tick} color={color} width={theme.sketchy ? 3 : 2.5} fill={theme.sketchy ? undefined : color} seed={index * 2 + (side < 0 ? 3 : 4)}/>
+  const {panelWidth: w, panelHeight: h, pad, headerHeight, stacked} = layout;
+  return <div data-compare-panel={side < 0 ? 'left' : 'right'} style={{position: 'absolute', width: w * u, height: h * u,
+    left: !stacked && side > 0 ? (w + layout.gap) * u : 0, top: stacked && side > 0 ? (h + layout.gap) * u : 0,
+    opacity: p, transform: `translateX(${(1 - p) * side * (w + layout.gap) * u}px)`}}>
+    <svg width={w * u} height={h * u} viewBox={`0 0 ${w} ${h}`} style={{position: 'absolute', inset: 0}}>
+      <rect x={6} y={6} width={w - 12} height={h - 12} rx={18} fill={theme.panel}/>
+      {!theme.sketchy && <rect x={6} y={6} width={w - 12} height={h - 12} rx={18} fill={color} opacity={0.08}/>}
+      <SketchRect x={6} y={6} w={w - 12} h={h - 12} progress={draw} color={color} width={theme.sketchy ? 3 : 2} seed={side < 0 ? 31 : 32}/>
+      <SketchLine x1={pad} y1={pad + headerHeight - 14} x2={w - pad} y2={pad + headerHeight - 14} progress={draw} color={color} width={2}/>
     </svg>
-    <span style={{fontSize: (wide ? 46 : 42) * u * (theme.sketchy ? 1.12 : 1), lineHeight: 1.3, color: theme.ink, fontWeight: theme.sketchy ? 400 : 600}}>{text}</span>
+    <div style={{position: 'relative', padding: pad * u}}>
+      <div data-compare-text="label" style={{height: headerHeight * u, fontFamily: theme.display, fontSize: layout.labelFont * u,
+        fontWeight: theme.headlineWeight, color, lineHeight: 1.2, overflowWrap: 'anywhere'}}>{label}</div>
+      <div style={{display: 'grid', gridTemplateRows: layout.rowHeights.map((h) => `${h * u}px`).join(' '), rowGap: layout.rowGap * u}}>
+        {layout.pairs.map((pair, i) => <Point key={i} text={side < 0 ? pair.left : pair.right} index={i} side={side} font={layout.font} delay={timing.pairs[i]} duration={timing.enter}/>)}
+      </div>
+    </div>
+  </div>;
+}
+
+function Versus({layout, timing}: {layout: Layout; timing: Timing}) {
+  const {theme, u} = useMotion();
+  const pop = useCompareEnter(timing.vs, timing.enter, true);
+  const draw = useDraw(timing.vs, timing.enter);
+  const d = 82;
+  return <div data-compare-vs style={{position: 'absolute', left: (layout.width / 2 - d / 2) * u,
+    top: (layout.stacked ? layout.panelHeight + (layout.gap - d) / 2 : layout.pad + (layout.headerHeight - d) / 2) * u,
+    width: d * u, height: d * u, display: 'grid', placeItems: 'center', opacity: Math.min(1, pop), transform: `scale(${pop})`}}>
+    <svg viewBox="0 0 100 100" width={d * u} height={d * u} style={{position: 'absolute', inset: 0}}>
+      <circle cx={50} cy={50} r={47} fill={theme.bg}/>
+      <SketchCircle cx={50} cy={50} d={88} progress={draw} color={theme.ink} width={2.5} seed={77}/>
+    </svg>
+    <span style={{position: 'relative', fontFamily: theme.display, fontSize: 30 * u, fontWeight: theme.headlineWeight}}>VS</span>
+  </div>;
+}
+
+function Point({text, index, side, font, delay, duration}: {text?: string; index: number; side: -1 | 1; font: number; delay: number; duration: number}) {
+  const {theme, u} = useMotion();
+  const p = useCompareEnter(delay, duration);
+  const draw = useDraw(delay, duration);
+  const color = side < 0 ? theme.accent : theme.accent2;
+  return <div data-compare-pair={index} data-compare-empty={!text || undefined} style={{display: 'flex', alignItems: 'flex-start', gap: 14 * u, minWidth: 0,
+    paddingTop: 8 * u, opacity: p, transform: `translateX(${(1 - p) * side * 18 * u}px)`}}>
+    {text && <>
+      <svg viewBox="0 0 28 28" width={28 * u} height={28 * u} style={{flex: 'none', marginTop: Math.max(0, (font * 1.3 - 28) / 2) * u}}>
+        <SketchCircle cx={14} cy={14} d={18} progress={draw} color={color} width={2} fill={theme.sketchy ? undefined : color} seed={index * 2 + (side < 0 ? 3 : 4)}/>
+      </svg>
+      <span data-compare-text="point" style={{minWidth: 0, overflowWrap: 'anywhere', fontSize: font * u, lineHeight: 1.3, fontWeight: theme.sketchy ? 400 : 600}}>{text}</span>
+    </>}
   </div>;
 }

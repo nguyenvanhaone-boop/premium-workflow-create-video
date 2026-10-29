@@ -30,3 +30,34 @@ Mẫu: `SAMPLE_VISUALS.compare`. Composition: `motion-*-*-compare`.
 ## Xong khi
 
 Đạt tiêu chí chung trong README, với 1–1 ý, 3–3 ý và 2–5 ý.
+
+## SCRUM-32 implementation and review
+
+`compare.tsx` keeps both panels on identical row heights and reveal times,
+including blank partners in uneven lists. Paper uses seeded sketch outlines;
+night uses the two theme accents. Portrait frames stack long copy, while
+landscape and square frames retain columns. Font sizes and row heights adapt
+to the scene safe area without truncating source items. Layout text budgets
+are conservative estimates; rendered font wrapping still needs visual review.
+
+Panel, VS and pair springs are bounded by the scene duration and FPS so all
+reveals finish within the first 70%. The shared `useEnter` does not accept a
+duration, so this scene uses Remotion's duration-bound spring directly.
+The data contract, other scenes and production workflows are unchanged.
+
+Run `npm run motion:preview` and inspect both `motion-paper` and `motion-night`
+in `9x16`, `16x9` and `1x1`. The existing `compare` composition is the 3-3 case;
+additional `compare-single`, `compare-uneven`, `compare-long` and `compare-empty`
+compositions cover the remaining cases. Sample frames 0, 12, 30, 60, 105 and
+130 to inspect entrance, VS, paired reveals and the final reading hold.
+
+Example actual frame exports (run from the repository root):
+
+```sh
+npx remotion still src/spec-video/motion/preview.tsx motion-paper-9x16-compare compare-paper.png --frame=105
+npx remotion still src/spec-video/motion/preview.tsx motion-night-16x9-compare-uneven compare-night.png --frame=105
+npx remotion still src/spec-video/motion/preview.tsx motion-night-1x1-compare-long compare-square.png --frame=105
+```
+
+Attach inspected frames from both themes to the PR. Geometry/timing unit tests
+in `compare-layout.test.ts` do not replace rendered visual checks.
