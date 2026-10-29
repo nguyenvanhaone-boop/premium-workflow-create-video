@@ -23,18 +23,19 @@ git clone https://github.com/nguyenvanhaone-boop/premium-workflow-create-video.g
 cd premium-workflow-create-video
 npm ci
 npm run n8n:install
-cp .env.example .env          # set GEMINI_API_KEY and GROQ_API_KEY
+cp .env.example .env          # set API keys and KINORA_WEBHOOK_SECRET
 npm run n8n:import            # n8n must be stopped while importing
 ```
 
 Start n8n once, open <http://127.0.0.1:5689>, create your own owner account, and
-create the three credentials the workflow expects (exact names):
+create the four credentials the workflow expects (exact names):
 
 | Credential | Type | Value |
 |---|---|---|
 | `motionGeminiPalm` | Google Gemini (PaLM) API | Gemini key |
 | `motionGeminiHeader` | Header Auth | name `x-goog-api-key`, value = Gemini key |
 | `motionGroqHeader` | Header Auth | name `Authorization`, value = `Bearer <Groq key>` |
+| `motionWebhookAuth` | Header Auth | name `x-kinora-webhook-secret`, value = `KINORA_WEBHOOK_SECRET` |
 
 n8n 2.40 serves the previously published workflow on the first boot after a CLI
 import: start it, stop it, and start it again before testing.
