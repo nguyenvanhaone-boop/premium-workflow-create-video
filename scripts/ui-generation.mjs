@@ -1,8 +1,10 @@
 import {build} from 'esbuild';
 import {access, readdir, stat} from 'node:fs/promises';
 import path from 'node:path';
+import {MAX_CONTENT_CHARS} from '../shared/brief-limit.mjs';
 
 export const AUDIO_MODES = ['template', 'full', 'music', 'sfx', 'voice-only'];
+export {MAX_CONTENT_CHARS};
 export const VIDEO_OPTIONS = {
   aspect: ['9:16', '16:9', '1:1'],
   quality: ['720p', '1080p'],
@@ -63,7 +65,9 @@ export function deriveGenerationSlug(content, date = new Date()) {
 export function validateGenerationInput(input, templates) {
   const content = typeof input?.content === 'string' ? input.content.trim() : '';
   if (content.length < 20) throw new Error('Content cần ít nhất 20 ký tự để tạo video.');
-  if (content.length > 40000) throw new Error('Content tối đa 40.000 ký tự.');
+  if (content.length > MAX_CONTENT_CHARS) {
+    throw new Error(`Content tối đa ${MAX_CONTENT_CHARS.toLocaleString('vi-VN')} ký tự (${MAX_CONTENT_CHARS}); đã nhận ${content.length} ký tự sau khi loại bỏ khoảng trắng đầu/cuối.`);
+  }
   const templateId = typeof input?.templateId === 'string' && input.templateId ? input.templateId : 'news/tech-dark';
   const template = templates.find((item) => item.id === templateId);
   if (!template) throw new Error(`Template không tồn tại: ${templateId}`);
