@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {ArrowRight, Check, CircleAlert, Clapperboard, Download, ExternalLink, LoaderCircle, Pause, Play, RotateCcw, ScrollText, Sparkles, Volume2, X, VolumeX} from 'lucide-react';
-import {ASPECTS, DEFAULT_OPTIONS, DURATIONS, MAX_BRIEF, durationLabel, STAGES, TEMPLATE_LOOKS, VOICES, elapsed, explainFailure, jobTitle, lookSlug, postJson, type Aspect, type Job, type Services, type Template, type VideoOptions} from './api';
+import {ArrowRight, Check, CircleAlert, Clapperboard, Download, ExternalLink, FileText, LoaderCircle, Paperclip, Pause, Play, RotateCcw, ScrollText, Sparkles, Volume2, VolumeX, X} from 'lucide-react';
+import {api, ASPECTS, DEFAULT_OPTIONS, DURATIONS, MAX_BRIEF, durationLabel, STAGES, TEMPLATE_LOOKS, VOICES, elapsed, explainFailure, jobTitle, lookSlug, postJson, type Aspect, type Job, type Services, type Template, type VideoOptions} from './api';
 
 const EXAMPLES = [
   'Vì sao bầu trời có màu xanh? Giải thích tán xạ Rayleigh cho học sinh cấp 3.',
@@ -15,6 +15,10 @@ const readSettings = (): {templateId: string; options: VideoOptions} => {
 /** Sample clip rendered by Kinora for a look and frame (ui/looks, see README there). */
 export const sampleClip = (templateId: string, aspect: Aspect) => `/looks/${lookSlug(templateId)}${aspect === '9:16' ? '' : `-${aspect.replace(':', 'x')}`}.mp4`;
 
+type Attachment = {id: string; name: string; kind: 'document' | 'image'; status: 'reading' | 'ready' | 'error'; text: string; error?: string; preview?: string};
+const MAX_FILES = 5;
+const MAX_FILE_MB = 10;
+const ACCEPT = '.pdf,.docx,.pptx,.txt,.md,.csv,.tsv,.json,.srt,.vtt,.html,.png,.jpg,.jpeg,.webp,.gif';
 type Source = {title: string; url: string; publisher: string};
 type SuggestResult = {suggestions: {angle: string; brief: string; sources: Source[]}[]; sources: Source[]};
 type Props = {jobs: Job[]; templates: Template[]; services: Services; onChanged: () => void; go: (route: string) => void};
@@ -35,55 +39,97 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
   const lastStatus = useRef(latest?.status);
   useEffect(() => { if (lastStatus.current === 'running' && latest?.status && latest.status !== 'running') setTab('result'); lastStatus.current = latest?.status; }, [latest?.status]);
   const length = brief.trim().length;
+  // Files attached in the composer; the server turns each into text (scripts/ui-attachments.mjs).
+  const [files, setFiles] = useState<Attachment[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const ready = files.filter((file) => file.status === 'ready');
+  const reading = files.some((file) => file.status === 'reading');
+  const attachedChars = ready.reduce((sum, file) => sum + file.text.length, 0);
+  const minLength = ready.length ? 5 : 20;
+  const updateFile = (id: string, patch: Partial<Attachment>) => setFiles((list) => list.map((file) => file.id === id ? {...file, ...patch} : file));
+  const removeFile = (id: string) => setFiles((list) => list.filter((file) => { if (file.id === id && file.preview) URL.revokeObjectURL(file.preview); return file.id !== id; }));
+  const attach = (picked: FileList | null) => {
+    const incoming = [...(picked || [])];
+    const room = MAX_FILES - files.length;
+    if (incoming.length > room) setError(`Tối đa ${MAX_FILES} file đính kèm.`);
+    for (const file of incoming.slice(0, Math.max(0, room))) {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const kind = file.type.startsWith('image/') ? 'image' : 'document';
+      setFiles((list) => [...list, {id, name: file.name, kind, status: 'reading', text: '', preview: kind === 'image' ? URL.createObjectURL(file) : undefined}]);
+      if (file.size > MAX_FILE_MB * 1024 * 1024) { updateFile(id, {status: 'error', error: `Quá ${MAX_FILE_MB} MB`}); continue; }
+      api<{text: string}>(`/api/attachments?name=${encodeURIComponent(file.name)}`, {method: 'POST', headers: {'content-type': file.type || 'application/octet-stream'}, body: file})
+        .then(({text}) => updateFile(id, {status: 'ready', text}))
+        .catch((reason) => updateFile(id, {status: 'error', error: reason instanceof Error ? reason.message : String(reason)}));
+    }
+  };
+  const attachments = () => ready.map(({name, text}) => ({name, text}));
   // AI rewrites of the user's own idea; picking one replaces the brief.
   const [suggestions, setSuggestions] = useState<SuggestResult | null>(null);
   const [suggesting, setSuggesting] = useState(false);
   const suggest = async () => {
     if (length < 5 || suggesting) return;
     setSuggesting(true); setError('');
-    try { setSuggestions(await postJson<SuggestResult>('/api/suggest', {idea: brief, duration: options.duration, aspect: options.aspect, look: TEMPLATE_LOOKS[templateId]?.label})); }
+    try { setSuggestions(await postJson<SuggestResult>('/api/suggest', {idea: brief, attachments: attachments(), duration: options.duration, aspect: options.aspect, look: TEMPLATE_LOOKS[templateId]?.label})); }
     catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); }
     finally { setSuggesting(false); }
   };
   const tooLong = length > MAX_BRIEF;
-  const blocker = tooLong ? `Chủ đề vượt quá ${MAX_BRIEF.toLocaleString('vi-VN')} ký tự (đã nhập ${length}).` : !services.n8n ? 'n8n đang offline. Chạy npm run n8n:start rồi thử lại.' : running ? 'Đang có một lượt chạy. Đợi xong để dựng phim tiếp.' : length < 20 ? 'Viết chủ đề hoặc chọn một gợi ý để bắt đầu.' : '';
+  const blocker = tooLong ? `Chủ đề vượt quá ${MAX_BRIEF.toLocaleString('vi-VN')} ký tự (đã nhập ${length}).` : !services.n8n ? 'n8n đang offline. Chạy npm run n8n:start rồi thử lại.' : running ? 'Đang có một lượt chạy. Đợi xong để dựng phim tiếp.' : reading ? 'Đang đọc file đính kèm…' : length < minLength ? (ready.length ? 'Viết một câu yêu cầu cho tài liệu đính kèm, ví dụ: tóm tắt cho học sinh.' : 'Viết chủ đề, đính kèm tài liệu hoặc chọn một gợi ý để bắt đầu.') : '';
   const submit = async () => {
     if (blocker || submitting) return;
     setSubmitting(true); setError('');
-    try { await postJson('/api/generation', {content: brief, templateId, provider: 'n8n', options}); setBrief(''); onChanged(); }
+    try { await postJson('/api/generation', {content: brief, attachments: attachments(), templateId, provider: 'n8n', options}); setBrief(''); files.forEach((file) => file.preview && URL.revokeObjectURL(file.preview)); setFiles([]); onChanged(); }
     catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); }
     finally { setSubmitting(false); }
   };
 
   return <div className="studio">
-    <form className="promptbar" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+    <form className={`promptbar ${dragging ? 'dragging' : ''}`} onSubmit={(e) => { e.preventDefault(); void submit(); }}
+      onDragOver={(event) => { if (event.dataTransfer.types.includes('Files')) { event.preventDefault(); setDragging(true); } }}
+      onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setDragging(false); }}
+      onDrop={(event) => { if (!event.dataTransfer.files.length) return; event.preventDefault(); setDragging(false); attach(event.dataTransfer.files); }}>
       <label htmlFor="brief" className="sr-only">Chủ đề video</label>
-      <div className="promptbar-field">
+      <div className="composer">
+        {files.length > 0 && <ul className="attachments" aria-label="File đính kèm">{files.map((file) => <li key={file.id} className={`attachment ${file.status}`}>
+          {file.preview ? <img src={file.preview} alt=""/> : <span className="attachment-icon">{file.status === 'reading' ? <LoaderCircle className="spin" size={16}/> : <FileText size={16}/>}</span>}
+          <span className="attachment-name"><strong title={file.name}>{file.name}</strong>
+            <small>{file.status === 'reading' ? (file.kind === 'image' ? 'AI đang đọc ảnh…' : 'Đang đọc…') : file.status === 'error' ? file.error : `${file.text.length.toLocaleString('vi-VN')} ký tự`}</small></span>
+          <button type="button" aria-label={`Bỏ ${file.name}`} onClick={() => removeFile(file.id)}><X size={14}/></button>
+        </li>)}</ul>}
         <textarea id="brief" value={brief} maxLength={MAX_BRIEF} rows={2} onChange={(event) => setBrief(event.target.value)}
           onKeyDown={(event) => { if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) void submit(); }}
-          placeholder="Bạn muốn kể câu chuyện gì? Mô tả chủ đề, người xem và điều bạn muốn họ nhớ…"/>
-        <button className="btn-line suggest-btn" type="button" onClick={() => void suggest()} disabled={length < 5 || suggesting}
-          title={length < 5 ? 'Gõ ý tưởng của bạn trước, AI sẽ viết lại thành vài phương án' : 'AI viết lại ý tưởng thành vài mô tả hay hơn để bạn chọn'}>
-          {suggesting ? <><LoaderCircle className="spin" size={16}/> Đang tra cứu…</> : <><Sparkles size={16}/> Gợi ý bằng AI</>}
-        </button>
-        <button className="btn-gold lg" type="submit" disabled={Boolean(blocker) || submitting}>
-          {submitting ? <LoaderCircle className="spin" size={18}/> : null} Dựng phim <ArrowRight size={18}/>
-        </button>
+          onPaste={(event) => { if (event.clipboardData.files.length) { event.preventDefault(); attach(event.clipboardData.files); } }}
+          placeholder="Bạn muốn kể câu chuyện gì? Mô tả chủ đề, người xem và điều bạn muốn họ nhớ… (có thể kéo thả tài liệu, ảnh vào đây)"/>
+        <div className="composer-bar">
+          <input ref={fileInput} type="file" multiple hidden accept={ACCEPT} onChange={(event) => { attach(event.target.files); event.target.value = ''; }}/>
+          <button type="button" className="btn-line icon attach-btn" onClick={() => fileInput.current?.click()} disabled={files.length >= MAX_FILES}
+            aria-label="Đính kèm tài liệu hoặc ảnh" title={`Đính kèm PDF, Word, PowerPoint, văn bản hoặc ảnh (tối đa ${MAX_FILES} file, 10 MB mỗi file)`}><Paperclip size={18}/></button>
+          <button className="btn-line" type="button" onClick={() => void suggest()} disabled={length < 5 || suggesting || reading}
+            title={length < 5 ? 'Gõ ý tưởng của bạn trước, AI sẽ viết lại thành vài phương án' : 'AI tra cứu rồi viết lại ý tưởng thành vài mô tả hay hơn để bạn chọn'}>
+            {suggesting ? <><LoaderCircle className="spin" size={16}/> Đang tra cứu…</> : <><Sparkles size={16}/> Gợi ý bằng AI</>}
+          </button>
+          <span className={`mono count ${length > 0 && length < minLength ? 'short' : ''} ${tooLong ? 'over' : ''}`}>{length < minLength ? `${length} / ${minLength}` : `${length.toLocaleString('vi-VN')} / ${MAX_BRIEF.toLocaleString('vi-VN')}`}</span>
+          <button className="btn-gold lg" type="submit" disabled={Boolean(blocker) || submitting}>
+            {submitting ? <LoaderCircle className="spin" size={18}/> : null} Dựng phim <ArrowRight size={18}/>
+          </button>
+        </div>
       </div>
+      {attachedChars + length > MAX_BRIEF && <p className="hint">Tài liệu dài {attachedChars.toLocaleString('vi-VN')} ký tự; AI sẽ đọc khoảng {MAX_BRIEF.toLocaleString('vi-VN')} ký tự đầu, chia đều cho các file.</p>}
       {suggestions && <div className="suggestions" aria-label="Gợi ý mô tả từ AI">
-        <div className="suggestions-head"><span>{suggestions.sources.length ? `Đã tra ${suggestions.sources.length} nguồn (${[...new Set(suggestions.sources.map((s) => s.publisher.startsWith('Wikipedia') ? 'Wikipedia' : 'bài báo khoa học'))].join(', ')}).` : 'Không tìm thấy nguồn phù hợp; gợi ý chỉ dựa trên ý tưởng của bạn.'} Chọn một phương án để thay vào ô mô tả, rồi sửa thêm nếu muốn.</span>
+        <div className="suggestions-head"><span>{suggestions.sources.length ? `Đã dùng ${suggestions.sources.length} nguồn (${[...new Set(suggestions.sources.map((s) => s.url.startsWith('attachment:') ? 'tài liệu của bạn' : s.publisher.startsWith('Wikipedia') ? 'Wikipedia' : 'bài báo khoa học'))].join(', ')}).` : 'Không tìm thấy nguồn phù hợp; gợi ý chỉ dựa trên ý tưởng của bạn.'} Chọn một phương án để thay vào ô mô tả, rồi sửa thêm nếu muốn.</span>
           <button type="button" className="btn-line sm icon" aria-label="Đóng gợi ý" onClick={() => setSuggestions(null)}><X size={14}/></button></div>
         {suggestions.suggestions.map((item) => <div key={item.brief} className="suggestion">
           <button type="button" onClick={() => { setBrief(item.brief); setSuggestions(null); }}>
             {item.angle && <strong>{item.angle}</strong>}<span>{item.brief}</span>
           </button>
           {item.sources.length > 0 && <ul className="suggestion-sources" aria-label="Nguồn">{item.sources.map((source) => <li key={source.url}>
-            <a href={source.url} target="_blank" rel="noreferrer" title={source.title}>{source.publisher}: {source.title}</a></li>)}</ul>}
+            {source.url.startsWith('attachment:') ? <span title={source.title}>{source.publisher}: {source.title}</span>
+              : <a href={source.url} target="_blank" rel="noreferrer" title={source.title}>{source.publisher}: {source.title}</a>}</li>)}</ul>}
         </div>)}
       </div>}
       <div className="promptbar-foot">
         <div className="examples" aria-label="Gợi ý">{EXAMPLES.map((example) => <button key={example} type="button" className="chip" onClick={() => setBrief(example)}>{example}</button>)}</div>
-        <span className={`mono count ${length > 0 && length < 20 ? 'short' : ''} ${tooLong ? 'over' : ''}`}>{length < 20 ? `${length} / 20` : `${length.toLocaleString('vi-VN')} / ${MAX_BRIEF.toLocaleString('vi-VN')}`}</span>
       </div>
       {(blocker && length > 0) || error ? <p className={error || tooLong ? 'alert' : 'hint'} role={error || tooLong ? 'alert' : undefined}>{error ? <><CircleAlert size={16}/>{error}</> : blocker}</p> : null}
     </form>
