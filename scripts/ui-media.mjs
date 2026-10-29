@@ -8,7 +8,8 @@ import path from 'node:path';
 const USER_AGENT = 'KinoraStudio/1.0 (student project; scene images)';
 const MAX_QUERIES = 8;
 const MAX_BYTES = 8 * 1024 * 1024;
-const IMAGE_HOSTS = new Set(['upload.wikimedia.org', 'images.pexels.com']);
+// Commons serves resized images from thumb.wikimedia.org and originals from upload.wikimedia.org.
+const IMAGE_HOSTS = new Set(['upload.wikimedia.org', 'thumb.wikimedia.org', 'images.pexels.com']);
 const EXT = {'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp'};
 
 const plain = (html) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -22,7 +23,8 @@ async function searchCommons(query, fetchImpl) {
     const info = page.imageinfo?.[0];
     if (!info || !EXT[info.mime] || info.width < 640) continue;
     const meta = info.extmetadata || {};
-    const author = plain(meta.Artist?.value).slice(0, 50);
+    // Commons appends a "(more from this user)" link to many author names.
+    const author = plain(meta.Artist?.value).replace(/\(\s*more from this user\s*\)/i, '').trim().slice(0, 50);
     const license = plain(meta.LicenseShortName?.value);
     return {url: info.thumburl || info.url, credit: [author, license, 'Wikimedia Commons'].filter(Boolean).join(' · ')};
   }
