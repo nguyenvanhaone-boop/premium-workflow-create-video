@@ -16,14 +16,25 @@ export type MotionTemplateId = (typeof MOTION_TEMPLATES)[number];
  */
 type Cue = {cue?: string};
 
-export type TitleVisual = {kind: 'title'; headline: string; sub?: string; highlight?: string};
+/** `icon` (optional) is drawn large above the headline so opening and closing cards are not text only. */
+export type TitleVisual = {kind: 'title'; headline: string; sub?: string; highlight?: string; icon?: string};
 export type StepsVisual = {kind: 'steps'; headline: string; items: ({label: string; detail?: string; icon?: string} & Cue)[]};
 export type IconsVisual = {kind: 'icons'; headline: string; items: ({icon: string; label: string} & Cue)[]};
 export type StatVisual = {kind: 'stat'; headline: string; value: number; prefix?: string; suffix?: string; label: string; context?: string};
 export type QuoteVisual = {kind: 'quote'; text: string; author?: string; highlight?: string};
 /** `image.src` is a path under public/ (fetched by the pipeline) or an http URL. */
 export type ImageVisual = {kind: 'image'; headline: string; caption?: string; image?: {src: string; credit: string}};
-export type EndingVisual = {kind: 'ending'; headline: string; sub?: string};
+export type EndingVisual = {kind: 'ending'; headline: string; sub?: string; icon?: string};
+/**
+ * A process: boxes joined by arrows that draw themselves, then a token keeps
+ * travelling along them. `cycle` closes the loop from the last box to the first.
+ */
+export type FlowVisual = {kind: 'flow'; headline: string; layout: 'line' | 'cycle'; items: ({label: string; icon?: string} & Cue)[]};
+/**
+ * A sorting algorithm run on a few example numbers. The steps are computed by
+ * sort-steps.ts, never by the model, so the animation is always a correct run.
+ */
+export type SortVisual = {kind: 'sort'; headline: string; algorithm: 'bubble' | 'selection' | 'insertion'; values: number[]};
 
 // ─── Scene kinds owned by team members (see docs/motion/) ────────────────────
 // Each has a placeholder renderer in placeholders.tsx until its owner ships it.
@@ -38,7 +49,7 @@ export type CompareVisual = {kind: 'compare'; headline: string; left: {label: st
 export type TimelineVisual = {kind: 'timeline'; headline: string; items: ({when: string; label: string} & Cue)[]};
 
 export type MotionVisual =
-  | TitleVisual | StepsVisual | IconsVisual | StatVisual | QuoteVisual | ImageVisual | EndingVisual
+  | TitleVisual | StepsVisual | IconsVisual | StatVisual | QuoteVisual | ImageVisual | EndingVisual | FlowVisual | SortVisual
   | ChartVisual | MapVisual | CompareVisual | TimelineVisual;
 export type MotionKind = MotionVisual['kind'];
 

@@ -7,7 +7,7 @@ import type {MotionTemplateId, MotionVisual} from './types';
 import type {MotionSpec} from './MotionVideo';
 
 export const SAMPLE_VISUALS: Record<MotionVisual['kind'], MotionVisual> = {
-  title: {kind: 'title', headline: 'Vì sao cà phê làm bạn tỉnh táo?', highlight: 'tỉnh táo', sub: 'Câu trả lời nằm ở một phân tử tên adenosine.'},
+  title: {kind: 'title', headline: 'Vì sao cà phê làm bạn tỉnh táo?', highlight: 'tỉnh táo', sub: 'Câu trả lời nằm ở một phân tử tên adenosine.', icon: 'Coffee'},
   steps: {kind: 'steps', headline: 'Caffeine chặn cơn buồn ngủ thế nào', items: [
     {label: 'Adenosine tích tụ', detail: 'Não càng làm việc, càng nhiều adenosine', icon: 'Brain'},
     {label: 'Caffeine chiếm chỗ', detail: 'Gắn vào thụ thể thay adenosine', icon: 'Coffee'},
@@ -19,7 +19,11 @@ export const SAMPLE_VISUALS: Record<MotionVisual['kind'], MotionVisual> = {
   stat: {kind: 'stat', headline: 'Lượng an toàn mỗi ngày', value: 400, suffix: ' mg', label: 'cho người trưởng thành', context: 'Khoảng 4 tách cà phê pha phin'},
   quote: {kind: 'quote', text: 'Caffeine không tạo ra năng lượng, nó chỉ che đi cảm giác mệt.', highlight: 'che đi cảm giác mệt'},
   image: {kind: 'image', headline: 'Hạt cà phê rang', caption: 'Một hạt cà phê chứa khoảng 1–2% caffeine.'},
-  ending: {kind: 'ending', headline: 'Uống đúng lúc, tỉnh đúng cách', sub: 'Tránh cà phê 6 tiếng trước khi ngủ.'},
+  ending: {kind: 'ending', headline: 'Uống đúng lúc, tỉnh đúng cách', sub: 'Tránh cà phê 6 tiếng trước khi ngủ.', icon: 'Moon'},
+  flow: {kind: 'flow', headline: 'Từ hạt cà phê đến ly cà phê', layout: 'line', items: [
+    {label: 'Thu hoạch quả', icon: 'Leaf'}, {label: 'Phơi và rang', icon: 'Flame'}, {label: 'Xay hạt', icon: 'Settings'}, {label: 'Pha phin', icon: 'Coffee'},
+  ]},
+  sort: {kind: 'sort', headline: 'Bubble sort đẩy số lớn lên cuối', algorithm: 'bubble', values: [5, 1, 4, 2, 8, 3]},
   chart: {kind: 'chart', headline: 'Caffeine trong mỗi ly', chart: 'bar', unit: 'mg', points: [
     {label: 'Espresso', value: 63}, {label: 'Cà phê phin', value: 95}, {label: 'Trà xanh', value: 28}, {label: 'Nước tăng lực', value: 80},
   ]},

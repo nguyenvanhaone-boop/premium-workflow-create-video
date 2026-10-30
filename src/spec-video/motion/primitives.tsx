@@ -22,6 +22,8 @@ export type MotionContextValue = {
   wide: boolean;
   /** Width in px available to the scene inside the safe area. */
   inner: number;
+  /** Height in px available to the scene inside the safe area (between the progress bar and the captions). */
+  innerHeight: number;
 };
 
 const MotionContext = createContext<MotionContextValue | null>(null);
