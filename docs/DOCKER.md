@@ -76,6 +76,25 @@ services:
 Truy cập qua `127.0.0.1` (SSH tunnel) và từ mạng Docker (`ui:4174`, n8n gọi ngược về) vẫn
 được tin cậy và không cần đăng nhập.
 
+> ⚠️ **Không bao giờ đổi port thành `0.0.0.0:4174` hay `4174:4174`.** Mọi request có header
+> `Host` không nằm trong `UI_PUBLIC_HOSTS` đều được coi là local và có quyền Admin không cần
+> đăng nhập. Server chỉ an toàn vì port 4174 (và 5689 của n8n) chỉ mở trên `127.0.0.1`; ra
+> Internet phải đi qua reverse proxy với domain đã khai báo.
+>
+> **Never publish port 4174 on `0.0.0.0`.** Requests whose `Host` is not a public host are trusted
+> as local admin; that is only safe because the port is bound to loopback.
+
+### Bảo mật máy chủ · Server hardening
+
+Trên VPS chỉ nên mở SSH ra ngoài, và chỉ cho đăng nhập bằng key:
+
+```bash
+printf 'PasswordAuthentication no\nPermitRootLogin prohibit-password\n' > /etc/ssh/sshd_config.d/99-hardening.conf
+sshd -t && systemctl reload ssh          # giữ phiên cũ mở cho tới khi đăng nhập lại được
+apt-get install -y fail2ban && systemctl enable --now fail2ban
+chmod 600 .env                           # cả các bản sao lưu .env
+```
+
 ### Tài khoản · Accounts
 
 | Vai trò | Quyền |

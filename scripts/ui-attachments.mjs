@@ -11,6 +11,8 @@ export const MAX_ATTACHMENTS = 5;
 /** The whole job content (brief plus attachments) must fit the shared limit the workflow enforces. */
 export const CONTENT_BUDGET = MAX_CONTENT_CHARS;
 const MAX_TEXT = 40000;
+/** A DOCX/PPTX part is mostly markup; 50 MB unpacked is far beyond any real deck and stops zip bombs. */
+export const MAX_UNZIPPED_BYTES = 50 * 1024 * 1024;
 
 const TEXT_TYPES = new Set(['.txt', '.md', '.markdown', '.csv', '.tsv', '.json', '.srt', '.vtt', '.html', '.htm', '.xml']);
 const IMAGE_TYPES = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif'};
@@ -33,20 +35,32 @@ export async function readBuffer(req, limit = MAX_FILE_BYTES) {
 
 // ─── Documents ───────────────────────────────────────────────────────────────
 
-/** Reads the entries of a zip (DOCX/PPTX) whose names match `pattern`, in archive order. */
-function readZipEntries(buffer, pattern) {
+/**
+ * Reads the entries of a zip (DOCX/PPTX) whose names match `pattern`, in archive order.
+ * Stops once the unpacked bytes pass `limit`, counting what is actually inflated rather than
+ * trusting the sizes the archive declares.
+ */
+export function readZipEntries(buffer, pattern, limit = MAX_UNZIPPED_BYTES) {
   return new Promise((resolve, reject) => {
     yauzl.fromBuffer(buffer, {lazyEntries: true}, (error, zip) => {
       if (error) return reject(failure('File Office bị hỏng hoặc không đúng định dạng.'));
       const found = [];
+      let total = 0;
+      const tooBig = () => { zip.close(); reject(failure(`File Office giải nén quá lớn (tối đa ${limit / 1024 / 1024} MB).`, 413)); };
       zip.on('error', reject);
       zip.on('end', () => resolve(found));
       zip.on('entry', (entry) => {
         if (!pattern.test(entry.fileName)) return zip.readEntry();
+        if (total + entry.uncompressedSize > limit) return tooBig();
         zip.openReadStream(entry, (streamError, stream) => {
           if (streamError) return reject(streamError);
           const parts = [];
-          stream.on('data', (part) => parts.push(part));
+          stream.on('error', reject);
+          stream.on('data', (part) => {
+            total += part.length;
+            if (total > limit) { stream.destroy(); return tooBig(); }
+            parts.push(part);
+          });
           stream.on('end', () => { found.push({name: entry.fileName, xml: Buffer.concat(parts).toString('utf8')}); zip.readEntry(); });
         });
       });

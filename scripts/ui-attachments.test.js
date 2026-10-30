@@ -1,19 +1,19 @@
 import {describe, expect, it} from 'vitest';
-import {crc32} from 'node:zlib';
-import {CONTENT_BUDGET, composeContent, extractAttachment} from './ui-attachments.mjs';
+import {crc32, deflateRawSync} from 'node:zlib';
+import {CONTENT_BUDGET, MAX_UNZIPPED_BYTES, composeContent, extractAttachment, readZipEntries} from './ui-attachments.mjs';
 
-/** Minimal stored (uncompressed) zip, enough for DOCX/PPTX fixtures. */
-function zip(files) {
+/** Minimal zip, enough for DOCX/PPTX fixtures: stored, or deflated with `{deflate: true}`. */
+function zip(files, {deflate = false} = {}) {
   const locals = [], centrals = [];
   let offset = 0;
   for (const [name, text] of Object.entries(files)) {
-    const data = Buffer.from(text), fileName = Buffer.from(name), crc = crc32(data);
+    const raw = Buffer.from(text), data = deflate ? deflateRawSync(raw) : raw, fileName = Buffer.from(name), crc = crc32(raw);
     const local = Buffer.alloc(30);
-    local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(20, 4); local.writeUInt32LE(crc, 14);
-    local.writeUInt32LE(data.length, 18); local.writeUInt32LE(data.length, 22); local.writeUInt16LE(fileName.length, 26);
+    local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(20, 4); local.writeUInt16LE(deflate ? 8 : 0, 8); local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(data.length, 18); local.writeUInt32LE(raw.length, 22); local.writeUInt16LE(fileName.length, 26);
     const central = Buffer.alloc(46);
-    central.writeUInt32LE(0x02014b50, 0); central.writeUInt16LE(20, 4); central.writeUInt16LE(20, 6); central.writeUInt32LE(crc, 16);
-    central.writeUInt32LE(data.length, 20); central.writeUInt32LE(data.length, 24); central.writeUInt16LE(fileName.length, 28); central.writeUInt32LE(offset, 42);
+    central.writeUInt32LE(0x02014b50, 0); central.writeUInt16LE(20, 4); central.writeUInt16LE(20, 6); central.writeUInt16LE(deflate ? 8 : 0, 10); central.writeUInt32LE(crc, 16);
+    central.writeUInt32LE(data.length, 20); central.writeUInt32LE(raw.length, 24); central.writeUInt16LE(fileName.length, 28); central.writeUInt32LE(offset, 42);
     locals.push(local, fileName, data); centrals.push(central, fileName);
     offset += 30 + fileName.length + data.length;
   }
@@ -77,6 +77,16 @@ describe('composer attachments', () => {
     await expect(extractAttachment('empty.txt', Buffer.alloc(0))).rejects.toThrow('File rỗng');
     await expect(extractAttachment('broken.docx', Buffer.from('not a zip'))).rejects.toThrow('File Office');
     await expect(extractAttachment('blank.txt', Buffer.from('   '))).rejects.toThrow('Không tìm thấy chữ');
+  });
+
+  it('refuses Office files that unpack past the size limit (zip bombs)', async () => {
+    const bomb = zip({'word/document.xml': 'a'.repeat(MAX_UNZIPPED_BYTES + 1024)}, {deflate: true});
+    expect(bomb.length).toBeLessThan(1024 * 1024);
+    await expect(extractAttachment('bomb.docx', bomb)).rejects.toMatchObject({status: 413});
+    // Many small parts that only add up past the limit are caught too.
+    const slides = Object.fromEntries(Array.from({length: 4}, (_, i) => [`ppt/slides/slide${i + 1}.xml`, 'b'.repeat(400)]));
+    await expect(readZipEntries(zip(slides, {deflate: true}), /^ppt\/slides\//, 1000)).rejects.toMatchObject({status: 413});
+    await expect(readZipEntries(zip(slides, {deflate: true}), /^ppt\/slides\//, 2000)).resolves.toHaveLength(4);
   });
 
   it('puts the brief first and fits every file into the workflow budget', () => {

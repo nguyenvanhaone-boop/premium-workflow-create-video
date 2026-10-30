@@ -41,6 +41,11 @@ const serveStatic=process.env.UI_PREBUILT==='1'?createStatic({dist:path.join(roo
 const vite=serveStatic?null:await createViteServer({root:uiRoot,configFile:false,server:{middlewareMode:true,allowedHosts:[...extraHosts,...publicHosts].map(item=>item.split(':')[0]),fs:{strict:true,allow:[uiRoot,path.join(root,'node_modules')],deny:['**/.env*','**/videos/**','**/public/**','**/scripts/**']}},appType:'spa',esbuild:{jsx:'automatic'}});
 const server=createServer(async(req,res)=>{
   res.setHeader('x-content-type-options','nosniff');
+  // No page may frame Studio (clickjacking), and links out never carry the job URL.
+  res.setHeader('x-frame-options','DENY');
+  res.setHeader('content-security-policy',"frame-ancestors 'none'");
+  res.setHeader('referrer-policy','same-origin');
+  if(publicHosts.includes(req.headers.host)&&req.headers['x-forwarded-proto']==='https')res.setHeader('strict-transport-security','max-age=31536000');
   const allowed=new Set([`127.0.0.1:${port}`,`localhost:${port}`,...extraHosts,...publicHosts]);
   if(!allowed.has(req.headers.host)|| (req.headers.origin && ![...allowed].some(host=>[`http://${host}`,`https://${host}`].includes(req.headers.origin))))return json(res,403,{error:'Chỉ chấp nhận truy cập local cùng origin.'});
   try{
