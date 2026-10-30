@@ -21,12 +21,28 @@ export function Box({width, height, delay, children, fill, seed}: {width: number
   </div>;
 }
 
+/** A large icon in a ring that draws itself: gives opening and closing cards a picture. */
+function Emblem({name, delay, seed}: {name: string; delay: number; seed: number}) {
+  const {theme, u} = useMotion();
+  const pop = useEnter(delay, true);
+  const ring = useDraw(delay, 22);
+  const d = 220 * u;
+  return <div style={{position: 'relative', width: d, height: d, display: 'grid', placeItems: 'center'}}>
+    <svg viewBox="0 0 200 200" width={d} height={d} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+      {!theme.sketchy && <circle cx={100} cy={100} r={94} fill={theme.panel} opacity={ring}/>}
+      <SketchCircle cx={100} cy={100} d={186} progress={ring} color={theme.accent} width={theme.sketchy ? 4 : 3} fill={theme.sketchy ? theme.marker : undefined} seed={seed}/>
+    </svg>
+    <div style={{transform: `scale(${pop}) rotate(${(1 - pop) * -20}deg)`}}><MotionIcon name={name} size={104 * u}/></div>
+  </div>;
+}
+
 export function TitleScene({v}: {v: TitleVisual}) {
   const {theme, u, wide} = useMotion();
   const sub = useEnter(18);
   const swoosh = useDraw(26, 20);
   return <div style={{display: 'grid', gap: 34 * u, alignContent: 'center', height: '100%'}}>
-    <Headline text={v.headline} phrase={v.highlight} size={wide ? 120 : 112}/>
+    {v.icon && <Emblem name={v.icon} delay={4} seed={13}/>}
+    <Headline text={v.headline} phrase={v.highlight} size={wide ? 120 : 112} delay={v.icon ? 8 : 0}/>
     <svg width={520 * u} height={40 * u} viewBox="0 0 520 40" style={{overflow: 'visible'}}>
       <SketchLine x1={6} y1={26} x2={500} y2={14} progress={swoosh} color={theme.accent} width={7}/>
     </svg>
@@ -179,6 +195,7 @@ export function EndingScene({v}: {v: EndingVisual}) {
   const pill = useEnter(24, true);
   const ring = useDraw(28, 18);
   return <div style={{display: 'grid', gap: 36 * u, alignContent: 'center', justifyItems: 'center', height: '100%', textAlign: 'center'}}>
+    {v.icon && <Emblem name={v.icon} delay={2} seed={17}/>}
     <Headline text={v.headline} size={96}/>
     {v.sub && <Reveal delay={12}><div style={{fontSize: 42 * u * (theme.sketchy ? 1.1 : 1), lineHeight: 1.4, color: theme.muted, maxWidth: 900 * u}}>{v.sub}</div></Reveal>}
     <div style={{position: 'relative', marginTop: 24 * u, padding: `${24 * u}px ${48 * u}px`, transform: `scale(${pill})`, fontSize: 40 * u * (theme.sketchy ? 1.1 : 1), fontWeight: 700,

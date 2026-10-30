@@ -29,6 +29,22 @@ describe('Kinora Motion scene data', () => {
     expect(motion({kind: 'image', headline: 'Hạt cà phê', text: 'Rang vừa'}, {src: 'x/media/scene-1.jpg', credit: 'A · CC BY 4.0'})).toMatchObject({kind: 'image', image: {src: 'x/media/scene-1.jpg'}});
   });
 
+  it('builds flow and sort scenes, and keeps sort data an honest example', () => {
+    expect(motion({kind: 'flow', headline: 'Mưa {hình thành}', layout: 'cycle', items: [{label: 'Bốc hơi', icon: 'Sun', cue: 'bốc hơi'}, {label: 'Mưa', icon: 'Droplet'}]}))
+      .toEqual({kind: 'flow', headline: 'Mưa hình thành', layout: 'cycle', items: [{label: 'Bốc hơi', icon: 'Sun', cue: 'bốc hơi'}, {label: 'Mưa', icon: 'Droplet'}]});
+    expect(motion({kind: 'flow', headline: 'X', layout: 'zigzag', items: [{label: 'A'}, {label: 'B'}]}).layout).toBe('line');
+    expect(motion({kind: 'sort', headline: 'Bubble', algorithm: 'bubble', values: [5, 1, 4, 2, 8]})).toEqual({kind: 'sort', headline: 'Bubble', algorithm: 'bubble', values: [5, 1, 4, 2, 8]});
+    // Out-of-range, fractional and already sorted input still gives a run worth watching.
+    expect(motion({kind: 'sort', headline: 'X', algorithm: 'quick', values: [-1, 2.4, 3, 300]})).toEqual({kind: 'sort', headline: 'X', algorithm: 'bubble', values: [99, 3, 2, 1]});
+    expect(motion({kind: 'sort', headline: 'Ít số', algorithm: 'bubble', values: [3, 1]})).toMatchObject({kind: 'title'});
+    expect(validateMotionVisual({kind: 'flow', headline: 'X', layout: 'line', items: [{label: 'A'}]})).toEqual(['flow cần layout line|cycle và 2–6 khối có label']);
+    expect(validateMotionVisual({kind: 'sort', headline: 'X', algorithm: 'bubble', values: [1, 2]})).toEqual(['sort cần thuật toán bubble|selection|insertion và 4–8 số']);
+  });
+
+  it('gives a body scene with items a picture instead of a bare title', () => {
+    expect(motion({kind: 'image', headline: 'Không ảnh', items: [{label: 'A', icon: 'Sun'}, {label: 'B'}]})).toMatchObject({kind: 'steps', items: [{label: 'A', icon: 'Sun'}, {label: 'B'}]});
+  });
+
   it('drops characters the fonts cannot draw', () => {
     expect(motion({kind: 'icons', headline: 'Có trong', items: [{icon: 'Gift', label: 'Sô-cô-لا'}, {icon: 'Coffee', label: 'Cà phê ☕'}]}).items.map((i) => i.label)).toEqual(['Sô-cô-', 'Cà phê']);
   });
@@ -44,6 +60,7 @@ describe('Kinora Motion scene data', () => {
     expect(buildScene({...body, type: 'hook'}, {kind: 'steps', headline: 'Vì sao {cà phê} làm tỉnh', text: 'Mở đầu'}, null, 'motion/paper', '').motion)
       .toEqual({kind: 'title', headline: 'Vì sao cà phê làm tỉnh', highlight: 'cà phê', sub: 'Mở đầu'});
     expect(buildScene({...body, type: 'ending'}, {kind: 'chart', headline: 'Hết', text: 'Cảm ơn'}, null, 'motion/paper', '').motion).toEqual({kind: 'ending', headline: 'Hết', sub: 'Cảm ơn'});
+    expect(buildScene({...body, type: 'hook'}, {kind: 'title', headline: 'Mưa', icon: 'CloudRain'}, null, 'motion/paper', '').motion).toEqual({kind: 'title', headline: 'Mưa', icon: 'CloudRain'});
   });
 
   it('adds charts, comparisons and images to news cards', () => {
