@@ -1,0 +1,105 @@
+{
+  "id": "kinora08Timing",
+  "name": "Kinora · 08 Căn thời gian cảnh",
+  "description": "Vào: data = {script, timeline}. Ánh xạ ranh giới cảnh lên mốc thời gian lời đọc. Ra: {scenes, totalFrames, duration}.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "4fc6552d-d397-456d-838d-61386267052e",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -40
+      ],
+      "parameters": {
+        "width": 900,
+        "height": 260,
+        "color": 5,
+        "content": "## Kinora · 08 Căn thời gian cảnh\n**Phụ trách:** Lâm\n\nVào: data = {script, timeline}. Ánh xạ ranh giới cảnh lên mốc thời gian lời đọc. Ra: {scenes, totalFrames, duration}."
+      }
+    },
+    {
+      "id": "3e7d7583-db13-44fb-98ee-b3f2beef6d9a",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "job",
+              "type": "object"
+            },
+            {
+              "name": "data",
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "3ffb91d0-62bd-470b-b9f1-f184a457d21d",
+      "name": "Compute Scene Timing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Align script scenes to spoken audio: scene boundaries are mapped from the\n// script's word counts onto Whisper's word timestamps (proportionally, since\n// STT tokenisation never matches the script exactly).\nconst FPS = 30;\nconst scenes = $('Start').first().json.data.script.scenes;\nconst t = $('Start').first().json.data.timeline;\nconst words = t.words || [];\nif (!words.length) throw new Error('STT không trả về word timestamps');\nconst duration = Number(t.duration) || words[words.length - 1].end;\nconst counts = scenes.map((s) => s.narration.trim().split(/\\s+/).length);\nconst total = counts.reduce((a, b) => a + b, 0);\nlet cum = 0;\nconst starts = counts.map((c, i) => {\n  if (i === 0) { cum += c; return 0; }\n  const idx = Math.min(words.length - 1, Math.round((cum / total) * words.length));\n  cum += c;\n  return Math.round(words[idx].start * FPS);\n});\nconst end = Math.ceil(duration * FPS) + 20; // short tail after the last word\nconst timed = scenes.map((s, i) => {\n  const startFrame = starts[i];\n  const durationFrames = (i < scenes.length - 1 ? starts[i + 1] : end) - startFrame;\n  return {...s, startFrame, durationFrames, audioSegment: {start: startFrame / FPS, end: (startFrame + durationFrames) / FPS, text: s.narration}};\n});\nif (timed.some((s) => s.durationFrames < 15)) throw new Error('Có cảnh quá ngắn sau khi căn timing');\nreturn [{json: {scenes: timed, totalFrames: end, duration}}];"
+      }
+    },
+    {
+      "id": "c8677652-9eea-4e5f-9694-bfd0ce98c690",
+      "name": "Return",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {scenes: $json.scenes, totalFrames: $json.totalFrames, duration: $json.duration}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Compute Scene Timing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Scene Timing": {
+      "main": [
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": []
+}

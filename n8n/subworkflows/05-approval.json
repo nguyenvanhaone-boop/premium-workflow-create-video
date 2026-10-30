@@ -1,0 +1,206 @@
+{
+  "id": "kinora05Approval",
+  "name": "Kinora · 05 Người duyệt kịch bản",
+  "description": "Vào: data = {script, critique}. Lưu script.json, gửi yêu cầu duyệt cho Kinora rồi chờ (tối thiểu 30 phút). Ra: {approved, feedback}; hết giờ thì báo lỗi.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "f255ed6c-aa13-41bb-9557-b81f049e988f",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -40
+      ],
+      "parameters": {
+        "width": 1380,
+        "height": 260,
+        "color": 5,
+        "content": "## Kinora · 05 Người duyệt kịch bản\n**Phụ trách:** Hảo\n\nVào: data = {script, critique}. Lưu script.json, gửi yêu cầu duyệt cho Kinora rồi chờ (tối thiểu 30 phút). Ra: {approved, feedback}; hết giờ thì báo lỗi."
+      }
+    },
+    {
+      "id": "a696050f-acaa-4f81-ab6e-1f58d4ba1dce",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "job",
+              "type": "object"
+            },
+            {
+              "name": "data",
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "95aa0c00-c51a-42d8-9d50-232a6b841a20",
+      "name": "Save Script",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Start').first().json.job.pipelineUrl }}/artifact",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-runner-token",
+              "value": "={{ $('Start').first().json.job.runnerToken }}"
+            },
+            {
+              "name": "x-n8n-execution",
+              "value": "={{ $('Start').first().json.job.executionId }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({name: 'script', data: Object.assign({title: $('Start').first().json.data.script.title, critique: $('Start').first().json.data.critique}, {script: $('Start').first().json.data.script.scenes.map(s => ({type: s.type, text: s.narration}))})}) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "e4f6583f-8aac-4e75-a034-5850b5f1e730",
+      "name": "Request Human Approval",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Start').first().json.job.pipelineUrl }}/approval",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-runner-token",
+              "value": "={{ $('Start').first().json.job.runnerToken }}"
+            },
+            {
+              "name": "x-n8n-execution",
+              "value": "={{ $('Start').first().json.job.executionId }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({resumeUrl: $execution.resumeUrl, script: $('Start').first().json.data.script, critic: $('Start').first().json.data.critique}) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "95ec8ebc-04ba-417c-af0b-da57371e3ba5",
+      "name": "Wait for Approval",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "POST",
+        "limitWait": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": "={{ Math.max(30, $('Start').first().json.job.options.duration / 30) }}",
+        "resumeUnit": "minutes",
+        "options": {}
+      },
+      "webhookId": "motion-agent-approval"
+    },
+    {
+      "id": "6c3f81a4-90b5-44c6-81df-e4d2138879ba",
+      "name": "Return",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        300
+      ],
+      "parameters": {
+        "jsCode": "if (!$json.body) throw new Error('Hết thời gian chờ duyệt kịch bản.');\nconst approved = $json.body.decision === 'approve';\nreturn [{json: {approved, feedback: approved ? '' : 'Người duyệt yêu cầu: ' + ($json.body.feedback || 'viết lại hấp dẫn và chính xác hơn')}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Save Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Script": {
+      "main": [
+        [
+          {
+            "node": "Request Human Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Human Approval": {
+      "main": [
+        [
+          {
+            "node": "Wait for Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Approval": {
+      "main": [
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": []
+}

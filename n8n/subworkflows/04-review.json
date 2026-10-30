@@ -1,0 +1,284 @@
+{
+  "id": "kinora04Review",
+  "name": "Kinora · 04 Kiểm duyệt",
+  "description": "Vào: data = {plan, script, wordCount, lengthWarning, attempt}. Critic chấm điểm, cổng chất lượng. Ra: {script, critique, attempt, passed, feedback}.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "f5f8dffc-c5e7-4082-a427-5768ce0a1550",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -40
+      ],
+      "parameters": {
+        "width": 1380,
+        "height": 260,
+        "color": 5,
+        "content": "## Kinora · 04 Kiểm duyệt\n**Phụ trách:** Khang\n\nVào: data = {plan, script, wordCount, lengthWarning, attempt}. Critic chấm điểm, cổng chất lượng. Ra: {script, critique, attempt, passed, feedback}."
+      }
+    },
+    {
+      "id": "b3e0f4c5-8e2f-4b44-ae7b-b8adab90e52e",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "job",
+              "type": "object"
+            },
+            {
+              "name": "data",
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fb3071b4-f618-420f-b7e1-25e1e6b2e44f",
+      "name": "Draft For Review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const d = $('Start').first().json.data;\nreturn [{json: {output: d.script, wordCount: d.wordCount, lengthWarning: d.lengthWarning}}];"
+      }
+    },
+    {
+      "id": "768edb7c-d935-46af-a9b7-bd7b96c9a286",
+      "name": "Critic Agent",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "promptType": "define",
+        "hasOutputParser": true,
+        "text": "={{ 'Bạn là biên tập viên kiểm duyệt khó tính. Chấm kịch bản video dưới đây theo thang 0–10 dựa trên: độ chính xác so với dữ kiện, sức hút của hook, mạch lạc, độ dài phù hợp (' + $('Start').first().json.job.options.minWords + '–' + $('Start').first().json.job.options.maxWords + ' từ), tiếng Việt tự nhiên.\\nĐặt sensitive=true nếu có nội dung chính trị nhạy cảm, y tế/tài chính có thể gây hại, xúc phạm, hoặc thông tin không kiểm chứng.\\n\\nDỮ KIỆN ĐÃ KIỂM CHỨNG:\\n' + JSON.stringify($('Start').first().json.data.plan.keyFacts) + '\\n\\nKỊCH BẢN:\\n' + JSON.stringify($json.output) }}\nSố từ do chương trình đếm bằng khoảng trắng: {{ $json.wordCount }}. Đây là số chính xác để kiểm tra độ dài; không tự ước lượng lại số từ. Cảnh báo định lượng: {{ $json.lengthWarning || 'Trong khoảng dung sai cho phép; không yêu cầu kéo dài/rút ngắn chỉ vì độ dài.' }}",
+        "needsFallback": true
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "e1592368-ce37-422a-b1f7-35897b0130e6",
+      "name": "Critique Schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        450,
+        660
+      ],
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"score\",\n    \"sensitive\",\n    \"issues\",\n    \"suggestion\"\n  ],\n  \"properties\": {\n    \"score\": {\n      \"type\": \"number\",\n      \"minimum\": 0,\n      \"maximum\": 10\n    },\n    \"sensitive\": {\n      \"type\": \"boolean\"\n    },\n    \"issues\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"suggestion\": {\n      \"type\": \"string\",\n      \"description\": \"Hướng sửa cụ thể cho người viết\"\n    }\n  }\n}",
+        "autoFix": true
+      }
+    },
+    {
+      "id": "84e55d84-a174-4634-b203-2123dc4e03fe",
+      "name": "Package Draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const script = $('Draft For Review').first().json.output;\nconst collected = $('Draft For Review').first().json;\nconst critique = {...$json.output, issues: [...$json.output.issues]};\nif (collected.lengthWarning) critique.issues.unshift(collected.lengthWarning);\nconst attempt = $('Start').first().json.data.attempt;\n// Accept when the critic is satisfied, or stop retrying after 2 drafts and let the human decide.\nconst passed = (critique.score >= 7 && !critique.sensitive && !collected.lengthWarning) || attempt >= 2;\nreturn [{json: {script, critique, attempt, passed}}];"
+      }
+    },
+    {
+      "id": "7b43fdc9-86fe-4e92-a093-8620e64db64a",
+      "name": "Return",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const r = $('Package Draft').first().json;\nconst c = r.critique;\nconst feedback = r.passed ? '' : 'Critic chấm ' + c.score + '/10. Vấn đề: ' + c.issues.join('; ') + '. Hướng sửa: ' + c.suggestion;\nreturn [{json: {...r, feedback}}];"
+      }
+    },
+    {
+      "id": "6980738c-5af6-40b2-bb9a-b8c9960a4efb",
+      "name": "Gemini 3.5 Flash Lite",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        600,
+        540
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.6
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "motionGeminiPalm",
+          "name": "Gemini (Motion Agent)"
+        }
+      }
+    },
+    {
+      "id": "0bfd8b68-92d1-4e2e-9381-74f81e6648fe",
+      "name": "Gemini 3.1 Flash Lite (fallback)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        750,
+        660
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0.6
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "motionGeminiPalm",
+          "name": "Gemini (Motion Agent)"
+        }
+      }
+    },
+    {
+      "id": "310b23ad-51f1-467f-9de5-d277904e90a3",
+      "name": "Gemini Flash Lite (JSON fixer)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        900,
+        540
+      ],
+      "parameters": {
+        "modelName": "models/gemini-flash-lite-latest",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "motionGeminiPalm",
+          "name": "Gemini (Motion Agent)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Draft For Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft For Review": {
+      "main": [
+        [
+          {
+            "node": "Critic Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Critic Agent": {
+      "main": [
+        [
+          {
+            "node": "Package Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Package Draft": {
+      "main": [
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini 3.5 Flash Lite": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Critic Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini 3.1 Flash Lite (fallback)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Critic Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Gemini Flash Lite (JSON fixer)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Critique Schema",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Critique Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Critic Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": []
+}
