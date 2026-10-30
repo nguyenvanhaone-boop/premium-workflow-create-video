@@ -59,7 +59,7 @@ export function buildScene(base, v, media, templateId, today) {
       case 'compare': {
         const side = (s) => ({label: str(s && s.label, 40), items: list(s && s.items, 5).map((x) => str(x, 70)).filter(Boolean)});
         const left = side(v.left), right = side(v.right);
-        if (left.label && right.label && left.items.length && right.items.length) motion = {kind: 'compare', headline: plain, left, right};
+        if (left.label && right.label && left.items.length && right.items.length) motion = {kind: 'compare', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), left, right};
         break;
       }
       case 'flow': if (items.length >= 2) motion = {kind: 'flow', headline: plain, layout: v.layout === 'cycle' ? 'cycle' : 'line', items: items.slice(0, 6).map((i) => ({label: str(i.label, 40), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;

@@ -44,7 +44,7 @@ export type ChartVisual = {kind: 'chart'; headline: string; chart: 'bar' | 'line
 /** Lâm: world map with highlighted countries. `countries` are English names, e.g. "Vietnam". */
 export type MapVisual = {kind: 'map'; headline: string; countries: {name: string; label?: string}[]; note?: string};
 /** Duy: two sides compared point by point. */
-export type CompareVisual = {kind: 'compare'; headline: string; left: {label: string; items: string[]}; right: {label: string; items: string[]}};
+export type CompareVisual = {kind: 'compare'; headline: string; highlight?: string; left: {label: string; items: string[]}; right: {label: string; items: string[]}};
 /** Khang: dated milestones along a line. */
 export type TimelineVisual = {kind: 'timeline'; headline: string; items: ({when: string; label: string} & Cue)[]};
 
