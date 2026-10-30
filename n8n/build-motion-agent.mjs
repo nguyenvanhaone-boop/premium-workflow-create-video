@@ -100,7 +100,7 @@ const fallbackModel = gemini('Gemini 3.1 Flash Lite (fallback)', 'models/gemini-
 const fixerModel = gemini('Gemini Flash Lite (JSON fixer)', 'models/gemini-flash-lite-latest', 0);
 // The Director decides what every scene looks like, so it gets the stronger free Flash model.
 // Its own daily quota is smaller; on 429/503 it falls back to the shared Flash Lite model.
-const directorModel = gemini('Gemini 3.5 Flash (Director)', 'models/gemini-3.5-flash', 0.6);
+const directorModel = gemini('Gemini 3.6 Flash (Director)', 'models/gemini-3.6-flash', 0.6);
 
 // ─── 1. Intake ───────────────────────────────────────────────────────────────
 const trigger = node('Motion Desk Trigger', 'n8n-nodes-base.webhook', 2, {
