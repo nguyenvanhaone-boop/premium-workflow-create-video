@@ -2,7 +2,7 @@ import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {Download, Film, Search, Sparkles, X} from 'lucide-react';
 import {TEMPLATE_LOOKS, timecode, when, type Project} from './api';
 
-export function Library({projects, go}: {projects: Project[]; go: (route: string) => void}) {
+export function Library({projects, go, canEdit}: {projects: Project[]; go: (route: string) => void; canEdit: boolean}) {
   const [query, setQuery] = useState('');
   const [look, setLook] = useState('all');
   const [open, setOpen] = useState<Project | null>(null);
@@ -12,7 +12,7 @@ export function Library({projects, go}: {projects: Project[]; go: (route: string
 
   if (!videos.length) return <div className="empty">
     <Film size={32}/><h2>Thư viện đang trống</h2><p>Mỗi video Kinora dựng xong sẽ nằm ở đây, sẵn sàng xem lại và tải về.</p>
-    <button className="btn-gold" onClick={() => go('studio')}><Sparkles size={18}/> Tạo video đầu tiên</button>
+    {canEdit && <button className="btn-gold" onClick={() => go('studio')}><Sparkles size={18}/> Tạo video đầu tiên</button>}
   </div>;
 
   return <div className="library">
