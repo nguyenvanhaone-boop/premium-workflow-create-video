@@ -7,6 +7,9 @@ import {openJobStore} from './ui-job-store.mjs';
 import {json} from './ui-http.mjs';
 import {createApi} from './ui-api.mjs';
 
+// The route adapter is tested separately with a mocked provider; this file
+// verifies that the API handler exposes the endpoint without changing routes.
+
 const templates = [
   {id: 'news/tech-dark', name: 'Tech Dark', aspectRatio: '9:16'},
   {id: 'creative/free-style', name: 'Free Style'},
@@ -55,6 +58,22 @@ describe('Kinora API (no Vite, no n8n)', () => {
     expect(data.service).toBe('motion-desk');
     expect(data.root).toBe(dir);
     expect(data.activeJobs).toBe(0);
+  });
+
+  it('exposes POST /api/transcribe and returns the provider response', async () => {
+    const previous = process.env.GROQ_API_KEY;
+    process.env.GROQ_API_KEY = '';
+    const upload = new FormData();
+    upload.append('audio', new Blob(['voice'], {type: 'audio/webm'}), 'brief.webm');
+    const request = new Request('http://localhost/api/transcribe', {method: 'POST', body: upload});
+    const raw = Buffer.from(await request.arrayBuffer());
+    try {
+      const response = await fetch(`${base}/api/transcribe`, {method: 'POST', headers: {'content-type': request.headers.get('content-type')}, body: raw});
+      expect(response.status).toBe(503);
+      expect((await response.json()).error).toContain('GROQ_API_KEY');
+    } finally {
+      if (previous === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = previous;
+    }
   });
 
   it('checks n8n health at N8N_INTERNAL_URL while showing the browser-facing editor URL', async () => {
