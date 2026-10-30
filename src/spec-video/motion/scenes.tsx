@@ -41,8 +41,9 @@ export function TitleScene({v}: {v: TitleVisual}) {
   const sub = useEnter(18);
   const swoosh = useDraw(26, 20);
   return <div style={{display: 'grid', gap: 34 * u, alignContent: 'center', height: '100%'}}>
-    {v.icon && <Emblem name={v.icon} delay={4} seed={13}/>}
-    <Headline text={v.headline} phrase={v.highlight} size={wide ? 120 : 112} delay={v.icon ? 8 : 0}/>
+    {/* With a picture beside it the emblem would only repeat it. */}
+    {v.icon && !v.image && <Emblem name={v.icon} delay={4} seed={13}/>}
+    <Headline text={v.headline} phrase={v.highlight} size={v.image ? (wide ? 92 : 88) : wide ? 120 : 112} delay={v.icon && !v.image ? 8 : 0}/>
     <svg width={520 * u} height={40 * u} viewBox="0 0 520 40" style={{overflow: 'visible'}}>
       <SketchLine x1={6} y1={26} x2={500} y2={14} progress={swoosh} color={theme.accent} width={7}/>
     </svg>
@@ -195,8 +196,8 @@ export function EndingScene({v}: {v: EndingVisual}) {
   const pill = useEnter(24, true);
   const ring = useDraw(28, 18);
   return <div style={{display: 'grid', gap: 36 * u, alignContent: 'center', justifyItems: 'center', height: '100%', textAlign: 'center'}}>
-    {v.icon && <Emblem name={v.icon} delay={2} seed={17}/>}
-    <Headline text={v.headline} size={96}/>
+    {v.icon && !v.image && <Emblem name={v.icon} delay={2} seed={17}/>}
+    <Headline text={v.headline} size={v.image ? 80 : 96}/>
     {v.sub && <Reveal delay={12}><div style={{fontSize: 42 * u * (theme.sketchy ? 1.1 : 1), lineHeight: 1.4, color: theme.muted, maxWidth: 900 * u}}>{v.sub}</div></Reveal>}
     <div style={{position: 'relative', marginTop: 24 * u, padding: `${24 * u}px ${48 * u}px`, transform: `scale(${pill})`, fontSize: 40 * u * (theme.sketchy ? 1.1 : 1), fontWeight: 700,
       color: theme.sketchy ? theme.ink : theme.onAccent, background: theme.sketchy ? 'transparent' : theme.accent, borderRadius: 999}}>

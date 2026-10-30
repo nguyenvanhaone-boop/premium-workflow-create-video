@@ -93,13 +93,14 @@ function Option({letter, text, delay, width, height, state, index}: {letter: str
 }
 
 export function RankScene({v}: {v: RankVisual}) {
-  const {theme, u, wide} = useMotion();
+  const {theme, u, wide, innerHeight} = useMotion();
   const frame = useCurrentFrame();
   const slam = useEnter(2, true);
   const icon = useEnter(14, true);
   const detail = useEnter(22);
   const ring = useDraw(4, 20);
-  const big = (wide ? 300 : 340) * u;
+  // Smaller when a picture shares the frame.
+  const big = Math.min((wide ? 300 : 340) * u, innerHeight * (wide ? 0.5 : 0.34));
   const number = <div style={{position: 'relative', width: big, height: big, flex: 'none', display: 'grid', placeItems: 'center'}}>
     <svg viewBox="0 0 200 200" width={big} height={big} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
       {!theme.sketchy && <circle cx={100} cy={100} r={92} fill={theme.panel} opacity={ring}/>}

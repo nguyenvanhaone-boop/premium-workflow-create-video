@@ -17,16 +17,21 @@ export type MotionTemplateId = (typeof MOTION_TEMPLATES)[number];
  * narration. The item appears when that phrase is spoken (see timing.ts).
  */
 type Cue = {cue?: string};
+/**
+ * Optional picture shown beside the scene's words (a photo or an AI drawing
+ * fetched by the pipeline). `src` is a path under public/ or an http URL.
+ */
+type Picture = {image?: {src: string; credit: string}};
 
 /** `icon` (optional) is drawn large above the headline so opening and closing cards are not text only. */
-export type TitleVisual = {kind: 'title'; headline: string; sub?: string; highlight?: string; icon?: string};
+export type TitleVisual = {kind: 'title'; headline: string; sub?: string; highlight?: string; icon?: string} & Picture;
 export type StepsVisual = {kind: 'steps'; headline: string; items: ({label: string; detail?: string; icon?: string} & Cue)[]};
 export type IconsVisual = {kind: 'icons'; headline: string; items: ({icon: string; label: string} & Cue)[]};
-export type StatVisual = {kind: 'stat'; headline: string; value: number; prefix?: string; suffix?: string; label: string; context?: string};
-export type QuoteVisual = {kind: 'quote'; text: string; author?: string; highlight?: string};
+export type StatVisual = {kind: 'stat'; headline: string; value: number; prefix?: string; suffix?: string; label: string; context?: string} & Picture;
+export type QuoteVisual = {kind: 'quote'; text: string; author?: string; highlight?: string} & Picture;
 /** `image.src` is a path under public/ (fetched by the pipeline) or an http URL. */
 export type ImageVisual = {kind: 'image'; headline: string; caption?: string; image?: {src: string; credit: string}};
-export type EndingVisual = {kind: 'ending'; headline: string; sub?: string; icon?: string};
+export type EndingVisual = {kind: 'ending'; headline: string; sub?: string; icon?: string} & Picture;
 /**
  * A process: boxes joined by arrows that draw themselves, then a token keeps
  * travelling along them. `cycle` closes the loop from the last box to the first.
@@ -48,11 +53,11 @@ export type TraceVisual = {kind: 'trace'; headline: string; algorithm: TraceAlgo
  * A question with 2–4 answers: the viewer gets a short countdown, then the
  * right answer lights up. `cue` (a phrase of the answer as spoken) times the reveal.
  */
-export type QuizVisual = {kind: 'quiz'; headline: string; options: string[]; answer: number; explain?: string} & Cue;
+export type QuizVisual = {kind: 'quiz'; headline: string; options: string[]; answer: number; explain?: string} & Cue & Picture;
 /** One entry of a countdown list ("5 lý do…"): a big rank number, out of `total`. */
-export type RankVisual = {kind: 'rank'; headline: string; rank: number; total: number; detail?: string; icon?: string};
+export type RankVisual = {kind: 'rank'; headline: string; rank: number; total: number; detail?: string; icon?: string} & Picture;
 /** A common belief checked: the stamp says whether it holds, then the fact appears. `cue` times the stamp. */
-export type MythVisual = {kind: 'myth'; myth: string; truth: string; verdict: 'false' | 'true' | 'partly'} & Cue;
+export type MythVisual = {kind: 'myth'; myth: string; truth: string; verdict: 'false' | 'true' | 'partly'} & Cue & Picture;
 
 // ─── Scene kinds owned by team members (see docs/motion/) ────────────────────
 // Each has a placeholder renderer in placeholders.tsx until its owner ships it.

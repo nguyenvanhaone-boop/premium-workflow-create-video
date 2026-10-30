@@ -9,6 +9,7 @@ import {BackgroundMusic} from '../../components/BackgroundMusic';
 import {TRANSITION_SFX} from '../../templates/creative/free-style-sfx';
 import {Captions} from '../Frames';
 import {MotionProvider} from './primitives';
+import {WithPicture} from './picture';
 import {EndingScene, IconsScene, ImageScene, QuoteScene, StatScene, StepsScene, TitleScene} from './scenes';
 import {ChartScene} from './chart';
 import {CompareScene} from './compare';
@@ -88,7 +89,8 @@ function SceneFrame({scene, index, theme, words}: {scene: MotionScene; index: nu
   const [top, bottom] = (square ? [190, 260] : wide ? [150, 200] : [190, 300]).map((x) => x * u);
   return <MotionProvider value={{theme, scene, index, words, u, wide, inner: width - 2 * pad, innerHeight: height - top - bottom}}>
     <AbsoluteFill style={{opacity: exit, padding: `${top}px ${pad}px ${bottom}px`, fontFamily: theme.font, color: theme.ink}}>
-      <Visual v={scene.motion}/>
+      {/* The image kind lays out its own photo; every other kind gets its picture beside it. */}
+      <WithPicture image={scene.motion.kind !== 'image' && 'image' in scene.motion ? scene.motion.image : undefined}><Visual v={scene.motion}/></WithPicture>
     </AbsoluteFill>
   </MotionProvider>;
 }
