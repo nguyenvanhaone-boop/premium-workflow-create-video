@@ -12,6 +12,7 @@ import {parseAccent} from '../templates/news/shared/parseAccent';
 import {BADGE_LABELS} from '../templates/news/shared/types';
 import {FONT_MAIN} from '../templates/news/tech-dark/tokens';
 import type {AutoScene, AutoSpec} from './SpecVideo';
+import {frameLayout} from './layout';
 
 type Palette = {bg: string; panel: string; text: string; muted: string; sub: string; accent: string; accent2: string; line: string; onAccent: string};
 const PALETTES: Record<string, Palette> = {
@@ -23,9 +24,8 @@ const PALETTES: Record<string, Palette> = {
 
 const useLayout = () => {
   const {width, height} = useVideoConfig();
-  const wide = width / height > 1.2;
   // Design unit: 1 at 1080px on the short side, so 720p renders scale cleanly.
-  return {wide, u: Math.min(width, height) / 1080, width, height};
+  return frameLayout(width, height);
 };
 
 const enter = (frame: number, fps: number, delay = 0) => spring({frame: frame - delay, fps, config: {damping: 200, mass: 0.7}});

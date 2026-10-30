@@ -12,6 +12,7 @@ import * as TechLight from '../templates/news/tech-light';
 import * as CurrentAffairsDark from '../templates/news/current-affairs-dark';
 import * as CurrentAffairsLight from '../templates/news/current-affairs-light';
 import {FramesVideo} from './Frames';
+import {ASPECT_CANVAS, specMetadata} from './layout';
 import {MotionVideo, type MotionSpec} from './motion/MotionVideo';
 import type {MotionScene} from './motion/types';
 
@@ -53,13 +54,9 @@ export type SpecVideoProps = {
   spec: AutoSpec | null;
 };
 
-/** Compose at 1080p on the short side; 720p is produced with --scale. */
-export const ASPECT_CANVAS = {'9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080]} as const;
+export {ASPECT_CANVAS};
 
-export const calculateSpecMetadata: CalculateMetadataFunction<SpecVideoProps> = ({props}) => {
-  const [width, height] = ASPECT_CANVAS[props.spec?.output?.aspect ?? '9:16'] ?? ASPECT_CANVAS['9:16'];
-  return {durationInFrames: Math.max(30, props.spec?.totalFrames ?? 150), fps: props.spec?.fps ?? 30, width, height};
-};
+export const calculateSpecMetadata: CalculateMetadataFunction<SpecVideoProps> = ({props}) => specMetadata(props.spec);
 
 export const SpecVideo: React.FC<SpecVideoProps> = ({slug, spec}) => {
   if (!spec) {
