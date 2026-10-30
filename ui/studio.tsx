@@ -131,7 +131,8 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
         if (!text) throw new Error('Không nhận được nội dung từ bản ghi.');
         if (requestId !== voiceRequestRef.current) return;
         if (briefRevisionRef.current !== editRevision) { setVoiceError('Bản ghi đã sẵn sàng nhưng ô mô tả vừa được sửa; hãy kiểm tra và dán lại nếu cần.'); return; }
-        setBrief(text);
+        // Add the dictation after what is already typed instead of replacing it.
+        setBrief((current) => (current.trim() ? `${current.trimEnd()} ${text}` : text).slice(0, MAX_BRIEF));
         briefRevisionRef.current += 1;
       } catch (reason) { if (requestId === voiceRequestRef.current) setVoiceError(reason instanceof Error ? reason.message : String(reason)); }
       finally { if (requestId === voiceRequestRef.current) setTranscribing(false); }
