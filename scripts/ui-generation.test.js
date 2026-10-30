@@ -2,6 +2,8 @@ import {describe, expect, it} from 'vitest';
 import {MAX_CONTENT_CHARS, deriveGenerationSlug, generationStatus, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
 import {mkdtemp, writeFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 
 const templates = [
   {id: 'creative/free-style', name: 'Free Style'},
@@ -73,6 +75,25 @@ describe('UI generation input', () => {
 });
 
 describe('video options', () => {
+  it('keeps the server voice list unique and aligned with every preview asset', async () => {
+    const {VIDEO_OPTIONS, validateVideoOptions} = await import('./ui-generation.mjs');
+    const {VOICES} = await import('../ui/api.ts');
+    const ids = VIDEO_OPTIONS.voice;
+    expect(ids).toHaveLength(10);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(VOICES).toHaveLength(10);
+    expect(new Set(VOICES.map((voice) => voice.id)).size).toBe(10);
+    expect(new Set(ids)).toEqual(new Set(['Achird', 'Charon', 'Kore', 'Puck', 'Aoede', 'Sulafat', 'Despina', 'Zephyr', 'Orus', 'Iapetus']));
+    expect(VOICES.map((voice) => voice.id).sort()).toEqual([...ids].sort());
+    for (const id of ids) {
+      const file = new URL(`../ui/voices/${id.toLowerCase()}.mp3`, import.meta.url);
+      const stat = await import('node:fs/promises').then(({stat}) => stat(file));
+      expect(stat.isFile(), id).toBe(true);
+      expect(stat.size, id).toBeGreaterThan(0);
+      expect(validateVideoOptions({voice: id}).voice).toBe(id);
+    }
+  });
+
   it('keeps valid choices and falls back to safe defaults for unknown ones', async () => {
     const {validateVideoOptions} = await import('./ui-generation.mjs');
     expect(validateVideoOptions({aspect: '16:9', quality: '720p', voice: 'Puck', duration: 30, music: false}))
@@ -80,5 +101,25 @@ describe('video options', () => {
     expect(validateVideoOptions({aspect: '4:3', quality: '4k', voice: 'Nobody', duration: 999}))
       .toEqual({aspect: '9:16', quality: '1080p', voice: 'Achird', duration: 45, music: true});
     expect(validateVideoOptions(undefined).aspect).toBe('9:16');
+  });
+
+  it.each(['Despina', 'Zephyr', 'Orus', 'Iapetus'])('preserves the selected voice %s', async (voice) => {
+    const {validateVideoOptions} = await import('./ui-generation.mjs');
+    expect(validateVideoOptions({voice}).voice).toBe(voice);
+  });
+
+  it.each(['Despina', 'Zephyr', 'Orus', 'Iapetus'])('ships a valid short MP3 for %s', (voice) => {
+    const file = fileURLToPath(new URL(`../ui/voices/${voice.toLowerCase()}.mp3`, import.meta.url));
+    const metadata = JSON.parse(execFileSync(process.env.FFPROBE_PATH || 'ffprobe',
+      ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', file], {encoding: 'utf8'}));
+    const audio = metadata.streams.find((stream) => stream.codec_type === 'audio');
+    expect(metadata.format.format_name).toBe('mp3');
+    expect(audio.codec_name).toBe('mp3');
+    expect(Number(audio.bit_rate)).toBe(96000);
+    expect(Number(audio.sample_rate)).toBe(24000);
+    expect(audio.channels).toBe(1);
+    expect(Number(metadata.format.duration)).toBeGreaterThan(0);
+    expect(Number(metadata.format.duration)).toBeLessThanOrEqual(5);
+    execFileSync(process.env.FFMPEG_PATH || 'ffmpeg', ['-v', 'error', '-xerror', '-i', file, '-f', 'null', '-']);
   });
 });

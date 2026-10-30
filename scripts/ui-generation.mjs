@@ -8,7 +8,7 @@ export {MAX_CONTENT_CHARS};
 export const VIDEO_OPTIONS = {
   aspect: ['9:16', '16:9', '1:1'],
   quality: ['720p', '1080p'],
-  voice: ['Achird', 'Charon', 'Kore', 'Puck', 'Aoede', 'Sulafat'],
+  voice: ['Achird', 'Charon', 'Kore', 'Puck', 'Aoede', 'Sulafat', 'Despina', 'Zephyr', 'Orus', 'Iapetus'],
   duration: [30, 45, 60, 120, 180, 300, 600, 900, 1200, 1800, 2700, 3600],
 };
 
