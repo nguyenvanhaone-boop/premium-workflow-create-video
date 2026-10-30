@@ -75,8 +75,10 @@ function SceneFrame({scene, index, theme, words}: {scene: MotionScene; index: nu
   const u = (Math.min(width, height) / 1080) * (square ? 0.7 : 1);
   const exit = interpolate(frame, [scene.durationFrames - 8, scene.durationFrames], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const pad = wide ? 140 * u : 84 * u;
-  return <MotionProvider value={{theme, scene, index, words, u, wide, inner: width - 2 * pad}}>
-    <AbsoluteFill style={{opacity: exit, padding: wide || square ? `${(square ? 190 : 150) * u}px ${pad}px ${(square ? 260 : 200) * u}px` : `${190 * u}px ${pad}px ${300 * u}px`, fontFamily: theme.font, color: theme.ink}}>
+  const top = (wide || square ? (square ? 190 : 150) : 190) * u;
+  const bottom = (wide || square ? (square ? 260 : 200) : 300) * u;
+  return <MotionProvider value={{theme, scene, index, words, u, wide, inner: width - 2 * pad, innerHeight: height - top - bottom}}>
+    <AbsoluteFill style={{opacity: exit, padding: `${top}px ${pad}px ${bottom}px`, fontFamily: theme.font, color: theme.ink}}>
       <Visual v={scene.motion}/>
     </AbsoluteFill>
   </MotionProvider>;

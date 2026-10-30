@@ -47,6 +47,13 @@ describe('comparison layout', () => {
   it('does not silently discard extra input rows', () => {
     expect(compareLayout(visual(6, 7), 1640, 730, false).pairs).toHaveLength(7);
   });
+
+  it('sizes stacked panels from their own content', () => {
+    const layout = compareLayout(visual(2, 5, 'Nội dung tiếng Việt có dấu để kiểm tra xuống dòng'), 912, 1430, true);
+    expect(layout.stacked).toBe(true);
+    expect(layout.leftPanelHeight).toBeLessThan(layout.rightPanelHeight);
+    expect(layout.boardHeight).toBe(layout.leftPanelHeight + layout.rightPanelHeight + layout.gap);
+  });
 });
 
 describe('comparison timing', () => {

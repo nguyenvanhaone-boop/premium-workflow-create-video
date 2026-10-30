@@ -1,8 +1,8 @@
 import type {CompareVisual} from './types';
 
-/** Conservative line budget, including word wrapping and unbroken strings. */
+/** Deterministic line budget using an average glyph width. */
 function lines(text: string, width: number, fontSize: number) {
-  const capacity = Math.max(1, Math.floor(width / (fontSize * 0.85)));
+  const capacity = Math.max(1, Math.floor(width / (fontSize * 0.5)));
   let count = 1, used = 0;
   for (const word of text.split(/\s+/).filter(Boolean)) {
     if (used && used + 1 + word.length > capacity) { count++; used = 0; }
@@ -27,12 +27,23 @@ export function compareLayout(v: CompareVisual, width: number, height: number, p
   const measure = () => {
     const headlineFont = font * 1.65;
     const labelFont = font * 1.18;
-    const headlineHeight = lines(v.headline, width, headlineFont) * headlineFont * 1.12;
-    const headerHeight = Math.max(lines(v.left.label, panelWidth - 2 * pad, labelFont), lines(v.right.label, panelWidth - 2 * pad, labelFont)) * labelFont * 1.2 + 18;
-    const rowHeights = pairs.map((p) => Math.max(lines(p.left ?? '', textWidth, font), lines(p.right ?? '', textWidth, font)) * font * 1.3 + 6);
-    const panelHeight = pad * 2 + headerHeight + rowHeights.reduce((sum, h) => sum + h, 0) + Math.max(0, pairs.length - 1) * rowGap;
-    const boardHeight = stacked ? panelHeight * 2 + gap : panelHeight;
-    return {headlineFont, labelFont, headlineHeight, headerHeight, rowHeights, panelHeight, boardHeight, totalHeight: headlineHeight + titleGap + boardHeight};
+    const headlineHeight = lines(v.headline, width, headlineFont) * headlineFont * 1.08;
+    const labelHeight = (label: string) => lines(label, panelWidth - 2 * pad, labelFont) * labelFont * 1.2 + 18;
+    const headerHeight = Math.max(labelHeight(v.left.label), labelHeight(v.right.label));
+    const leftHeaderHeight = stacked ? labelHeight(v.left.label) : headerHeight;
+    const rightHeaderHeight = stacked ? labelHeight(v.right.label) : headerHeight;
+    const rowHeight = (text: string) => Math.max(28, lines(text, textWidth, font) * font * 1.3) + 8;
+    const leftRowHeights = v.left.items.map(rowHeight);
+    const rightRowHeights = v.right.items.map(rowHeight);
+    const rowHeights = pairs.map((_, i) => Math.max(leftRowHeights[i] ?? 0, rightRowHeights[i] ?? 0));
+    const panel = (rows: number[], header: number) => pad * 2 + header +
+      rows.reduce((sum, h) => sum + h, 0) + Math.max(0, rows.length - 1) * rowGap;
+    const leftPanelHeight = panel(stacked ? leftRowHeights : rowHeights, leftHeaderHeight);
+    const rightPanelHeight = panel(stacked ? rightRowHeights : rowHeights, rightHeaderHeight);
+    const panelHeight = Math.max(leftPanelHeight, rightPanelHeight);
+    const boardHeight = stacked ? leftPanelHeight + rightPanelHeight + gap : panelHeight;
+    return {headlineFont, labelFont, headlineHeight, headerHeight, leftHeaderHeight, rightHeaderHeight, rowHeights, leftRowHeights, rightRowHeights,
+      leftPanelHeight, rightPanelHeight, panelHeight, boardHeight, totalHeight: headlineHeight + titleGap + boardHeight};
   };
   let measured = measure();
   // Fit all copy; never truncate rows or change the source pair ordering.

@@ -1,7 +1,7 @@
-/** Paired comparison panels, with shared row geometry in all three formats. */
+/** Paired reveals, aligned columns and independently sized stacked panels. */
 import React from 'react';
 import {spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {SketchCircle, SketchLine, SketchRect, useDraw, useMotion} from './primitives';
+import {Headline, SketchCircle, SketchLine, SketchRect, useDraw, useMotion} from './primitives';
 import {compareLayout, compareTiming} from './compare-layout';
 import type {CompareVisual} from './types';
 
@@ -18,26 +18,23 @@ function useCompareEnter(delay: number, duration: number, pop = false) {
 }
 
 export function CompareScene({v}: {v: CompareVisual}) {
-  const {theme, u, wide, inner, scene} = useMotion();
+  const {theme, u, wide, inner, innerHeight, scene} = useMotion();
   const {width, height, fps} = useVideoConfig();
   const portrait = height / width >= 1.2;
-  // Match SceneFrame's caption/progress safe area without changing shared types.
-  const safeHeight = height / u - (wide ? 350 : portrait ? 490 : 450);
-  const layout = compareLayout(v, inner / u, safeHeight, portrait);
+  const layout = compareLayout(v, inner / u, innerHeight / u, portrait);
   const timing = compareTiming(scene.durationFrames, fps, layout.pairs.length);
-  const title = useCompareEnter(0, timing.enter);
   const divider = useDraw(timing.vs, timing.enter);
-  const {stacked, panelHeight, panelWidth, boardHeight, gap} = layout;
-  return <div data-compare-layout={stacked ? 'stacked' : 'columns'} style={{height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', minWidth: 0, overflow: 'hidden'}}>
-    <div data-compare-text="headline" style={{flex: 'none', height: layout.headlineHeight * u, marginBottom: layout.titleGap * u,
-      fontFamily: theme.display, fontSize: layout.headlineFont * u, lineHeight: 1.12, fontWeight: theme.headlineWeight,
-      overflowWrap: 'anywhere', opacity: title, transform: `translateY(${(1 - title) * 16 * u}px)`}}>{v.headline}</div>
+  const {stacked, leftPanelHeight, panelWidth, boardHeight, gap} = layout;
+  return <div data-compare-layout={stacked ? 'stacked' : 'columns'} style={{height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', minWidth: 0}}>
+    <div data-compare-text="headline" style={{flex: 'none', height: layout.headlineHeight * u, marginBottom: layout.titleGap * u}}>
+      <Headline text={v.headline} phrase={v.highlight} size={layout.headlineFont / (wide ? 1.1 : 1) / (theme.sketchy ? 1.12 : 1)}/>
+    </div>
     <div style={{position: 'relative', flex: 'none', width: inner, height: boardHeight * u}}>
       <Panel side={-1} label={v.left.label} layout={layout} timing={timing}/>
       <Panel side={1} label={v.right.label} layout={layout} timing={timing}/>
       <svg width={inner} height={boardHeight * u} viewBox={`0 0 ${layout.width} ${boardHeight}`} style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}>
         {stacked
-          ? <SketchLine x1={12} y1={panelHeight + gap / 2} x2={layout.width - 12} y2={panelHeight + gap / 2} progress={divider} color={theme.line}/>
+          ? <SketchLine x1={12} y1={leftPanelHeight + gap / 2} x2={layout.width - 12} y2={leftPanelHeight + gap / 2} progress={divider} color={theme.line}/>
           : <SketchLine x1={panelWidth + gap / 2} y1={12} x2={panelWidth + gap / 2} y2={boardHeight - 12} progress={divider} color={theme.line}/>}
       </svg>
       <Versus layout={layout} timing={timing}/>
@@ -51,9 +48,12 @@ function Panel({side, label, layout, timing}: {side: -1 | 1; label: string; layo
   const p = useCompareEnter(delay, timing.enter);
   const draw = useDraw(delay, timing.enter);
   const color = side < 0 ? theme.accent : theme.accent2;
-  const {panelWidth: w, panelHeight: h, pad, headerHeight, stacked} = layout;
+  const {panelWidth: w, pad, stacked} = layout;
+  const headerHeight = side < 0 ? layout.leftHeaderHeight : layout.rightHeaderHeight;
+  const h = side < 0 ? layout.leftPanelHeight : layout.rightPanelHeight;
+  const rowHeights = stacked ? (side < 0 ? layout.leftRowHeights : layout.rightRowHeights) : layout.rowHeights;
   return <div data-compare-panel={side < 0 ? 'left' : 'right'} style={{position: 'absolute', width: w * u, height: h * u,
-    left: !stacked && side > 0 ? (w + layout.gap) * u : 0, top: stacked && side > 0 ? (h + layout.gap) * u : 0,
+    left: !stacked && side > 0 ? (w + layout.gap) * u : 0, top: stacked && side > 0 ? (layout.leftPanelHeight + layout.gap) * u : 0,
     opacity: p, transform: `translateX(${(1 - p) * side * (w + layout.gap) * u}px)`}}>
     <svg width={w * u} height={h * u} viewBox={`0 0 ${w} ${h}`} style={{position: 'absolute', inset: 0}}>
       <rect x={6} y={6} width={w - 12} height={h - 12} rx={18} fill={theme.panel}/>
@@ -64,8 +64,8 @@ function Panel({side, label, layout, timing}: {side: -1 | 1; label: string; layo
     <div style={{position: 'relative', padding: pad * u}}>
       <div data-compare-text="label" style={{height: headerHeight * u, fontFamily: theme.display, fontSize: layout.labelFont * u,
         fontWeight: theme.headlineWeight, color, lineHeight: 1.2, overflowWrap: 'anywhere'}}>{label}</div>
-      <div style={{display: 'grid', gridTemplateRows: layout.rowHeights.map((h) => `${h * u}px`).join(' '), rowGap: layout.rowGap * u}}>
-        {layout.pairs.map((pair, i) => <Point key={i} text={side < 0 ? pair.left : pair.right} index={i} side={side} font={layout.font} delay={timing.pairs[i]} duration={timing.enter}/>)}
+      <div style={{display: 'grid', gridTemplateRows: rowHeights.map((row) => `${row * u}px`).join(' '), rowGap: layout.rowGap * u}}>
+        {layout.pairs.slice(0, rowHeights.length).map((pair, i) => <Point key={i} text={side < 0 ? pair.left : pair.right} index={i} side={side} font={layout.font} delay={timing.pairs[i]} duration={timing.enter}/>)}
       </div>
     </div>
   </div>;
@@ -77,7 +77,7 @@ function Versus({layout, timing}: {layout: Layout; timing: Timing}) {
   const draw = useDraw(timing.vs, timing.enter);
   const d = 82;
   return <div data-compare-vs style={{position: 'absolute', left: (layout.width / 2 - d / 2) * u,
-    top: (layout.stacked ? layout.panelHeight + (layout.gap - d) / 2 : layout.pad + (layout.headerHeight - d) / 2) * u,
+    top: (layout.stacked ? layout.leftPanelHeight + (layout.gap - d) / 2 : layout.pad + (layout.headerHeight - d) / 2) * u,
     width: d * u, height: d * u, display: 'grid', placeItems: 'center', opacity: Math.min(1, pop), transform: `scale(${pop})`}}>
     <svg viewBox="0 0 100 100" width={d * u} height={d * u} style={{position: 'absolute', inset: 0}}>
       <circle cx={50} cy={50} r={47} fill={theme.bg}/>
