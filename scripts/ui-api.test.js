@@ -1,6 +1,6 @@
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
 import {createServer} from 'node:http';
-import {mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {openJobStore} from './ui-job-store.mjs';
@@ -51,8 +51,50 @@ describe('Kinora API (no Vite, no n8n)', () => {
   afterAll(async () => {
     await new Promise(resolve => server.close(resolve));
     await new Promise(resolve => n8n.close(resolve));
-    await state.persist();
+    await state.persist(true);
     await rm(dir, {recursive: true, force: true});
+  });
+
+  it('reads a finished run from disk once, then serves its saved stages without touching the disk', async () => {
+    const finished = {id: 'done-cache', slug: 'done-cache', status: 'failed', stage: 'setup', progress: 0, startedAt: '2000-01-01T00:00:00.000Z', log: []};
+    const running = {id: 'live-cache', slug: 'live-cache', status: 'running', stage: 'setup', progress: 0, startedAt: '2000-01-01T00:00:00.000Z', log: []};
+    state.generationJobs.push(finished, running);
+    try {
+      const poll = async () => (await (await fetch(`${base}/api/generation`)).json()).jobs;
+      await poll();
+      expect(finished.completedStages).toEqual([]);
+      // Artifacts appear on disk after the run ended: a finished run must not be re-read.
+      for (const slug of ['done-cache', 'live-cache']) {
+        await mkdir(path.join(dir, 'videos', slug), {recursive: true});
+        await writeFile(path.join(dir, 'videos', slug, 'context.txt'), 'brief');
+      }
+      const jobs = await poll();
+      expect(jobs.find(j => j.id === 'done-cache').completedStages).toEqual([]);
+      expect(jobs.find(j => j.id === 'live-cache').completedStages).toEqual(['setup']);
+      // When a running job ends, it is read once more for its final state.
+      running.status = 'failed';
+      expect((await poll()).find(j => j.id === 'live-cache').completedStages).toEqual(['setup']);
+      expect(running.evidenceStatus).toBe('failed');
+    } finally {
+      state.generationJobs.splice(state.generationJobs.indexOf(finished), 1);
+      state.generationJobs.splice(state.generationJobs.indexOf(running), 1);
+    }
+  });
+
+  it('batches history writes but writes right away when asked', async () => {
+    const file = path.join(dir, 'jobs.json');
+    await state.persist(true);
+    const job = {id: 'batched-1', slug: 'batched', status: 'failed', startedAt: '2000-01-01T00:00:00.000Z', log: []};
+    state.generationJobs.push(job);
+    try {
+      state.persist(); state.persist(); state.persist();
+      expect(JSON.parse(await readFile(file, 'utf8')).some(j => j.id === 'batched-1')).toBe(false);
+      await new Promise(resolve => setTimeout(resolve, 700));
+      expect(JSON.parse(await readFile(file, 'utf8')).some(j => j.id === 'batched-1')).toBe(true);
+    } finally {
+      state.generationJobs.splice(state.generationJobs.indexOf(job), 1);
+      await state.persist(true);
+    }
   });
 
   it('reports health with the project root', async () => {
