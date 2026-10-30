@@ -23,7 +23,8 @@ const STAGE_NOTES: Record<string, string> = {
   render: 'Remotion dựng MP4, xuất thêm bản 16:9 hoặc 1:1 nếu cần.',
 };
 
-type Props = {projects: Project[]; jobs: Job[]; onBrief: (brief: string) => void};
+/** Viewers cannot open Studio, so they get no `onBrief` and no Studio shortcuts. */
+type Props = {projects: Project[]; jobs: Job[]; onBrief?: (brief: string) => void};
 
 export function Landing({projects, jobs, onBrief}: Props) {
   const films = useMemo(() => projects.filter((p) => p.hasPreview && p.previewUrl && p.height > p.width).sort((a, b) => (b.modifiedAt || 0) - (a.modifiedAt || 0)), [projects]);
@@ -96,7 +97,7 @@ export function Landing({projects, jobs, onBrief}: Props) {
     <section className="closing" data-reveal>
       <KinoraMark size={40}/>
       <h2>Câu chuyện tiếp theo của bạn bắt đầu bằng <em>một câu lệnh</em>.</h2>
-      <a className="btn-gold lg" href="#/studio">Mở Studio <ArrowRight size={18}/></a>
+      {onBrief ? <a className="btn-gold lg" href="#/studio">Mở Studio <ArrowRight size={18}/></a> : <a className="btn-gold lg" href="#/library">Mở Thư viện <ArrowRight size={18}/></a>}
       <p className="stack">Xây dựng trên n8n · Google Gemini · Groq Whisper · Remotion</p>
     </section>
 
@@ -107,17 +108,17 @@ export function Landing({projects, jobs, onBrief}: Props) {
   </div>;
 }
 
-function Hero({onBrief}: {onBrief: (brief: string) => void}) {
+function Hero({onBrief}: {onBrief?: (brief: string) => void}) {
   const [brief, setBrief] = useState('');
   return <section className="hero" aria-labelledby="hero-title">
     <div className="hero-copy">
       <h1 id="hero-title"><span>Một câu lệnh.</span><span>Một <em>thước phim</em>.</span></h1>
       <p className="hero-lead">Kinora là studio video chạy bằng các agent AI trên n8n: nghiên cứu, viết, tự chấm điểm kịch bản, thu giọng và dựng thành video dọc có phụ đề. Bạn chỉ cần kể chủ đề và duyệt kịch bản.</p>
-      <form className="hero-prompt" onSubmit={(event) => { event.preventDefault(); onBrief(brief); }}>
+      {onBrief && <form className="hero-prompt" onSubmit={(event) => { event.preventDefault(); onBrief(brief); }}>
         <label htmlFor="hero-brief" className="sr-only">Chủ đề video</label>
         <input id="hero-brief" value={brief} onChange={(e) => setBrief(e.target.value)} placeholder="Ví dụ: Vì sao bầu trời có màu xanh?" autoComplete="off"/>
         <button className="btn-gold" type="submit">Dựng phim <ArrowRight size={17}/></button>
-      </form>
+      </form>}
       <ul className="hero-facts">
         <li><b>6</b> giọng đọc</li><li><b>4</b> phong cách</li><li><b>9:16 · 16:9 · 1:1</b></li><li><b>720p · 1080p</b></li>
       </ul>
