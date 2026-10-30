@@ -395,10 +395,16 @@ const NEWS_RULES = [
   '- tags: 0–3 hashtag ngắn không có dấu #.',
   '- illustration: "scanline" chỉ khi cảnh giải thích đồ hoạ raster (tô đa giác theo dòng quét, scanline, pixel, rasterization); mọi cảnh khác "none".',
 ].join('\n');
-if ([SHARED_RULES, MOTION_RULES, NEWS_RULES].some((rules) => rules.includes('}}'))) throw new Error('Director rules must not contain "}}" (n8n expression delimiter).');
+// The health template shows stat and image cards; charts and comparisons only become text there.
+const HEALTH_RULES = [
+  'RIÊNG CHO MẪU SỨC KHOẺ:',
+  '- Ưu tiên stat khi lời đọc có số liệu, image khi nói tới cơ thể, thực phẩm, hoạt động nhìn thấy được. Không dùng chart hay compare.',
+  '- Không viết lời khuyên tuyệt đối thay cho bác sĩ; cảnh cuối có thể nhắc hỏi ý kiến chuyên môn khi phù hợp.',
+].join('\n');
+if ([SHARED_RULES, MOTION_RULES, NEWS_RULES, HEALTH_RULES].some((rules) => rules.includes('}}'))) throw new Error('Director rules must not contain "}}" (n8n expression delimiter).');
 const director = node('Director Agent', '@n8n/n8n-nodes-langchain.chainLlm', 1.7, {
   promptType: 'define', hasOutputParser: true,
-  text: `={{ ($('Validate Job Input').first().json.templateId.startsWith('motion/') ? ${JSON.stringify(MOTION_RULES)} : ${JSON.stringify(NEWS_RULES)}) + '\\n\\n' + ${JSON.stringify(SHARED_RULES)} + ($('Research & Plan Agent').isExecuted ? '\\n- DẠNG VIDEO: ' + ($('Research & Plan Agent').first().json.output.format || 'giai-thich') + ($('Research & Plan Agent').first().json.output.demo ? '. DEMO: ' + JSON.stringify($('Research & Plan Agent').first().json.output.demo) : '') : '') + '\\n- Số cảnh: ' + $('Visual Parts').first(1).json.scenes.length + '.\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}`,
+  text: `={{ ($('Validate Job Input').first().json.templateId.startsWith('motion/') ? ${JSON.stringify(MOTION_RULES)} : ${JSON.stringify(NEWS_RULES)} + ($('Validate Job Input').first().json.templateId === 'news/health-briefing-light' ? '\\n' + ${JSON.stringify(HEALTH_RULES)} : '')) + '\\n\\n' + ${JSON.stringify(SHARED_RULES)} + ($('Research & Plan Agent').isExecuted ? '\\n- DẠNG VIDEO: ' + ($('Research & Plan Agent').first().json.output.format || 'giai-thich') + ($('Research & Plan Agent').first().json.output.demo ? '. DEMO: ' + JSON.stringify($('Research & Plan Agent').first().json.output.demo) : '') : '') + '\\n- Số cảnh: ' + $('Visual Parts').first(1).json.scenes.length + '.\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}`,
 }, retry);
 const described = (description) => ({type: 'string', description});
 const directorParser = parser('Visual Schema', {
