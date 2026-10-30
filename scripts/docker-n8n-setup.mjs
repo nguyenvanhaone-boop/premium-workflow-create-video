@@ -1,6 +1,6 @@
 // One-shot step for docker-compose.yml: builds the workflows for the Docker
 // network and writes the files the n8n-import service loads into n8n.
-//   /import/credentials.json   the three credentials the workflow expects, from .env
+//   /import/credentials.json   the four credentials the workflow expects, from .env
 //   /import/*.json             workflows, with the error handler pointed at KINORA_UI_URL
 //   /import/import.sh          run inside the n8n image; deletes credentials.json when done
 import {spawnSync} from 'node:child_process';
@@ -12,17 +12,19 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const out = process.env.N8N_IMPORT_DIR || '/import';
 const gemini = process.env.GEMINI_API_KEY?.trim();
 const groq = process.env.GROQ_API_KEY?.trim();
-const missing = [!gemini && 'GEMINI_API_KEY', !groq && 'GROQ_API_KEY'].filter(Boolean);
+const webhookSecret = process.env.KINORA_WEBHOOK_SECRET?.trim();
+const missing = [!gemini && 'GEMINI_API_KEY', !groq && 'GROQ_API_KEY', !webhookSecret && 'KINORA_WEBHOOK_SECRET'].filter(Boolean);
 if (missing.length) {
   console.error(`Missing ${missing.join(', ')} in .env. Copy .env.example to .env and fill them in.`);
   process.exit(1);
 }
 
-function n8nCredentials(geminiKey, groqKey) {
+function n8nCredentials(geminiKey, groqKey, secret) {
   return [
     {id: 'motionGeminiPalm', name: 'Gemini (Motion Agent)', type: 'googlePalmApi', data: {host: 'https://generativelanguage.googleapis.com', apiKey: geminiKey}},
     {id: 'motionGeminiHeader', name: 'Gemini API key header', type: 'httpHeaderAuth', data: {name: 'x-goog-api-key', value: geminiKey}},
     {id: 'motionGroqHeader', name: 'Groq API key header', type: 'httpHeaderAuth', data: {name: 'Authorization', value: `Bearer ${groqKey}`}},
+    {id: 'motionWebhookAuth', name: 'Motion webhook secret', type: 'httpHeaderAuth', data: {name: 'x-kinora-webhook-secret', value: secret}},
   ];
 }
 
@@ -37,7 +39,7 @@ await chmod(out, 0o777);
 for (const file of ['motion-agent-workflow.json', 'motion-agent-error-workflow.json']) {
   await copyFile(path.join(root, 'n8n', file), path.join(out, file));
 }
-await writeFile(path.join(out, 'credentials.json'), JSON.stringify(n8nCredentials(gemini, groq), null, 2), {mode: 0o644});
+await writeFile(path.join(out, 'credentials.json'), JSON.stringify(n8nCredentials(gemini, groq, webhookSecret), null, 2), {mode: 0o644});
 await writeFile(path.join(out, 'import.sh'), `set -eu
 n8n import:credentials --input=/import/credentials.json
 rm -f /import/credentials.json

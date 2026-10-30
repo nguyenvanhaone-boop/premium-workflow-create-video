@@ -49,7 +49,7 @@ Nó gồm mọi thứ cả nhóm dùng chung: **Git/GitHub**, **Node + ffmpeg**,
 | n8n | **2.40.7**, cài trong project (`n8n/`) | Không cài n8n global. Dữ liệu ở `n8n/data/` (mỗi máy một bản riêng) |
 | Remotion | 4.0.451 | Dựng video, tự tải headless Chrome lần render đầu |
 | Playwright Chromium | theo `package.json` | Xem trước và `npm run audit:ui` |
-| AI | Gemini (agent + TTS), Groq Whisper (STT) | Key trong `.env` + 3 credential trong n8n |
+| AI | Gemini (agent + TTS), Groq Whisper (STT) | Key trong `.env` + 4 credential trong n8n |
 | Docker Desktop | tuỳ chọn | Cách chạy thay thế, xem mục 11 |
 | Jira | — | Quản lý task, xem mục 9 |
 
@@ -212,14 +212,14 @@ npm run update-config -- --key GROQ_API_KEY   --value "<key>"
 Kiểm tra đã có giá trị mà không lộ key:
 
 ```bash
-node --env-file=.env -e 'for (const k of ["GEMINI_API_KEY","GROQ_API_KEY"]) console.log(k, process.env[k] ? "OK" : "THIẾU")'
+node --env-file=.env -e 'for (const k of ["GEMINI_API_KEY","GROQ_API_KEY","KINORA_WEBHOOK_SECRET"]) console.log(k, process.env[k] ? "OK" : "THIẾU")'
 ```
 
 ---
 
 ## 7. n8n: credential + workflow
 
-Workflow cần **3 credential với ID cố định**: `motionGeminiPalm`, `motionGeminiHeader`, `motionGroqHeader`. Chỉ điền `.env` là **chưa đủ**; phải nạp vào n8n.
+Workflow cần **4 credential với ID cố định**: `motionGeminiPalm`, `motionGeminiHeader`, `motionGroqHeader` và `motionWebhookAuth`. Chỉ điền `.env` là **chưa đủ**; phải nạp vào n8n.
 
 ### 7.1. Nạp credential từ `.env` (tự động)
 
@@ -242,6 +242,7 @@ Cách thủ công (nếu cách trên lỗi): bật n8n, vào **Credentials → N
 | `motionGeminiPalm` | Google Gemini (PaLM) API | Gemini key |
 | `motionGeminiHeader` | Header Auth | name `x-goog-api-key`, value = Gemini key |
 | `motionGroqHeader` | Header Auth | name `Authorization`, value = `Bearer <Groq key>` |
+| `motionWebhookAuth` | Header Auth | name `x-kinora-webhook-secret`, value = `KINORA_WEBHOOK_SECRET` |
 
 ### 7.2. Import workflow
 
@@ -268,7 +269,7 @@ UI_PORT=4174 npm run desk:status         # cả hai phải "online"
 
 Mở http://127.0.0.1:5689 → tạo tài khoản owner (chỉ lưu trên máy mình, không dùng chung). Kiểm tra có:
 - 2 workflow: **Kinora · Prompt to Video**, **Kinora · Error Handler** (đã Published)
-- 3 credential ở mục 7.1
+- 4 credential ở mục 7.1
 
 ---
 
@@ -398,8 +399,8 @@ KẾT QUẢ CÀI ĐẶT KINORA
 - Node / npm / ffmpeg / git / gh: <phiên bản> — OK/LỖI
 - Repo: ~/code/premium-workflow-create-video, nhánh main, commit <hash>
 - npm ci / n8n:install / Playwright Chromium: OK/LỖI
-- .env: GEMINI_API_KEY OK/THIẾU, GROQ_API_KEY OK/THIẾU
-- n8n: 3 credential OK/LỖI, 2 workflow imported + published OK/LỖI, đã restart 2 lần
+- .env: GEMINI_API_KEY OK/THIẾU, GROQ_API_KEY OK/THIẾU, KINORA_WEBHOOK_SECRET OK/THIẾU
+- n8n: 4 credential OK/LỖI, 2 workflow imported + published OK/LỖI, đã restart 2 lần
 - Kiểm tra mục 8.1: tsc OK, node --check OK, npm test OK, health UI OK, health n8n OK
 - Việc người dùng còn phải làm: <tạo owner n8n / nhập key / Accept lời mời GitHub / Jira ...>
 - Nếu dừng giữa chừng: bước tiếp theo = <mục>, lệnh đầu tiên = <lệnh>

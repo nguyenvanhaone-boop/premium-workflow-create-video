@@ -11,7 +11,7 @@ import {fetchSceneMedia} from './ui-media.mjs';
 const generationView = publicJob;
 
 /** Generation jobs driven by the n8n workflow: start, progress events, pipeline API and approval. */
-export function createGeneration({root, state, templates, getPort, n8nPort, defaultWebhook}) {
+export function createGeneration({root, state, templates, getPort, n8nPort, defaultWebhook, webhookSecret}) {
   async function refreshGeneration(job) { Object.assign(job, await generationEvidence(root, job)); return generationView(job); }
 
   async function generationHistory() {
@@ -55,7 +55,7 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
     const base = process.env.UI_CALLBACK_BASE_URL || `http://127.0.0.1:${getPort()}`;
     const callbackUrl = `${base}/api/generation/${job.id}/event`;
     try {
-      const response = await fetch(webhook, {method: 'POST', signal: AbortSignal.timeout(15000), headers: {'content-type': 'application/json'}, body: JSON.stringify({jobId: job.id, slug: job.slug, templateId: job.templateId, audioMode: job.audioMode, options: job.options, callbackUrl, runnerToken: job.runnerToken, pipelineUrl: `${base}/api/pipeline/${job.id}`, statusUrl: `${base}/api/generation/${job.id}`, ...payload})});
+      const response = await fetch(webhook, {method: 'POST', signal: AbortSignal.timeout(15000), headers: {'content-type': 'application/json', 'x-kinora-webhook-secret': webhookSecret}, body: JSON.stringify({jobId: job.id, slug: job.slug, templateId: job.templateId, audioMode: job.audioMode, options: job.options, callbackUrl, runnerToken: job.runnerToken, pipelineUrl: `${base}/api/pipeline/${job.id}`, statusUrl: `${base}/api/generation/${job.id}`, ...payload})});
       if (!response.ok) throw new Error(`n8n webhook trả về HTTP ${response.status}`);
       appendGenerationLog(job, 'n8n đã nhận generation job');
       job.startupTimer = setTimeout(() => {
