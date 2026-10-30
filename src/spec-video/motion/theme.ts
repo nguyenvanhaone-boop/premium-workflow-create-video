@@ -5,10 +5,12 @@
  */
 import {loadFont as loadHand} from '@remotion/google-fonts/PatrickHand';
 import {loadFont as loadSans} from '@remotion/google-fonts/BeVietnamPro';
+import {loadFont as loadMono} from '@remotion/google-fonts/JetBrainsMono';
 import type {MotionTemplateId} from './types';
 
 const {fontFamily: HAND} = loadHand('normal', {weights: ['400'], subsets: ['latin', 'vietnamese']});
 const {fontFamily: SANS} = loadSans('normal', {weights: ['400', '600', '800'], subsets: ['latin', 'vietnamese']});
+const {fontFamily: MONO} = loadMono('normal', {weights: ['400', '700'], subsets: ['latin']});
 
 export type MotionTheme = {
   id: MotionTemplateId;
@@ -28,6 +30,8 @@ export type MotionTheme = {
   /** Headline font; the paper look keeps the hand-written face for everything. */
   display: string;
   headlineWeight: number;
+  /** Code, variables and array cells in the trace scene. */
+  mono: string;
 };
 
 export const MOTION_THEMES: Record<MotionTemplateId, MotionTheme> = {
@@ -35,13 +39,13 @@ export const MOTION_THEMES: Record<MotionTemplateId, MotionTheme> = {
     id: 'motion/paper', sketchy: true,
     bg: '#F4EFE4', panel: '#FBF8F1', ink: '#1F2430', muted: '#6B6A66', accent: '#D94F30', accent2: '#2F6F9F',
     marker: 'rgba(255, 196, 61, .55)', line: 'rgba(31, 36, 48, .18)', onAccent: '#FFFFFF',
-    font: HAND, display: HAND, headlineWeight: 400,
+    font: HAND, display: HAND, headlineWeight: 400, mono: MONO,
   },
   'motion/night': {
     id: 'motion/night', sketchy: false,
     bg: '#0E1117', panel: '#161B24', ink: '#EDEFF5', muted: '#9AA3B5', accent: '#5EEAD4', accent2: '#A78BFA',
     marker: 'rgba(94, 234, 212, .22)', line: 'rgba(237, 239, 245, .12)', onAccent: '#06201B',
-    font: SANS, display: SANS, headlineWeight: 800,
+    font: SANS, display: SANS, headlineWeight: 800, mono: MONO,
   },
 };
 

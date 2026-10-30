@@ -5,7 +5,7 @@
 import {writeFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {MAX_CONTENT_CHARS, VIDEO_OPTIONS} from '../scripts/ui-generation.mjs';
-import {buildScene} from '../scripts/ui-motion.mjs';
+import {TRACE_ALGORITHMS, buildScene} from '../scripts/ui-motion.mjs';
 import {MOTION_ICONS} from '../shared/motion-icons.mjs';
 
 // Where the Error Workflow reports failures. It has no job context, so the URL is
@@ -17,6 +17,24 @@ const CRED = {
   groqHeader: {httpHeaderAuth: {id: 'motionGroqHeader', name: 'Groq API key header'}},
   webhook: {httpHeaderAuth: {id: 'motionWebhookAuth', name: 'Motion webhook secret'}},
 };
+
+/**
+ * Video formats: the beat structure the Writer follows and the scene kinds the
+ * Director uses for it, learned from formats that hold attention on short video
+ * (docs/templates/motion/formats.md).
+ */
+const FORMATS = {
+  'giai-thich': 'Giải thích một hiện tượng hay khái niệm: câu hỏi gây tò mò → cơ chế từng bước → ví dụ đời thường → điều người xem nên nhớ.',
+  'dem-nguoc': 'Danh sách đếm ngược "N lý do/thói quen/mẹo" (N = 3–5): hook nêu rõ N; mỗi mục một cảnh, đọc số thứ tự trước ("Thứ ba…"), đếm từ N về 1, mục mạnh nhất để cuối; kết bằng một lời khuyên.',
+  'hieu-lam': 'Hiểu lầm hay sự thật: mỗi cảnh mở bằng "Nhiều người tin rằng…", nói rõ đúng hay sai ("Thực ra…"), rồi giải thích bằng dữ kiện; 2–3 niềm tin; kết bằng điều nên làm.',
+  'cau-do': 'Câu đố: hỏi thẳng ở cảnh đầu, đọc các lựa chọn, mời người xem chọn ("Bạn chọn đáp án nào?") rồi mới công bố đáp án và giải thích; có thể 2–3 câu đố liên tiếp.',
+  'thuat-toan': 'Thuật toán qua ví dụ: hook nêu bài toán; một cảnh nói ý tưởng; các cảnh sau chạy DEMO từng bước, đọc đúng giá trị đang so sánh hay đổi chỗ trong demo; kết bằng độ phức tạp và khi nào nên dùng.',
+  'huong-dan': 'Hướng dẫn làm: chuẩn bị gì → các bước ngắn theo thứ tự, mỗi bước một động từ → mẹo tránh lỗi thường gặp.',
+  'moc-thoi-gian': 'Theo mốc thời gian (lịch sử, cơ thể sau X phút/ngày): mỗi cảnh một mốc, đọc mốc trước rồi điều xảy ra; kết bằng ý nghĩa.',
+  'so-sanh': 'So sánh A với B: tiêu chí từng cặp, công bằng cả hai bên; kết bằng khi nào chọn bên nào.',
+};
+const PLAN_FORMATS = Object.entries(FORMATS).map(([id, text]) => `  ${id}: ${text}`).join('\n');
+if (Object.values(FORMATS).some((text) => text.includes('}}') || text.includes('{{'))) throw new Error('Formats must not contain n8n expression delimiters.');
 
 const nodes = [];
 const connections = {};
@@ -122,6 +140,9 @@ Hôm nay là {{ $now.setZone('Asia/Ho_Chi_Minh').toFormat('dd/LL/yyyy') }}.
 Nhiệm vụ: hiểu yêu cầu, tra cứu dữ kiện khi cần, rồi lập dàn ý video.
 - Dùng tool Wikipedia khi chủ đề cần dữ kiện, số liệu, định nghĩa hoặc bối cảnh lịch sử. Không bịa số liệu.
 - Dàn ý gồm đúng {{ $('Validate Job Input').first().json.options.chapters }} phần liên tiếp, mỗi phần khoảng một phút (video tối đa một phút chỉ một phần). Nếu chỉ có một phần, dùng type "hook" và goal bao gồm cả mở đầu, nội dung và kết luận. Nếu có nhiều phần, phần đầu type "hook", phần cuối "ending", giữa là "body". Đây là phần viết, không phải từng cảnh. Mỗi goal nêu một ý riêng, ví dụ cụ thể; không lặp lại để kéo dài thời gian.
+- Chọn format (dạng video) hợp với yêu cầu nhất:
+${PLAN_FORMATS}
+- format "thuat-toan": điền demo là MỘT ví dụ nhỏ dùng xuyên suốt video: algorithm (${TRACE_ALGORITHMS.join(' | ')}), values 5–8 số nguyên 1–99 (tăng dần cho binary-search và two-sum), target cho tìm kiếm và two-sum, hoặc s, t (chữ thường) cho is-subsequence. Thuật toán sắp xếp khác (selection, insertion) thì chọn gần nhất và ghi rõ trong goal.
 - Viết toàn bộ bằng tiếng Việt có dấu.`,
     maxIterations: 8,
   },
@@ -134,6 +155,10 @@ const planParser = parser('Plan Schema', {
     angle: {type: 'string', description: 'Góc kể chuyện / thông điệp chính'},
     keyFacts: {type: 'array', items: {type: 'string'}, description: 'Dữ kiện đã kiểm chứng, kèm số liệu nếu có'},
     outline: {type: 'array', minItems: 1, maxItems: 60, items: {type: 'object', required: ['type', 'goal'], properties: {type: {type: 'string', enum: ['hook', 'body', 'ending']}, goal: {type: 'string'}}}},
+    format: {type: 'string', enum: Object.keys(FORMATS), description: 'Dạng video'},
+    demo: {type: 'object', description: 'Chỉ cho format thuat-toan: ví dụ dùng xuyên suốt video', properties: {
+      algorithm: {type: 'string', enum: TRACE_ALGORITHMS}, values: {type: 'array', maxItems: 8, items: {type: 'number'}}, target: {type: 'number'}, s: {type: 'string'}, t: {type: 'string'},
+    }},
   },
 }, 300);
 const wiki = node('Wikipedia', '@n8n/n8n-nodes-langchain.toolWikipedia', 1, {}, {position: [1100, 420]});
@@ -173,7 +198,7 @@ const lengthWarning = count < targetMin || count > targetMax
 return [{json: {output: {title: parts[0].title, scenes}, wordCount: count, lengthWarning}}];`});
 const writer = node('Script Writer', '@n8n/n8n-nodes-langchain.chainLlm', 1.7, {
   promptType: 'define', hasOutputParser: true,
-  text: `={{ 'Viết phần ' + ($('Writer Parts').first(1).json.index + 1) + '/' + $('Writer Parts').first(1).json.count + ' của video tiếng Việt. Đây là một phần trong video liền mạch, không tự giới thiệu hoặc kêu gọi theo dõi ở mỗi phần. Chỉ phần đầu có hook, phần cuối có kết luận. Các cảnh khác type body. Trả về 4–6 cảnh với lời đọc tự nhiên, tổng ' + $('Writer Parts').first(1).json.minWords + '–' + $('Writer Parts').first(1).json.maxWords + ' từ cho phần này. title tối đa 8 từ. Dàn ý toàn bài: ' + JSON.stringify($('Prepare Writer Input').last().json.plan) + '\\nPhần cần viết: ' + JSON.stringify($('Writer Parts').first(1).json.goal) + '\\nGóp ý: ' + $('Prepare Writer Input').last().json.feedback }}`,
+  text: `={{ 'Viết phần ' + ($('Writer Parts').first(1).json.index + 1) + '/' + $('Writer Parts').first(1).json.count + ' của video tiếng Việt. Đây là một phần trong video liền mạch, không tự giới thiệu hoặc kêu gọi theo dõi ở mỗi phần. Chỉ phần đầu có hook, phần cuối có kết luận. Các cảnh khác type body. Trả về 4–6 cảnh với lời đọc tự nhiên, tổng ' + $('Writer Parts').first(1).json.minWords + '–' + $('Writer Parts').first(1).json.maxWords + ' từ cho phần này. title tối đa 8 từ. Dàn ý toàn bài: ' + JSON.stringify($('Prepare Writer Input').last().json.plan) + '\\nPhần cần viết: ' + JSON.stringify($('Writer Parts').first(1).json.goal) + '\\nKhung của dạng video (theo plan.format): ' + (${JSON.stringify(FORMATS)}[$('Prepare Writer Input').last().json.plan.format] || ${JSON.stringify(FORMATS['giai-thich'])}) + '\\nGóp ý: ' + $('Prepare Writer Input').last().json.feedback }}`,
 }, retry);
 const scriptParser = parser('Script Schema', {
   type: 'object', required: ['title', 'scenes'],
@@ -328,6 +353,10 @@ const MOTION_RULES = [
   'KIỂU CẢNH:',
   '- flow: cơ chế, quá trình, chuỗi nguyên nhân → kết quả, hệ thống có dòng chảy, vòng tuần hoàn → items 2–6 {label ≤ 5 từ, icon}; layout "cycle" nếu quá trình lặp lại thành vòng, ngược lại "line".',
   '- sort: CHỈ khi cảnh nói về thuật toán sắp xếp → algorithm "bubble" | "selection" | "insertion", values 5–7 số nguyên 1–99 CHƯA được sắp xếp (số minh hoạ, được tự chọn, không cần có trong lời đọc).',
+  '- trace: cảnh đi qua từng bước của một thuật toán hoặc đoạn code (vòng lặp, con trỏ, so sánh) → algorithm ' + TRACE_ALGORITHMS.join(' | ') + '; values 5–8 số nguyên 1–99; target cho tìm kiếm và two-sum; s, t (chữ thường a–z) cho is-subsequence. Có DEMO thì dùng đúng DEMO. Bubble sort mà lời đọc nói tới code hay từng bước thì dùng trace "bubble-sort" thay cho sort.',
+  '- quiz: cảnh đố người xem → headline là câu hỏi, options 2–4 đáp án ngắn, answer là vị trí đáp án đúng (đếm từ 0), text giải thích ngắn, cue là 1–3 từ lời đọc lúc công bố đáp án.',
+  '- rank: một mục của danh sách đếm ngược ("5 lý do…") → rank (số thứ tự mục), total (tổng số mục), headline là tên mục ≤ 7 từ, text giải thích ≤ 15 từ, icon.',
+  '- myth: cảnh kiểm chứng một niềm tin phổ biến → myth (niềm tin, ≤ 14 từ), truth (sự thật, ≤ 25 từ), verdict "false" | "true" | "partly", cue là 1–3 từ lời đọc lúc nói đúng hay sai.',
   '- steps: các bước làm theo thứ tự (hướng dẫn) → items 2–5 {label ≤ 6 từ, detail ≤ 12 từ, icon}.',
   '- icons: 2–6 ý ngang hàng → items {icon, label ≤ 5 từ}.',
   '- timeline: các mốc thời gian → items 2–6 {when (năm hoặc ngày, ngắn), label ≤ 8 từ}.',
@@ -341,8 +370,9 @@ const MOTION_RULES = [
   'RIÊNG CHO MOTION:',
   '- Cảnh hook và ending: kind "title" và điền icon minh hoạ chủ đề.',
   '- Cảnh giữa KHÔNG dùng title: video phải là hình chuyển động, không phải slide chữ. Ưu tiên: sort cho thuật toán sắp xếp; flow cho cơ chế, quá trình; chart hoặc stat khi lời đọc có số; image khi nói tới thứ nhìn thấy được.',
-  '- Video có từ 3 cảnh giữa trở lên: ít nhất 1 cảnh flow và, nếu chủ đề có thứ nhìn thấy được, 1 cảnh image.',
-  '- Hai cảnh liền nhau không cùng kind; cả video dùng ít nhất 3 kind khác nhau.',
+  '- Theo DẠNG VIDEO: dem-nguoc → mỗi cảnh giữa nói về một mục dùng rank, đếm ngược đúng thứ tự lời đọc; cau-do → cảnh hỏi và công bố đáp án dùng quiz; hieu-lam → mỗi niềm tin được kiểm chứng dùng myth; thuat-toan → cảnh chạy ví dụ dùng trace, cảnh khái niệm dùng flow hoặc compare; huong-dan → steps; moc-thoi-gian → timeline; so-sanh → compare.',
+  '- Video giải thích có từ 3 cảnh giữa trở lên: ít nhất 1 cảnh flow và, nếu chủ đề có thứ nhìn thấy được, 1 cảnh image.',
+  '- Hai cảnh liền nhau không cùng kind (trừ rank, myth, quiz, trace trong đúng dạng video của chúng); cả video dùng ít nhất 3 kind khác nhau.',
   '- cue (tuỳ chọn) cho mỗi item: 1–3 từ lấy NGUYÊN VĂN từ lời đọc của cảnh, đúng chỗ ý đó được nói, để hình hiện đúng lúc.',
   '- icon chỉ chọn trong danh sách: ' + MOTION_ICONS.join(', ') + '.',
 ].join('\n');
@@ -363,21 +393,30 @@ const NEWS_RULES = [
 if ([SHARED_RULES, MOTION_RULES, NEWS_RULES].some((rules) => rules.includes('}}'))) throw new Error('Director rules must not contain "}}" (n8n expression delimiter).');
 const director = node('Director Agent', '@n8n/n8n-nodes-langchain.chainLlm', 1.7, {
   promptType: 'define', hasOutputParser: true,
-  text: `={{ ($('Validate Job Input').first().json.templateId.startsWith('motion/') ? ${JSON.stringify(MOTION_RULES)} : ${JSON.stringify(NEWS_RULES)}) + '\\n\\n' + ${JSON.stringify(SHARED_RULES)} + '\\n- Số cảnh: ' + $('Visual Parts').first(1).json.scenes.length + '.\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}`,
+  text: `={{ ($('Validate Job Input').first().json.templateId.startsWith('motion/') ? ${JSON.stringify(MOTION_RULES)} : ${JSON.stringify(NEWS_RULES)}) + '\\n\\n' + ${JSON.stringify(SHARED_RULES)} + ($('Research & Plan Agent').isExecuted ? '\\n- DẠNG VIDEO: ' + ($('Research & Plan Agent').first().json.output.format || 'giai-thich') + ($('Research & Plan Agent').first().json.output.demo ? '. DEMO: ' + JSON.stringify($('Research & Plan Agent').first().json.output.demo) : '') : '') + '\\n- Số cảnh: ' + $('Visual Parts').first(1).json.scenes.length + '.\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}`,
 }, retry);
 const described = (description) => ({type: 'string', description});
 const directorParser = parser('Visual Schema', {
   type: 'object', required: ['scenes'],
   properties: {scenes: {type: 'array', items: {type: 'object', required: ['kind', 'headline', 'text'], properties: {
-    kind: {type: 'string', enum: ['title', 'text', 'flow', 'sort', 'steps', 'icons', 'timeline', 'stat', 'chart', 'compare', 'map', 'quote', 'image']},
+    kind: {type: 'string', enum: ['title', 'text', 'flow', 'sort', 'trace', 'quiz', 'rank', 'myth', 'steps', 'icons', 'timeline', 'stat', 'chart', 'compare', 'map', 'quote', 'image']},
     headline: {type: 'string'}, text: {type: 'string'},
     badge: {type: 'string', enum: ['breaking', 'event', 'analysis', 'exclusive', 'update', 'summary', 'ending']},
     tags: {type: 'array', items: {type: 'string'}, maxItems: 3},
     illustration: {type: 'string', enum: ['none', 'scanline'], description: 'Hình minh hoạ kèm cảnh; mặc định none'},
     icon: described('Icon minh hoạ cho cảnh hook và ending (motion)'),
     layout: {type: 'string', enum: ['line', 'cycle'], description: 'Cho flow'},
-    algorithm: {type: 'string', enum: ['bubble', 'selection', 'insertion'], description: 'Cho sort'},
-    values: {type: 'array', maxItems: 8, items: {type: 'number'}, description: 'Cho sort: số minh hoạ chưa sắp xếp'},
+    algorithm: {type: 'string', enum: ['bubble', 'selection', 'insertion', ...TRACE_ALGORITHMS], description: 'Cho sort hoặc trace'},
+    values: {type: 'array', maxItems: 8, items: {type: 'number'}, description: 'Cho sort hoặc trace: số minh hoạ'},
+    target: {type: 'number', description: 'Cho trace: số cần tìm hoặc tổng cần đạt'},
+    s: described('Cho trace is-subsequence: chuỗi ngắn'), t: described('Cho trace is-subsequence: chuỗi dài'),
+    options: {type: 'array', maxItems: 4, items: {type: 'string'}, description: 'Cho quiz: các đáp án'},
+    answer: {type: 'number', description: 'Cho quiz: vị trí đáp án đúng, đếm từ 0'},
+    explain: described('Cho quiz: giải thích ngắn sau khi lộ đáp án'),
+    rank: {type: 'number', description: 'Cho rank: số thứ tự của mục'}, total: {type: 'number', description: 'Cho rank: tổng số mục'},
+    myth: described('Cho myth: niềm tin phổ biến'), truth: described('Cho myth: sự thật'),
+    verdict: {type: 'string', enum: ['false', 'true', 'partly'], description: 'Cho myth'},
+    cue: described('Cho quiz và myth: 1–3 từ lời đọc lúc lộ đáp án hoặc kết luận'),
     highlight: described('Cụm cần nhấn'),
     items: {type: 'array', maxItems: 6, items: {type: 'object', properties: {label: {type: 'string'}, detail: {type: 'string'}, icon: {type: 'string'}, when: {type: 'string'}, cue: {type: 'string'}}}},
     value: {type: ['number', 'null']}, prefix: {type: 'string'}, suffix: {type: 'string'}, label: {type: 'string'}, context: {type: 'string'},

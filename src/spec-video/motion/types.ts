@@ -7,6 +7,8 @@
  * so keep the two in sync when a kind changes.
  */
 
+import type {TraceAlgorithm} from './trace-steps';
+
 export const MOTION_TEMPLATES = ['motion/paper', 'motion/night'] as const;
 export type MotionTemplateId = (typeof MOTION_TEMPLATES)[number];
 
@@ -35,6 +37,22 @@ export type FlowVisual = {kind: 'flow'; headline: string; layout: 'line' | 'cycl
  * sort-steps.ts, never by the model, so the animation is always a correct run.
  */
 export type SortVisual = {kind: 'sort'; headline: string; algorithm: 'bubble' | 'selection' | 'insertion'; values: number[]};
+/**
+ * An algorithm run line by line on a small input: array cells with pointers,
+ * the code with the running line lit, and the variables. The run is computed
+ * by trace-steps.ts. `values` (and `target`) feed the array algorithms; `s`
+ * and `t` feed is-subsequence.
+ */
+export type TraceVisual = {kind: 'trace'; headline: string; algorithm: TraceAlgorithm; values?: number[]; target?: number; s?: string; t?: string};
+/**
+ * A question with 2–4 answers: the viewer gets a short countdown, then the
+ * right answer lights up. `cue` (a phrase of the answer as spoken) times the reveal.
+ */
+export type QuizVisual = {kind: 'quiz'; headline: string; options: string[]; answer: number; explain?: string} & Cue;
+/** One entry of a countdown list ("5 lý do…"): a big rank number, out of `total`. */
+export type RankVisual = {kind: 'rank'; headline: string; rank: number; total: number; detail?: string; icon?: string};
+/** A common belief checked: the stamp says whether it holds, then the fact appears. `cue` times the stamp. */
+export type MythVisual = {kind: 'myth'; myth: string; truth: string; verdict: 'false' | 'true' | 'partly'} & Cue;
 
 // ─── Scene kinds owned by team members (see docs/motion/) ────────────────────
 // Each has a placeholder renderer in placeholders.tsx until its owner ships it.
@@ -50,6 +68,7 @@ export type TimelineVisual = {kind: 'timeline'; headline: string; items: ({when:
 
 export type MotionVisual =
   | TitleVisual | StepsVisual | IconsVisual | StatVisual | QuoteVisual | ImageVisual | EndingVisual | FlowVisual | SortVisual
+  | TraceVisual | QuizVisual | RankVisual | MythVisual
   | ChartVisual | MapVisual | CompareVisual | TimelineVisual;
 export type MotionKind = MotionVisual['kind'];
 

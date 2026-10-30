@@ -24,6 +24,10 @@ export const SAMPLE_VISUALS: Record<MotionVisual['kind'], MotionVisual> = {
     {label: 'Thu hoạch quả', icon: 'Leaf'}, {label: 'Phơi và rang', icon: 'Flame'}, {label: 'Xay hạt', icon: 'Settings'}, {label: 'Pha phin', icon: 'Coffee'},
   ]},
   sort: {kind: 'sort', headline: 'Bubble sort đẩy số lớn lên cuối', algorithm: 'bubble', values: [5, 1, 4, 2, 8, 3]},
+  trace: {kind: 'trace', headline: 'Tìm kiếm nhị phân chia đôi mỗi lần', algorithm: 'binary-search', values: [2, 5, 8, 12, 16, 23, 38, 56], target: 23},
+  quiz: {kind: 'quiz', headline: 'Một tách cà phê phin có bao nhiêu caffeine?', options: ['Khoảng 10 mg', 'Khoảng 95 mg', 'Khoảng 500 mg'], answer: 1, explain: 'Gần bằng một phần tư lượng an toàn mỗi ngày.'},
+  rank: {kind: 'rank', headline: 'Uống nước ngay khi thức dậy', rank: 3, total: 5, detail: 'Bù lại lượng nước mất đi sau một đêm ngủ.', icon: 'Droplet'},
+  myth: {kind: 'myth', myth: 'Uống cà phê làm bạn mất nước', truth: 'Lượng nước trong ly cà phê bù lại phần lớn tác dụng lợi tiểu của caffeine.', verdict: 'false'},
   chart: {kind: 'chart', headline: 'Caffeine trong mỗi ly', chart: 'bar', unit: 'mg', points: [
     {label: 'Espresso', value: 63}, {label: 'Cà phê phin', value: 95}, {label: 'Trà xanh', value: 28}, {label: 'Nước tăng lực', value: 80},
   ]},

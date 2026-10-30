@@ -32,10 +32,18 @@ Mỗi cảnh: `{type, startFrame, durationFrames, audioSegment, motion}`. Kiểu
 | `ending` | headline, sub, icon | nhóm trưởng |
 | `flow` | layout line/cycle, 2–6 khối {label, icon, cue}: khối hiện theo lời đọc, mũi tên tự vẽ, chấm sáng chạy dọc mũi tên | nhóm trưởng |
 | `sort` | algorithm bubble/selection/insertion, 4–8 số: các cột so sánh, đổi chỗ thật; bước do `sort-steps.ts` tính, không do AI | nhóm trưởng |
+| `trace` | algorithm (7 bài: tìm tuyến tính, nhị phân, max, two-sum, đảo mảng, bubble sort, is-subsequence), values/target hoặc s/t: ô mảng có con trỏ trượt, code sáng dòng đang chạy, biến và chú thích; bước do `trace-steps.ts` tính | nhóm trưởng |
+| `quiz` | headline (câu hỏi), 2–4 options, answer, explain, cue: đếm ngược 3 giây rồi lộ đáp án đúng lúc lời đọc nói | nhóm trưởng |
+| `rank` | rank, total, headline, detail, icon: một mục của danh sách đếm ngược, số lớn đập vào, chấm tiến độ | nhóm trưởng |
+| `myth` | myth, truth, verdict false/true/partly, cue: đóng dấu SAI/ĐÚNG, gạch câu sai, hiện sự thật | nhóm trưởng |
 | `chart` | chart bar/line, unit, 2–8 points | nhóm trưởng ([brief](../../motion/chart.md)) |
 | `map` | countries [{name, label}], note | Lâm ([brief](../../motion/map.md)) |
 | `compare` | left/right {label, items} | nhóm trưởng ([brief](../../motion/compare.md)) |
 | `timeline` | 2–6 mốc {when, label, cue} | Khang ([brief](../../motion/timeline.md)) |
+
+Planner chọn **dạng video** (giải thích, đếm ngược, hiểu lầm, câu đố, thuật toán, hướng dẫn, mốc thời gian,
+so sánh); Writer viết theo khung của dạng đó và Director dùng cảnh tương ứng. Nguồn và lý do của từng dạng:
+[formats.md](formats.md).
 
 `cue` là 1–3 từ nguyên văn trong lời đọc; mục đó hiện lên đúng lúc cụm từ được nói
 (`src/spec-video/motion/timing.ts`).

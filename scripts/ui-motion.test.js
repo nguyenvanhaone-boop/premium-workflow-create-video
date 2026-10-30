@@ -1,8 +1,9 @@
 import {describe, expect, it} from 'vitest';
-import {MOTION_KINDS, MOTION_TEMPLATES, buildScene, validateMotionVisual} from './ui-motion.mjs';
+import {MOTION_KINDS, MOTION_TEMPLATES, TRACE_ALGORITHMS, buildScene, validateMotionVisual} from './ui-motion.mjs';
 import {validateAutoSpec} from './ui-pipeline.mjs';
 import {MOTION_TEMPLATES as RENDER_TEMPLATES} from '../src/spec-video/motion/types';
 import {SAMPLE_VISUALS, sampleSpec} from '../src/spec-video/motion/samples';
+import {TRACE_ALGORITHMS as RENDER_TRACE} from '../src/spec-video/motion/trace-steps';
 
 const body = {type: 'body', startFrame: 0, durationFrames: 90};
 const motion = (v, media = null) => buildScene(body, v, media, 'motion/night', '29/10/2026').motion;
@@ -39,6 +40,30 @@ describe('Kinora Motion scene data', () => {
     expect(motion({kind: 'sort', headline: 'Ít số', algorithm: 'bubble', values: [3, 1]})).toMatchObject({kind: 'title'});
     expect(validateMotionVisual({kind: 'flow', headline: 'X', layout: 'line', items: [{label: 'A'}]})).toEqual(['flow cần layout line|cycle và 2–6 khối có label']);
     expect(validateMotionVisual({kind: 'sort', headline: 'X', algorithm: 'bubble', values: [1, 2]})).toEqual(['sort cần thuật toán bubble|selection|insertion và 4–8 số']);
+  });
+
+  it('repairs trace inputs so every algorithm has a run to show', () => {
+    expect(TRACE_ALGORITHMS).toEqual([...RENDER_TRACE]);
+    // Binary search and two pointers need sorted, distinct values; a missing target is picked from the array.
+    expect(motion({kind: 'trace', headline: 'Tìm {nhị phân}', algorithm: 'binary-search', values: [9, 3, 3, 7, 1, 12]}))
+      .toEqual({kind: 'trace', headline: 'Tìm nhị phân', algorithm: 'binary-search', values: [1, 3, 7, 9, 12], target: 9});
+    expect(motion({kind: 'trace', headline: 'X', algorithm: 'two-sum', values: [8, 2, 5, 11], target: 13})).toMatchObject({values: [2, 5, 8, 11], target: 13});
+    expect(motion({kind: 'trace', headline: 'X', algorithm: 'bubble-sort', values: [1, 2, 3, 4]}).values).toEqual([4, 3, 2, 1]);
+    expect(motion({kind: 'trace', headline: 'X', algorithm: 'is-subsequence', s: 'A-c!', t: 'ahbgdc'})).toEqual({kind: 'trace', headline: 'X', algorithm: 'is-subsequence', s: 'ac', t: 'ahbgdc'});
+    expect(motion({kind: 'trace', headline: 'X', algorithm: 'quick-sort', values: [3, 1, 2, 5]}).kind).toBe('title');
+    expect(validateMotionVisual({kind: 'trace', headline: 'X', algorithm: 'reverse', values: [1, 2]})).toHaveLength(1);
+  });
+
+  it('builds quiz, countdown and myth scenes from the Director answer', () => {
+    expect(motion({kind: 'quiz', headline: 'Bao nhiêu {caffeine}?', options: ['10 mg', '95 mg', ''], answer: 1, text: 'Gần một phần tư', cue: 'chín mươi lăm'}))
+      .toEqual({kind: 'quiz', headline: 'Bao nhiêu caffeine?', options: ['10 mg', '95 mg'], answer: 1, explain: 'Gần một phần tư', cue: 'chín mươi lăm'});
+    expect(motion({kind: 'quiz', headline: 'X', options: ['A', 'B'], answer: 5}).kind).toBe('title');
+    expect(motion({kind: 'rank', headline: 'Uống nước sớm', rank: 3, total: 2, text: 'Bù nước', icon: 'Droplet'}))
+      .toEqual({kind: 'rank', headline: 'Uống nước sớm', rank: 3, total: 3, detail: 'Bù nước', icon: 'Droplet'});
+    expect(motion({kind: 'myth', headline: 'Cà phê làm mất nước', text: 'Không đáng kể', verdict: 'maybe'}))
+      .toEqual({kind: 'myth', myth: 'Cà phê làm mất nước', truth: 'Không đáng kể', verdict: 'false'});
+    expect(validateMotionVisual({kind: 'quiz', headline: 'X', options: ['A', 'B'], answer: 2})).toHaveLength(1);
+    expect(validateMotionVisual({kind: 'rank', headline: 'X', rank: 4, total: 3})).toHaveLength(1);
   });
 
   it('gives a body scene with items a picture instead of a bare title', () => {
