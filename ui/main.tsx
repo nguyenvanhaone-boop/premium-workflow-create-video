@@ -104,7 +104,7 @@ function App({me, onSignedOut}: {me: Me; onSignedOut: () => void}) {
         {!allowed && <p className="alert" role="alert">Tài khoản của bạn không có quyền mở trang này. Hỏi admin của nhóm nếu cần.</p>}
         {allowed && route === 'team' && <Team me={me.user}/>}
         {allowed && route === 'studio' && <Studio jobs={jobs} templates={templates} services={services} onChanged={onChanged} go={go}/>}
-        {route === 'library' && (projectsPoll.data ? <Library projects={projectsPoll.data} go={go} canEdit={me.user.role !== 'viewer'}/> : <div className="skeleton-grid" aria-busy="true">{Array.from({length: 6}, (_, i) => <span key={i}/>)}</div>)}
+        {route === 'library' && (projectsPoll.data ? <Library projects={projectsPoll.data} go={go} canEdit={me.user.role !== 'viewer'} canDelete={me.user.role === 'admin'} onChanged={() => void projectsPoll.refresh()}/> : <div className="skeleton-grid" aria-busy="true">{Array.from({length: 6}, (_, i) => <span key={i}/>)}</div>)}
         {route === 'runs' && (jobsPoll.data ? <Runs jobs={jobs} go={go} canEdit={me.user.role !== 'viewer'}/> : <div className="skeleton-rows" aria-busy="true">{Array.from({length: 5}, (_, i) => <span key={i}/>)}</div>)}
       </div>}
     </main>

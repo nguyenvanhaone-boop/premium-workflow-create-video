@@ -469,13 +469,19 @@ em { font-style: normal; color: var(--gold); }
 .viewer video.landscape { width: min(620px, 60vw); aspect-ratio: 16 / 9; }
 .viewer-side { position: relative; display: flex; flex-direction: column; gap: 18px; padding: 28px 26px; }
 .viewer-side .close { position: absolute; top: 14px; right: 14px; }
-.viewer-side h2 { padding-right: 44px; font-family: var(--display); font-stretch: 78%; font-size: 28px; line-height: 1.12; }
+.viewer-side h2 { font-family: var(--display); font-stretch: 78%; font-size: 28px; line-height: 1.12; overflow-wrap: anywhere; }
+.viewer-title { display: flex; align-items: flex-start; gap: 10px; padding-right: 44px; }
+.viewer-title .btn-line { flex: none; margin-top: 2px; }
+.viewer-title input { flex: 1; min-width: 0; padding: 6px 10px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--ground-3); color: var(--paper); font-family: var(--display); font-stretch: 78%; font-size: 24px; font-weight: 600; }
+.viewer-title .spin { flex: none; margin-top: 12px; color: var(--ink-3); }
+.viewer-side .alert { margin-top: 0; }
+.viewer-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; }
 .viewer-side dl { margin: 0; display: grid; gap: 12px; }
 .viewer-side dl div { display: grid; grid-template-columns: 96px 1fr; gap: 10px; font-size: 14px; }
 .viewer-side dt { color: var(--ink-3); }
 .viewer-side dd { margin: 0; }
 .viewer-side .slug { font-size: 12px; word-break: break-all; color: var(--ink-2); }
-.viewer-side .btn-gold { margin-top: auto; }
+.viewer-actions .btn-gold { flex: 1 0 100%; }
 
 /* Runs */
 .run-summary { display: flex; flex-wrap: wrap; gap: 10px 36px; margin: 0 0 24px; color: var(--ink-2); font-size: 14.5px; }

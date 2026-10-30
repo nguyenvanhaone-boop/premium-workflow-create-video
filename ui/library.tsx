@@ -1,8 +1,8 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {Download, Film, Search, Sparkles, X} from 'lucide-react';
-import {TEMPLATE_LOOKS, timecode, when, type Project} from './api';
+import {CircleAlert, Download, Film, LoaderCircle, Pencil, RotateCcw, Search, Sparkles, Trash2, X} from 'lucide-react';
+import {api, postJson, TEMPLATE_LOOKS, timecode, when, type Project} from './api';
 
-export function Library({projects, go, canEdit}: {projects: Project[]; go: (route: string) => void; canEdit: boolean}) {
+export function Library({projects, go, canEdit, canDelete, onChanged}: {projects: Project[]; go: (route: string) => void; canEdit: boolean; canDelete: boolean; onChanged: () => void}) {
   const [query, setQuery] = useState('');
   const [look, setLook] = useState('all');
   const [open, setOpen] = useState<Project | null>(null);
@@ -27,7 +27,7 @@ export function Library({projects, go, canEdit}: {projects: Project[]; go: (rout
     <div className="video-grid">
       {shown.map((project) => <VideoCard key={project.slug} project={project} onOpen={() => setOpen(project)}/>)}
     </div>}
-    {open && <Viewer project={open} onClose={() => setOpen(null)}/>}
+    {open && <Viewer project={open} onClose={() => setOpen(null)} go={go} canEdit={canEdit} canDelete={canDelete} onChanged={onChanged}/>}
   </div>;
 }
 
@@ -45,15 +45,69 @@ function VideoCard({project, onOpen}: {project: Project; onOpen: () => void}) {
   </button>;
 }
 
-function Viewer({project, onClose}: {project: Project; onClose: () => void}) {
+const TITLE_MAX = 120;
+
+function Viewer({project, onClose, go, canEdit, canDelete, onChanged}: {project: Project; onClose: () => void; go: (route: string) => void; canEdit: boolean; canDelete: boolean; onChanged: () => void}) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [title, setTitle] = useState(project.title);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [busy, setBusy] = useState<'' | 'rename' | 'rerender' | 'delete'>('');
+  const [error, setError] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  // Enter saves and then blur fires too; the ref stops the second save and the save after Esc.
+  const editing = useRef(false);
+  const url = `/api/projects/${encodeURIComponent(project.slug)}`;
+  const fail = (reason: unknown) => setError(reason instanceof Error ? reason.message : String(reason));
   useEffect(() => { ref.current?.showModal(); }, []);
-  return <dialog ref={ref} className="viewer" onClose={onClose} onClick={(e) => { if (e.target === ref.current) ref.current?.close(); }} aria-label={project.title}>
+  // Delete confirm resets after 4s or on blur, not on mouse leave: the wider label wraps on phones
+  // and would slip out from under the pointer.
+  useEffect(() => {
+    if (!confirmDelete) return;
+    const timer = window.setTimeout(() => setConfirmDelete(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [confirmDelete]);
+
+  const startRename = () => { editing.current = true; setDraft(title); setError(''); };
+  const cancelRename = () => { editing.current = false; setDraft(null); setError(''); };
+  const rename = async (value: string) => {
+    if (!editing.current) return;
+    const next = value.trim();
+    if (!next) { setError('Tên không được để trống'); return; }
+    if (next === title) { cancelRename(); return; }
+    editing.current = false;
+    setBusy('rename'); setError('');
+    try { await postJson(url, {title: next}, 'PATCH'); setTitle(next); setDraft(null); onChanged(); }
+    catch (reason) { editing.current = true; fail(reason); }
+    finally { setBusy(''); }
+  };
+  const rerender = async () => {
+    setBusy('rerender'); setError('');
+    try { await postJson(`${url}/rerender`, {}); onChanged(); go('runs'); }
+    catch (reason) { setError(reason instanceof Error && reason.message === 'HTTP 409' ? 'Đang có tác vụ khác chạy, thử lại sau.' : reason instanceof Error ? reason.message : String(reason)); setBusy(''); }
+  };
+  const remove = async () => {
+    setBusy('delete'); setError('');
+    try { await api(url, {method: 'DELETE'}); onChanged(); ref.current?.close(); }
+    catch (reason) { fail(reason); setConfirmDelete(false); setBusy(''); }
+  };
+
+  return <dialog ref={ref} className="viewer" onClose={onClose} onClick={(e) => { if (e.target === ref.current) ref.current?.close(); }} aria-label={title}>
     <div className="viewer-body">
       <video src={project.previewUrl!} controls autoPlay playsInline className={project.height > project.width ? 'portrait' : 'landscape'}/>
       <div className="viewer-side">
         <button className="btn-line icon close" onClick={() => ref.current?.close()} aria-label="Đóng"><X size={18}/></button>
-        <h2>{project.title}</h2>
+        {draft === null
+          ? <div className="viewer-title">
+            <h2>{title}</h2>
+            {canEdit && <button className="btn-line sm icon" onClick={startRename} aria-label="Đổi tên video"><Pencil size={14}/></button>}
+          </div>
+          : <form className="viewer-title" onSubmit={(event) => { event.preventDefault(); void rename(draft); }}>
+            <input autoFocus aria-label="Tên video" maxLength={TITLE_MAX} value={draft} disabled={busy === 'rename'}
+              onFocus={(e) => e.currentTarget.select()} onChange={(e) => setDraft(e.target.value)} onBlur={() => void rename(draft)}
+              onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelRename(); } }}/>
+            {busy === 'rename' && <LoaderCircle className="spin" size={18}/>}
+          </form>}
+        {error && <p className="alert" role="alert"><CircleAlert size={16}/><span>{error}</span></p>}
         <dl>
           <div><dt>Phong cách</dt><dd>{TEMPLATE_LOOKS[project.templateId]?.label || project.templateId}</dd></div>
           <div><dt>Thời lượng</dt><dd className="mono">{timecode(project.totalFrames, project.fps)}</dd></div>
@@ -61,7 +115,13 @@ function Viewer({project, onClose}: {project: Project; onClose: () => void}) {
           <div><dt>Số cảnh</dt><dd className="mono">{project.sceneCount}</dd></div>
           <div><dt>Mã dự án</dt><dd className="mono slug">{project.slug}</dd></div>
         </dl>
-        <a className="btn-gold" href={project.previewUrl!} download={`${project.slug}.mp4`}><Download size={18}/> Tải MP4</a>
+        <div className="viewer-actions">
+          <a className="btn-gold" href={project.previewUrl!} download={`${project.slug}.mp4`}><Download size={18}/> Tải MP4</a>
+          {canEdit && <button className="btn-line" disabled={Boolean(busy)} onClick={() => void rerender()}>{busy === 'rerender' ? <><LoaderCircle className="spin" size={16}/> Đang dựng…</> : <><RotateCcw size={16}/> Dựng lại</>}</button>}
+          {canDelete && (confirmDelete
+            ? <button className="btn-line danger" disabled={Boolean(busy)} onClick={() => void remove()} onBlur={() => { if (!busy) setConfirmDelete(false); }}>{busy === 'delete' ? <LoaderCircle className="spin" size={16}/> : <Trash2 size={16}/>} Chắc chắn xoá?</button>
+            : <button className="btn-line danger" disabled={Boolean(busy)} onClick={() => setConfirmDelete(true)}><Trash2 size={16}/> Xoá</button>)}
+        </div>
       </div>
     </div>
   </dialog>;
