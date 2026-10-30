@@ -48,6 +48,13 @@ so sánh); Writer viết theo khung của dạng đó và Director dùng cảnh 
 `cue` là 1–3 từ nguyên văn trong lời đọc; mục đó hiện lên đúng lúc cụm từ được nói
 (`src/spec-video/motion/timing.ts`).
 
+**Ảnh cho mọi cảnh chữ.** Director viết `imagePrompt` (tiếng Anh) cho mọi cảnh trừ sơ đồ, và
+`imageSource` là `photo` (địa danh, người, vật có thật) hoặc `illustration`. `scripts/ui-media.mjs` tìm
+ảnh thật trên Wikimedia Commons (và Pexels nếu có key) hoặc vẽ bằng Cloudflare Workers AI (Flux) theo
+phong cách của template, cái này hỏng thì thử cái kia. Cảnh title, ending, rank, myth, quote, stat, quiz
+hiện ảnh bên cạnh chữ (`picture.tsx`: trên chữ ở khung dọc, bên trái ở khung ngang và vuông), ảnh zoom chậm
+suốt cảnh. Mỗi video 45 giây có 6–8 cảnh ngắn để hình đổi mỗi 4–7 giây.
+
 Icon chỉ lấy trong `shared/motion-icons.mjs` (tên icon của lucide-react).
 
 Cảnh giữa video không dùng `title`: luật của Director buộc chọn một cảnh hình động. Nếu dữ liệu

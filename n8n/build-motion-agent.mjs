@@ -198,13 +198,13 @@ const lengthWarning = count < targetMin || count > targetMax
 return [{json: {output: {title: parts[0].title, scenes}, wordCount: count, lengthWarning}}];`});
 const writer = node('Script Writer', '@n8n/n8n-nodes-langchain.chainLlm', 1.7, {
   promptType: 'define', hasOutputParser: true,
-  text: `={{ 'Viết phần ' + ($('Writer Parts').first(1).json.index + 1) + '/' + $('Writer Parts').first(1).json.count + ' của video tiếng Việt. Đây là một phần trong video liền mạch, không tự giới thiệu hoặc kêu gọi theo dõi ở mỗi phần. Chỉ phần đầu có hook, phần cuối có kết luận. Các cảnh khác type body. Trả về 4–6 cảnh với lời đọc tự nhiên, tổng ' + $('Writer Parts').first(1).json.minWords + '–' + $('Writer Parts').first(1).json.maxWords + ' từ cho phần này. title tối đa 8 từ. Dàn ý toàn bài: ' + JSON.stringify($('Prepare Writer Input').last().json.plan) + '\\nPhần cần viết: ' + JSON.stringify($('Writer Parts').first(1).json.goal) + '\\nKhung của dạng video (theo plan.format): ' + (${JSON.stringify(FORMATS)}[$('Prepare Writer Input').last().json.plan.format] || ${JSON.stringify(FORMATS['giai-thich'])}) + '\\nGóp ý: ' + $('Prepare Writer Input').last().json.feedback }}`,
+  text: `={{ 'Viết phần ' + ($('Writer Parts').first(1).json.index + 1) + '/' + $('Writer Parts').first(1).json.count + ' của video tiếng Việt. Đây là một phần trong video liền mạch, không tự giới thiệu hoặc kêu gọi theo dõi ở mỗi phần. Chỉ phần đầu có hook, phần cuối có kết luận. Các cảnh khác type body. Trả về 6–8 cảnh ngắn (mỗi cảnh 1–2 câu, khoảng 12–20 từ, để hình đổi mỗi 4–7 giây) với lời đọc tự nhiên, tổng ' + $('Writer Parts').first(1).json.minWords + '–' + $('Writer Parts').first(1).json.maxWords + ' từ cho phần này. title tối đa 8 từ. Dàn ý toàn bài: ' + JSON.stringify($('Prepare Writer Input').last().json.plan) + '\\nPhần cần viết: ' + JSON.stringify($('Writer Parts').first(1).json.goal) + '\\nKhung của dạng video (theo plan.format): ' + (${JSON.stringify(FORMATS)}[$('Prepare Writer Input').last().json.plan.format] || ${JSON.stringify(FORMATS['giai-thich'])}) + '\\nGóp ý: ' + $('Prepare Writer Input').last().json.feedback }}`,
 }, retry);
 const scriptParser = parser('Script Schema', {
   type: 'object', required: ['title', 'scenes'],
   properties: {
     title: {type: 'string'},
-    scenes: {type: 'array', minItems: 4, maxItems: 6, items: {type: 'object', required: ['type', 'narration'], properties: {type: {type: 'string', enum: ['hook', 'body', 'ending']}, narration: {type: 'string'}}}},
+    scenes: {type: 'array', minItems: 4, maxItems: 9, items: {type: 'object', required: ['type', 'narration'], properties: {type: {type: 'string', enum: ['hook', 'body', 'ending']}, narration: {type: 'string'}}}},
   },
 }, 300);
 nodes.find(n => n.name === writer).parameters.text += `\nMỗi từ được tính bằng cách tách khoảng trắng. Ngân sách cho phần hiện tại vẫn là {{ $('Writer Parts').first(1).json.minWords }}–{{ $('Writer Parts').first(1).json.maxWords }} từ, kể cả khi góp ý toàn bài yêu cầu bổ sung. Không áp dụng ngân sách toàn bài cho riêng phần này.`;
@@ -346,7 +346,9 @@ const SHARED_RULES = [
   '- text: 1 câu tóm tắt ≤ 20 từ, KHÔNG chép nguyên lời đọc.',
   '- Mọi con số phải có trong lời đọc của cảnh; KHÔNG bịa số liệu. Không có số thì không chọn stat hay chart.',
   '- Chỉ viết chữ tiếng Việt hoặc chữ Latin; không dùng chữ của ngôn ngữ khác, không emoji.',
-  '- imageQuery: 2–5 từ TIẾNG ANH mô tả thứ nhìn thấy được (vd "roasted coffee beans"), chỉ khi kind là image.',
+  '- imageQuery: 2–5 từ TIẾNG ANH mô tả thứ nhìn thấy được (vd "roasted coffee beans"), khi kind là image hoặc imageSource là photo.',
+  '- imagePrompt: cho MỌI cảnh trừ flow, sort, trace, chart, compare, timeline, map, steps, icons → 10–25 từ TIẾNG ANH tả một bức tranh minh hoạ đúng ý cảnh (ai, đang làm gì, ở đâu, ánh sáng), không có chữ trong tranh.',
+  '- imageSource: "photo" khi cảnh nói về địa danh, nhân vật, sự vật có thật cụ thể (kèm imageQuery); còn lại "illustration".',
 ].join('\n');
 const MOTION_RULES = [
   'Bạn là motion designer cho video giải thích tiếng Việt. Với mỗi cảnh, chọn MỘT kiểu hình động (kind) diễn đạt lời đọc rõ nhất rồi điền dữ liệu cho kiểu đó.',
@@ -426,11 +428,14 @@ const directorParser = parser('Visual Schema', {
     right: {type: 'object', properties: {label: {type: 'string'}, items: {type: 'array', items: {type: 'string'}}}},
     countries: {type: 'array', maxItems: 8, items: {type: 'object', properties: {name: {type: 'string'}, label: {type: 'string'}}}},
     quote: {type: 'string'}, author: {type: 'string'},
-    imageQuery: described('2–5 từ tiếng Anh để tìm ảnh, chỉ khi kind là image'),
+    imageQuery: described('2–5 từ tiếng Anh để tìm ảnh thật'),
+    imagePrompt: described('10–25 từ tiếng Anh tả tranh minh hoạ cho cảnh'),
+    imageSource: {type: 'string', enum: ['photo', 'illustration'], description: 'photo: tìm ảnh thật trước; illustration: vẽ bằng AI trước'},
   }}}},
 }, 300);
 // Images for "image" scenes; a failed search only leaves those scenes without a picture.
-const fetchMedia = desk('Fetch Media', 'media', "={{ JSON.stringify({queries: $json.output.scenes.map((v, i) => v.kind === 'image' && v.imageQuery ? {scene: i, query: v.imageQuery} : null).filter(Boolean)}) }}", {onError: 'continueRegularOutput'});
+// One picture per scene that shows words (diagram scenes draw their own); the first and last scenes always get one.
+const fetchMedia = desk('Fetch Media', 'media', "={{ JSON.stringify({queries: $json.output.scenes.map((v, i, all) => (i === 0 || i === all.length - 1 || ['image', 'rank', 'myth', 'quote', 'stat', 'quiz', 'title'].includes(v.kind)) && (v.imagePrompt || v.imageQuery) ? {scene: i, query: v.imageQuery || '', prompt: v.imagePrompt || '', source: v.imageSource || (v.kind === 'image' ? 'photo' : 'illustration')} : null).filter(Boolean)}) }}", {onError: 'continueRegularOutput'});
 const sceneSource = buildScene.toString();
 if (sceneSource.includes('`') || sceneSource.includes('${')) throw new Error('buildScene is inlined into a template literal; keep backticks out of it.');
 const assemble = node('Assemble & Validate Spec', 'n8n-nodes-base.code', 2, {jsCode: `// Deterministic assembly: the model only supplies wording and data; frames,

@@ -45,11 +45,41 @@ describe('scene images', () => {
     expect((await fetchSceneMedia(dir, 'clip', [{scene: 0, query: 'x'}], {env: {}, fetchImpl: html})).misses[0]).toContain('Không phải ảnh');
   });
 
+  it('draws illustrations with Workers AI in the template look, and searches real subjects first', async () => {
+    const dir = await root();
+    const calls = [];
+    const env = {CLOUDFLARE_ACCOUNT_ID: 'acc', CLOUDFLARE_API_TOKEN: 'tok'};
+    const fetchImpl = async (url, init) => {
+      calls.push(url);
+      if (url.includes('/ai/run/')) { calls.push(JSON.parse(init.body).prompt); return ok({result: {image: Buffer.from('drawn').toString('base64')}}); }
+      return url.startsWith('https://commons') ? commons('https://upload.wikimedia.org/a.jpg') : image();
+    };
+    const {media} = await fetchSceneMedia(dir, 'clip', [
+      {scene: 0, prompt: 'a person drinking water at sunrise', source: 'illustration'},
+      {scene: 1, query: 'Eiffel Tower', prompt: 'the Eiffel Tower', source: 'photo'},
+    ], {templateId: 'motion/paper', env, fetchImpl});
+    expect(media[0]).toEqual({src: 'clip/media/scene-0.jpg', credit: 'Ảnh minh hoạ tạo bằng AI'});
+    expect(await readFile(path.join(dir, 'public/clip/media/scene-0.jpg'), 'utf8')).toBe('drawn');
+    expect(calls.find((c) => c.startsWith('hand-drawn'))).toContain('a person drinking water at sunrise');
+    expect(media[1].credit).toContain('Wikimedia Commons');
+  });
+
+  it('falls back from a failed drawing to a search, and reports when both fail', async () => {
+    const dir = await root();
+    const env = {CLOUDFLARE_ACCOUNT_ID: 'acc', CLOUDFLARE_API_TOKEN: 'tok'};
+    const down = async (url) => url.includes('/ai/run/') ? {ok: false, status: 429} : url.startsWith('https://commons') ? commons('https://upload.wikimedia.org/a.jpg') : image();
+    expect((await fetchSceneMedia(dir, 'clip', [{scene: 0, query: 'coffee', prompt: 'coffee cup'}], {env, fetchImpl: down})).media[0].credit).toContain('Commons');
+    const none = async (url) => url.includes('/ai/run/') ? {ok: false, status: 429} : ok({query: {pages: {}}});
+    const result = await fetchSceneMedia(dir, 'clip', [{scene: 0, query: 'coffee', prompt: 'coffee cup'}], {env, fetchImpl: none});
+    expect(result.media).toEqual({});
+    expect(result.misses[0]).toContain('Workers AI 429');
+  });
+
   it('ignores malformed queries and caps how many are fetched', async () => {
     const dir = await root();
     let searches = 0;
     const fetchImpl = async (url) => { if (url.startsWith('https://commons')) { searches++; return ok({query: {pages: {}}}); } return image(); };
     await fetchSceneMedia(dir, 'clip', [{scene: -1, query: 'a'}, {scene: 1, query: ' '}, {query: 'b'}, ...Array.from({length: 12}, (_, i) => ({scene: i, query: 'q'}))], {env: {}, fetchImpl});
-    expect(searches).toBe(8);
+    expect(searches).toBe(10);
   });
 });

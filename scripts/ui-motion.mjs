@@ -41,8 +41,10 @@ export function buildScene(base, v, media, templateId, today) {
 
   if (templateId.startsWith('motion/')) {
     const icon = str(v.icon, 30) ? {icon: str(v.icon, 30)} : {};
-    const title = {kind: 'title', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {sub: text} : {}), ...icon};
-    if (base.type === 'ending') return {...base, motion: {kind: 'ending', headline: plain, ...(text ? {sub: text} : {}), ...icon}};
+    // Scenes made of words carry the fetched picture beside them; diagrams draw their own.
+    const pic = image ? {image} : {};
+    const title = {kind: 'title', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {sub: text} : {}), ...icon, ...pic};
+    if (base.type === 'ending') return {...base, motion: {kind: 'ending', headline: plain, ...(text ? {sub: text} : {}), ...icon, ...pic}};
     if (base.type === 'hook') return {...base, motion: image && v.kind === 'image' ? {kind: 'image', headline: plain, caption: text, image} : title};
     const items = list(v.items, 6).map((item) => ({...item, label: str(item && item.label, 60)})).filter((item) => item.label);
     let motion = null;
@@ -50,8 +52,8 @@ export function buildScene(base, v, media, templateId, today) {
       case 'steps': if (items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.detail, 90) ? {detail: str(i.detail, 90)} : {}), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;
       case 'icons': if (items.length >= 2) motion = {kind: 'icons', headline: plain, items: items.map((i) => ({icon: str(i.icon, 30) || 'Sparkles', label: i.label, ...cue(i.cue)}))}; break;
       case 'timeline': if (items.length >= 2) motion = {kind: 'timeline', headline: plain, items: items.map((i) => ({when: str(i.when, 24) || '—', label: i.label, ...cue(i.cue)}))}; break;
-      case 'stat': if (value !== null) motion = {kind: 'stat', headline: plain, value, ...(affix(v.prefix, 6) ? {prefix: affix(v.prefix, 6)} : {}), ...(affix(v.suffix, 16) ? {suffix: affix(v.suffix, 16)} : {}), label: str(v.label, 80) || text, ...(str(v.context, 100) ? {context: str(v.context, 100)} : {})}; break;
-      case 'quote': if (str(v.quote, 220) || text) motion = {kind: 'quote', text: str(v.quote, 220) || text, ...(str(v.author, 60) ? {author: str(v.author, 60)} : {}), ...(str(v.highlight, 60) ? {highlight: str(v.highlight, 60)} : {})}; break;
+      case 'stat': if (value !== null) motion = {kind: 'stat', headline: plain, value, ...(affix(v.prefix, 6) ? {prefix: affix(v.prefix, 6)} : {}), ...(affix(v.suffix, 16) ? {suffix: affix(v.suffix, 16)} : {}), label: str(v.label, 80) || text, ...(str(v.context, 100) ? {context: str(v.context, 100)} : {}), ...pic}; break;
+      case 'quote': if (str(v.quote, 220) || text) motion = {kind: 'quote', text: str(v.quote, 220) || text, ...(str(v.author, 60) ? {author: str(v.author, 60)} : {}), ...(str(v.highlight, 60) ? {highlight: str(v.highlight, 60)} : {}), ...pic}; break;
       case 'image': motion = image ? {kind: 'image', headline: plain, ...(text ? {caption: text} : {}), image} : null; break;
       case 'chart': {
         const points = list(v.points, 8).map((p) => ({label: str(p && p.label, 30), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);
@@ -96,17 +98,17 @@ export function buildScene(base, v, media, templateId, today) {
       case 'quiz': {
         const options = list(v.options, 4).map((x) => str(x, 50)).filter(Boolean);
         const answer = num(v.answer);
-        if (options.length >= 2 && answer !== null && answer >= 0 && answer < options.length) motion = {kind: 'quiz', headline: plain, options, answer: Math.round(answer), ...(str(v.explain, 120) || text ? {explain: str(v.explain, 120) || text} : {}), ...cue(v.cue)};
+        if (options.length >= 2 && answer !== null && answer >= 0 && answer < options.length) motion = {kind: 'quiz', headline: plain, options, answer: Math.round(answer), ...(str(v.explain, 120) || text ? {explain: str(v.explain, 120) || text} : {}), ...cue(v.cue), ...pic};
         break;
       }
       case 'rank': {
         const rank = num(v.rank), total = num(v.total);
-        if (rank !== null && rank >= 1 && rank <= 10) motion = {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(total || rank))), ...(text ? {detail: text} : {}), ...icon};
+        if (rank !== null && rank >= 1 && rank <= 10) motion = {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(total || rank))), ...(text ? {detail: text} : {}), ...icon, ...pic};
         break;
       }
       case 'myth': {
         const myth = str(v.myth, 140) || plain, truth = str(v.truth, 200) || text;
-        if (myth && truth) motion = {kind: 'myth', myth, truth, verdict: ['false', 'true', 'partly'].includes(v.verdict) ? v.verdict : 'false', ...cue(v.cue)};
+        if (myth && truth) motion = {kind: 'myth', myth, truth, verdict: ['false', 'true', 'partly'].includes(v.verdict) ? v.verdict : 'false', ...cue(v.cue), ...pic};
         break;
       }
       case 'map': {
@@ -155,7 +157,7 @@ export function validateMotionVisual(m) {
   if (m.kind === 'timeline' && !(items(2, 6) && m.items.every((i) => text(i.when) && text(i.label)))) errors.push('timeline cần 2–6 mốc có when và label');
   if (m.kind === 'stat' && !(Number.isFinite(m.value) && text(m.label))) errors.push('stat cần value là số và label');
   if (m.kind === 'quote' && !text(m.text)) errors.push('quote cần text');
-  if (m.kind === 'image' && m.image && !(text(m.image.src) && text(m.image.credit))) errors.push('image cần src và credit');
+  if (m.image && !(text(m.image.src) && text(m.image.credit))) errors.push('ảnh cần src và credit');
   if (m.kind === 'chart' && !(['bar', 'line'].includes(m.chart) && Array.isArray(m.points) && m.points.length >= 2 && m.points.length <= 8 && m.points.every((p) => text(p.label) && Number.isFinite(p.value)))) errors.push('chart cần bar|line và 2–8 điểm số');
   if (m.kind === 'compare' && !(m.left && m.right && text(m.left.label) && text(m.right.label) && m.left.items?.length && m.right.items?.length)) errors.push('compare cần hai bên có label và items');
   if (m.kind === 'flow' && !(['line', 'cycle'].includes(m.layout) && items(2, 6) && m.items.every((i) => text(i.label)))) errors.push('flow cần layout line|cycle và 2–6 khối có label');

@@ -139,7 +139,7 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
     if (req.method !== 'POST') return json(res, 405, {error: 'Method not allowed'});
     const input = await body(req, action === 'voice' ? 40_000_000 : 2_000_000);
     if (action === 'media') {
-      const {media, misses} = await fetchSceneMedia(root, job.slug, input.queries, {aspect: job.options?.aspect});
+      const {media, misses} = await fetchSceneMedia(root, job.slug, input.queries, {aspect: job.options?.aspect, templateId: job.templateId});
       pipelineLog(job, `ảnh minh hoạ: ${Object.keys(media).length} cảnh${misses.length ? ` (bỏ qua ${misses.length})` : ''}`);
       return json(res, 200, {media, misses});
     }

@@ -1,12 +1,14 @@
-// Finds and saves one illustrative image per scene for the n8n pipeline.
-// Wikimedia Commons comes first (freely licensed, good for real places, people
-// and objects); Pexels is used when PEXELS_API_KEY is set and Commons has
-// nothing. Files are only downloaded from those services' image hosts.
+// Finds or draws one picture per scene for the n8n pipeline.
+// Real places, people and objects ("photo") come from Wikimedia Commons, then
+// Pexels when PEXELS_API_KEY is set. Everything else ("illustration": habits,
+// feelings, ideas) is drawn by Cloudflare Workers AI (Flux) in the template's
+// look, which also covers photos nobody has uploaded. Files are only
+// downloaded from those services' image hosts; drawn images come back inline.
 import {mkdir, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 
 const USER_AGENT = 'KinoraStudio/1.0 (student project; scene images)';
-const MAX_QUERIES = 8;
+const MAX_QUERIES = 10;
 const MAX_BYTES = 8 * 1024 * 1024;
 // Commons serves resized images from thumb.wikimedia.org and originals from upload.wikimedia.org.
 const IMAGE_HOSTS = new Set(['upload.wikimedia.org', 'thumb.wikimedia.org', 'images.pexels.com']);
@@ -31,6 +33,29 @@ async function searchCommons(query, fetchImpl) {
   return null;
 }
 
+/** How drawn pictures look in each template family, so they match the scene around them. */
+const STYLES = {
+  'motion/paper': 'hand-drawn ink and watercolor illustration on cream paper, soft muted colors, simple shapes, gentle light',
+  'motion/night': 'flat vector illustration, deep navy background, teal and violet accents, soft glow, clean shapes',
+  news: 'editorial illustration, realistic lighting, calm colors, magazine style',
+};
+const FLUX = '@cf/black-forest-labs/flux-1-schnell';
+
+async function drawImage(prompt, style, {account, token}, fetchImpl) {
+  const response = await fetchImpl(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${FLUX}`, {
+    method: 'POST',
+    headers: {authorization: `Bearer ${token}`, 'content-type': 'application/json'},
+    body: JSON.stringify({prompt: `${style}. ${prompt}. No text, no letters, no watermark.`, steps: 4}),
+    signal: AbortSignal.timeout(45000),
+  });
+  if (!response.ok) throw new Error(`Workers AI ${response.status}`);
+  const image = (await response.json()).result?.image;
+  if (typeof image !== 'string' || !image) throw new Error('Workers AI không trả ảnh');
+  const bytes = Buffer.from(image, 'base64');
+  if (bytes.length > MAX_BYTES) throw new Error('Ảnh quá lớn');
+  return bytes;
+}
+
 async function searchPexels(query, key, orientation, fetchImpl) {
   const params = new URLSearchParams({query, per_page: '3', orientation});
   const response = await fetchImpl(`https://api.pexels.com/v1/search?${params}`, {headers: {authorization: key}, signal: AbortSignal.timeout(10000)});
@@ -53,28 +78,48 @@ async function download(url, file, fetchImpl) {
 }
 
 /**
- * queries: [{scene, query}] with English search phrases from the Director.
- * Returns {media: {[scene]: {src, credit}}, misses: [...]} where src is a path under public/.
+ * queries: [{scene, query?, prompt?, source?}] from the Director: `query` is an English search
+ * phrase, `prompt` an English description of a picture, `source` "photo" (search first) or
+ * "illustration" (draw first). Returns {media: {[scene]: {src, credit}}, misses: [...]} where src
+ * is a path under public/.
  */
-export async function fetchSceneMedia(root, slug, queries, {aspect = '9:16', env = process.env, fetchImpl = fetch} = {}) {
+export async function fetchSceneMedia(root, slug, queries, {aspect = '9:16', templateId = '', env = process.env, fetchImpl = fetch} = {}) {
+  const text = (x) => (typeof x === 'string' ? x.trim().slice(0, 300) : '');
   const wanted = (Array.isArray(queries) ? queries : [])
-    .filter((q) => Number.isInteger(q?.scene) && q.scene >= 0 && typeof q.query === 'string' && q.query.trim())
+    .filter((q) => Number.isInteger(q?.scene) && q.scene >= 0 && (text(q.query) || text(q.prompt)))
     .slice(0, MAX_QUERIES);
+  const account = env.CLOUDFLARE_ACCOUNT_ID?.trim(), token = env.CLOUDFLARE_API_TOKEN?.trim();
+  const style = STYLES[templateId] || (templateId.startsWith('news/') ? STYLES.news : STYLES['motion/night']);
   const dir = path.join(root, 'public', slug, 'media');
   await mkdir(dir, {recursive: true});
   const pexels = env.PEXELS_API_KEY?.trim();
   const orientation = aspect === '16:9' ? 'landscape' : aspect === '1:1' ? 'square' : 'portrait';
   const media = {}, misses = [];
-  await Promise.all(wanted.map(async ({scene, query}) => {
-    const q = query.trim().slice(0, 100);
-    const name = `scene-${scene}`;
-    try {
+  await Promise.all(wanted.map(async (want) => {
+    const q = text(want.query).slice(0, 100), prompt = text(want.prompt);
+    const name = `scene-${want.scene}`;
+    const draw = async () => {
+      if (!prompt || !account || !token) return false;
+      await writeFile(path.join(dir, `${name}.jpg`), await drawImage(prompt, style, {account, token}, fetchImpl));
+      media[want.scene] = {src: `${slug}/media/${name}.jpg`, credit: 'Ảnh minh hoạ tạo bằng AI'};
+      return true;
+    };
+    const search = async () => {
+      if (!q) return false;
       let found = await searchCommons(q, fetchImpl).catch(() => null);
       if (!found && pexels) found = await searchPexels(q, pexels, orientation, fetchImpl).catch(() => null);
-      if (!found) { misses.push(`${scene}: không tìm thấy ảnh cho "${q}"`); return; }
+      if (!found) return false;
       const ext = await download(found.url, path.join(dir, name), fetchImpl);
-      media[scene] = {src: `${slug}/media/${name}${ext}`, credit: found.credit};
-    } catch (error) { misses.push(`${scene}: ${error.message}`); }
+      media[want.scene] = {src: `${slug}/media/${name}${ext}`, credit: found.credit};
+      return true;
+    };
+    // A real subject is searched first; anything else is drawn first. Each falls back to the other.
+    const order = want.source === 'photo' || !prompt ? [search, draw] : [draw, search];
+    const errors = [];
+    for (const step of order) {
+      try { if (await step()) return; } catch (error) { errors.push(error.message); }
+    }
+    misses.push(`${want.scene}: ${errors.join('; ') || `không tìm thấy ảnh cho "${q || prompt.slice(0, 40)}"`}`);
   }));
   return {media, misses};
 }

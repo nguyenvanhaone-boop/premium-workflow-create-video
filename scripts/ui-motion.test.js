@@ -66,6 +66,16 @@ describe('Kinora Motion scene data', () => {
     expect(validateMotionVisual({kind: 'rank', headline: 'X', rank: 4, total: 3})).toHaveLength(1);
   });
 
+  it('puts the fetched picture beside word scenes but not diagrams', () => {
+    const pic = {src: 'x/media/scene-1.jpg', credit: 'Ảnh minh hoạ tạo bằng AI'};
+    expect(motion({kind: 'rank', headline: 'Uống nước', rank: 2, total: 5}, pic).image).toEqual(pic);
+    expect(motion({kind: 'myth', myth: 'A', truth: 'B', verdict: 'false'}, pic).image).toEqual(pic);
+    expect(buildScene({type: 'hook', startFrame: 0, durationFrames: 90}, {kind: 'title', headline: 'Mở'}, pic, 'motion/paper', '').motion).toMatchObject({kind: 'title', image: pic});
+    expect(buildScene({type: 'ending', startFrame: 0, durationFrames: 90}, {kind: 'title', headline: 'Kết'}, pic, 'motion/paper', '').motion).toMatchObject({kind: 'ending', image: pic});
+    expect(motion({kind: 'flow', headline: 'X', layout: 'line', items: [{label: 'A'}, {label: 'B'}]}, pic).image).toBeUndefined();
+    expect(validateMotionVisual({kind: 'rank', headline: 'X', rank: 1, total: 3, image: {src: 'a.jpg'}})).toEqual(['ảnh cần src và credit']);
+  });
+
   it('gives a body scene with items a picture instead of a bare title', () => {
     expect(motion({kind: 'image', headline: 'Không ảnh', items: [{label: 'A', icon: 'Sun'}, {label: 'B'}]})).toMatchObject({kind: 'steps', items: [{label: 'A', icon: 'Sun'}, {label: 'B'}]});
   });
