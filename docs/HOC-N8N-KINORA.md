@@ -31,7 +31,7 @@ Các loại node Kinora dùng:
 | AI Agent | 1 | Research & Plan Agent — tự quyết định khi nào gọi tool Wikipedia |
 | Basic LLM Chain | 3 | Script Writer, Critic Agent, Director Agent |
 | Structured Output Parser | 4 | Bắt LLM trả JSON đúng schema |
-| Google Gemini Chat Model | 3 | Model chính, model dự phòng, model sửa JSON |
+| Google Gemini Chat Model | 4 | Model chính, model dự phòng, model sửa JSON, model riêng cho Director |
 | Webhook / Stop and Error | 1 / 1 | Nhận yêu cầu / dừng có lỗi |
 
 ---
