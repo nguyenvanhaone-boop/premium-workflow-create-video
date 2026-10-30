@@ -97,6 +97,8 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
     if (recording || transcribing || startingRecordingRef.current) return;
     startingRecordingRef.current = true;
     setVoiceError('');
+    const localHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (!window.isSecureContext && !localHost) { startingRecordingRef.current = false; setVoiceError('Ghi âm chỉ hoạt động trên HTTPS hoặc localhost.'); return; }
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { startingRecordingRef.current = false; setVoiceError('Trình duyệt này không hỗ trợ ghi âm.'); return; }
     let stream: MediaStream;
     try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
