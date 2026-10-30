@@ -219,14 +219,16 @@ describe('Kinora API (no Vite, no n8n)', () => {
     await writeFile(path.join(dir, 'videos/retry-run/context.txt'), 'Chủ đề');
 
     failNextWebhook = true;
+    const before = state.generationJobs.length;
     const response = await fetch(`${base}/api/generation/failed-retry-1/resume`, {method: 'POST', body: '{}'});
-    expect(response.status).toBe(202);
-    const {job} = await response.json();
-    expect(job.status).toBe('failed');
+    expect(response.status).toBe(502);
+    expect((await response.json()).error).toContain('HTTP 500');
 
-    const listed = (await (await fetch(`${base}/api/generation`)).json()).jobs.find(j => j.id === 'failed-retry-1');
-    expect(listed.resumable).toBe(true);
-    expect(listed.resumedBy).toBeUndefined();
+    // The rejected attempt is dropped, so the run list never shows two resume buttons for one video.
+    const {jobs} = await (await fetch(`${base}/api/generation`)).json();
+    expect(state.generationJobs).toHaveLength(before);
+    expect(jobs.filter(j => j.slug === 'retry-run' && j.resumable)).toHaveLength(1);
+    expect(jobs.find(j => j.id === 'failed-retry-1').resumable).toBe(true);
 
     // Lượt cũ vẫn chạy tiếp lại được một lần nữa, lần này n8n nhận bình thường.
     const again = await fetch(`${base}/api/generation/failed-retry-1/resume`, {method: 'POST', body: '{}'});

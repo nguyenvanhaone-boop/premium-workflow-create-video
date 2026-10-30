@@ -90,9 +90,15 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
     state.generationJobs.unshift(job);
     appendGenerationLog(job, `Chạy tiếp lượt ${previous.id.slice(0, 8)}: dùng lại kịch bản đã duyệt, ${doneParts.length} phần audio đã có sẵn.`);
     await dispatch(job, defaultWebhook, {content, resume: {script: previous.approval.script, doneParts}});
-    // Chỉ khoá lượt cũ (resumedBy) khi lượt mới thật sự đã gửi sang n8n thành
-    // công; nếu dispatch thất bại ngay, lượt cũ phải còn chạy tiếp được.
-    if (job.status !== 'failed') { previous.resumedBy = job.id; state.persist(); }
+    // Chỉ khoá lượt cũ (resumedBy) khi n8n đã nhận lượt mới. Nếu n8n từ chối,
+    // bỏ lượt hỏng để lượt cũ vẫn là lượt duy nhất chạy tiếp được.
+    if (job.status === 'failed') {
+      state.generationJobs.splice(state.generationJobs.indexOf(job), 1);
+      state.persist();
+      throw Object.assign(new Error(`Chưa chạy tiếp được: ${job.log.at(-1)}`), {status: 502});
+    }
+    previous.resumedBy = job.id;
+    state.persist();
     return generationView(job);
   }
 
