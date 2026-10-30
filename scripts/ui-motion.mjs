@@ -42,6 +42,9 @@ export function buildScene(base, v, media, templateId, today) {
   if (templateId.startsWith('motion/')) {
     const icon = str(v.icon, 30) ? {icon: str(v.icon, 30)} : {};
     const title = {kind: 'title', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {sub: text} : {}), ...icon};
+    // In a countdown the last entry ("thứ nhất") is the closing scene, so it keeps its rank card.
+    const rank = num(v.rank);
+    if (base.type === 'ending' && v.kind === 'rank' && rank !== null && rank >= 1 && rank <= 10) return {...base, motion: {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(num(v.total) || rank))), ...(text ? {detail: text} : {}), ...icon}};
     if (base.type === 'ending') return {...base, motion: {kind: 'ending', headline: plain, ...(text ? {sub: text} : {}), ...icon}};
     if (base.type === 'hook') return {...base, motion: image && v.kind === 'image' ? {kind: 'image', headline: plain, caption: text, image} : title};
     const items = list(v.items, 6).map((item) => ({...item, label: str(item && item.label, 60)})).filter((item) => item.label);
