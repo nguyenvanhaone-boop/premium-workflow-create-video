@@ -98,6 +98,9 @@ const gemini = (name, modelName, temperature) => node(name, '@n8n/n8n-nodes-lang
 const model = gemini('Gemini 3.5 Flash Lite', 'models/gemini-3.5-flash-lite', 0.6);
 const fallbackModel = gemini('Gemini 3.1 Flash Lite (fallback)', 'models/gemini-3.1-flash-lite', 0.6);
 const fixerModel = gemini('Gemini Flash Lite (JSON fixer)', 'models/gemini-flash-lite-latest', 0);
+// The Director decides what every scene looks like, so it gets the stronger free Flash model.
+// Its own daily quota is smaller; on 429/503 it falls back to the shared Flash Lite model.
+const directorModel = gemini('Gemini 3.6 Flash (Director)', 'models/gemini-3.6-flash', 0.6);
 
 // ─── 1. Intake ───────────────────────────────────────────────────────────────
 const trigger = node('Motion Desk Trigger', 'n8n-nodes-base.webhook', 2, {
@@ -505,11 +508,14 @@ link(stillRendering, renderOk, {output: 1});
 link(renderOk, done, {output: 0});
 link(renderOk, renderFail, {output: 1});
 
-for (const target of [planner, writer, critic, director]) {
+for (const target of [planner, writer, critic]) {
   link(model, target, {type: 'ai_languageModel'});
   link(fallbackModel, target, {type: 'ai_languageModel', input: 1});
   nodes.find((n) => n.name === target).parameters.needsFallback = true;
 }
+link(directorModel, director, {type: 'ai_languageModel'});
+link(model, director, {type: 'ai_languageModel', input: 1});
+nodes.find((n) => n.name === director).parameters.needsFallback = true;
 for (const target of [planParser, scriptParser, criticParser, directorParser]) link(fixerModel, target, {type: 'ai_languageModel'});
 link(wiki, planner, {type: 'ai_tool'});
 link(planParser, planner, {type: 'ai_outputParser'});
@@ -544,7 +550,7 @@ const panels = [
   ]},
   {title: '05 · Timing & dàn cảnh', x: 1100, y: 820, color: 4, rows: [
     [timing, rSpec, splitVisuals, visualParts],
-    [assemble, collectVisuals, null, director],
+    [assemble, collectVisuals, directorModel, director],
     [saveSpec, fetchMedia, null, directorParser],
   ]},
   {title: '06 · Render & kết quả', x: 2200, y: 820, color: 7, rows: [

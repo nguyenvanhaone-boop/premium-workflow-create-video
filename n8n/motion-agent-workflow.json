@@ -4,7 +4,7 @@
   "active": true,
   "nodes": [
     {
-      "id": "3ed82747-1da0-407e-a31b-c9e242cab9bb",
+      "id": "b3ee1964-95ec-4f15-b806-ed0c5b6a09e9",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -20,7 +20,7 @@
       }
     },
     {
-      "id": "43290a32-7cea-4392-a402-46eaa9f30570",
+      "id": "b3c30752-ec6e-4e3f-9a59-8f3aa9030d32",
       "name": "Stage 2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -36,7 +36,7 @@
       }
     },
     {
-      "id": "caf5b803-23eb-40a0-bab9-cc5ddabe373b",
+      "id": "95302fcf-f700-4bf9-879e-5a055f964cdb",
       "name": "Stage 3",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -52,7 +52,7 @@
       }
     },
     {
-      "id": "b5579716-6d02-4b25-b97b-812b97626d5d",
+      "id": "0f8ae96e-b7f1-47ce-8d90-a87857982ea1",
       "name": "Stage 4",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -68,7 +68,7 @@
       }
     },
     {
-      "id": "f488ed5e-c2c6-4f58-b70d-7101e6857cfb",
+      "id": "21c1d845-706d-4218-951d-5f5c123c436b",
       "name": "Stage 5",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -84,7 +84,7 @@
       }
     },
     {
-      "id": "2d96789e-0d73-4d2b-a25f-2f4311ec5505",
+      "id": "2292e64a-cd81-4aae-a661-f2100cc7f73c",
       "name": "Stage 6",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -100,7 +100,7 @@
       }
     },
     {
-      "id": "2e341c6a-cf1e-4663-9e4c-ae962642d1db",
+      "id": "ac01fa2c-131b-4a42-bb59-db9bcb8a2a41",
       "name": "Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -122,7 +122,7 @@
       }
     },
     {
-      "id": "f8b3aeda-cd48-4166-9817-3586cf7b32f6",
+      "id": "f2747938-e252-4205-b725-90f4cbea75ce",
       "name": "Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -144,7 +144,7 @@
       }
     },
     {
-      "id": "6b94e990-3687-4fae-ba73-afefe7ba7fe4",
+      "id": "a400a1f6-f277-41e1-a682-0fb1586d3221",
       "name": "Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -166,7 +166,29 @@
       }
     },
     {
-      "id": "7f93a948-d03c-4b1a-bf50-a33efd822373",
+      "id": "052706ef-3a5e-4386-a5e9-ffaf2d8fc9f3",
+      "name": "Gemini 3.6 Flash (Director)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1660,
+        1135
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.6-flash",
+        "options": {
+          "temperature": 0.6
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "motionGeminiPalm",
+          "name": "Gemini (Motion Agent)"
+        }
+      }
+    },
+    {
+      "id": "d246e35c-01ed-4a01-b7eb-77cc5bc636c4",
       "name": "Motion Desk Trigger",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -190,7 +212,7 @@
       }
     },
     {
-      "id": "9e70426f-9005-43f0-b8f0-96a5a0f37be2",
+      "id": "c5174050-45d1-4fab-a4ac-aaab0f2454c4",
       "name": "Validate Job Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -203,7 +225,7 @@
       }
     },
     {
-      "id": "c0f6dc18-f39c-4dcf-9fbd-27ee876ac41f",
+      "id": "0b12c1ab-fd9e-48b2-9255-3bd689430f5d",
       "name": "Resume?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -221,7 +243,7 @@
           },
           "conditions": [
             {
-              "id": "dbfec986-56d4-4fea-a1d8-68b86d678aa0",
+              "id": "2809a247-71c7-4eca-956c-f3a5d66eb891",
               "leftValue": "={{ Boolean($json.resume?.script?.scenes?.length) }}",
               "rightValue": "",
               "operator": {
@@ -237,7 +259,7 @@
       }
     },
     {
-      "id": "89658c5d-1dee-426b-b5d9-e60f8d53c0c5",
+      "id": "399bb9ea-cf0e-4a39-ab36-26643a945cf6",
       "name": "Load Approved Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -250,7 +272,7 @@
       }
     },
     {
-      "id": "e1ba172f-2d52-4756-8b83-de5fb0ac0fa3",
+      "id": "baee6992-1e7b-4c9b-ac73-d62406741767",
       "name": "Save Context",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -286,7 +308,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "0be4e784-1723-4c8f-a9ad-08b227f15b3f",
+      "id": "3926a65e-635b-47a4-9c74-6ce3de54d323",
       "name": "Report: Planner",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -320,7 +342,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "67b9b7fa-9c55-444b-b2d5-5ab00e4313f7",
+      "id": "dbee7931-97d3-466f-86a3-322f38d586bf",
       "name": "Research & Plan Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
@@ -343,7 +365,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "4cc8df20-b2f4-4525-99fa-4486727a9220",
+      "id": "dae86bb0-9b98-4bcb-b630-a804e7de0dea",
       "name": "Plan Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -358,7 +380,7 @@
       }
     },
     {
-      "id": "dc3d4d3a-81f6-4a72-a478-28adde2c5950",
+      "id": "098ea501-8759-455a-86b0-9762eea6955f",
       "name": "Wikipedia",
       "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
       "typeVersion": 1,
@@ -369,7 +391,7 @@
       "parameters": {}
     },
     {
-      "id": "28ab42e7-ac93-4455-86b6-e45fd74a33d0",
+      "id": "9dfd1211-9e74-4a00-929f-09c06f516757",
       "name": "Save Plan",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -405,7 +427,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "df23b7ef-9f34-4ae9-909e-0c8cc823c52d",
+      "id": "83e35490-94a2-4d4d-af77-c3ff5efae263",
       "name": "Prepare Writer Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -418,7 +440,7 @@
       }
     },
     {
-      "id": "134cc798-bbb7-401e-b38b-6e8640c72c82",
+      "id": "c7f5fb22-ff3d-4bb2-ad0b-e124108a9437",
       "name": "Report: Writer",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -452,7 +474,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "6e89f49e-5f10-4611-a6a0-c423369a3560",
+      "id": "18297ff3-25b6-43a4-97ab-07f60c8972fc",
       "name": "Split Writing Plan",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -465,7 +487,7 @@
       }
     },
     {
-      "id": "02a903e8-7f1d-4e93-a69d-b6171a6abf3c",
+      "id": "65280a49-7c6e-4aaf-8063-e6656f9141d9",
       "name": "Writer Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -481,7 +503,7 @@
       }
     },
     {
-      "id": "fa552af6-0188-4c07-9750-929779b67bcb",
+      "id": "7f84e9bc-7c23-4923-8669-611eb0fcb77e",
       "name": "Collect Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -494,7 +516,7 @@
       }
     },
     {
-      "id": "ca305899-f2ea-4da9-b9a3-d10004110bbb",
+      "id": "b63c1271-a827-4c0a-afe5-ade41b6d7f4e",
       "name": "Script Writer",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -513,7 +535,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "32e6bfc4-92ab-4a70-97d4-ee54b19008e3",
+      "id": "2f0e4b52-3f60-43de-907c-286fec702c57",
       "name": "Script Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -528,7 +550,7 @@
       }
     },
     {
-      "id": "d6a707fc-f327-44ad-95c4-2ba94ab87a4f",
+      "id": "e4b178f9-ac50-4eb0-b4a3-91d3dc72e294",
       "name": "Critic Agent",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -547,7 +569,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "d6376818-a6fa-4d6a-bfe8-c9c878ca73b6",
+      "id": "e7263f14-915d-4e0b-ab89-db272aade4dc",
       "name": "Critique Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -562,7 +584,7 @@
       }
     },
     {
-      "id": "b9a75e77-1b95-4959-b5d6-8d4dbd439f47",
+      "id": "967f9e0f-1245-4e62-833f-4a7c0d25c5fc",
       "name": "Package Draft",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -575,7 +597,7 @@
       }
     },
     {
-      "id": "29cc201a-52e2-49b5-9818-2660c8856522",
+      "id": "232ae83a-3aa9-4326-ba72-cdfb86b7376d",
       "name": "Quality Gate",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -593,7 +615,7 @@
           },
           "conditions": [
             {
-              "id": "af052dbf-e23d-4072-8a35-91965c52861d",
+              "id": "becf6ce9-e1d6-44d7-bdfc-aad5083827e5",
               "leftValue": "={{ $json.passed }}",
               "rightValue": "",
               "operator": {
@@ -609,7 +631,7 @@
       }
     },
     {
-      "id": "aa06b3b4-c578-4f84-8e98-ed680527571e",
+      "id": "39ef447a-753a-44f9-a953-72fa67d08153",
       "name": "Critic Feedback",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -622,7 +644,7 @@
       }
     },
     {
-      "id": "e7cbf3c6-bdc7-4bbb-b286-b7360931cdda",
+      "id": "9ab10236-6af0-42ca-8bd6-e9488f14c54c",
       "name": "Save Script",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -658,7 +680,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "f32fdbdf-b377-414a-bfe3-2a4eefbe2658",
+      "id": "988206ad-f619-473e-abdd-6303de166339",
       "name": "Request Human Approval",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -694,7 +716,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "7ae1fa9d-f87d-47a4-bf6f-f9fb7d58131f",
+      "id": "68e3cf6f-6954-4063-b196-7333b361e9ff",
       "name": "Wait for Approval",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -714,7 +736,7 @@
       "webhookId": "motion-agent-approval"
     },
     {
-      "id": "2c61d6f0-d195-42e5-97d6-fdacd89cbe7a",
+      "id": "9a5332d3-9a9a-41a8-83d8-8c130ad5dded",
       "name": "Approved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -732,7 +754,7 @@
           },
           "conditions": [
             {
-              "id": "7edd57f6-c45f-47ac-9772-8753e6bff8ca",
+              "id": "ab887de3-0d68-412d-8bee-c48dd60de17c",
               "leftValue": "={{ $json.body?.decision === 'approve' }}",
               "rightValue": "",
               "operator": {
@@ -748,7 +770,7 @@
       }
     },
     {
-      "id": "c1ac3bff-5048-42b8-8add-933fc872c73d",
+      "id": "8bba70e8-1541-4898-8b08-e0fd73dd3c41",
       "name": "Human Feedback",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -761,7 +783,7 @@
       }
     },
     {
-      "id": "a2c7afc3-30d2-41d5-96ce-2ebe40b58de8",
+      "id": "09f6df26-d3b2-4820-8108-9e139615a2c4",
       "name": "Approved Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -774,7 +796,7 @@
       }
     },
     {
-      "id": "e1a45b9e-1f3e-4eb8-aac0-9a634ed82516",
+      "id": "b0be681d-c44b-493c-a0c3-d0848d021e68",
       "name": "Script For Audio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -787,7 +809,7 @@
       }
     },
     {
-      "id": "c4d30ab2-5b5a-4201-9ab0-315392c512dd",
+      "id": "ef9c9047-dc26-455b-868f-f88fa2458ecd",
       "name": "Report: Audio",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -821,7 +843,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "992fb1ae-2686-45b9-b1d7-5033f0e160dc",
+      "id": "585eef0f-1b66-41b5-90f9-f91c6b228728",
       "name": "Split Audio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -834,7 +856,7 @@
       }
     },
     {
-      "id": "38631ef9-90d2-473b-bbd8-d18746c8953b",
+      "id": "563b371d-3361-4b3b-bc8f-7b74f8c403c5",
       "name": "Audio Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -848,7 +870,7 @@
       }
     },
     {
-      "id": "4b62b1c0-e232-4dbc-8e49-0031fbe25551",
+      "id": "14a5db51-d977-4cb9-a89e-232de53c1f07",
       "name": "Part Already Saved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -866,7 +888,7 @@
           },
           "conditions": [
             {
-              "id": "40238e9d-effb-4952-9a83-4be81a8db5cb",
+              "id": "485014d6-7e78-4f74-adbf-a00f3794fbb3",
               "leftValue": "={{ $('Script For Audio').first().json.doneParts.includes($('Audio Parts').first(1).json.index) }}",
               "rightValue": "",
               "operator": {
@@ -882,7 +904,7 @@
       }
     },
     {
-      "id": "74ecd19b-7755-4103-ab58-bd625228bc96",
+      "id": "8564a0e3-3933-40d8-b297-b0b1c4cd75b0",
       "name": "Build TTS Request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -895,7 +917,7 @@
       }
     },
     {
-      "id": "d0ec4d7e-3b22-4a2b-982a-2fabb212aeb8",
+      "id": "13206300-a910-4cf1-927a-c6154c583460",
       "name": "Gemini TTS",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -927,7 +949,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "e4b777f7-1c42-4278-aca3-96bda1d51270",
+      "id": "62f394b8-577c-4cc9-ad6f-cc832c0643cd",
       "name": "Has Audio?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -945,7 +967,7 @@
           },
           "conditions": [
             {
-              "id": "dba34c4c-80c6-4a82-a4d2-67f43125441e",
+              "id": "30534e75-67fa-4ea4-871c-914d358fb8dd",
               "leftValue": "={{ Boolean($json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data) }}",
               "rightValue": "",
               "operator": {
@@ -961,7 +983,7 @@
       }
     },
     {
-      "id": "54d55cdc-73ff-4354-81db-0f05ad9fb977",
+      "id": "1dc3e7b0-d557-42c2-9287-16445406ec6d",
       "name": "Gemini TTS (fallback)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -992,7 +1014,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "79527d53-4795-4b14-b8bb-139e6230d3ad",
+      "id": "48f77549-19f4-42c3-b2ae-0c7a8ff77bea",
       "name": "Save Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1028,7 +1050,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "3758210f-fb2f-4b6e-92a0-5f6844e0629a",
+      "id": "6c35093e-f549-451b-805f-d72d47a5ffe3",
       "name": "Report: Transcribe",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1062,7 +1084,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "f57ceb73-8724-4b87-a73e-07037c9a7f40",
+      "id": "c1c39cb0-c964-4a93-aec2-b7687176a74a",
       "name": "Download Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1100,7 +1122,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "44a0c2d3-dcfa-4d50-8c20-db577ae69006",
+      "id": "c0f1c757-4ed2-4a6e-acf7-3120c32644ea",
       "name": "Groq Whisper STT",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1159,7 +1181,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "135490ac-4ac5-415b-b32a-cd7d38142db1",
+      "id": "ab461740-bd67-48d3-a710-fddb9bfbb5bb",
       "name": "Save Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1195,7 +1217,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "34557d18-70a8-41e6-a038-bb8f3738a896",
+      "id": "6d50068b-5936-4e45-b0c0-93244bbe1976",
       "name": "Join Audio & Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1231,7 +1253,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "a19b5150-3cdc-4b79-bd82-3efd2b5c3164",
+      "id": "f70debc2-464d-4bb0-94f3-8b3dd09b2dfb",
       "name": "Compute Scene Timing",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1244,7 +1266,7 @@
       }
     },
     {
-      "id": "fbefc6e3-bfdc-423b-8881-c2f7c3fddea1",
+      "id": "11ce1657-7f40-40b5-a195-7ba35e716694",
       "name": "Report: Director",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1278,7 +1300,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "5f295b5a-c4d9-4be5-8f11-bc4af0f70a58",
+      "id": "af6472fd-5bd8-4f93-8ef2-24ec09cee159",
       "name": "Split Visual Scenes",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1291,7 +1313,7 @@
       }
     },
     {
-      "id": "d429b763-b161-4cf3-9621-d4a40d7eb9cf",
+      "id": "16c65a19-c62d-4ca3-bbb1-f38fe298f4c3",
       "name": "Visual Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -1305,7 +1327,7 @@
       }
     },
     {
-      "id": "f57ee6aa-a463-4c99-9365-b12de44ac7e0",
+      "id": "9a0fc6b9-ab69-49cd-838d-422c0a9f13f0",
       "name": "Collect Visuals",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1318,7 +1340,7 @@
       }
     },
     {
-      "id": "d2031e6c-c174-42ca-8dda-f6dab075e256",
+      "id": "afe4ce00-467a-44f1-9994-5162e9653eb5",
       "name": "Director Agent",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -1337,7 +1359,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "6e784929-9250-4373-8b6f-2a17974aece0",
+      "id": "e515a55a-9982-4630-ad3b-dad4e294e51b",
       "name": "Visual Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -1352,7 +1374,7 @@
       }
     },
     {
-      "id": "d970595e-6c2a-469e-bb9b-e4bf57a548cf",
+      "id": "92416cba-5d35-4641-af9e-edce1fe74b89",
       "name": "Fetch Media",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1389,7 +1411,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "77740e91-50ec-40ba-ba95-9cd8e90672b7",
+      "id": "1ace76c6-484b-48f1-b2f7-1bcb7ebe31f3",
       "name": "Assemble & Validate Spec",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1402,7 +1424,7 @@
       }
     },
     {
-      "id": "04cb3984-a99b-41ed-964c-79a7fe801ca1",
+      "id": "87b32ade-6539-405d-bfa5-f9910040e3d3",
       "name": "Save Spec",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1438,7 +1460,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "6bdbf9f6-fe9c-40eb-94c5-98ecc64eb26a",
+      "id": "08908537-758a-49c9-a10d-5b94d2ccbaa8",
       "name": "Start Render",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1474,7 +1496,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "7e8fadb4-a991-4685-847f-ccab68baf407",
+      "id": "bf2dd74d-7e6f-4fe5-a500-c4d17d784c46",
       "name": "Wait 5s",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -1490,7 +1512,7 @@
       "webhookId": "motion-agent-render-wait"
     },
     {
-      "id": "5c84c079-2a1c-48a9-891c-db867d8b7209",
+      "id": "c384e9d1-2b6c-4c25-b195-39b7d738a38f",
       "name": "Read Render Status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1521,7 +1543,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "44953f94-5d86-4118-b77a-d7abcb1126a8",
+      "id": "41528079-20c7-433d-b4ab-445863f1217b",
       "name": "Still Rendering?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1539,7 +1561,7 @@
           },
           "conditions": [
             {
-              "id": "eade8d3c-2f8f-468f-8882-249349a71453",
+              "id": "ba00aa99-37bb-4b6c-92ea-dccd3fabf050",
               "leftValue": "={{ $json.render.status === 'running' && $runIndex < Math.ceil(Math.max(600, $('Validate Job Input').first().json.options.duration * 5) / 5) + 60 }}",
               "rightValue": "",
               "operator": {
@@ -1555,7 +1577,7 @@
       }
     },
     {
-      "id": "07367ff2-6205-437c-bd09-cbd103a77388",
+      "id": "dee8f9e5-89fc-49cf-84ba-7cb09c716277",
       "name": "Render Passed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1573,7 +1595,7 @@
           },
           "conditions": [
             {
-              "id": "86828117-9615-4989-a80a-15e510e0b5f3",
+              "id": "ad53c6b3-720d-4e1f-a4e4-9f7eb78c51da",
               "leftValue": "={{ $json.render.status === 'passed' }}",
               "rightValue": "",
               "operator": {
@@ -1589,7 +1611,7 @@
       }
     },
     {
-      "id": "a07bb949-57c4-445b-a528-138fbadfded9",
+      "id": "bedb7ace-2e32-459f-9449-705236ca5f27",
       "name": "Report: Video Ready",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1623,7 +1645,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "1a08f67f-512e-485d-a672-a245ae6721df",
+      "id": "912b1675-e3c0-410d-b63c-6c54dafb05a6",
       "name": "Render Failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -2318,7 +2340,7 @@
           {
             "node": "Director Agent",
             "type": "ai_languageModel",
-            "index": 0
+            "index": 1
           }
         ]
       ]
@@ -2340,11 +2362,17 @@
             "node": "Critic Agent",
             "type": "ai_languageModel",
             "index": 1
-          },
+          }
+        ]
+      ]
+    },
+    "Gemini 3.6 Flash (Director)": {
+      "ai_languageModel": [
+        [
           {
             "node": "Director Agent",
             "type": "ai_languageModel",
-            "index": 1
+            "index": 0
           }
         ]
       ]

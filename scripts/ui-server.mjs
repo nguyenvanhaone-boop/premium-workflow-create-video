@@ -1,3 +1,5 @@
+// Must stay the first import: the modules below read process.env.
+import './ui-env.mjs';
 import {createServer} from 'node:http';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
