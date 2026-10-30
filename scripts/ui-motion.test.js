@@ -91,6 +91,13 @@ describe('Kinora Motion scene data', () => {
     expect(motion({kind: 'nonsense', headline: 'Lạ'})).toMatchObject({kind: 'title'});
   });
 
+  it('keeps the rank card when a countdown ends on its first entry', () => {
+    const ending = {type: 'ending', startFrame: 0, durationFrames: 90};
+    expect(buildScene(ending, {kind: 'rank', headline: 'Viết ba ưu tiên', rank: 1, total: 5, icon: 'Target'}, null, 'motion/paper', '').motion)
+      .toEqual({kind: 'rank', headline: 'Viết ba ưu tiên', rank: 1, total: 5, icon: 'Target'});
+    expect(buildScene(ending, {kind: 'flow', headline: 'Kết'}, null, 'motion/paper', '').motion.kind).toBe('ending');
+  });
+
   it('uses fixed kinds for the first and last scenes and reads {highlight}', () => {
     expect(buildScene({...body, type: 'hook'}, {kind: 'steps', headline: 'Vì sao {cà phê} làm tỉnh', text: 'Mở đầu'}, null, 'motion/paper', '').motion)
       .toEqual({kind: 'title', headline: 'Vì sao cà phê làm tỉnh', highlight: 'cà phê', sub: 'Mở đầu'});
