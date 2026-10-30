@@ -56,6 +56,11 @@ describe('Groq Whisper adapter', () => {
     await expect(transcribeAudio(valid, {env: {GROQ_API_KEY: 'secret'}, fetchImpl: async () => response(200, {text: '  '})})).rejects.toMatchObject({status: 422});
   });
 
+  it('treats the outro Whisper invents for silence or music as nothing heard', async () => {
+    const text = 'Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn';
+    await expect(transcribeAudio(valid, {env: {GROQ_API_KEY: 'secret'}, fetchImpl: async () => response(200, {text})})).rejects.toMatchObject({status: 422});
+  });
+
   it('maps timeouts and network failures without exposing provider details', async () => {
     const timeout = Object.assign(new Error('deadline'), {name: 'TimeoutError'});
     await expect(transcribeAudio(valid, {env: {GROQ_API_KEY: 'secret'}, fetchImpl: async () => { throw timeout; }})).rejects.toMatchObject({status: 504});

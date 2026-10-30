@@ -8,6 +8,10 @@ const AUDIO_TYPES = new Set([
 
 const failure = (message, status = 400) => Object.assign(new Error(message), {status});
 
+// Whisper invents these YouTube outros when a recording holds only silence,
+// noise or music; treat them as "nothing heard" rather than as a brief.
+const HALLUCINATIONS = /ghiền mì gõ|subscribe cho kênh|đăng ký kênh|la la school|vietsub/i;
+
 async function readAudioBuffer(req) {
   const chunks = [];
   let size = 0;
@@ -83,7 +87,7 @@ export async function transcribeAudio({buffer, mime, filename}, {env = process.e
   let data;
   try { data = await response.json(); } catch { throw failure('Groq trả về dữ liệu không hợp lệ.', 502); }
   const text = typeof data?.text === 'string' ? data.text.trim() : '';
-  if (!text) throw failure('Groq không nhận ra nội dung trong bản ghi.', 422);
+  if (!text || HALLUCINATIONS.test(text)) throw failure('Không nghe rõ nội dung. Thử nói gần microphone hơn rồi ghi lại.', 422);
   return {text};
 }
 
