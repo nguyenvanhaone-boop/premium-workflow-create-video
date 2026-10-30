@@ -10,3 +10,8 @@ Native wide/square samples (`<template>-16x9.mp4`, `<template>-1x1.mp4`): same s
 
 Kinora Motion (`paper*`, `night*`): `npx remotion render src/spec-video/motion/preview.tsx motion-<look>-<size>-showcase --scale=0.5 --crf=26`
 from the sample data in `src/spec-video/motion/samples.ts` (no narration), re-encoded with `-crf 31 -preset slow`; stills are frame 110 of the 9:16 showcase.
+
+Health (`health-briefing-light*`): the same auto-sample spec with `templateId` set to
+`news/health-briefing-light` and its `*…*` accents rewritten as `{…}` (what the Director emits),
+rendered with `--scale=0.5 --crf=26`; 9:16 goes through `src/spec-video/health.ts` + `HealthScene`,
+16:9 and 1:1 through Frames.tsx with the health palette. Still: `--frame=75`, `cwebp -q 82 -resize 540 0`.
