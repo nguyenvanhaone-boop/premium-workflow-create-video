@@ -26,7 +26,7 @@ You type a topic. Kinora's n8n workflow turns it into a finished MP4:
 2. **Script Writer** writes Vietnamese narration at the length you chose (30 / 45 / 60 s).
 3. **Critic Agent** scores the draft out of 10; under 7 it goes back to the writer (max 2 drafts).
 4. **You approve the script** in Kinora Studio — or send feedback and the writer rewrites it.
-5. **Gemini TTS** reads it in one of six voices (with a fallback TTS model).
+5. **Gemini TTS** reads it in one of ten voices (with a fallback TTS model).
 6. **Groq Whisper** returns word‑level timestamps for scene timing and subtitles.
 7. **Director Agent** designs the on‑screen text; code assembles and validates `spec.json`.
 8. **Remotion** renders the video natively in **9:16, 16:9 or 1:1**, at **720p or 1080p**.
@@ -82,7 +82,7 @@ Kinora is assembled from open-source tools and free-tier AI services. Every vers
 | `gemini-3.5-flash-lite` | Google Gemini API | Primary model for all four agents |
 | `gemini-3.1-flash-lite` | Google Gemini API | Automatic fallback when the primary hits quota (429/503) |
 | `gemini-flash-lite-latest` | Google Gemini API | JSON repair for the structured output parsers |
-| `gemini-3.1-flash-tts-preview` | Google Gemini API | Vietnamese voice-over, 6 prebuilt voices (Achird, Charon, Kore, Puck, Aoede, Sulafat) |
+| `gemini-3.1-flash-tts-preview` | Google Gemini API | Vietnamese voice-over, 10 prebuilt voices (Achird, Charon, Kore, Puck, Aoede, Sulafat, Despina, Zephyr, Orus, Iapetus) |
 | `gemini-3.8-flash-lite-tts` | Google Gemini API | Fallback text-to-speech |
 | `whisper-large-v3-turbo` | Groq | Speech-to-text with word-level timestamps for timing and subtitles |
 
@@ -201,7 +201,7 @@ Bạn nhập một chủ đề. Workflow n8n của Kinora biến nó thành mộ
 2. **Script Writer** viết lời dẫn tiếng Việt theo độ dài bạn chọn (từ 30 giây đến 60 phút).
 3. **Critic Agent** chấm bản nháp trên thang 10; dưới 7 điểm thì trả lại cho Writer (tối đa 2 bản).
 4. **Bạn duyệt kịch bản** trong Kinora Studio, hoặc ghi góp ý để agent viết lại.
-5. **Gemini TTS** đọc kịch bản bằng một trong sáu giọng (có model TTS dự phòng).
+5. **Gemini TTS** đọc kịch bản bằng một trong mười giọng (có model TTS dự phòng).
 6. **Groq Whisper** trả mốc thời gian từng từ để căn cảnh và làm phụ đề.
 7. **Director Agent** thiết kế chữ trên từng cảnh; code ghép và kiểm tra `spec.json`.
 8. **Remotion** dựng video với bố cục riêng cho **9:16, 16:9 hoặc 1:1**, chất lượng **720p hoặc 1080p**.
@@ -226,7 +226,7 @@ Kinora được xây dựng từ các công cụ mã nguồn mở và dịch v�
 | Tự động hoá | **n8n 2.40.7** tự host trong project | Chạy toàn bộ pipeline: workflow 58 node *Kinora · Prompt to Video* và *Kinora · Error Handler* |
 | Tự động hoá | AI Agent, Basic LLM Chain, Structured Output Parser, Wikipedia tool, Wait node của n8n | 4 agent (Research, Writer, Critic, Director), JSON có tự sửa lỗi, tra cứu dữ kiện, bước duyệt của người dùng |
 | AI | **Gemini** `3.5-flash-lite` · `3.1-flash-lite` · `flash-lite-latest` | Model chính, model dự phòng khi hết quota, model sửa JSON |
-| AI | **Gemini TTS** `3.1-flash-tts-preview` · `3.8-flash-lite-tts` | Giọng đọc tiếng Việt (6 giọng) và giọng dự phòng |
+| AI | **Gemini TTS** `3.1-flash-tts-preview` · `3.8-flash-lite-tts` | Giọng đọc tiếng Việt (10 giọng) và giọng dự phòng |
 | AI | **Groq Whisper** `whisper-large-v3-turbo` | Nhận dạng giọng nói, mốc thời gian từng từ |
 | Dựng video | **Remotion 4.0.451**, FFmpeg 9 | Dựng `spec.json` thành MP4 ở 9:16 / 16:9 / 1:1; chuyển đổi âm thanh |
 | Giao diện | **React 18.3**, Vite 5.4, TypeScript 5.9, Lucide | Trang giới thiệu, Studio, Thư viện, Lượt chạy |

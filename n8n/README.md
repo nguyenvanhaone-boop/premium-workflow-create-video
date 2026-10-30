@@ -150,6 +150,7 @@ Pipeline hiện hỗ trợ bốn template: `news/tech-dark`, `news/tech-light`, 
 |---|---|
 | Agent chính | Gemini `models/gemini-3.5-flash-lite` |
 | Fallback cho agent | Gemini `models/gemini-3.1-flash-lite` |
+| Director Agent | Gemini `models/gemini-3.6-flash`; hết quota thì dùng `models/gemini-3.5-flash-lite` |
 | Sửa JSON | Gemini `models/gemini-flash-lite-latest` |
 | TTS chính | `gemini-3.1-flash-tts-preview` |
 | TTS fallback | `gemini-3.8-flash-lite-tts` |
