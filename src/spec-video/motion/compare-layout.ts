@@ -18,7 +18,9 @@ export function compareLayout(v: CompareVisual, width: number, height: number, p
   const pairs = Array.from({length: Math.max(v.left.items.length, v.right.items.length)}, (_, i) => ({left: v.left.items[i], right: v.right.items[i]}));
   const longest = Math.max(v.left.label.length, v.right.label.length, ...pairs.flatMap((p) => [p.left?.length ?? 0, p.right?.length ?? 0]));
   const stacked = portrait && longest > 32;
-  const gap = 112, pad = stacked ? 18 : 24, rowGap = stacked ? 6 : 12, titleGap = 24;
+  // Keep structural spacing compact so the largest valid brief still has a
+  // readable 20-unit body font before any adaptive reduction is necessary.
+  const gap = 80, pad = stacked ? 14 : 18, rowGap = stacked ? 4 : 8, titleGap = 16;
   const panelWidth = stacked ? width : (width - gap) / 2;
   const textWidth = Math.max(1, panelWidth - pad * 2 - 42);
   let font = 40;
@@ -26,8 +28,8 @@ export function compareLayout(v: CompareVisual, width: number, height: number, p
     const headlineFont = font * 1.65;
     const labelFont = font * 1.18;
     const headlineHeight = lines(v.headline, width, headlineFont) * headlineFont * 1.12;
-    const headerHeight = Math.max(lines(v.left.label, panelWidth - 2 * pad, labelFont), lines(v.right.label, panelWidth - 2 * pad, labelFont)) * labelFont * 1.2 + 24;
-    const rowHeights = pairs.map((p) => Math.max(lines(p.left ?? '', textWidth, font), lines(p.right ?? '', textWidth, font)) * font * 1.3 + 10);
+    const headerHeight = Math.max(lines(v.left.label, panelWidth - 2 * pad, labelFont), lines(v.right.label, panelWidth - 2 * pad, labelFont)) * labelFont * 1.2 + 18;
+    const rowHeights = pairs.map((p) => Math.max(lines(p.left ?? '', textWidth, font), lines(p.right ?? '', textWidth, font)) * font * 1.3 + 6);
     const panelHeight = pad * 2 + headerHeight + rowHeights.reduce((sum, h) => sum + h, 0) + Math.max(0, pairs.length - 1) * rowGap;
     const boardHeight = stacked ? panelHeight * 2 + gap : panelHeight;
     return {headlineFont, labelFont, headlineHeight, headerHeight, rowHeights, panelHeight, boardHeight, totalHeight: headlineHeight + titleGap + boardHeight};
