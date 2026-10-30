@@ -2,6 +2,9 @@ import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {CircleAlert, Download, Film, LoaderCircle, Pencil, RotateCcw, Search, Sparkles, Trash2, X} from 'lucide-react';
 import {api, postJson, TEMPLATE_LOOKS, timecode, when, type Project} from './api';
 
+// Rename, rebuild and delete need the server routes from SCRUM-19. Flip to true once they are on main.
+const PROJECT_ACTIONS_READY = false;
+
 export function Library({projects, go, canEdit, canDelete, onChanged}: {projects: Project[]; go: (route: string) => void; canEdit: boolean; canDelete: boolean; onChanged: () => void}) {
   const [query, setQuery] = useState('');
   const [look, setLook] = useState('all');
@@ -27,7 +30,7 @@ export function Library({projects, go, canEdit, canDelete, onChanged}: {projects
     <div className="video-grid">
       {shown.map((project) => <VideoCard key={project.slug} project={project} onOpen={() => setOpen(project)}/>)}
     </div>}
-    {open && <Viewer project={open} onClose={() => setOpen(null)} go={go} canEdit={canEdit} canDelete={canDelete} onChanged={onChanged}/>}
+    {open && <Viewer project={open} onClose={() => setOpen(null)} go={go} canEdit={canEdit && PROJECT_ACTIONS_READY} canDelete={canDelete && PROJECT_ACTIONS_READY} onChanged={onChanged}/>}
   </div>;
 }
 
