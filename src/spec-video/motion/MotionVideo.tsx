@@ -12,7 +12,9 @@ import {MotionProvider} from './primitives';
 import {EndingScene, IconsScene, ImageScene, QuoteScene, StatScene, StepsScene, TitleScene} from './scenes';
 import {ChartScene} from './chart';
 import {CompareScene} from './compare';
+import {FlowScene} from './flow';
 import {MapScene, TimelineScene} from './placeholders';
+import {SortScene} from './sort';
 import {motionTheme, type MotionTheme} from './theme';
 import type {MotionScene, MotionVisual, Word} from './types';
 
@@ -40,6 +42,8 @@ export function Visual({v}: {v: MotionVisual}) {
     case 'map': return <MapScene v={v}/>;
     case 'compare': return <CompareScene v={v}/>;
     case 'timeline': return <TimelineScene v={v}/>;
+    case 'flow': return <FlowScene v={v}/>;
+    case 'sort': return <SortScene v={v}/>;
   }
 }
 
@@ -75,8 +79,7 @@ function SceneFrame({scene, index, theme, words}: {scene: MotionScene; index: nu
   const u = (Math.min(width, height) / 1080) * (square ? 0.7 : 1);
   const exit = interpolate(frame, [scene.durationFrames - 8, scene.durationFrames], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const pad = wide ? 140 * u : 84 * u;
-  const top = (wide || square ? (square ? 190 : 150) : 190) * u;
-  const bottom = (wide || square ? (square ? 260 : 200) : 300) * u;
+  const [top, bottom] = (square ? [190, 260] : wide ? [150, 200] : [190, 300]).map((x) => x * u);
   return <MotionProvider value={{theme, scene, index, words, u, wide, inner: width - 2 * pad, innerHeight: height - top - bottom}}>
     <AbsoluteFill style={{opacity: exit, padding: `${top}px ${pad}px ${bottom}px`, fontFamily: theme.font, color: theme.ink}}>
       <Visual v={scene.motion}/>

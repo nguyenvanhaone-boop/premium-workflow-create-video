@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {ArrowRight, Check, CircleAlert, Clapperboard, Download, ExternalLink, FileText, LoaderCircle, Paperclip, Pause, Play, RotateCcw, ScrollText, Sparkles, Volume2, VolumeX, X} from 'lucide-react';
+import {ArrowRight, Check, CircleAlert, Clapperboard, Download, ExternalLink, FileText, LoaderCircle, Mic, MicOff, Paperclip, Pause, Play, RotateCcw, ScrollText, Sparkles, Volume2, VolumeX, X} from 'lucide-react';
 import {api, ASPECTS, DEFAULT_OPTIONS, DURATIONS, MAX_BRIEF, durationLabel, STAGES, TEMPLATE_LOOKS, VOICES, elapsed, explainFailure, jobTitle, lookSlug, postJson, type Aspect, type Job, type Services, type Template, type VideoOptions} from './api';
 
 const EXAMPLES = [
@@ -31,6 +31,17 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
   useEffect(() => { try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({templateId, options})); } catch { /* ignore */ } }, [templateId, options]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [recording, setRecording] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const [voiceError, setVoiceError] = useState('');
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const recordingTimerRef = useRef<number | null>(null);
+  const voiceRequestRef = useRef(0);
+  const briefRevisionRef = useRef(0);
+  const startingRecordingRef = useRef(false);
+  const mountedRef = useRef(true);
+  const updateBrief = (value: string) => { briefRevisionRef.current += 1; setBrief(value); };
   const running = jobs.find((job) => job.status === 'running');
   const latest = jobs[0] || null;
   const pending = running?.approval?.status === 'pending' ? running : null;
@@ -75,11 +86,66 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
     finally { setSuggesting(false); }
   };
   const tooLong = length > MAX_BRIEF;
-  const blocker = tooLong ? `Chủ đề vượt quá ${MAX_BRIEF.toLocaleString('vi-VN')} ký tự (đã nhập ${length}).` : !services.n8n ? 'n8n đang offline. Chạy npm run n8n:start rồi thử lại.' : running ? 'Đang có một lượt chạy. Đợi xong để dựng phim tiếp.' : reading ? 'Đang đọc file đính kèm…' : length < minLength ? (ready.length ? 'Viết một câu yêu cầu cho tài liệu đính kèm, ví dụ: tóm tắt cho học sinh.' : 'Viết chủ đề, đính kèm tài liệu hoặc chọn một gợi ý để bắt đầu.') : '';
+  const stopTracks = () => { streamRef.current?.getTracks().forEach((track) => track.stop()); streamRef.current = null; };
+  const stopRecording = () => {
+    if (recordingTimerRef.current !== null) { window.clearTimeout(recordingTimerRef.current); recordingTimerRef.current = null; }
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+  };
+  const recordingFilename = (mime: string, id: number) => mime.includes('mp4') ? `kinora-brief-${id}.m4a` : mime.includes('ogg') ? `kinora-brief-${id}.ogg` : mime.includes('mpeg') ? `kinora-brief-${id}.mp3` : `kinora-brief-${id}.webm`;
+  const startRecording = async () => {
+    if (recording || transcribing || startingRecordingRef.current) return;
+    startingRecordingRef.current = true;
+    setVoiceError('');
+    const localHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (!window.isSecureContext && !localHost) { startingRecordingRef.current = false; setVoiceError('Ghi âm chỉ hoạt động trên HTTPS hoặc localhost.'); return; }
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { startingRecordingRef.current = false; setVoiceError('Trình duyệt này không hỗ trợ ghi âm.'); return; }
+    let stream: MediaStream;
+    try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
+    catch (reason) { startingRecordingRef.current = false; if (mountedRef.current) setVoiceError(reason instanceof DOMException && reason.name === 'NotAllowedError' ? 'Bạn chưa cho phép truy cập microphone.' : 'Không thể truy cập microphone. Kiểm tra thiết bị rồi thử lại.'); return; }
+    if (!mountedRef.current) { stream.getTracks().forEach((track) => track.stop()); startingRecordingRef.current = false; return; }
+    const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4', 'audio/mpeg'];
+    const mimeType = types.find((type) => { try { return MediaRecorder.isTypeSupported(type); } catch { return false; } });
+    let recorder: MediaRecorder;
+    try { recorder = mimeType ? new MediaRecorder(stream, {mimeType}) : new MediaRecorder(stream); }
+    catch { stream.getTracks().forEach((track) => track.stop()); startingRecordingRef.current = false; setVoiceError('Trình duyệt không có định dạng ghi âm tương thích.'); return; }
+    startingRecordingRef.current = false;
+    const requestId = ++voiceRequestRef.current;
+    const editRevision = briefRevisionRef.current;
+    const chunks: Blob[] = [];
+    streamRef.current = stream; recorderRef.current = recorder;
+    recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+    recorder.onerror = () => { ++voiceRequestRef.current; stopTracks(); if (mountedRef.current) { setRecording(false); setVoiceError('Không thể ghi âm. Thử lại sau.'); } };
+    recorder.onstop = async () => {
+      stopTracks(); recorderRef.current = null; setRecording(false);
+      if (requestId !== voiceRequestRef.current) return;
+      const blob = new Blob(chunks, {type: recorder.mimeType || mimeType || 'audio/webm'});
+      if (!blob.size) { setVoiceError('Bản ghi không có âm thanh.'); return; }
+      setTranscribing(true);
+      try {
+        const form = new FormData(); form.append('audio', blob, recordingFilename(blob.type, requestId));
+        const response = await fetch('/api/transcribe', {method: 'POST', body: form});
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        const text = typeof data.text === 'string' ? data.text.trim() : '';
+        if (!text) throw new Error('Không nhận được nội dung từ bản ghi.');
+        if (requestId !== voiceRequestRef.current) return;
+        if (briefRevisionRef.current !== editRevision) { setVoiceError('Bản ghi đã sẵn sàng nhưng ô mô tả vừa được sửa; hãy kiểm tra và dán lại nếu cần.'); return; }
+        // Add the dictation after what is already typed instead of replacing it.
+        setBrief((current) => (current.trim() ? `${current.trimEnd()} ${text}` : text).slice(0, MAX_BRIEF));
+        briefRevisionRef.current += 1;
+      } catch (reason) { if (requestId === voiceRequestRef.current) setVoiceError(reason instanceof Error ? reason.message : String(reason)); }
+      finally { if (requestId === voiceRequestRef.current) setTranscribing(false); }
+    };
+    recorder.start(); setRecording(true);
+    recordingTimerRef.current = window.setTimeout(stopRecording, 60_000);
+  };
+  useEffect(() => () => { mountedRef.current = false; ++voiceRequestRef.current; if (recordingTimerRef.current !== null) window.clearTimeout(recordingTimerRef.current); if (recorderRef.current?.state !== 'inactive') recorderRef.current?.stop(); stopTracks(); }, []);
+  const blocker = tooLong ? `Chủ đề vượt quá ${MAX_BRIEF.toLocaleString('vi-VN')} ký tự (đã nhập ${length}).` : recording ? 'Đang ghi âm. Dừng ghi âm trước khi dựng phim.' : transcribing ? 'Đang chuyển giọng nói thành văn bản. Đợi xong rồi kiểm tra nội dung.' : !services.n8n ? 'n8n đang offline. Chạy npm run n8n:start rồi thử lại.' : running ? 'Đang có một lượt chạy. Đợi xong để dựng phim tiếp.' : reading ? 'Đang đọc file đính kèm…' : length < minLength ? (ready.length ? 'Viết một câu yêu cầu cho tài liệu đính kèm, ví dụ: tóm tắt cho học sinh.' : 'Viết chủ đề, đính kèm tài liệu hoặc chọn một gợi ý để bắt đầu.') : '';
   const submit = async () => {
     if (blocker || submitting) return;
     setSubmitting(true); setError('');
-    try { await postJson('/api/generation', {content: brief, attachments: attachments(), templateId, provider: 'n8n', options}); setBrief(''); files.forEach((file) => file.preview && URL.revokeObjectURL(file.preview)); setFiles([]); onChanged(); }
+    try { await postJson('/api/generation', {content: brief, attachments: attachments(), templateId, provider: 'n8n', options}); updateBrief(''); files.forEach((file) => file.preview && URL.revokeObjectURL(file.preview)); setFiles([]); onChanged(); }
     catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); }
     finally { setSubmitting(false); }
   };
@@ -97,7 +163,7 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
             <small>{file.status === 'reading' ? (file.kind === 'image' ? 'AI đang đọc ảnh…' : 'Đang đọc…') : file.status === 'error' ? file.error : `${file.text.length.toLocaleString('vi-VN')} ký tự`}</small></span>
           <button type="button" aria-label={`Bỏ ${file.name}`} onClick={() => removeFile(file.id)}><X size={14}/></button>
         </li>)}</ul>}
-        <textarea id="brief" value={brief} maxLength={MAX_BRIEF} rows={2} onChange={(event) => setBrief(event.target.value)}
+        <textarea id="brief" value={brief} maxLength={MAX_BRIEF} rows={2} onChange={(event) => { briefRevisionRef.current += 1; setBrief(event.target.value); }}
           onKeyDown={(event) => { if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) void submit(); }}
           onPaste={(event) => { if (event.clipboardData.files.length) { event.preventDefault(); attach(event.clipboardData.files); } }}
           placeholder="Bạn muốn kể câu chuyện gì? Mô tả chủ đề, người xem và điều bạn muốn họ nhớ… (có thể kéo thả tài liệu, ảnh vào đây)"/>
@@ -105,6 +171,8 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
           <input ref={fileInput} type="file" multiple hidden accept={ACCEPT} onChange={(event) => { attach(event.target.files); event.target.value = ''; }}/>
           <button type="button" className="btn-line icon attach-btn" onClick={() => fileInput.current?.click()} disabled={files.length >= MAX_FILES}
             aria-label="Đính kèm tài liệu hoặc ảnh" title={`Đính kèm PDF, Word, PowerPoint, văn bản hoặc ảnh (tối đa ${MAX_FILES} file, 10 MB mỗi file)`}><Paperclip size={18}/></button>
+          <button type="button" className={`btn-line icon voice-btn ${recording ? 'recording' : ''}`} onClick={() => recording ? stopRecording() : void startRecording()} disabled={transcribing}
+            aria-label={recording ? 'Dừng ghi âm' : 'Ghi âm chủ đề'} title={recording ? 'Dừng ghi âm' : 'Đọc chủ đề bằng tiếng Việt'}>{recording ? <MicOff size={18}/> : <Mic size={18}/>}</button>
           <button className="btn-line" type="button" onClick={() => void suggest()} disabled={length < 5 || suggesting || reading}
             title={length < 5 ? 'Gõ ý tưởng của bạn trước, AI sẽ viết lại thành vài phương án' : 'AI tra cứu rồi viết lại ý tưởng thành vài mô tả hay hơn để bạn chọn'}>
             {suggesting ? <><LoaderCircle className="spin" size={16}/> Đang tra cứu…</> : <><Sparkles size={16}/> Gợi ý bằng AI</>}
@@ -115,12 +183,15 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
           </button>
         </div>
       </div>
+      {recording ? <p className="voice-status" role="status"><span className="voice-dot"/> Đang ghi âm… bấm microphone để dừng (tối đa 60 giây).</p> : null}
+      {transcribing ? <p className="voice-status" role="status"><LoaderCircle className="spin" size={16}/> Đang chuyển giọng nói thành văn bản…</p> : null}
+      {voiceError ? <p className="alert voice-status" role="alert"><CircleAlert size={16}/>{voiceError}</p> : null}
       {attachedChars + length > MAX_BRIEF && <p className="hint">Tài liệu dài {attachedChars.toLocaleString('vi-VN')} ký tự; AI sẽ đọc khoảng {MAX_BRIEF.toLocaleString('vi-VN')} ký tự đầu, chia đều cho các file.</p>}
       {suggestions && <div className="suggestions" aria-label="Gợi ý mô tả từ AI">
         <div className="suggestions-head"><span>{suggestions.sources.length ? `Đã dùng ${suggestions.sources.length} nguồn (${[...new Set(suggestions.sources.map((s) => s.url.startsWith('attachment:') ? 'tài liệu của bạn' : s.publisher.startsWith('Wikipedia') ? 'Wikipedia' : 'bài báo khoa học'))].join(', ')}).` : 'Không tìm thấy nguồn phù hợp; gợi ý chỉ dựa trên ý tưởng của bạn.'} Chọn một phương án để thay vào ô mô tả, rồi sửa thêm nếu muốn.</span>
           <button type="button" className="btn-line sm icon" aria-label="Đóng gợi ý" onClick={() => setSuggestions(null)}><X size={14}/></button></div>
         {suggestions.suggestions.map((item) => <div key={item.brief} className="suggestion">
-          <button type="button" onClick={() => { setBrief(item.brief); setSuggestions(null); }}>
+          <button type="button" onClick={() => { updateBrief(item.brief); setSuggestions(null); }}>
             {item.angle && <strong>{item.angle}</strong>}<span>{item.brief}</span>
           </button>
           {item.sources.length > 0 && <ul className="suggestion-sources" aria-label="Nguồn">{item.sources.map((source) => <li key={source.url}>
@@ -129,7 +200,7 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
         </div>)}
       </div>}
       <div className="promptbar-foot">
-        <div className="examples" aria-label="Gợi ý">{EXAMPLES.map((example) => <button key={example} type="button" className="chip" onClick={() => setBrief(example)}>{example}</button>)}</div>
+        <div className="examples" aria-label="Gợi ý">{EXAMPLES.map((example) => <button key={example} type="button" className="chip" onClick={() => updateBrief(example)}>{example}</button>)}</div>
       </div>
       {(blocker && length > 0) || error ? <p className={error || tooLong ? 'alert' : 'hint'} role={error || tooLong ? 'alert' : undefined}>{error ? <><CircleAlert size={16}/>{error}</> : blocker}</p> : null}
     </form>

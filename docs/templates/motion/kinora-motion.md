@@ -23,13 +23,15 @@ Mỗi cảnh: `{type, startFrame, durationFrames, audioSegment, motion}`. Kiểu
 
 | kind | Dữ liệu chính | Người làm |
 |---|---|---|
-| `title` | headline, highlight, sub | nhóm trưởng |
+| `title` | headline, highlight, sub, icon (chỉ cảnh mở đầu) | nhóm trưởng |
 | `steps` | 2–5 bước {label, detail, icon, cue} | nhóm trưởng |
 | `icons` | 2–6 mục {icon, label, cue} | nhóm trưởng |
 | `stat` | value, prefix, suffix, label, context | nhóm trưởng |
 | `quote` | text, author, highlight | nhóm trưởng |
 | `image` | headline, caption, image {src, credit} | nhóm trưởng |
-| `ending` | headline, sub | nhóm trưởng |
+| `ending` | headline, sub, icon | nhóm trưởng |
+| `flow` | layout line/cycle, 2–6 khối {label, icon, cue}: khối hiện theo lời đọc, mũi tên tự vẽ, chấm sáng chạy dọc mũi tên | nhóm trưởng |
+| `sort` | algorithm bubble/selection/insertion, 4–8 số: các cột so sánh, đổi chỗ thật; bước do `sort-steps.ts` tính, không do AI | nhóm trưởng |
 | `chart` | chart bar/line, unit, 2–8 points | nhóm trưởng ([brief](../../motion/chart.md)) |
 | `map` | countries [{name, label}], note | Lâm ([brief](../../motion/map.md)) |
 | `compare` | left/right {label, items} | nhóm trưởng ([brief](../../motion/compare.md)) |
@@ -39,3 +41,7 @@ Mỗi cảnh: `{type, startFrame, durationFrames, audioSegment, motion}`. Kiểu
 (`src/spec-video/motion/timing.ts`).
 
 Icon chỉ lấy trong `shared/motion-icons.mjs` (tên icon của lucide-react).
+
+Cảnh giữa video không dùng `title`: luật của Director buộc chọn một cảnh hình động. Nếu dữ liệu
+không dùng được (vd không tìm được ảnh), `buildScene` lùi về `steps` khi có items, chỉ khi không có
+gì mới lùi về `title`.

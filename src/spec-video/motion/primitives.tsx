@@ -22,7 +22,7 @@ export type MotionContextValue = {
   wide: boolean;
   /** Width in px available to the scene inside the safe area. */
   inner: number;
-  /** Height in px available to the scene inside the safe area. */
+  /** Height in px available to the scene inside the safe area (between the progress bar and the captions). */
   innerHeight: number;
 };
 

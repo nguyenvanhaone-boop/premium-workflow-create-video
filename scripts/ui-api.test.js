@@ -1,11 +1,14 @@
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
 import {createServer} from 'node:http';
-import {mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {openJobStore} from './ui-job-store.mjs';
 import {json} from './ui-http.mjs';
 import {createApi} from './ui-api.mjs';
+
+// The route adapter is tested separately with a mocked provider; this file
+// verifies that the API handler exposes the endpoint without changing routes.
 
 const templates = [
   {id: 'news/tech-dark', name: 'Tech Dark', aspectRatio: '9:16'},
@@ -15,6 +18,9 @@ const templates = [
 describe('Kinora API (no Vite, no n8n)', () => {
   let dir, server, base, api, state, n8n;
   const webhookCalls = [];
+  const webhookHeaders = [];
+  const webhookSecret = 'test-webhook-secret';
+  let failNextWebhook = false;
   beforeAll(async () => {
     dir = await mkdtemp(path.join(tmpdir(), 'kinora-api-'));
     await mkdir(path.join(dir, 'videos/demo/output'), {recursive: true});
@@ -26,12 +32,14 @@ describe('Kinora API (no Vite, no n8n)', () => {
     n8n = createServer(async (req, res) => {
       let raw = ''; for await (const chunk of req) raw += chunk;
       webhookCalls.push(JSON.parse(raw));
+      webhookHeaders.push(req.headers);
+      if (failNextWebhook) { failNextWebhook = false; res.writeHead(500); res.end('n8n từ chối'); return; }
       res.end('{}');
     });
     await new Promise(resolve => n8n.listen(0, '127.0.0.1', resolve));
     const generationStore = await openJobStore(path.join(dir, 'jobs.json'));
     let port = 0;
-    ({api, state} = createApi({root: dir, templates, validators: {}, generationStore, getPort: () => port, n8nPort: 1, defaultWebhook: `http://127.0.0.1:${n8n.address().port}/webhook`}));
+    ({api, state} = createApi({root: dir, templates, validators: {}, generationStore, getPort: () => port, n8nPort: 1, defaultWebhook: `http://127.0.0.1:${n8n.address().port}/webhook`, webhookSecret}));
     server = createServer(async (req, res) => {
       try { await api(req, res, new URL(req.url, 'http://127.0.0.1')); }
       catch (error) { json(res, error.status || 400, {error: error.message}); }
@@ -43,8 +51,50 @@ describe('Kinora API (no Vite, no n8n)', () => {
   afterAll(async () => {
     await new Promise(resolve => server.close(resolve));
     await new Promise(resolve => n8n.close(resolve));
-    await state.persist();
+    await state.persist(true);
     await rm(dir, {recursive: true, force: true});
+  });
+
+  it('reads a finished run from disk once, then serves its saved stages without touching the disk', async () => {
+    const finished = {id: 'done-cache', slug: 'done-cache', status: 'failed', stage: 'setup', progress: 0, startedAt: '2000-01-01T00:00:00.000Z', log: []};
+    const running = {id: 'live-cache', slug: 'live-cache', status: 'running', stage: 'setup', progress: 0, startedAt: '2000-01-01T00:00:00.000Z', log: []};
+    state.generationJobs.push(finished, running);
+    try {
+      const poll = async () => (await (await fetch(`${base}/api/generation`)).json()).jobs;
+      await poll();
+      expect(finished.completedStages).toEqual([]);
+      // Artifacts appear on disk after the run ended: a finished run must not be re-read.
+      for (const slug of ['done-cache', 'live-cache']) {
+        await mkdir(path.join(dir, 'videos', slug), {recursive: true});
+        await writeFile(path.join(dir, 'videos', slug, 'context.txt'), 'brief');
+      }
+      const jobs = await poll();
+      expect(jobs.find(j => j.id === 'done-cache').completedStages).toEqual([]);
+      expect(jobs.find(j => j.id === 'live-cache').completedStages).toEqual(['setup']);
+      // When a running job ends, it is read once more for its final state.
+      running.status = 'failed';
+      expect((await poll()).find(j => j.id === 'live-cache').completedStages).toEqual(['setup']);
+      expect(running.evidenceStatus).toBe('failed');
+    } finally {
+      state.generationJobs.splice(state.generationJobs.indexOf(finished), 1);
+      state.generationJobs.splice(state.generationJobs.indexOf(running), 1);
+    }
+  });
+
+  it('batches history writes but writes right away when asked', async () => {
+    const file = path.join(dir, 'jobs.json');
+    await state.persist(true);
+    const job = {id: 'batched-1', slug: 'batched', status: 'failed', startedAt: '2000-01-01T00:00:00.000Z', log: []};
+    state.generationJobs.push(job);
+    try {
+      state.persist(); state.persist(); state.persist();
+      expect(JSON.parse(await readFile(file, 'utf8')).some(j => j.id === 'batched-1')).toBe(false);
+      await new Promise(resolve => setTimeout(resolve, 700));
+      expect(JSON.parse(await readFile(file, 'utf8')).some(j => j.id === 'batched-1')).toBe(true);
+    } finally {
+      state.generationJobs.splice(state.generationJobs.indexOf(job), 1);
+      await state.persist(true);
+    }
   });
 
   it('reports health with the project root', async () => {
@@ -52,6 +102,22 @@ describe('Kinora API (no Vite, no n8n)', () => {
     expect(data.service).toBe('motion-desk');
     expect(data.root).toBe(dir);
     expect(data.activeJobs).toBe(0);
+  });
+
+  it('exposes POST /api/transcribe and returns the provider response', async () => {
+    const previous = process.env.GROQ_API_KEY;
+    process.env.GROQ_API_KEY = '';
+    const upload = new FormData();
+    upload.append('audio', new Blob(['voice'], {type: 'audio/webm'}), 'brief.webm');
+    const request = new Request('http://localhost/api/transcribe', {method: 'POST', body: upload});
+    const raw = Buffer.from(await request.arrayBuffer());
+    try {
+      const response = await fetch(`${base}/api/transcribe`, {method: 'POST', headers: {'content-type': request.headers.get('content-type')}, body: raw});
+      expect(response.status).toBe(503);
+      expect((await response.json()).error).toContain('GROQ_API_KEY');
+    } finally {
+      if (previous === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = previous;
+    }
   });
 
   it('checks n8n health at N8N_INTERNAL_URL while showing the browser-facing editor URL', async () => {
@@ -103,6 +169,16 @@ describe('Kinora API (no Vite, no n8n)', () => {
     expect(job.runnerToken).toBeUndefined();
     const {jobs} = await (await fetch(`${base}/api/generation`)).json();
     expect(jobs[0].id).toBe(job.id);
+  });
+
+  it('sends the shared secret in the n8n webhook header', async () => {
+    for (const job of state.generationJobs) if (job.status === 'running') job.status = 'failed';
+    const response = await fetch(`${base}/api/generation`, {method: 'POST', body: JSON.stringify({content: 'Một chủ đề đủ dài để tạo video ngắn.', templateId: 'news/tech-dark'})});
+    expect(response.status).toBe(202);
+    const {job} = await response.json();
+    expect(webhookHeaders.at(-1)['x-kinora-webhook-secret']).toBe(webhookSecret);
+    expect(webhookCalls.at(-1)).not.toHaveProperty('webhookSecret');
+    state.generationJobs.find(item => item.id === job.id).status = 'failed';
   });
 
   it('requires the runner token on pipeline calls', async () => {
@@ -194,6 +270,33 @@ describe('Kinora API (no Vite, no n8n)', () => {
     state.generationJobs.find(j => j.id === job.id).status = 'failed';
     const again = await fetch(`${base}/api/generation/failed-1/resume`, {method: 'POST', body: '{}'});
     expect(again.status).toBe(409);
+  });
+
+  it('keeps the old run resumable when n8n rejects the resume dispatch', async () => {
+    const script = {title: 'Video sẽ lỗi', scenes: [{type: 'hook', narration: 'Mở đầu.'}, {type: 'ending', narration: 'Kết thúc.'}]};
+    const failed = {id: 'failed-retry-1', type: 'generation', slug: 'retry-run', templateId: 'news/tech-dark', audioMode: 'template', options: {}, status: 'failed', stage: 'audio', progress: 50, startedAt: new Date().toISOString(), log: ['lỗi mạng'], approval: {status: 'approved', script, critic: null}};
+    state.generationJobs.unshift(failed);
+    await mkdir(path.join(dir, 'videos/retry-run'), {recursive: true});
+    await writeFile(path.join(dir, 'videos/retry-run/context.txt'), 'Chủ đề');
+
+    failNextWebhook = true;
+    const before = state.generationJobs.length;
+    const response = await fetch(`${base}/api/generation/failed-retry-1/resume`, {method: 'POST', body: '{}'});
+    expect(response.status).toBe(502);
+    expect((await response.json()).error).toContain('HTTP 500');
+
+    // The rejected attempt is dropped, so the run list never shows two resume buttons for one video.
+    const {jobs} = await (await fetch(`${base}/api/generation`)).json();
+    expect(state.generationJobs).toHaveLength(before);
+    expect(jobs.filter(j => j.slug === 'retry-run' && j.resumable)).toHaveLength(1);
+    expect(jobs.find(j => j.id === 'failed-retry-1').resumable).toBe(true);
+
+    // Lượt cũ vẫn chạy tiếp lại được một lần nữa, lần này n8n nhận bình thường.
+    const again = await fetch(`${base}/api/generation/failed-retry-1/resume`, {method: 'POST', body: '{}'});
+    expect(again.status).toBe(202);
+    const {job: job2} = await again.json();
+    expect(job2.status).toBe('running');
+    state.generationJobs.find(j => j.id === job2.id).status = 'passed';
   });
 
   it('refuses to resume a run whose script was never approved', async () => {

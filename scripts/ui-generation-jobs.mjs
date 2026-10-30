@@ -11,11 +11,24 @@ import {fetchSceneMedia} from './ui-media.mjs';
 const generationView = publicJob;
 
 /** Generation jobs driven by the n8n workflow: start, progress events, pipeline API and approval. */
-export function createGeneration({root, state, templates, getPort, n8nPort, defaultWebhook}) {
-  async function refreshGeneration(job) { Object.assign(job, await generationEvidence(root, job)); return generationView(job); }
+export function createGeneration({root, state, templates, getPort, n8nPort, defaultWebhook, webhookSecret}) {
+  async function refreshGeneration(job) {
+    Object.assign(job, await generationEvidence(root, job));
+    // Remember which status the evidence was read for, so a finished run is read from disk only once.
+    job.evidenceStatus = job.status;
+    return generationView(job);
+  }
 
+  /**
+   * Only running jobs (or jobs whose status changed since they were last read)
+   * touch the disk; finished jobs return the stages saved when they ended.
+   */
   async function generationHistory() {
-    return Promise.all(state.generationJobs.map(refreshGeneration));
+    return Promise.all(state.generationJobs.map((job) => {
+      if (job.status === 'running' || job.evidenceStatus !== job.status || !job.completedStages) return refreshGeneration(job);
+      job.resumable = canResume(job);
+      return generationView(job);
+    }));
   }
 
   function appendGenerationLog(job, chunk) {
@@ -55,14 +68,14 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
     const base = process.env.UI_CALLBACK_BASE_URL || `http://127.0.0.1:${getPort()}`;
     const callbackUrl = `${base}/api/generation/${job.id}/event`;
     try {
-      const response = await fetch(webhook, {method: 'POST', signal: AbortSignal.timeout(15000), headers: {'content-type': 'application/json'}, body: JSON.stringify({jobId: job.id, slug: job.slug, templateId: job.templateId, audioMode: job.audioMode, options: job.options, callbackUrl, runnerToken: job.runnerToken, pipelineUrl: `${base}/api/pipeline/${job.id}`, statusUrl: `${base}/api/generation/${job.id}`, ...payload})});
+      const response = await fetch(webhook, {method: 'POST', signal: AbortSignal.timeout(15000), headers: {'content-type': 'application/json', 'x-kinora-webhook-secret': webhookSecret}, body: JSON.stringify({jobId: job.id, slug: job.slug, templateId: job.templateId, audioMode: job.audioMode, options: job.options, callbackUrl, runnerToken: job.runnerToken, pipelineUrl: `${base}/api/pipeline/${job.id}`, statusUrl: `${base}/api/generation/${job.id}`, ...payload})});
       if (!response.ok) throw new Error(`n8n webhook trả về HTTP ${response.status}`);
       appendGenerationLog(job, 'n8n đã nhận generation job');
       job.startupTimer = setTimeout(() => {
         if (job.status === 'running' && !job.runnerStarted) {
           job.status = 'failed'; job.finishedAt = new Date().toISOString();
           job.log.push('n8n đã nhận webhook nhưng không gọi pipeline API trong 60 giây. Xem execution trong n8n.');
-          state.persist();
+          state.persist(true);
         }
       }, 60000);
       job.startupTimer.unref();
@@ -70,7 +83,7 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
       job.status = 'failed';
       job.finishedAt = new Date().toISOString();
       job.log.push(error instanceof Error ? error.message : String(error));
-      state.persist();
+      state.persist(true);
     }
   }
 
@@ -78,19 +91,27 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
    * Continues a failed or interrupted run from the voice step: same slug, the
    * script the user already approved, and only the audio parts not yet saved.
    */
-  async function resumeGeneration(jobId) {
+  async function resumeGeneration(jobId, createdBy) {
     if (state.busy()) throw Object.assign(new Error('Đang có tác vụ khác chạy.'), {status: 409});
     const previous = state.generationJobs.find((item) => item.id === jobId);
     if (!previous) throw Object.assign(new Error('Generation job không tồn tại'), {status: 404});
     if (!canResume(previous)) throw Object.assign(new Error('Chỉ chạy tiếp được lượt lỗi hoặc gián đoạn đã có kịch bản được duyệt.'), {status: 409});
     const content = await readFile(path.join(root, 'videos', previous.slug, 'context.txt'), 'utf8').catch(() => previous.brief || previous.slug);
     const doneParts = await completedAudioParts(root, previous.slug);
-    const job = {id: randomUUID(), type: 'generation', provider: 'n8n', slug: previous.slug, brief: previous.brief, title: previous.title, options: previous.options, templateId: previous.templateId, audioMode: previous.audioMode, resumeOf: previous.id, runnerToken: randomUUID(), status: 'running', stage: 'audio', progress: 0, startedAt: new Date().toISOString(), log: [],
+    const job = {id: randomUUID(), type: 'generation', provider: 'n8n', slug: previous.slug, brief: previous.brief, title: previous.title, options: previous.options, templateId: previous.templateId, audioMode: previous.audioMode, resumeOf: previous.id, ...(createdBy ? {createdBy} : {}), runnerToken: randomUUID(), status: 'running', stage: 'audio', progress: 0, startedAt: new Date().toISOString(), log: [],
       approval: {status: 'approved', script: previous.approval.script, critic: previous.approval.critic ?? null, decidedAt: previous.approval.decidedAt}};
-    previous.resumedBy = job.id;
     state.generationJobs.unshift(job);
     appendGenerationLog(job, `Chạy tiếp lượt ${previous.id.slice(0, 8)}: dùng lại kịch bản đã duyệt, ${doneParts.length} phần audio đã có sẵn.`);
     await dispatch(job, defaultWebhook, {content, resume: {script: previous.approval.script, doneParts}});
+    // Chỉ khoá lượt cũ (resumedBy) khi n8n đã nhận lượt mới. Nếu n8n từ chối,
+    // bỏ lượt hỏng để lượt cũ vẫn là lượt duy nhất chạy tiếp được.
+    if (job.status === 'failed') {
+      state.generationJobs.splice(state.generationJobs.indexOf(job), 1);
+      state.persist();
+      throw Object.assign(new Error(`Chưa chạy tiếp được: ${job.log.at(-1)}`), {status: 502});
+    }
+    previous.resumedBy = job.id;
+    state.persist();
     return generationView(job);
   }
 

@@ -1,13 +1,13 @@
 # Chạy Kinora bằng Docker · Run Kinora with Docker
 
-Một lệnh dựng cả **Kinora Studio** và **n8n**, tự import 3 credential và 2 workflow. Không cần cài Node, ffmpeg hay n8n trên máy.
+Một lệnh dựng cả **Kinora Studio** và **n8n**, tự import 4 credential và 2 workflow. Không cần cài Node, ffmpeg hay n8n trên máy.
 
-One command starts **Kinora Studio** and **n8n**, and imports the three credentials and both workflows. No local Node, ffmpeg or n8n needed.
+One command starts **Kinora Studio** and **n8n**, and imports the four credentials and both workflows. No local Node, ffmpeg or n8n needed.
 
 ## Yêu cầu · Requirements
 
 - Docker Desktop (hoặc Docker Engine + Compose v2)
-- `.env` có `GEMINI_API_KEY` và `GROQ_API_KEY` (`cp .env.example .env`)
+- `.env` có `GEMINI_API_KEY`, `GROQ_API_KEY` và `KINORA_WEBHOOK_SECRET` (`cp .env.example .env`)
 
 ## Chạy · Run
 
@@ -26,7 +26,7 @@ Video dựng xong nằm trong `./videos/` và `./public/` trên máy bạn (đư
 
 | Service | Vai trò |
 |---|---|
-| `setup` | Chạy một lần: sinh workflow cho mạng Docker (Error Workflow gọi `http://ui:4174`) và ghi credential từ `.env` |
+| `setup` | Chạy một lần: sinh workflow cho mạng Docker (Error Workflow gọi `http://ui:4174`) và ghi 4 credential từ `.env` |
 | `n8n-import` | Chạy một lần: import credential + workflow vào n8n, rồi xoá file credential tạm |
 | `n8n` | `n8nio/n8n:2.40.7`, cổng 5689 trên máy → 5678 trong container |
 | `ui` | Kinora Studio, nghe `0.0.0.0:4174` trong container |
@@ -40,6 +40,11 @@ Biến môi trường mà `ui` dùng để chạy trong mạng Docker:
 | `UI_CALLBACK_BASE_URL` | `http://ui:4174` | Địa chỉ n8n gọi ngược về |
 | `N8N_WEBHOOK_URL` | `http://n8n:5678/webhook/motion-agent-generate` | UI gọi n8n trong mạng Docker |
 | `N8N_INTERNAL_URL` | `http://n8n:5678` | Kiểm tra n8n online; link execution trên trình duyệt vẫn dùng cổng 5689 |
+
+`KINORA_WEBHOOK_SECRET` là chuỗi bí mật dùng chung giữa Studio và n8n. Studio gửi
+nó trong header `x-kinora-webhook-secret`; n8n từ chối request thiếu hoặc sai header
+trước khi workflow gọi Gemini/Groq. Dùng một giá trị dài, ngẫu nhiên và không commit
+file `.env`.
 
 ## Cập nhật workflow · Updating the workflow
 

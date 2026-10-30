@@ -7,10 +7,10 @@
 // types live in src/spec-video/motion/types.ts; keep the two in sync.
 
 export const MOTION_TEMPLATES = ['motion/paper', 'motion/night'];
-export const MOTION_KINDS = ['title', 'steps', 'icons', 'stat', 'quote', 'image', 'ending', 'chart', 'map', 'compare', 'timeline'];
+export const MOTION_KINDS = ['title', 'steps', 'icons', 'stat', 'quote', 'image', 'ending', 'chart', 'map', 'compare', 'timeline', 'flow', 'sort'];
 /** What the Director may pick for each family of templates (hook and ending scenes are fixed). */
 export const DIRECTOR_KINDS = {
-  motion: ['steps', 'icons', 'stat', 'quote', 'image', 'chart', 'map', 'compare', 'timeline', 'title'],
+  motion: ['flow', 'sort', 'steps', 'icons', 'stat', 'quote', 'image', 'chart', 'map', 'compare', 'timeline'],
   news: ['text', 'stat', 'chart', 'compare', 'image'],
 };
 
@@ -38,8 +38,9 @@ export function buildScene(base, v, media, templateId, today) {
   const value = num(v.value);
 
   if (templateId.startsWith('motion/')) {
-    const title = {kind: 'title', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {sub: text} : {})};
-    if (base.type === 'ending') return {...base, motion: {kind: 'ending', headline: plain, ...(text ? {sub: text} : {})}};
+    const icon = str(v.icon, 30) ? {icon: str(v.icon, 30)} : {};
+    const title = {kind: 'title', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {sub: text} : {}), ...icon};
+    if (base.type === 'ending') return {...base, motion: {kind: 'ending', headline: plain, ...(text ? {sub: text} : {}), ...icon}};
     if (base.type === 'hook') return {...base, motion: image && v.kind === 'image' ? {kind: 'image', headline: plain, caption: text, image} : title};
     const items = list(v.items, 6).map((item) => ({...item, label: str(item && item.label, 60)})).filter((item) => item.label);
     let motion = null;
@@ -61,12 +62,23 @@ export function buildScene(base, v, media, templateId, today) {
         if (left.label && right.label && left.items.length && right.items.length) motion = {kind: 'compare', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), left, right};
         break;
       }
+      case 'flow': if (items.length >= 2) motion = {kind: 'flow', headline: plain, layout: v.layout === 'cycle' ? 'cycle' : 'line', items: items.slice(0, 6).map((i) => ({label: str(i.label, 40), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;
+      case 'sort': {
+        // Example numbers for the animation (not facts): whole numbers 1–99, and never already in order.
+        const values = list(v.values, 8).map(num).filter((x) => x !== null).map((x) => Math.min(99, Math.max(1, Math.round(Math.abs(x)))));
+        if (values.every((x, i) => i === 0 || values[i - 1] <= x)) values.reverse();
+        const algorithm = ['bubble', 'selection', 'insertion'].includes(v.algorithm) ? v.algorithm : 'bubble';
+        if (values.length >= 4 && new Set(values).size > 1) motion = {kind: 'sort', headline: plain, algorithm, values};
+        break;
+      }
       case 'map': {
         const countries = list(v.countries, 8).map((c) => ({name: str(c && c.name, 60), ...(str(c && c.label, 30) ? {label: str(c.label, 30)} : {})})).filter((c) => c.name);
         if (countries.length) motion = {kind: 'map', headline: plain, countries, ...(text ? {note: text} : {})};
         break;
       }
     }
+    // A body scene the Director could not fill still gets a picture when it named items: steps, else icons.
+    if (!motion && items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))};
     return {...base, motion: motion || title};
   }
 
@@ -108,6 +120,8 @@ export function validateMotionVisual(m) {
   if (m.kind === 'image' && m.image && !(text(m.image.src) && text(m.image.credit))) errors.push('image cần src và credit');
   if (m.kind === 'chart' && !(['bar', 'line'].includes(m.chart) && Array.isArray(m.points) && m.points.length >= 2 && m.points.length <= 8 && m.points.every((p) => text(p.label) && Number.isFinite(p.value)))) errors.push('chart cần bar|line và 2–8 điểm số');
   if (m.kind === 'compare' && !(m.left && m.right && text(m.left.label) && text(m.right.label) && m.left.items?.length && m.right.items?.length)) errors.push('compare cần hai bên có label và items');
+  if (m.kind === 'flow' && !(['line', 'cycle'].includes(m.layout) && items(2, 6) && m.items.every((i) => text(i.label)))) errors.push('flow cần layout line|cycle và 2–6 khối có label');
+  if (m.kind === 'sort' && !(['bubble', 'selection', 'insertion'].includes(m.algorithm) && Array.isArray(m.values) && m.values.length >= 4 && m.values.length <= 8 && m.values.every(Number.isFinite))) errors.push('sort cần thuật toán bubble|selection|insertion và 4–8 số');
   if (m.kind === 'map' && !(Array.isArray(m.countries) && m.countries.length >= 1 && m.countries.every((c) => text(c.name)))) errors.push('map cần ít nhất 1 quốc gia');
   return errors;
 }
