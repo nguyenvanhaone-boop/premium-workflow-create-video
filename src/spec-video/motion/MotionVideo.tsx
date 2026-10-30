@@ -15,6 +15,8 @@ import {CompareScene} from './compare';
 import {FlowScene} from './flow';
 import {MapScene, TimelineScene} from './placeholders';
 import {SortScene} from './sort';
+import {TraceScene} from './trace';
+import {MythScene, QuizScene, RankScene} from './lifestyle';
 import {motionTheme, type MotionTheme} from './theme';
 import type {MotionScene, MotionVisual, Word} from './types';
 
@@ -44,6 +46,10 @@ export function Visual({v}: {v: MotionVisual}) {
     case 'timeline': return <TimelineScene v={v}/>;
     case 'flow': return <FlowScene v={v}/>;
     case 'sort': return <SortScene v={v}/>;
+    case 'trace': return <TraceScene v={v}/>;
+    case 'quiz': return <QuizScene v={v}/>;
+    case 'rank': return <RankScene v={v}/>;
+    case 'myth': return <MythScene v={v}/>;
   }
 }
 

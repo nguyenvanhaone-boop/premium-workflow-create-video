@@ -7,10 +7,12 @@
 // types live in src/spec-video/motion/types.ts; keep the two in sync.
 
 export const MOTION_TEMPLATES = ['motion/paper', 'motion/night'];
-export const MOTION_KINDS = ['title', 'steps', 'icons', 'stat', 'quote', 'image', 'ending', 'chart', 'map', 'compare', 'timeline', 'flow', 'sort'];
+export const MOTION_KINDS = ['title', 'steps', 'icons', 'stat', 'quote', 'image', 'ending', 'chart', 'map', 'compare', 'timeline', 'flow', 'sort', 'trace', 'quiz', 'rank', 'myth'];
+/** Keep in sync with TRACE_ALGORITHMS in src/spec-video/motion/trace-steps.ts. */
+export const TRACE_ALGORITHMS = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence'];
 /** What the Director may pick for each family of templates (hook and ending scenes are fixed). */
 export const DIRECTOR_KINDS = {
-  motion: ['flow', 'sort', 'steps', 'icons', 'stat', 'quote', 'image', 'chart', 'map', 'compare', 'timeline'],
+  motion: ['flow', 'sort', 'trace', 'quiz', 'rank', 'myth', 'steps', 'icons', 'stat', 'quote', 'image', 'chart', 'map', 'compare', 'timeline'],
   news: ['text', 'stat', 'chart', 'compare', 'image'],
 };
 
@@ -71,6 +73,42 @@ export function buildScene(base, v, media, templateId, today) {
         if (values.length >= 4 && new Set(values).size > 1) motion = {kind: 'sort', headline: plain, algorithm, values};
         break;
       }
+      case 'trace': {
+        // Example inputs (not facts) for a run the renderer computes itself; repaired so every algorithm has something to show.
+        const algorithm = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence'].includes(v.algorithm) ? v.algorithm : null;
+        const word = (x, max) => (typeof x === 'string' ? x.toLowerCase().replace(/[^a-z]/g, '').slice(0, max) : '');
+        if (algorithm === 'is-subsequence') {
+          const s = word(v.s, 5), t = word(v.t, 8);
+          if (s.length >= 2 && t.length >= Math.max(4, s.length)) motion = {kind: 'trace', headline: plain, algorithm, s, t};
+          break;
+        }
+        let values = list(v.values, 8).map(num).filter((x) => x !== null).map((x) => Math.min(99, Math.max(1, Math.round(Math.abs(x)))));
+        if (!algorithm || values.length < 4) break;
+        if (algorithm === 'binary-search' || algorithm === 'two-sum') values = values.filter((x, i) => values.indexOf(x) === i).sort((a, b) => a - b);
+        if (algorithm === 'bubble-sort' && values.every((x, i) => i === 0 || values[i - 1] <= x)) values.reverse();
+        if (values.length < 4) break;
+        let target = num(v.target);
+        if (algorithm === 'binary-search' || algorithm === 'linear-search') target = target !== null ? Math.round(target) : values[Math.floor(values.length * 0.6)];
+        if (algorithm === 'two-sum') target = target !== null ? Math.round(target) : values[1] + values[values.length - 2];
+        motion = {kind: 'trace', headline: plain, algorithm, values, ...(target !== null ? {target} : {})};
+        break;
+      }
+      case 'quiz': {
+        const options = list(v.options, 4).map((x) => str(x, 50)).filter(Boolean);
+        const answer = num(v.answer);
+        if (options.length >= 2 && answer !== null && answer >= 0 && answer < options.length) motion = {kind: 'quiz', headline: plain, options, answer: Math.round(answer), ...(str(v.explain, 120) || text ? {explain: str(v.explain, 120) || text} : {}), ...cue(v.cue)};
+        break;
+      }
+      case 'rank': {
+        const rank = num(v.rank), total = num(v.total);
+        if (rank !== null && rank >= 1 && rank <= 10) motion = {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(total || rank))), ...(text ? {detail: text} : {}), ...icon};
+        break;
+      }
+      case 'myth': {
+        const myth = str(v.myth, 140) || plain, truth = str(v.truth, 200) || text;
+        if (myth && truth) motion = {kind: 'myth', myth, truth, verdict: ['false', 'true', 'partly'].includes(v.verdict) ? v.verdict : 'false', ...cue(v.cue)};
+        break;
+      }
       case 'map': {
         const countries = list(v.countries, 8).map((c) => ({name: str(c && c.name, 60), ...(str(c && c.label, 30) ? {label: str(c.label, 30)} : {})})).filter((c) => c.name);
         if (countries.length) motion = {kind: 'map', headline: plain, countries, ...(text ? {note: text} : {})};
@@ -111,7 +149,7 @@ export function validateMotionVisual(m) {
   const errors = [];
   const text = (x) => typeof x === 'string' && x.trim().length > 0;
   const items = (min, max) => Array.isArray(m.items) && m.items.length >= min && m.items.length <= max;
-  if (m.kind !== 'quote' && !text(m.headline)) errors.push('thiếu headline');
+  if (!['quote', 'myth'].includes(m.kind) && !text(m.headline)) errors.push('thiếu headline');
   if (m.kind === 'steps' && !(items(2, 5) && m.items.every((i) => text(i.label)))) errors.push('steps cần 2–5 bước có label');
   if (m.kind === 'icons' && !(items(2, 6) && m.items.every((i) => text(i.label) && text(i.icon)))) errors.push('icons cần 2–6 mục có icon và label');
   if (m.kind === 'timeline' && !(items(2, 6) && m.items.every((i) => text(i.when) && text(i.label)))) errors.push('timeline cần 2–6 mốc có when và label');
@@ -122,6 +160,12 @@ export function validateMotionVisual(m) {
   if (m.kind === 'compare' && !(m.left && m.right && text(m.left.label) && text(m.right.label) && m.left.items?.length && m.right.items?.length)) errors.push('compare cần hai bên có label và items');
   if (m.kind === 'flow' && !(['line', 'cycle'].includes(m.layout) && items(2, 6) && m.items.every((i) => text(i.label)))) errors.push('flow cần layout line|cycle và 2–6 khối có label');
   if (m.kind === 'sort' && !(['bubble', 'selection', 'insertion'].includes(m.algorithm) && Array.isArray(m.values) && m.values.length >= 4 && m.values.length <= 8 && m.values.every(Number.isFinite))) errors.push('sort cần thuật toán bubble|selection|insertion và 4–8 số');
+  if (m.kind === 'trace' && !(TRACE_ALGORITHMS.includes(m.algorithm) && (m.algorithm === 'is-subsequence'
+    ? text(m.s) && text(m.t)
+    : Array.isArray(m.values) && m.values.length >= 4 && m.values.length <= 8 && m.values.every(Number.isFinite)))) errors.push('trace cần thuật toán hợp lệ và 4–8 số (hoặc s, t cho is-subsequence)');
+  if (m.kind === 'quiz' && !(Array.isArray(m.options) && m.options.length >= 2 && m.options.length <= 4 && m.options.every(text) && Number.isInteger(m.answer) && m.answer >= 0 && m.answer < m.options.length)) errors.push('quiz cần 2–4 đáp án và answer là vị trí đáp án đúng');
+  if (m.kind === 'rank' && !(Number.isInteger(m.rank) && Number.isInteger(m.total) && m.rank >= 1 && m.rank <= m.total && m.total <= 10)) errors.push('rank cần rank 1–total và total ≤ 10');
+  if (m.kind === 'myth' && !(text(m.myth) && text(m.truth) && ['false', 'true', 'partly'].includes(m.verdict))) errors.push('myth cần myth, truth và verdict false|true|partly');
   if (m.kind === 'map' && !(Array.isArray(m.countries) && m.countries.length >= 1 && m.countries.every((c) => text(c.name)))) errors.push('map cần ít nhất 1 quốc gia');
   return errors;
 }
