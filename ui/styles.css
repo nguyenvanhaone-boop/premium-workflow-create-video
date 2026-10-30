@@ -268,6 +268,9 @@ em { font-style: normal; color: var(--gold); }
 .composer-bar { display: flex; align-items: center; gap: 8px; }
 .composer-bar .count { margin-left: auto; }
 .attach-btn { width: 40px; padding: 0; }
+.voice-btn.recording { border-color: var(--red); color: #F6C3B8; background: rgba(180, 52, 42, .16); }
+.voice-status { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; }
+.voice-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 5px rgba(180, 52, 42, .14); }
 .attachments { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .attachment { display: flex; align-items: center; gap: 10px; max-width: 260px; padding: 6px 6px 6px 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--ground-3); }
 .attachment img, .attachment-icon { flex: none; width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }

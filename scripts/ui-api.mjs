@@ -7,6 +7,7 @@ import {createProjects, jobView} from './ui-projects.mjs';
 import {createGeneration} from './ui-generation-jobs.mjs';
 import {createRateLimit, suggestBriefs} from './ui-suggest.mjs';
 import {composeContent, extractAttachment, readBuffer} from './ui-attachments.mjs';
+import {transcribeRequest} from './ui-transcribe.mjs';
 
 /**
  * Builds the /api/* handler. Kept free of Vite and of the HTTP listener so it
@@ -27,6 +28,7 @@ export function createApi({root, templates, validators, generationStore, getPort
   const generation = createGeneration({root, state, templates, getPort, n8nPort, defaultWebhook, webhookSecret});
   const suggestAllowed = createRateLimit();
   const attachAllowed = createRateLimit({limit: 20});
+  const transcribeAllowed = createRateLimit({limit: 10});
 
   async function api(req,res,url) {
     if (url.pathname === '/api/activity' && req.method === 'GET') return json(res, 200, {jobs: [...await generation.generationHistory(), ...state.jobs.map(jobView)].sort((a,b) => b.startedAt.localeCompare(a.startedAt))});
@@ -55,6 +57,10 @@ export function createApi({root, templates, validators, generationStore, getPort
       if (!attachAllowed(req.user?.username || 'local')) return json(res, 429, {error: 'Bạn tải file hơi nhanh, đợi một phút rồi thử lại.'});
       return json(res, 200, await extractAttachment(url.searchParams.get('name'), await readBuffer(req)));
     }
+    if (url.pathname === '/api/transcribe' && req.method === 'POST') {
+      if (!transcribeAllowed(req.user?.username || 'local')) return json(res, 429, {error: 'Bạn ghi âm hơi nhanh, đợi một phút rồi thử lại.'});
+      return json(res, 200, await transcribeRequest(req));
+    }
     if (url.pathname === '/api/generation' && req.method === 'POST') {
       const input = await body(req, 1_000_000);
       // Signed-in (public) callers cannot point the job at another webhook.
@@ -80,7 +86,7 @@ export function createApi({root, templates, validators, generationStore, getPort
     const pipelineMatch = url.pathname.match(/^\/api\/pipeline\/([^/]+)\/(artifact|voice|timeline|audio-finalize|render|approval|media)$/);
     if (pipelineMatch) return generation.pipeline(req, res, pipelineMatch[1], pipelineMatch[2]);
     const resumeMatch = url.pathname.match(/^\/api\/generation\/([^/]+)\/resume$/);
-    if (resumeMatch && req.method === 'POST') return json(res, 202, {job: await generation.resumeGeneration(resumeMatch[1])});
+    if (resumeMatch && req.method === 'POST') return json(res, 202, {job: await generation.resumeGeneration(resumeMatch[1], req.user?.name)});
     const approvalMatch = url.pathname.match(/^\/api\/generation\/([^/]+)\/approval$/);
     if (approvalMatch && req.method === 'POST') return generation.decideApproval(res, approvalMatch[1], await body(req));
     const generationMatch = url.pathname.match(/^\/api\/generation\/([^/]+)(?:\/(event|jobs))?$/);
