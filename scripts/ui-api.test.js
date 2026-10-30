@@ -20,6 +20,7 @@ describe('Kinora API (no Vite, no n8n)', () => {
   const webhookCalls = [];
   const webhookHeaders = [];
   const webhookSecret = 'test-webhook-secret';
+  let failNextWebhook = false;
   beforeAll(async () => {
     dir = await mkdtemp(path.join(tmpdir(), 'kinora-api-'));
     await mkdir(path.join(dir, 'videos/demo/output'), {recursive: true});
@@ -32,6 +33,7 @@ describe('Kinora API (no Vite, no n8n)', () => {
       let raw = ''; for await (const chunk of req) raw += chunk;
       webhookCalls.push(JSON.parse(raw));
       webhookHeaders.push(req.headers);
+      if (failNextWebhook) { failNextWebhook = false; res.writeHead(500); res.end('n8n từ chối'); return; }
       res.end('{}');
     });
     await new Promise(resolve => n8n.listen(0, '127.0.0.1', resolve));
@@ -226,6 +228,33 @@ describe('Kinora API (no Vite, no n8n)', () => {
     state.generationJobs.find(j => j.id === job.id).status = 'failed';
     const again = await fetch(`${base}/api/generation/failed-1/resume`, {method: 'POST', body: '{}'});
     expect(again.status).toBe(409);
+  });
+
+  it('keeps the old run resumable when n8n rejects the resume dispatch', async () => {
+    const script = {title: 'Video sẽ lỗi', scenes: [{type: 'hook', narration: 'Mở đầu.'}, {type: 'ending', narration: 'Kết thúc.'}]};
+    const failed = {id: 'failed-retry-1', type: 'generation', slug: 'retry-run', templateId: 'news/tech-dark', audioMode: 'template', options: {}, status: 'failed', stage: 'audio', progress: 50, startedAt: new Date().toISOString(), log: ['lỗi mạng'], approval: {status: 'approved', script, critic: null}};
+    state.generationJobs.unshift(failed);
+    await mkdir(path.join(dir, 'videos/retry-run'), {recursive: true});
+    await writeFile(path.join(dir, 'videos/retry-run/context.txt'), 'Chủ đề');
+
+    failNextWebhook = true;
+    const before = state.generationJobs.length;
+    const response = await fetch(`${base}/api/generation/failed-retry-1/resume`, {method: 'POST', body: '{}'});
+    expect(response.status).toBe(502);
+    expect((await response.json()).error).toContain('HTTP 500');
+
+    // The rejected attempt is dropped, so the run list never shows two resume buttons for one video.
+    const {jobs} = await (await fetch(`${base}/api/generation`)).json();
+    expect(state.generationJobs).toHaveLength(before);
+    expect(jobs.filter(j => j.slug === 'retry-run' && j.resumable)).toHaveLength(1);
+    expect(jobs.find(j => j.id === 'failed-retry-1').resumable).toBe(true);
+
+    // Lượt cũ vẫn chạy tiếp lại được một lần nữa, lần này n8n nhận bình thường.
+    const again = await fetch(`${base}/api/generation/failed-retry-1/resume`, {method: 'POST', body: '{}'});
+    expect(again.status).toBe(202);
+    const {job: job2} = await again.json();
+    expect(job2.status).toBe('running');
+    state.generationJobs.find(j => j.id === job2.id).status = 'passed';
   });
 
   it('refuses to resume a run whose script was never approved', async () => {

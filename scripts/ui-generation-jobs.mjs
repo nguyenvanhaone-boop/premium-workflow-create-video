@@ -78,19 +78,27 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
    * Continues a failed or interrupted run from the voice step: same slug, the
    * script the user already approved, and only the audio parts not yet saved.
    */
-  async function resumeGeneration(jobId) {
+  async function resumeGeneration(jobId, createdBy) {
     if (state.busy()) throw Object.assign(new Error('Đang có tác vụ khác chạy.'), {status: 409});
     const previous = state.generationJobs.find((item) => item.id === jobId);
     if (!previous) throw Object.assign(new Error('Generation job không tồn tại'), {status: 404});
     if (!canResume(previous)) throw Object.assign(new Error('Chỉ chạy tiếp được lượt lỗi hoặc gián đoạn đã có kịch bản được duyệt.'), {status: 409});
     const content = await readFile(path.join(root, 'videos', previous.slug, 'context.txt'), 'utf8').catch(() => previous.brief || previous.slug);
     const doneParts = await completedAudioParts(root, previous.slug);
-    const job = {id: randomUUID(), type: 'generation', provider: 'n8n', slug: previous.slug, brief: previous.brief, title: previous.title, options: previous.options, templateId: previous.templateId, audioMode: previous.audioMode, resumeOf: previous.id, runnerToken: randomUUID(), status: 'running', stage: 'audio', progress: 0, startedAt: new Date().toISOString(), log: [],
+    const job = {id: randomUUID(), type: 'generation', provider: 'n8n', slug: previous.slug, brief: previous.brief, title: previous.title, options: previous.options, templateId: previous.templateId, audioMode: previous.audioMode, resumeOf: previous.id, ...(createdBy ? {createdBy} : {}), runnerToken: randomUUID(), status: 'running', stage: 'audio', progress: 0, startedAt: new Date().toISOString(), log: [],
       approval: {status: 'approved', script: previous.approval.script, critic: previous.approval.critic ?? null, decidedAt: previous.approval.decidedAt}};
-    previous.resumedBy = job.id;
     state.generationJobs.unshift(job);
     appendGenerationLog(job, `Chạy tiếp lượt ${previous.id.slice(0, 8)}: dùng lại kịch bản đã duyệt, ${doneParts.length} phần audio đã có sẵn.`);
     await dispatch(job, defaultWebhook, {content, resume: {script: previous.approval.script, doneParts}});
+    // Chỉ khoá lượt cũ (resumedBy) khi n8n đã nhận lượt mới. Nếu n8n từ chối,
+    // bỏ lượt hỏng để lượt cũ vẫn là lượt duy nhất chạy tiếp được.
+    if (job.status === 'failed') {
+      state.generationJobs.splice(state.generationJobs.indexOf(job), 1);
+      state.persist();
+      throw Object.assign(new Error(`Chưa chạy tiếp được: ${job.log.at(-1)}`), {status: 502});
+    }
+    previous.resumedBy = job.id;
+    state.persist();
     return generationView(job);
   }
 
