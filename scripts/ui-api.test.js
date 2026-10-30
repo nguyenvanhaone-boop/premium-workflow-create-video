@@ -18,6 +18,8 @@ const templates = [
 describe('Kinora API (no Vite, no n8n)', () => {
   let dir, server, base, api, state, n8n;
   const webhookCalls = [];
+  const webhookHeaders = [];
+  const webhookSecret = 'test-webhook-secret';
   beforeAll(async () => {
     dir = await mkdtemp(path.join(tmpdir(), 'kinora-api-'));
     await mkdir(path.join(dir, 'videos/demo/output'), {recursive: true});
@@ -29,12 +31,13 @@ describe('Kinora API (no Vite, no n8n)', () => {
     n8n = createServer(async (req, res) => {
       let raw = ''; for await (const chunk of req) raw += chunk;
       webhookCalls.push(JSON.parse(raw));
+      webhookHeaders.push(req.headers);
       res.end('{}');
     });
     await new Promise(resolve => n8n.listen(0, '127.0.0.1', resolve));
     const generationStore = await openJobStore(path.join(dir, 'jobs.json'));
     let port = 0;
-    ({api, state} = createApi({root: dir, templates, validators: {}, generationStore, getPort: () => port, n8nPort: 1, defaultWebhook: `http://127.0.0.1:${n8n.address().port}/webhook`}));
+    ({api, state} = createApi({root: dir, templates, validators: {}, generationStore, getPort: () => port, n8nPort: 1, defaultWebhook: `http://127.0.0.1:${n8n.address().port}/webhook`, webhookSecret}));
     server = createServer(async (req, res) => {
       try { await api(req, res, new URL(req.url, 'http://127.0.0.1')); }
       catch (error) { json(res, error.status || 400, {error: error.message}); }
@@ -122,6 +125,16 @@ describe('Kinora API (no Vite, no n8n)', () => {
     expect(job.runnerToken).toBeUndefined();
     const {jobs} = await (await fetch(`${base}/api/generation`)).json();
     expect(jobs[0].id).toBe(job.id);
+  });
+
+  it('sends the shared secret in the n8n webhook header', async () => {
+    for (const job of state.generationJobs) if (job.status === 'running') job.status = 'failed';
+    const response = await fetch(`${base}/api/generation`, {method: 'POST', body: JSON.stringify({content: 'Một chủ đề đủ dài để tạo video ngắn.', templateId: 'news/tech-dark'})});
+    expect(response.status).toBe(202);
+    const {job} = await response.json();
+    expect(webhookHeaders.at(-1)['x-kinora-webhook-secret']).toBe(webhookSecret);
+    expect(webhookCalls.at(-1)).not.toHaveProperty('webhookSecret');
+    state.generationJobs.find(item => item.id === job.id).status = 'failed';
   });
 
   it('requires the runner token on pipeline calls', async () => {

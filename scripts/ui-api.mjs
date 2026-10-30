@@ -13,7 +13,7 @@ import {transcribeRequest} from './ui-transcribe.mjs';
  * Builds the /api/* handler. Kept free of Vite and of the HTTP listener so it
  * can be exercised directly in tests.
  */
-export function createApi({root, templates, validators, generationStore, getPort, n8nPort = 5689, n8nInternalUrl, defaultWebhook}) {
+export function createApi({root, templates, validators, generationStore, getPort, n8nPort = 5689, n8nInternalUrl, defaultWebhook, webhookSecret}) {
   // Where this server reaches n8n; differs from the browser-facing editor URL under Docker.
   const n8nBase = (n8nInternalUrl || `http://127.0.0.1:${n8nPort}`).replace(/\/$/, '');
   const state = {
@@ -25,7 +25,7 @@ export function createApi({root, templates, validators, generationStore, getPort
     persist: () => generationStore.save(generationStore.jobs).catch(error => console.error('Cannot save job history:', error.message)),
   };
   const projects = createProjects({root, state, validators});
-  const generation = createGeneration({root, state, templates, getPort, n8nPort, defaultWebhook});
+  const generation = createGeneration({root, state, templates, getPort, n8nPort, defaultWebhook, webhookSecret});
   const suggestAllowed = createRateLimit();
   const attachAllowed = createRateLimit({limit: 20});
   const transcribeAllowed = createRateLimit({limit: 10});

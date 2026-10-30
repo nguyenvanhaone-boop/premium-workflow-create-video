@@ -15,6 +15,7 @@ const CRED = {
   palm: {googlePalmApi: {id: 'motionGeminiPalm', name: 'Gemini (Motion Agent)'}},
   geminiHeader: {httpHeaderAuth: {id: 'motionGeminiHeader', name: 'Gemini API key header'}},
   groqHeader: {httpHeaderAuth: {id: 'motionGroqHeader', name: 'Groq API key header'}},
+  webhook: {httpHeaderAuth: {id: 'motionWebhookAuth', name: 'Motion webhook secret'}},
 };
 
 const nodes = [];
@@ -82,8 +83,8 @@ const fixerModel = gemini('Gemini Flash Lite (JSON fixer)', 'models/gemini-flash
 
 // ─── 1. Intake ───────────────────────────────────────────────────────────────
 const trigger = node('Motion Desk Trigger', 'n8n-nodes-base.webhook', 2, {
-  httpMethod: 'POST', path: 'motion-agent-generate', responseMode: 'onReceived', options: {},
-}, {webhookId: 'motion-agent-generate'});
+  httpMethod: 'POST', path: 'motion-agent-generate', responseMode: 'onReceived', authentication: 'headerAuth', options: {},
+}, {webhookId: 'motion-agent-generate', credentials: CRED.webhook});
 
 const validate = node('Validate Job Input', 'n8n-nodes-base.code', 2, {jsCode: `// Reject malformed jobs early so no model call is wasted.
 const b = $json.body ?? $json;

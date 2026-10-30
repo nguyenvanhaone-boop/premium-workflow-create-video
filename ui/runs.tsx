@@ -4,7 +4,7 @@ import {STAGES, TEMPLATE_LOOKS, elapsed, explainFailure, jobTitle, postJson, whe
 
 const STATUS: Record<string, string> = {running: 'Đang chạy', passed: 'Hoàn tất', failed: 'Lỗi', interrupted: 'Gián đoạn'};
 
-export function Runs({jobs, go}: {jobs: Job[]; go: (route: string) => void}) {
+export function Runs({jobs, go, canEdit}: {jobs: Job[]; go: (route: string) => void; canEdit: boolean}) {
   const [openId, setOpenId] = useState('');
   const [filter, setFilter] = useState<'all' | 'passed' | 'failed'>('all');
   const [resuming, setResuming] = useState('');
@@ -23,7 +23,7 @@ export function Runs({jobs, go}: {jobs: Job[]; go: (route: string) => void}) {
   }, [jobs]);
   const shown = jobs.filter((j) => filter === 'all' || (filter === 'passed' ? j.status === 'passed' : j.status === 'failed' || j.status === 'interrupted'));
 
-  if (!jobs.length) return <div className="empty"><PlayCircle size={32}/><h2>Chưa có lượt chạy nào</h2><p>Mỗi lần bấm Tạo video, n8n ghi lại một lượt chạy với từng bước, thời gian và lỗi nếu có.</p><button className="btn-gold" onClick={() => go('studio')}><Sparkles size={18}/> Mở Studio</button></div>;
+  if (!jobs.length) return <div className="empty"><PlayCircle size={32}/><h2>Chưa có lượt chạy nào</h2><p>Mỗi lần bấm Tạo video, n8n ghi lại một lượt chạy với từng bước, thời gian và lỗi nếu có.</p>{canEdit && <button className="btn-gold" onClick={() => go('studio')}><Sparkles size={18}/> Mở Studio</button>}</div>;
 
   return <div className="runs">
     <p className="run-summary">
@@ -54,11 +54,11 @@ export function Runs({jobs, go}: {jobs: Job[]; go: (route: string) => void}) {
             <span role="cell" className="chev"><ChevronRight size={16}/></span>
           </button>
           {open && <div className="run-detail">
-            {failure && <p className="alert"><CircleAlert size={16}/><span><strong>{failure.title}</strong><br/>{job.resumable ? 'Kịch bản đã được duyệt và các phần giọng đọc đã thu vẫn được giữ. Bấm Chạy tiếp để làm nốt phần còn lại.' : failure.action}</span></p>}
+            {failure && <p className="alert"><CircleAlert size={16}/><span><strong>{failure.title}</strong><br/>{job.resumable ? `Kịch bản đã được duyệt và các phần giọng đọc đã thu vẫn được giữ. ${canEdit ? 'Bấm Chạy tiếp' : 'Nhờ Biên tập viên chạy tiếp'} để làm nốt phần còn lại.` : failure.action}</span></p>}
             {open && resumeError && <p className="alert"><CircleAlert size={16}/><span>{resumeError}</span></p>}
             {job.brief && <p className="brief"><span>Câu lệnh</span>{job.brief}</p>}
             <div className="detail-actions">
-              {job.resumable && <button className="btn-gold" disabled={Boolean(resuming)} onClick={() => void resume(job)}>{resuming === job.id ? <LoaderCircle className="spin" size={15}/> : <RotateCcw size={15}/>} Chạy tiếp</button>}
+              {job.resumable && canEdit && <button className="btn-gold" disabled={Boolean(resuming)} onClick={() => void resume(job)}>{resuming === job.id ? <LoaderCircle className="spin" size={15}/> : <RotateCcw size={15}/>} Chạy tiếp</button>}
               {job.status === 'passed' && <a className="btn-line" href={`/api/projects/${job.slug}/media/output/video.mp4`} target="_blank" rel="noreferrer"><PlayCircle size={15}/> Xem video</a>}
               {job.executionUrl && <a className="btn-line" href={job.executionUrl} target="_blank" rel="noreferrer"><ExternalLink size={15}/> Execution trong n8n</a>}
             </div>

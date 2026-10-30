@@ -1,5 +1,5 @@
 # One command for Kinora Studio + n8n: docker compose up --build
-# Needs GEMINI_API_KEY and GROQ_API_KEY in .env. See docs/DOCKER.md.
+# Needs GEMINI_API_KEY, GROQ_API_KEY and KINORA_WEBHOOK_SECRET in .env. See docs/DOCKER.md.
 name: kinora
 
 x-n8n-env: &n8n-env
