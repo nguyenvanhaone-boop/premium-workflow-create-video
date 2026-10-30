@@ -25,7 +25,7 @@ const CRED = {
  */
 const FORMATS = {
   'giai-thich': 'Giải thích một hiện tượng hay khái niệm: câu hỏi gây tò mò → cơ chế từng bước → ví dụ đời thường → điều người xem nên nhớ.',
-  'dem-nguoc': 'Danh sách đếm ngược "N lý do/thói quen/mẹo" (N = 3–5): hook nêu rõ N; mỗi mục một cảnh, đọc số thứ tự trước ("Thứ ba…"), đếm từ N về 1, mục mạnh nhất để cuối; kết bằng một lời khuyên.',
+  'dem-nguoc': 'Danh sách đếm ngược "N lý do/thói quen/mẹo" (N = 3–5): hook ngắn nêu rõ N; sau đó ĐỦ N cảnh, mỗi cảnh một mục, mở đầu bằng số thứ tự ("Thứ năm…", "Thứ tư…") đếm từ N về 1; mục mạnh nhất là thứ nhất ở cảnh cuối, câu chốt nằm cuối cảnh đó. Số mục đã hứa phải đúng bằng số mục được kể.',
   'hieu-lam': 'Hiểu lầm hay sự thật: mỗi cảnh mở bằng "Nhiều người tin rằng…", nói rõ đúng hay sai ("Thực ra…"), rồi giải thích bằng dữ kiện; 2–3 niềm tin; kết bằng điều nên làm.',
   'cau-do': 'Câu đố: hỏi thẳng ở cảnh đầu, đọc các lựa chọn, mời người xem chọn ("Bạn chọn đáp án nào?") rồi mới công bố đáp án và giải thích; có thể 2–3 câu đố liên tiếp.',
   'thuat-toan': 'Thuật toán qua ví dụ: hook nêu bài toán; một cảnh nói ý tưởng; các cảnh sau chạy DEMO từng bước, đọc đúng giá trị đang so sánh hay đổi chỗ trong demo; kết bằng độ phức tạp và khi nào nên dùng.',
@@ -142,6 +142,7 @@ Nhiệm vụ: hiểu yêu cầu, tra cứu dữ kiện khi cần, rồi lập d�
 - Dàn ý gồm đúng {{ $('Validate Job Input').first().json.options.chapters }} phần liên tiếp, mỗi phần khoảng một phút (video tối đa một phút chỉ một phần). Nếu chỉ có một phần, dùng type "hook" và goal bao gồm cả mở đầu, nội dung và kết luận. Nếu có nhiều phần, phần đầu type "hook", phần cuối "ending", giữa là "body". Đây là phần viết, không phải từng cảnh. Mỗi goal nêu một ý riêng, ví dụ cụ thể; không lặp lại để kéo dài thời gian.
 - Chọn format (dạng video) hợp với yêu cầu nhất:
 ${PLAN_FORMATS}
+- format "dem-nguoc": keyFacts liệt kê ĐỦ N mục (mỗi mục một dòng, có lý do), N từ 3 đến 5; video 45 giây trở xuống tối đa 5 mục.
 - format "thuat-toan": điền demo là MỘT ví dụ nhỏ dùng xuyên suốt video: algorithm (${TRACE_ALGORITHMS.join(' | ')}), values 5–8 số nguyên 1–99 (tăng dần cho binary-search và two-sum), target cho tìm kiếm và two-sum, hoặc s, t (chữ thường) cho is-subsequence. Thuật toán sắp xếp khác (selection, insertion) thì chọn gần nhất và ghi rõ trong goal.
 - Viết toàn bộ bằng tiếng Việt có dấu.`,
     maxIterations: 8,
@@ -368,7 +369,7 @@ const MOTION_RULES = [
   '- image: sự vật, địa điểm, con người, hiện tượng chụp ảnh được (không dùng cho khái niệm trừu tượng) → imageQuery; text làm chú thích ảnh; kèm items 2–4 {label, icon} làm dự phòng khi không tìm được ảnh.',
   '- title: CHỈ cho cảnh hook (đầu) và ending (cuối).',
   'RIÊNG CHO MOTION:',
-  '- Cảnh hook và ending: kind "title" và điền icon minh hoạ chủ đề.',
+  '- Cảnh hook và ending: kind "title" và điền icon minh hoạ chủ đề; riêng video đếm ngược mà cảnh ending kể mục thứ nhất thì dùng rank.',
   '- Cảnh giữa KHÔNG dùng title: video phải là hình chuyển động, không phải slide chữ. Ưu tiên: sort cho thuật toán sắp xếp; flow cho cơ chế, quá trình; chart hoặc stat khi lời đọc có số; image khi nói tới thứ nhìn thấy được.',
   '- Theo DẠNG VIDEO: dem-nguoc → mỗi cảnh giữa nói về một mục dùng rank, đếm ngược đúng thứ tự lời đọc; cau-do → cảnh hỏi và công bố đáp án dùng quiz; hieu-lam → mỗi niềm tin được kiểm chứng dùng myth; thuat-toan → cảnh chạy ví dụ dùng trace, cảnh khái niệm dùng flow hoặc compare; huong-dan → steps; moc-thoi-gian → timeline; so-sanh → compare.',
   '- Video giải thích có từ 3 cảnh giữa trở lên: ít nhất 1 cảnh flow và, nếu chủ đề có thứ nhìn thấy được, 1 cảnh image.',
