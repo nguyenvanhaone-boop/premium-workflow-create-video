@@ -12,10 +12,23 @@ const generationView = publicJob;
 
 /** Generation jobs driven by the n8n workflow: start, progress events, pipeline API and approval. */
 export function createGeneration({root, state, templates, getPort, n8nPort, defaultWebhook}) {
-  async function refreshGeneration(job) { Object.assign(job, await generationEvidence(root, job)); return generationView(job); }
+  async function refreshGeneration(job) {
+    Object.assign(job, await generationEvidence(root, job));
+    // Remember which status the evidence was read for, so a finished run is read from disk only once.
+    job.evidenceStatus = job.status;
+    return generationView(job);
+  }
 
+  /**
+   * Only running jobs (or jobs whose status changed since they were last read)
+   * touch the disk; finished jobs return the stages saved when they ended.
+   */
   async function generationHistory() {
-    return Promise.all(state.generationJobs.map(refreshGeneration));
+    return Promise.all(state.generationJobs.map((job) => {
+      if (job.status === 'running' || job.evidenceStatus !== job.status || !job.completedStages) return refreshGeneration(job);
+      job.resumable = canResume(job);
+      return generationView(job);
+    }));
   }
 
   function appendGenerationLog(job, chunk) {
@@ -62,7 +75,7 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
         if (job.status === 'running' && !job.runnerStarted) {
           job.status = 'failed'; job.finishedAt = new Date().toISOString();
           job.log.push('n8n đã nhận webhook nhưng không gọi pipeline API trong 60 giây. Xem execution trong n8n.');
-          state.persist();
+          state.persist(true);
         }
       }, 60000);
       job.startupTimer.unref();
@@ -70,7 +83,7 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
       job.status = 'failed';
       job.finishedAt = new Date().toISOString();
       job.log.push(error instanceof Error ? error.message : String(error));
-      state.persist();
+      state.persist(true);
     }
   }
 

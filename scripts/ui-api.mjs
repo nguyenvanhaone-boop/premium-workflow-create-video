@@ -8,6 +8,8 @@ import {createGeneration} from './ui-generation-jobs.mjs';
 import {createRateLimit, suggestBriefs} from './ui-suggest.mjs';
 import {composeContent, extractAttachment, readBuffer} from './ui-attachments.mjs';
 
+export const PERSIST_DELAY_MS = 500;
+
 /**
  * Builds the /api/* handler. Kept free of Vite and of the HTTP listener so it
  * can be exercised directly in tests.
@@ -15,13 +17,24 @@ import {composeContent, extractAttachment, readBuffer} from './ui-attachments.mj
 export function createApi({root, templates, validators, generationStore, getPort, n8nPort = 5689, n8nInternalUrl, defaultWebhook}) {
   // Where this server reaches n8n; differs from the browser-facing editor URL under Docker.
   const n8nBase = (n8nInternalUrl || `http://127.0.0.1:${n8nPort}`).replace(/\/$/, '');
+  // Batch history writes: at most one write per PERSIST_DELAY_MS while jobs log,
+  // but write right away when a job ends or the server stops.
+  let persistTimer = null;
+  const writeHistory = () => {
+    clearTimeout(persistTimer); persistTimer = null;
+    return generationStore.save(generationStore.jobs).catch(error => console.error('Cannot save job history:', error.message));
+  };
   const state = {
     root,
     jobs: [],
     generationJobs: generationStore.jobs,
     locked: false,
     busy() { return this.locked || this.generationJobs.some(job => job.status === 'running'); },
-    persist: () => generationStore.save(generationStore.jobs).catch(error => console.error('Cannot save job history:', error.message)),
+    persist(immediate = false) {
+      if (immediate) return writeHistory();
+      if (!persistTimer) { persistTimer = setTimeout(writeHistory, PERSIST_DELAY_MS); persistTimer.unref?.(); }
+      return Promise.resolve();
+    },
   };
   const projects = createProjects({root, state, validators});
   const generation = createGeneration({root, state, templates, getPort, n8nPort, defaultWebhook});
@@ -74,6 +87,7 @@ export function createApi({root, templates, validators, generationStore, getPort
       if (job.status === 'running') {
         job.status = 'failed'; job.finishedAt = new Date().toISOString();
         generation.appendGenerationLog(job, `n8n lỗi tại node "${event.node || '?'}": ${event.message || 'không rõ'}`);
+        state.persist(true);
       }
       return json(res, 200, {ok: true});
     }
@@ -102,7 +116,7 @@ export function createApi({root, templates, validators, generationStore, getPort
         await generation.refreshGeneration(job);
         if (job.status === 'failed') job.progress = Math.min(99, job.progress || 0);
         if (job.status !== 'running') job.finishedAt = new Date().toISOString();
-        state.persist();
+        state.persist(job.status !== 'running');
         return json(res, 200, {ok: true});
       }
       if (generationMatch[2] === 'jobs' && req.method === 'GET') return json(res, 200, {job: await generation.refreshGeneration(job)});
@@ -114,7 +128,7 @@ export function createApi({root, templates, validators, generationStore, getPort
   function shutdown() {
     for (const job of state.jobs) job.child?.kill('SIGTERM');
     for (const job of state.generationJobs) job.child?.kill('SIGTERM');
-    return state.persist();
+    return state.persist(true);
   }
 
   return {api, shutdown, state};

@@ -7,6 +7,18 @@ export function publicJob({child, input, runnerToken, startupTimer, audioFinaliz
   return job;
 }
 
+/** How many runs the history keeps; running jobs are always kept on top of this. */
+export const HISTORY_LIMIT = 100;
+
+/**
+ * Keeps every running job plus the newest finished ones, up to `limit` jobs in
+ * total. Jobs are stored newest first, so order is preserved.
+ */
+export function trimHistory(items, limit = HISTORY_LIMIT) {
+  let room = Math.max(0, limit - items.filter(job => job.status === 'running').length);
+  return items.filter(job => job.status === 'running' || room-- > 0);
+}
+
 export async function openJobStore(file) {
   let saved;
   try { saved = JSON.parse(await readFile(file, 'utf8')); }
@@ -17,6 +29,9 @@ export async function openJobStore(file) {
     : job);
   let pending = Promise.resolve();
   const save = (items) => {
+    // Drop the oldest finished runs in place so memory and the file stay bounded.
+    const kept = trimHistory(items);
+    if (kept.length < items.length) items.splice(0, items.length, ...kept);
     // Serialize immediately, then replace atomically so a crash cannot truncate history.
     const snapshot = JSON.stringify(items.map(publicJob), null, 2);
     pending = pending.catch(() => {}).then(async () => {
