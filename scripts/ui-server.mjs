@@ -21,6 +21,8 @@ const publicHosts = (process.env.UI_PUBLIC_HOSTS || '').split(',').map(item => i
 const auth = createAuth({store: await openUserStore(path.join(root, 'n8n', 'data', 'kinora-users.json'))});
 const n8nPort = Number(process.env.MOTION_N8N_PORT || 5689);
 const defaultWebhook = process.env.N8N_WEBHOOK_URL || process.env.MOTION_N8N_WEBHOOK_URL || `http://127.0.0.1:${n8nPort}/webhook/motion-agent-generate`;
+const webhookSecret = process.env.KINORA_WEBHOOK_SECRET?.trim();
+if (!webhookSecret) throw new Error('Missing KINORA_WEBHOOK_SECRET. Copy .env.example to .env and set a shared secret.');
 const {api, shutdown} = createApi({
   root,
   templates: await loadTemplates(root),
@@ -30,6 +32,7 @@ const {api, shutdown} = createApi({
   n8nPort,
   n8nInternalUrl: process.env.N8N_INTERNAL_URL,
   defaultWebhook,
+  webhookSecret,
 });
 const uiRoot=path.join(root,'ui');
 // UI_PREBUILT=1 (Docker) serves ui-dist/ from scripts/ui-build.mjs: one gzipped bundle instead of
