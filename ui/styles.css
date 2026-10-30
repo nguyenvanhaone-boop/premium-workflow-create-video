@@ -642,6 +642,12 @@ button.run-row:hover, .run.open > .run-row { background: var(--ground-2); }
   .viewer video.portrait { height: auto; width: 100%; max-height: 62vh; }
   .viewer video.landscape { width: 100%; }
 }
+/* Admins see four nav links; at 390 px they need tighter padding to stay inside the gutter. */
+@media (max-width: 420px) {
+  .topbar nav { gap: 0; }
+  .topbar nav a { padding: 8px 6px; font-size: 13.5px; }
+  .topbar nav a[aria-current='page']::after { left: 6px; right: 6px; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
