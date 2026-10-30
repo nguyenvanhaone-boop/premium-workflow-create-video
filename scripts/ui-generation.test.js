@@ -1,7 +1,9 @@
 import {describe, expect, it} from 'vitest';
 import {MAX_CONTENT_CHARS, deriveGenerationSlug, generationStatus, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
-import {mkdtemp, writeFile, rm} from 'node:fs/promises';
+import {mkdtemp, writeFile, rm, stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 
 const templates = [
   {id: 'creative/free-style', name: 'Free Style'},
@@ -73,6 +75,18 @@ describe('UI generation input', () => {
 });
 
 describe('video options', () => {
+  it('offers the same voices in Studio and on the server, each with a preview', async () => {
+    const {VIDEO_OPTIONS, validateVideoOptions} = await import('./ui-generation.mjs');
+    const {VOICES} = await import('../ui/api.ts');
+    const ids = VIDEO_OPTIONS.voice;
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(VOICES.map((voice) => voice.id).sort()).toEqual([...ids].sort());
+    for (const id of ids) {
+      expect((await stat(new URL(`../ui/voices/${id.toLowerCase()}.mp3`, import.meta.url))).size, id).toBeGreaterThan(0);
+      expect(validateVideoOptions({voice: id}).voice).toBe(id);
+    }
+  });
+
   it('keeps valid choices and falls back to safe defaults for unknown ones', async () => {
     const {validateVideoOptions} = await import('./ui-generation.mjs');
     expect(validateVideoOptions({aspect: '16:9', quality: '720p', voice: 'Puck', duration: 30, music: false}))
@@ -80,5 +94,18 @@ describe('video options', () => {
     expect(validateVideoOptions({aspect: '4:3', quality: '4k', voice: 'Nobody', duration: 999}))
       .toEqual({aspect: '9:16', quality: '1080p', voice: 'Achird', duration: 45, music: true});
     expect(validateVideoOptions(undefined).aspect).toBe('9:16');
+  });
+
+  it('ships every voice preview as a short, decodable mono MP3', async () => {
+    const {VIDEO_OPTIONS} = await import('./ui-generation.mjs');
+    for (const id of VIDEO_OPTIONS.voice) {
+      const file = fileURLToPath(new URL(`../ui/voices/${id.toLowerCase()}.mp3`, import.meta.url));
+      const {format, streams} = JSON.parse(execFileSync(process.env.FFPROBE_PATH || 'ffprobe',
+        ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', file], {encoding: 'utf8'}));
+      expect(format.format_name, id).toBe('mp3');
+      expect(streams[0].channels, id).toBe(1);
+      expect(Number(format.duration), id).toBeLessThan(6);
+      execFileSync(process.env.FFMPEG_PATH || 'ffmpeg', ['-v', 'error', '-xerror', '-i', file, '-f', 'null', '-']);
+    }
   });
 });

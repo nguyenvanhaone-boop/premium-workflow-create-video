@@ -113,6 +113,10 @@ export const VOICES: {id: string; name: string; tone: string}[] = [
   {id: 'Puck', name: 'Puck', tone: 'Sôi nổi, nhiều năng lượng'},
   {id: 'Aoede', name: 'Aoede', tone: 'Nhẹ nhàng, thoáng'},
   {id: 'Sulafat', name: 'Sulafat', tone: 'Ấm áp, chậm rãi'},
+  {id: 'Despina', name: 'Despina', tone: 'Mượt mà, nhẹ nhàng'},
+  {id: 'Zephyr', name: 'Zephyr', tone: 'Tươi sáng, trong trẻo'},
+  {id: 'Orus', name: 'Orus', tone: 'Dứt khoát, trầm'},
+  {id: 'Iapetus', name: 'Iapetus', tone: 'Rành mạch, dễ nghe'},
 ];
 export const ASPECTS: {id: Aspect; label: string; use: string}[] = [
   {id: '9:16', label: '9:16', use: 'TikTok · Reels · Shorts'},
