@@ -6,7 +6,7 @@ import {mkdir, readFile, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {MOTION_TEMPLATES, validateMotionVisual} from './ui-motion.mjs';
 
-export const AGENT_TEMPLATES = ['news/tech-dark', 'news/tech-light', 'news/current-affairs-dark', 'news/current-affairs-light', ...MOTION_TEMPLATES];
+export const AGENT_TEMPLATES = ['news/tech-dark', 'news/tech-light', 'news/current-affairs-dark', 'news/current-affairs-light', 'news/health-briefing-light', ...MOTION_TEMPLATES];
 
 const ARTIFACTS = {
   context: (slug) => `videos/${slug}/context.txt`,

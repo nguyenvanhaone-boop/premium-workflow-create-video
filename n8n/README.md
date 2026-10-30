@@ -142,7 +142,7 @@ Job history, trạng thái approval và `executionId` được lưu trong `n8n/d
 
 Critique nằm trong `script/script.json`; API có hỗ trợ ghi `critic.json` nhưng workflow hiện tại không tạo file đó riêng. Token và resume URL không được lưu trong job history. Nếu restart UI server giữa chừng, job đang chạy được đánh dấu `interrupted` và không tự resume. Lượt lỗi hoặc gián đoạn **sau khi kịch bản đã được duyệt** có thể bấm **Chạy tiếp** trong trang Lượt chạy: server gửi webhook mới kèm `resume: {script, doneParts}`; node **Resume?** bỏ qua nghiên cứu/viết/duyệt, đi thẳng vào **Script For Audio**, và **Part Already Saved?** bỏ qua các phần audio đã có `voice.mp3` + `timeline.json`.
 
-Pipeline hiện hỗ trợ bốn template: `news/tech-dark`, `news/tech-light`, `news/current-affairs-dark`, `news/current-affairs-light`. Remotion dùng renderer có sẵn tại `src/spec-video/`; workflow này không sinh lại các file scene TSX như luồng Codex cũ. Đầu ra hỗ trợ 9:16, 16:9, 1:1 và 720p/1080p.
+Pipeline hiện hỗ trợ năm template tin tức: `news/tech-dark`, `news/tech-light`, `news/current-affairs-dark`, `news/current-affairs-light`, `news/health-briefing-light` (cảnh sức khoẻ được chuyển từ dạng hook/body/ending trong `src/spec-video/health.ts`). Remotion dùng renderer có sẵn tại `src/spec-video/`; workflow này không sinh lại các file scene TSX như luồng Codex cũ. Đầu ra hỗ trợ 9:16, 16:9, 1:1 và 720p/1080p.
 
 ## 6. Model và credential
 

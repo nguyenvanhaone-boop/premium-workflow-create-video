@@ -11,6 +11,8 @@ import * as TechDark from '../templates/news/tech-dark';
 import * as TechLight from '../templates/news/tech-light';
 import * as CurrentAffairsDark from '../templates/news/current-affairs-dark';
 import * as CurrentAffairsLight from '../templates/news/current-affairs-light';
+import * as Health from '../templates/news/health-briefing-light';
+import {toHealthScene} from './health';
 import {FramesVideo} from './Frames';
 import {ASPECT_CANVAS, specMetadata} from './layout';
 import {MotionVideo, type MotionSpec} from './motion/MotionVideo';
@@ -24,6 +26,8 @@ export const SPEC_TEMPLATES: Record<string, SceneKit> = {
   'news/current-affairs-dark': CurrentAffairsDark as unknown as SceneKit,
   'news/current-affairs-light': CurrentAffairsLight as unknown as SceneKit,
 };
+
+const HEALTH_TEMPLATE = 'news/health-briefing-light';
 
 export interface AutoScene {
   type: 'hook' | 'body' | 'ending';
@@ -66,6 +70,21 @@ export const SpecVideo: React.FC<SpecVideoProps> = ({slug, spec}) => {
   if (spec.templateId.startsWith('motion/')) return <MotionVideo slug={slug} spec={spec as unknown as MotionSpec}/>;
   // Wide and square videos get layouts made for their frame, in the template's palette.
   if (spec.output?.aspect && spec.output.aspect !== '9:16') return <FramesVideo slug={slug} spec={spec}/>;
+  // Health has its own scene component; the Director's news scenes are adapted to it.
+  if (spec.templateId === HEALTH_TEMPLATE) {
+    return (
+      <Health.Layout slug={slug} bgMusic={spec.video.bgMusic ?? null}>
+        <Audio src={staticFile(`${slug}/voice.mp3`)} />
+        <Series>
+          {spec.scenes.map((scene, i) => (
+            <Series.Sequence key={i} durationInFrames={Math.max(1, scene.durationFrames)} premountFor={30}>
+              <Health.HealthScene {...toHealthScene(scene, spec.video.date)} durationFrames={Math.max(1, scene.durationFrames)} />
+            </Series.Sequence>
+          ))}
+        </Series>
+      </Health.Layout>
+    );
+  }
   const kit = SPEC_TEMPLATES[spec.templateId] ?? SPEC_TEMPLATES['news/tech-dark'];
   const {Layout, SceneHook, SceneBody, SceneEnding} = kit;
   return (

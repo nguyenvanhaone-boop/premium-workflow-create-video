@@ -19,6 +19,7 @@ const PALETTES: Record<string, Palette> = {
   'news/tech-dark': {bg: '#0B0C10', panel: '#14161D', text: '#EEF0F8', muted: '#9AA3B5', sub: '#C9CFDC', accent: '#00D4FF', accent2: '#4F7FFF', line: 'rgba(255,255,255,.10)', onAccent: '#04121A'},
   'news/tech-light': {bg: '#F5F4F2', panel: '#FFFFFF', text: '#1A1A2E', muted: '#5B6070', sub: '#3A3F4E', accent: '#CC1B1B', accent2: '#1A2744', line: 'rgba(26,26,46,.12)', onAccent: '#FFFFFF'},
   'news/current-affairs-dark': {bg: '#08111C', panel: '#111B27', text: '#F3F0E8', muted: '#9AA6B2', sub: '#CDD3DA', accent: '#F0B429', accent2: '#38BDF8', line: 'rgba(255,255,255,.11)', onAccent: '#1A1405'},
+  'news/health-briefing-light': {bg: '#F8FCFA', panel: '#FFFFFF', text: '#17302D', muted: '#78908B', sub: '#415B57', accent: '#0E8F83', accent2: '#E85D75', line: 'rgba(23,48,45,.14)', onAccent: '#FFFFFF'},
   'news/current-affairs-light': {bg: '#F7F2E8', panel: '#FFFDF8', text: '#171C26', muted: '#5E6470', sub: '#383E4B', accent: '#B3261E', accent2: '#183A59', line: 'rgba(23,28,38,.13)', onAccent: '#FFFFFF'},
 };
 
