@@ -8,6 +8,7 @@ import {createGeneration} from './ui-generation-jobs.mjs';
 import {createRateLimit, suggestBriefs} from './ui-suggest.mjs';
 import {composeContent, extractAttachment, readBuffer} from './ui-attachments.mjs';
 import {transcribeRequest} from './ui-transcribe.mjs';
+import {n8nEditorUrl} from './ui-n8n.mjs';
 
 export const PERSIST_DELAY_MS = 500;
 
@@ -56,7 +57,7 @@ export function createApi({root, templates, validators, generationStore, getPort
       for (const candidate of [`${n8nBase}/healthz`, `${n8nBase}/rest/settings`]) {
         try { const response = await fetch(candidate, {signal: AbortSignal.timeout(800)}); if (response.ok || response.status === 401) {running = true; break;} } catch { /* n8n is optional */ }
       }
-      return json(res, 200, {installed, running, port: n8nPort, editorUrl: (process.env.N8N_PUBLIC_URL || `http://127.0.0.1:${n8nPort}`).replace(/\/$/, ''), webhookUrl: defaultWebhook});
+      return json(res, 200, {installed, running, port: n8nPort, editorUrl: n8nEditorUrl(n8nPort), webhookUrl: defaultWebhook});
     }
     if (url.pathname === '/api/templates' && req.method === 'GET') {
       return json(res, 200, {audioModes: AUDIO_MODES, stages: GENERATION_STAGES, n8nConfigured: true, templates: templates.filter(({id}) => AGENT_TEMPLATES.includes(id)).map(({id, name, description, category, behavior, aspectRatio, defaultBgMusic}) => ({id, name, description, category, behavior, aspectRatio, defaultBgMusic: defaultBgMusic ?? null}))});

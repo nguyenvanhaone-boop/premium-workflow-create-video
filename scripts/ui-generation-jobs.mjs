@@ -7,6 +7,7 @@ import {finalizeAudio, partIndex} from './ui-long-video.mjs';
 import {GENERATION_STAGES, canResume, completedAudioParts, generationStageFromLog, generationEvidence, isN8nWebhook, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
 import {body, json, stream, stripAnsi} from './ui-http.mjs';
 import {fetchSceneMedia} from './ui-media.mjs';
+import {n8nEditorUrl} from './ui-n8n.mjs';
 
 const generationView = publicJob;
 
@@ -126,7 +127,7 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
     if (!job.runnerStarted) {job.runnerStarted = true; clearTimeout(job.startupTimer);}
     if (req.headers['x-n8n-execution']) {
       job.executionId = String(req.headers['x-n8n-execution']);
-      job.executionUrl = `http://127.0.0.1:${n8nPort}/workflow/motionAgentPipeline/executions/${encodeURIComponent(job.executionId)}`;
+      job.executionUrl = `${n8nEditorUrl(n8nPort)}/workflow/motionAgentPipeline/executions/${encodeURIComponent(job.executionId)}`;
     }
     if (action === 'render' && req.method === 'GET') return json(res, 200, {render: job.render || {status: 'idle'}, outputUrl: job.render?.status === 'passed' ? `/api/projects/${job.slug}/media/output/video.mp4` : null});
     if (action === 'voice' && req.method === 'GET') {
