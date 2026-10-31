@@ -5,7 +5,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "b0c6379e-cd34-451e-923b-2a83df7dd892",
+      "id": "19de479d-3a25-4b6f-92e2-265ea270f43f",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "d7b37de5-8317-4584-857d-0479a3b34e57",
+      "id": "15c1f870-c606-4079-bb41-ff0cbacccf72",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "f8e98bab-8315-4ce6-b50b-f9fa1780e21b",
+      "id": "dc25035b-bd81-4a73-a29a-bac7252bd197",
       "name": "Send Progress",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -79,7 +79,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "ada59097-7230-4820-bd6f-06c4f6fca66a",
+      "id": "2a28427a-5fb3-4b89-b8e1-2e22dac815fe",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,

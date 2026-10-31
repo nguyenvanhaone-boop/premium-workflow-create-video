@@ -5,7 +5,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "993ac54a-6d46-4e41-a219-420de2ff0ea8",
+      "id": "1b5464f4-4260-4666-8258-53e31bda41db",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "b477877c-b706-49aa-831a-cf4d9ebd47aa",
+      "id": "d3524eeb-2bc1-4531-8e79-23a7379e0a16",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "b7819413-f4e4-46b9-8047-d32c258095b2",
+      "id": "4f8a5685-14e6-46f6-8c94-4b3f1c3a42c1",
       "name": "Save Script",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -81,7 +81,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "68a7f085-5175-4762-874e-2d51bcb14e84",
+      "id": "bb0b1659-3731-402a-864a-9dd90938769b",
       "name": "Request Human Approval",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -117,7 +117,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "a473e58d-275f-48b3-af17-5f81690ebaae",
+      "id": "2fcaefbd-a53e-4429-9541-9b4b17630e43",
       "name": "Wait for Approval",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -137,7 +137,7 @@
       "webhookId": "motion-agent-approval"
     },
     {
-      "id": "f8d3f82d-1508-4ec0-a39e-59a5b6e7d35f",
+      "id": "637e0ac5-ff3b-40a5-a5c4-4549635c8ed3",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
