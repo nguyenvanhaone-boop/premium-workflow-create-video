@@ -5,7 +5,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "e643d81f-a904-457a-9b0a-718fa754233c",
+      "id": "567b3524-d08d-4344-890c-4970b0883ae9",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "3e3861d6-2e99-4260-ab39-00b073d1b571",
+      "id": "487aa337-07d2-416a-870c-6a6e6d9e23c2",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "a41aee0b-6de8-4189-81f8-57fed7f02170",
+      "id": "3af692e7-b0f2-4496-a27c-90b83d1aacb9",
       "name": "Save Context",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -81,7 +81,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "901bd271-cf86-4ce8-bf89-2a8857caa1e3",
+      "id": "87576dbd-87ae-404d-be21-5ca10a7b3563",
       "name": "Report: Planner",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -133,7 +133,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "4aa58ea7-3ad5-45bf-9339-cb82371bbbe3",
+      "id": "4fa8e2d1-eb39-4efb-9a2c-afdae7db122c",
       "name": "Research & Plan Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
@@ -156,7 +156,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "ab39f5a3-0ed6-4880-9b6a-ac57c6c9f85c",
+      "id": "64ba456c-60d1-4656-9f5e-54bcb5e56589",
       "name": "Plan Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -171,7 +171,7 @@
       }
     },
     {
-      "id": "ff3a4c8d-11ac-4cb8-901f-9d8be7effa5a",
+      "id": "9b21d1c2-fa31-4859-aeff-cb0bf735ecbf",
       "name": "Wikipedia",
       "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
       "typeVersion": 1,
@@ -182,7 +182,7 @@
       "parameters": {}
     },
     {
-      "id": "5ba0852a-fe41-4dbe-ae32-a03729557589",
+      "id": "43d7f280-8513-4a9d-9738-4a11b1e3165e",
       "name": "Save Plan",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -218,7 +218,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "21559735-a486-4a6d-b0f7-1fc5f15c02fc",
+      "id": "7d0798fd-28cf-4f1e-b680-adf790854e3d",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -231,7 +231,7 @@
       }
     },
     {
-      "id": "a566c333-835b-4a0f-9dab-72dcf7d26dff",
+      "id": "ffac4a94-c4de-4141-96d7-4e41c14ad415",
       "name": "Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -253,7 +253,7 @@
       }
     },
     {
-      "id": "3fb4a823-94de-488d-9fa3-55e9389d3aa6",
+      "id": "158257b3-7ae8-434e-b052-cff3ebdf4eb5",
       "name": "Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -275,7 +275,7 @@
       }
     },
     {
-      "id": "d162108e-f101-4793-9484-e20a70340841",
+      "id": "9fa7e617-9c49-4c5c-b5cb-420004ba7eb7",
       "name": "Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
