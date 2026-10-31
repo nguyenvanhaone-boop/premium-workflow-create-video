@@ -5,7 +5,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "4fa53ca0-79fd-4a13-aa70-499b6d5858d4",
+      "id": "e40954b1-1652-4b99-8bbd-ee6d9c940398",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "d79e727b-f85e-4553-bec1-eb2f0fa78094",
+      "id": "28a30e6c-731d-4ccf-9067-8b06c6646115",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "ec9d9387-7e2e-4a97-aefa-e9a6bc891429",
+      "id": "e1457ea3-7001-4cc7-b060-6f4316c4c0ac",
       "name": "Report: Transcribe",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -97,7 +97,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "2ddcc676-94b9-480b-80ce-c99a9c678a4d",
+      "id": "6c15d555-a6dc-4e61-b867-b3b4159807c7",
       "name": "Split Transcribe Parts",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -110,7 +110,7 @@
       }
     },
     {
-      "id": "9d903aa2-66c6-48ef-aac9-1f0929b99fc5",
+      "id": "8c8c1f15-8dc3-4ae4-a6db-37e604d11377",
       "name": "Transcribe Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -124,7 +124,7 @@
       }
     },
     {
-      "id": "ca80d8f5-1a00-4fb0-83b3-f2dc09f7ca12",
+      "id": "bf76941c-a5b5-413a-aa50-e5fcb446c1ef",
       "name": "Part Already Transcribed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -142,7 +142,7 @@
           },
           "conditions": [
             {
-              "id": "911ff6b8-1801-48eb-9e20-007e69b3c82d",
+              "id": "f7b81ff9-536f-48a3-ba2c-b450e8506d39",
               "leftValue": "={{ $('Start').first().json.data.doneParts.includes($('Transcribe Parts').first(1).json.index) }}",
               "rightValue": "",
               "operator": {
@@ -158,7 +158,7 @@
       }
     },
     {
-      "id": "4ea37e99-8995-4790-9ca2-48072f58f2da",
+      "id": "ee3de1bd-9b4c-4c84-a7b9-6c3c6ab14379",
       "name": "Download Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -196,7 +196,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "ba3579e7-c94f-48f3-a48d-8ae1ab5a1c0d",
+      "id": "d26986fe-f3bf-40d9-b0b3-36de105c8949",
       "name": "Groq Whisper STT",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -255,7 +255,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "f189fb37-856c-4571-a52e-4f739f343c68",
+      "id": "19670b96-bae4-4664-b049-1b41220315fb",
       "name": "Save Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -291,7 +291,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "077a29b9-850b-41ee-be2f-d37bd5641c27",
+      "id": "8cafa218-cdb1-4a59-82fa-207932f1e2cf",
       "name": "Join Audio & Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -327,7 +327,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "7f34c770-b281-4460-bfef-2d6ccd1b2570",
+      "id": "0917322b-9f6b-4387-acad-6ad0dd19510b",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,

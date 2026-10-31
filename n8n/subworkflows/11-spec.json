@@ -5,7 +5,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "5ae866d7-536c-4773-a3f1-d5b4847be950",
+      "id": "3643d270-c34f-4be8-8a8c-7e1a27be4b68",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "9e7a41f3-20c5-4cd5-988f-5a339a0556b0",
+      "id": "fdff000c-ee31-42ec-9151-41e03213fb1a",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "353198ee-c342-45c0-a47b-2e7556115c27",
+      "id": "5f2904e7-0066-4888-bb52-ddc62698d4fa",
       "name": "Assemble & Validate Spec",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -58,7 +58,7 @@
       }
     },
     {
-      "id": "202ff0d1-8d93-4cc8-bd13-3c74e4a6b743",
+      "id": "467245e5-fe42-460c-b3fb-af981a824440",
       "name": "Save Spec",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -94,7 +94,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "459e64f7-b714-4f6b-a791-77845aab7cd2",
+      "id": "f98e1774-87f7-4b2f-b0b7-ce28a1d5ecf6",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,

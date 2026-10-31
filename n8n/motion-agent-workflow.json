@@ -5,7 +5,7 @@
   "active": true,
   "nodes": [
     {
-      "id": "9af311b1-4bbd-4c5a-bfb0-e7168fe84d0e",
+      "id": "b4a0d8a5-c71c-49ab-a4cf-1e536d3b9734",
       "name": "Box 1",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "50df981d-f10d-48ab-a2e4-caddc24fc804",
+      "id": "c7a3119c-9d84-4ca1-b5e5-ceab491b585a",
       "name": "Box 2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "id": "d1d47f78-356a-49ab-9389-5bf6f18f1744",
+      "id": "7dd2b50f-7c03-4549-93bb-3be36291b668",
       "name": "Box 3",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -53,7 +53,7 @@
       }
     },
     {
-      "id": "d2c272ea-2784-4098-8042-dafac8231e5f",
+      "id": "854b8565-0d4c-41a6-b704-1d95491a7637",
       "name": "Box 4",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -69,7 +69,7 @@
       }
     },
     {
-      "id": "a4055dca-d071-4cc4-8524-9c9bff30dbe8",
+      "id": "087a10db-a4ba-41cd-899d-cd4f7617582d",
       "name": "Box 5",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -85,7 +85,7 @@
       }
     },
     {
-      "id": "9586f9e2-f1b2-4443-8f24-4eaf9e72e7f8",
+      "id": "ecd349ad-8f2d-4e2b-bcc0-1cb29b127d99",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -101,7 +101,7 @@
       }
     },
     {
-      "id": "f846475a-40de-4cf6-bec3-acdcd1660950",
+      "id": "40516bfa-3ff6-4823-af83-294c92625912",
       "name": "Motion Desk Trigger",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -125,7 +125,7 @@
       }
     },
     {
-      "id": "521ac5b6-d1e9-4647-ba58-218ed2c78d1f",
+      "id": "49c05cad-c69f-4b03-be1f-0cc7fa1540fd",
       "name": "01 Tiếp nhận & kiểm tra",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -178,7 +178,7 @@
       "notesInFlow": true
     },
     {
-      "id": "c9005f15-72aa-4971-b6cc-bd63b0dd2d07",
+      "id": "f1066ad4-a668-4ed5-9bd9-0a37412c255a",
       "name": "Resume?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -196,7 +196,7 @@
           },
           "conditions": [
             {
-              "id": "197a4536-27ba-4bc5-a6fc-2a907eb75c42",
+              "id": "c7317ed1-e3bb-4ac1-9d7d-01fb949eec58",
               "leftValue": "={{ Boolean($json.job.resume?.script?.scenes?.length) }}",
               "rightValue": "",
               "operator": {
@@ -212,7 +212,7 @@
       }
     },
     {
-      "id": "474dd323-14f6-450a-9d0b-446464fa0ecc",
+      "id": "4bec8ddd-aba3-4d45-81a5-7eb0f95838e0",
       "name": "Load Approved Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -225,7 +225,7 @@
       }
     },
     {
-      "id": "3fb87a5c-cb4c-42c7-afb9-a51b1b4f61eb",
+      "id": "8b1731f8-6442-43d1-895f-d45c584904b3",
       "name": "02 Nghiên cứu & dàn ý",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -278,7 +278,7 @@
       "notesInFlow": true
     },
     {
-      "id": "0c9e0445-8636-49c2-9cc7-248880f75f97",
+      "id": "ba7ccc8f-755a-485d-a49e-c8b89a7dd4a1",
       "name": "Prepare Writer Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -291,7 +291,7 @@
       }
     },
     {
-      "id": "c50fec55-2695-4729-91df-57742a237f50",
+      "id": "a6fa3289-fe04-4992-aac1-388f19e47178",
       "name": "03 Viết kịch bản",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -344,7 +344,7 @@
       "notesInFlow": true
     },
     {
-      "id": "4684b72f-eb81-4a74-aaa6-661d6095cbe8",
+      "id": "387f74db-8544-4d8d-8ca2-99e373ce7e46",
       "name": "04 Kiểm duyệt",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -397,7 +397,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e0c7eb18-d0e5-463b-a1c7-820fe1fd04e4",
+      "id": "639e4f38-b172-4116-9642-18e9bf55d522",
       "name": "Quality Gate",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -415,7 +415,7 @@
           },
           "conditions": [
             {
-              "id": "d20f9284-e4c8-4c8d-b969-8a194c9fd983",
+              "id": "845bbc7a-d712-4aaa-8475-fdc2751a650b",
               "leftValue": "={{ $json.passed }}",
               "rightValue": "",
               "operator": {
@@ -431,7 +431,7 @@
       }
     },
     {
-      "id": "dbffc99a-674f-44a4-9cca-fd707748322e",
+      "id": "a8cbda63-093a-46ae-abda-cfc1302f33f2",
       "name": "05 Người duyệt kịch bản",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -484,7 +484,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e53ca41e-2592-448b-805f-e22aa1536cde",
+      "id": "e27d6380-aa6a-4010-8f6c-9da176b367d3",
       "name": "Approved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -502,7 +502,7 @@
           },
           "conditions": [
             {
-              "id": "eb8bb90e-a1d1-42ac-b8da-86464a9088d6",
+              "id": "ca53610b-63fd-48ae-b169-bbed6e0955ec",
               "leftValue": "={{ $json.approved }}",
               "rightValue": "",
               "operator": {
@@ -518,7 +518,7 @@
       }
     },
     {
-      "id": "4031aa3a-555a-4b4f-8c2b-5dce968a8749",
+      "id": "f00481b7-5655-483c-866f-14c2ee2f8664",
       "name": "Approved Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -531,7 +531,7 @@
       }
     },
     {
-      "id": "ee5df797-5fba-4a2e-9f4d-59220c76b34c",
+      "id": "b11da65e-e352-4ff4-b2b2-5b33f43fa4d2",
       "name": "Script For Audio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -544,7 +544,7 @@
       }
     },
     {
-      "id": "5f9d8d02-508d-47d2-9b33-a11466f0f532",
+      "id": "c52c2a63-87b1-4a19-a768-6958ab8894f0",
       "name": "06 Giọng đọc",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -597,7 +597,7 @@
       "notesInFlow": true
     },
     {
-      "id": "a3006a18-9711-47ff-8eb3-3f72f58f7c41",
+      "id": "b7da2801-cbe1-4e1a-ba23-4ef2105d11ab",
       "name": "07 Phụ đề & timeline",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -650,7 +650,7 @@
       "notesInFlow": true
     },
     {
-      "id": "3a9afc50-0a0a-4dcb-8f0b-8c28fb82e455",
+      "id": "f477767e-ddb0-4b06-8f47-11a2bc216876",
       "name": "08 Căn thời gian cảnh",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -703,7 +703,7 @@
       "notesInFlow": true
     },
     {
-      "id": "0102219e-c155-42dc-8f83-1ff8d7fd155d",
+      "id": "d390593f-e188-40e5-bfc0-c2ba671e5a13",
       "name": "10 Director",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -756,7 +756,7 @@
       "notesInFlow": true
     },
     {
-      "id": "5eb90d2c-28c4-4528-be47-63d09f9abe7c",
+      "id": "5f083d12-b210-4472-a65e-5dd68bbda94a",
       "name": "09 Ảnh minh hoạ",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -809,7 +809,7 @@
       "notesInFlow": true
     },
     {
-      "id": "144b7789-9647-403a-8664-44104e70dc2a",
+      "id": "e1902594-ebf8-40e3-afe9-e58a5e749b16",
       "name": "11 Dựng spec",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -862,7 +862,7 @@
       "notesInFlow": true
     },
     {
-      "id": "1a2889ce-a4a4-456c-8b1b-e7b443661183",
+      "id": "45cf9117-88a9-40df-a272-3e1b11d5a5ee",
       "name": "12 Render",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,

@@ -5,7 +5,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "9d374455-ffee-449e-a85b-46e5465c434d",
+      "id": "d4b95e39-cc18-44fe-a6da-b017a7485532",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "3599a286-20fe-4626-9f81-305ccae6d9aa",
+      "id": "24f1ed3e-0472-4330-8102-e7781290a858",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "945e0e56-f09a-4a65-b051-8fcef03c679b",
+      "id": "8763f5a1-891d-4c9b-bcf1-b065489bf98d",
       "name": "Fetch Media",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -82,7 +82,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "f8b8ff04-a06a-4985-b6f6-5f928b29d1af",
+      "id": "d19b0792-f7f3-4200-86c6-9d0c846ee7b3",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,

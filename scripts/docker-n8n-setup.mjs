@@ -45,10 +45,13 @@ for (const file of files) {
   await copyFile(path.join(root, 'n8n', file), path.join(out, name));
   workflows.push({name, id: JSON.parse(await readFile(path.join(root, 'n8n', file), 'utf8')).id});
 }
+// The overview is a view-only map with no trigger: imported, never published.
+await copyFile(path.join(root, 'n8n', 'motion-agent-overview.json'), path.join(out, 'motion-agent-overview.json'));
 await writeFile(path.join(out, 'credentials.json'), JSON.stringify(n8nCredentials(gemini, groq, webhookSecret), null, 2), {mode: 0o644});
 await writeFile(path.join(out, 'import.sh'), `set -eu
 n8n import:credentials --input=/import/credentials.json
 rm -f /import/credentials.json
 ${workflows.map(({name, id}) => `n8n import:workflow --input=/import/${name}\nn8n publish:workflow --id=${id}`).join('\n')}
+n8n import:workflow --input=/import/motion-agent-overview.json
 `, {mode: 0o644});
 console.log(`n8n import files written to ${out}`);

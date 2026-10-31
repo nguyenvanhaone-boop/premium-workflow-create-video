@@ -16,6 +16,8 @@ for FILE in "$ROOT"/n8n/subworkflows/*.json "$ROOT/n8n/motion-agent-error-workfl
   "$BIN" import:workflow --input="$FILE"
   "$BIN" publish:workflow --id="$(node -p "require(process.argv[1]).id" "$FILE")"
 done
+# View-only map of every step (no trigger): imported, never published.
+"$BIN" import:workflow --input="$ROOT/n8n/motion-agent-overview.json"
 # n8n 2.40 keeps serving the previously published version on the first boot
 # after a CLI import; start, stop, and start again before testing.
 echo "Imported. Start n8n, then restart it once (npm run n8n:stop && npm run n8n:start) before testing."

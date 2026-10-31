@@ -710,8 +710,8 @@ const subNodesOf = (wf) => {
   return sub;
 };
 /** The steps inside a sub-workflow, in run order, e.g. "Save Context → Research & Plan Agent (+ Wikipedia) → Save Plan". */
-const stepsOf = (key) => {
-  const wf = built.find((w) => w.key === key);
+/** Main (non AI sub-node, non note) nodes of a workflow in the order they run, Start and Return left out. */
+const runOrder = (wf) => {
   const sub = subNodesOf(wf);
   // Walk the main connections from Start so the list follows the order the steps run in.
   const order = [], queue = ['Start'];
@@ -725,7 +725,12 @@ const stepsOf = (key) => {
     for (const out of loop ? [...outs].reverse() : outs) for (const edge of out) queue.push(edge.node);
   }
   const steps = wf.nodes.filter((n) => n.type !== 'n8n-nodes-base.stickyNote' && !sub.has(n.name)).map((n) => n.name);
-  return [...order, ...steps.filter((name) => !order.includes(name))].filter((name) => steps.includes(name) && !['Start', 'Return'].includes(name)).map((name) => {
+  return [...order, ...steps.filter((name) => !order.includes(name))].filter((name) => steps.includes(name) && !['Start', 'Return'].includes(name));
+};
+const stepsOf = (key) => {
+  const wf = built.find((w) => w.key === key);
+  const sub = subNodesOf(wf);
+  return runOrder(wf).map((name) => {
     const tools = [...sub].filter(([, to]) => to === name).map(([from]) => from);
     return name + (tools.length ? ` (+ ${tools.join(', ')})` : '');
   }).join(' → ');
@@ -835,6 +840,116 @@ const errorWorkflow = {
   settings: {executionOrder: 'v1'}, pinData: {}, tags: [],
 };
 workflows.push({file: FLOW.errors.file, json: errorWorkflow});
+
+// ─── Toàn cảnh (view only) ────────────────────────────────────────────────────
+// Every step of every sub-workflow on one canvas, in five boxes in run order, like the single
+// workflow the team had before the split. It has no trigger and is never published: it is a map
+// for reading and presenting, generated from the real workflows so it cannot drift from them.
+const OVERVIEW = [
+  {title: '1 · Tiếp nhận & nghiên cứu', color: 4, flows: ['intake', 'research', 'progress']},
+  {title: '2 · Viết & kiểm duyệt', color: 5, flows: ['write', 'review']},
+  {title: '3 · Người duyệt kịch bản', color: 3, flows: ['approval']},
+  {title: '4 · Giọng đọc, phụ đề & thời gian', color: 6, flows: ['voice', 'captions', 'timing']},
+  {title: '5 · Dàn cảnh, ảnh, spec, render & lỗi', color: 7, flows: ['director', 'media', 'spec', 'render', 'errors']},
+];
+const RUN = ['intake', 'research', 'write', 'review', 'approval', 'voice', 'captions', 'timing', 'director', 'media', 'spec', 'render'];
+const overview = (() => {
+  const all = [...built, {key: 'errors', ...FLOW.errors, nodes: errorWorkflow.nodes, connections: errorWorkflow.connections}];
+  const nodes = [], connections = {}, ends = {};
+  const STEP = 240, ROW = 430, PAD = 80, HEAD = 120;
+  let top = 0, rowHeight = 0, left = 0;
+  OVERVIEW.forEach((box, b) => {
+    if (b === 3) { top += rowHeight + 140; rowHeight = 0; left = 0; }
+    const wfs = box.flows.map((key) => all.find((w) => w.key === key));
+    // Agent and LLM chain nodes are drawn wider than the rest.
+    const wide = (wf, name) => ['@n8n/n8n-nodes-langchain.agent', '@n8n/n8n-nodes-langchain.chainLlm'].includes(wf.nodes.find((n) => n.name === name)?.type);
+    // Review and approval rows end with the orchestrator's gate, the intake row starts with the webhook.
+    const columns = (wf) => runOrder(wf).reduce((x, name) => x + (wide(wf, name) ? 1.8 : 1), ['intake', 'review', 'approval'].includes(wf.key) ? 1 : 0);
+    const width = Math.max(...wfs.map(columns)) * STEP + 2 * PAD;
+    wfs.forEach((wf, r) => {
+      const f = FLOW[wf.key];
+      const rename = (name) => `${f.no} · ${name}`;
+      const sub = subNodesOf(wf);
+      const order = runOrder(wf);
+      const y = top + HEAD + r * ROW;
+      nodes.push({id: randomUUID(), name: `Flow ${f.no}`, type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: [left + 30, y - 50],
+        parameters: {width: width - 60, height: ROW - 30, color: box.color, content: `### ${f.no} ${f.title} · ${f.owner}`}});
+      const placed = {};
+      let column = wf.key === 'intake' ? 1 : 0;
+      order.forEach((name) => {
+        const span = wide(wf, name) ? 1.8 : 1;
+        placed[name] = [left + PAD + (column + (span - 1) / 2) * STEP, y + 30];
+        column += span;
+      });
+      const kids = {};
+      for (const [child, parent] of sub) {
+        let root = parent; while (sub.has(root)) root = sub.get(root);
+        kids[root] = (kids[root] || 0) + 1;
+        const [px, py] = placed[root] || [left + PAD, y + 30];
+        // Models, parsers and tools fan out under their node in two staggered rows.
+        const k = kids[root] - 1;
+        placed[child] = [px - 150 + k * 125, py + 150 + (k % 2) * 90];
+      }
+      for (const n of wf.nodes) {
+        if (!placed[n.name]) continue;
+        nodes.push({...JSON.parse(JSON.stringify(n)), id: randomUUID(), name: rename(n.name), position: placed[n.name], notes: f.owner, notesInFlow: true});
+      }
+      for (const [from, types] of Object.entries(wf.connections)) {
+        if (!placed[from]) continue;
+        for (const [type, outputs] of Object.entries(types)) {
+          const kept = outputs.map((edges) => edges.filter((e) => placed[e.node]).map((e) => ({...e, node: rename(e.node)})));
+          if (kept.some((edges) => edges.length)) (connections[rename(from)] ??= {})[type] = kept;
+        }
+      }
+      ends[wf.key] = order.length ? [rename(order[0]), rename(order[order.length - 1])] : null;
+    });
+    nodes.push({id: randomUUID(), name: `Box ${b + 1}`, type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: [left, top],
+      parameters: {width, height: HEAD + wfs.length * ROW, color: box.color, content: `## ${box.title}`}});
+    rowHeight = Math.max(rowHeight, HEAD + wfs.length * ROW);
+    left += width + 140;
+  });
+  // The orchestrator's own steps: the webhook, and the two gates that send a draft back to 03.
+  const main = built.find((w) => w.key === 'main');
+  const at = (name) => nodes.find((n) => n.name === name).position;
+  const control = (name, after) => {
+    const [x, y] = at(after);
+    const copy = {...JSON.parse(JSON.stringify(main.nodes.find((n) => n.name === name))), id: randomUUID(), name: `00 · ${name}`,
+      position: [x + STEP, y], notes: FLOW.main.owner, notesInFlow: true};
+    nodes.push(copy);
+    return copy.name;
+  };
+  const edge = (from, to, output = 0) => {
+    const outs = ((connections[from] ??= {}).main ??= []);
+    while (outs.length <= output) outs.push([]);
+    outs[output].push({node: to, type: 'main', index: 0});
+  };
+  const [intakeFirst] = ends.intake;
+  const trigger = `00 · ${'Motion Desk Trigger'}`;
+  nodes.push({...JSON.parse(JSON.stringify(main.nodes.find((n) => n.name === 'Motion Desk Trigger'))), id: randomUUID(), name: trigger,
+    position: [at(intakeFirst)[0] - STEP, at(intakeFirst)[1]], notes: FLOW.main.owner, notesInFlow: true});
+  edge(trigger, intakeFirst);
+  const gate = control('Quality Gate', ends.review[1]);
+  const approvedGate = control('Approved?', ends.approval[1]);
+  // Arrows from the end of each stage to the start of the next, in the order 00 calls them;
+  // after review and human approval the gates decide between going on and rewriting (03).
+  for (let i = 0; i + 1 < RUN.length; i++) {
+    const [, last] = ends[RUN[i]], [first] = ends[RUN[i + 1]];
+    if (RUN[i] === 'review') { edge(last, gate); edge(gate, first, 0); edge(gate, ends.write[0], 1); continue; }
+    if (RUN[i] === 'approval') { edge(last, approvedGate); edge(approvedGate, first, 0); edge(approvedGate, ends.write[0], 1); continue; }
+    edge(last, first);
+  }
+  // Copies must never answer the real webhook or resume a real Wait: fresh webhook IDs, and the
+  // trigger copy is disabled with a path of its own.
+  for (const n of nodes) if (n.webhookId) n.webhookId = randomUUID();
+  Object.assign(nodes.find((n) => n.name === trigger), {disabled: true});
+  nodes.find((n) => n.name === trigger).parameters.path = 'kinora-overview-only';
+  // Notes behind nodes: n8n draws later nodes on top, so sticky notes go first.
+  nodes.sort((a, b) => (a.type === 'n8n-nodes-base.stickyNote' ? 0 : 1) - (b.type === 'n8n-nodes-base.stickyNote' ? 0 : 1) || (a.name.startsWith('Box') ? -1 : 0));
+  return {id: 'kinoraOverview', name: 'Kinora · Toàn cảnh (chỉ để xem)', active: false,
+    description: 'Bản đồ chỉ để xem: mọi bước của 14 luồng trên một canvas, chia 5 khung theo thứ tự chạy. Không chạy workflow này; pipeline thật bắt đầu ở 00 Điều phối.',
+    nodes, connections, settings: {executionOrder: 'v1'}, pinData: {}, tags: []};
+})();
+workflows.push({file: 'motion-agent-overview.json', json: overview});
 
 const dir = new URL('./', import.meta.url);
 // Rebuild the sub-workflow folder from scratch so a renamed flow leaves no stale file behind.

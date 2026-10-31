@@ -5,7 +5,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "77baedca-ad9d-488f-9206-43242653758a",
+      "id": "d404c772-1153-4310-842a-2a826c4a287c",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "57237e34-8c95-43d8-af62-628d3bfc8838",
+      "id": "61e772f4-8283-4da0-9d30-0ccec5d4ae27",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "93912db8-2659-4d88-9c58-df21fc1c9d31",
+      "id": "a5cdf483-b273-4116-9195-bdc5c781d882",
       "name": "Compute Scene Timing",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -58,7 +58,7 @@
       }
     },
     {
-      "id": "fa4240da-38e2-434c-8513-9b3813ce25c7",
+      "id": "e90c0815-b4ae-4f2f-9b51-0dd736615a16",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,

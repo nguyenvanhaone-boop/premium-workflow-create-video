@@ -5,7 +5,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "6c12d9c6-644d-4d9c-837d-60001b970277",
+      "id": "54b806f6-c63a-4e81-9f66-3824d3958ddc",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "6df83b1f-b404-4ab2-b101-c230922d5260",
+      "id": "b9de1a49-68e8-49ee-80f7-99ac60fff74b",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "48046951-9765-426d-a183-4a6d3bc2d077",
+      "id": "954009fb-57a2-4911-bb3a-61262fb63612",
       "name": "Validate Job Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -58,7 +58,7 @@
       }
     },
     {
-      "id": "fda53204-d3f0-481e-af99-230e04509fd4",
+      "id": "37793cb2-c855-4ef4-9a30-51ccd82d5ade",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
