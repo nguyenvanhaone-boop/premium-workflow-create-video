@@ -5,7 +5,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "b2a3e16b-a710-4bea-a051-bd3535868d79",
+      "id": "f70bced7-4e27-45b0-a71b-36dc1c2b57b4",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "e14b4882-fb83-4962-a937-6382456150fd",
+      "id": "d887398e-90a2-46b2-9bd8-c99e0e66a022",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "909fb65a-819c-41d6-94ea-6e730f8bfdbe",
+      "id": "96eaeed1-8df9-4d20-a755-559fa8869e25",
       "name": "Report: Writer",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -97,7 +97,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "28aed93e-fa52-4c94-ac08-4fa95daa33dc",
+      "id": "9c6d12fc-4cd7-4692-9116-bfb8baa4d6f2",
       "name": "Split Writing Plan",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -110,7 +110,7 @@
       }
     },
     {
-      "id": "6bf9b41b-d598-48f0-9a6f-9a66f0871a93",
+      "id": "34c381b3-c19a-4ac0-8904-ef359e3edab6",
       "name": "Writer Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -126,7 +126,7 @@
       }
     },
     {
-      "id": "c44d5c5b-5e87-44d1-9bf8-d7d540c2c8ee",
+      "id": "cfce29d3-0a00-4493-8b27-c3cd44ed2115",
       "name": "Collect Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -139,7 +139,7 @@
       }
     },
     {
-      "id": "288b411a-903d-4905-86f7-bcb45f506cd2",
+      "id": "e697d0b6-a6a1-4783-9608-7e341ad46828",
       "name": "Script Writer",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -158,7 +158,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "7ca8e87e-27d7-4e26-827a-5be69ef6a443",
+      "id": "f3265a23-3ab3-4e14-80af-34cc731d5799",
       "name": "Script Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -173,7 +173,7 @@
       }
     },
     {
-      "id": "569bef01-7eb4-4a02-aeb6-30eae9fba6a1",
+      "id": "8d5a2fa4-195f-4066-954a-ac12bce6e44b",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -186,7 +186,7 @@
       }
     },
     {
-      "id": "be8d3825-6c4b-4252-92c4-7444a76ca7d0",
+      "id": "09337dd2-3c23-4c01-81c6-4ec6365135e7",
       "name": "Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -208,7 +208,7 @@
       }
     },
     {
-      "id": "423ad03f-13e0-44e6-bad5-73ecc1fc55fb",
+      "id": "831776a3-ae2e-4fdb-8169-95dc31a474f4",
       "name": "Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -230,7 +230,7 @@
       }
     },
     {
-      "id": "0b3701d7-c3f1-4b0a-998b-1bd0d1551229",
+      "id": "b2ce06ca-1120-4f45-9953-8979c7522aff",
       "name": "Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,

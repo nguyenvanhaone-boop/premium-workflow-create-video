@@ -701,13 +701,85 @@ chain(loadResume, scriptForAudio);
 chain(scriptForAudio, voice, captions, timingCall, directorCall, mediaCall, specCall, renderCall);
 
 // ─── Layout ──────────────────────────────────────────────────────────────────
+// AI sub-nodes (models, parsers, tools) of a workflow, keyed by the node they serve.
+const subNodesOf = (wf) => {
+  const sub = new Map();
+  for (const [from, types] of Object.entries(wf.connections)) for (const [type, outputs] of Object.entries(types)) {
+    if (type !== 'main') outputs.flat().forEach((edge) => sub.set(from, edge.node));
+  }
+  return sub;
+};
+/** The steps inside a sub-workflow, in run order, e.g. "Save Context → Research & Plan Agent (+ Wikipedia) → Save Plan". */
+const stepsOf = (key) => {
+  const wf = built.find((w) => w.key === key);
+  const sub = subNodesOf(wf);
+  // Walk the main connections from Start so the list follows the order the steps run in.
+  const order = [], queue = ['Start'];
+  while (queue.length) {
+    const name = queue.shift();
+    if (order.includes(name)) continue;
+    order.push(name);
+    // A loop node's second output is its body: list the body before what runs after the loop.
+    const outs = wf.connections[name]?.main || [];
+    const loop = wf.nodes.find((n) => n.name === name)?.type === 'n8n-nodes-base.splitInBatches';
+    for (const out of loop ? [...outs].reverse() : outs) for (const edge of out) queue.push(edge.node);
+  }
+  const steps = wf.nodes.filter((n) => n.type !== 'n8n-nodes-base.stickyNote' && !sub.has(n.name)).map((n) => n.name);
+  return [...order, ...steps.filter((name) => !order.includes(name))].filter((name) => steps.includes(name) && !['Start', 'Return'].includes(name)).map((name) => {
+    const tools = [...sub].filter(([, to]) => to === name).map(([from]) => from);
+    return name + (tools.length ? ` (+ ${tools.join(', ')})` : '');
+  }).join(' → ');
+};
+
+// The orchestrator reads like the old single canvas: five boxes in run order. Each box lists the
+// steps inside the sub-workflows it calls, and every call shows its owner under the node.
+const BOXES = [
+  {title: '1 · Tiếp nhận & nghiên cứu', color: 4, rows: [[trigger, intake, resumeGate, research], [null, null, loadResume, null]]},
+  {title: '2 · Viết & kiểm duyệt', color: 5, rows: [[prepWriter, write, review, gate]]},
+  {title: '3 · Người duyệt kịch bản', color: 3, rows: [[approval, approved, approvedScript, scriptForAudio]]},
+  {title: '4 · Giọng đọc, phụ đề & thời gian', color: 6, rows: [[voice, captions, timingCall]]},
+  {title: '5 · Dàn cảnh, ảnh, spec & render', color: 7, rows: [[directorCall, mediaCall, specCall, renderCall]]},
+];
+const BOX_W = 1300, GAP = 120;
+const layoutMain = (wf) => {
+  const flowByCall = Object.fromEntries(Object.entries(FLOW).map(([key, f]) => [f.call, {...f, key}]));
+  const notes = [];
+  let rowTop = 0, rowHeight = 0;
+  BOXES.forEach((box, i) => {
+    const column = i < 3 ? i : i - 3;
+    if (i === 3) { rowTop += rowHeight + GAP; rowHeight = 0; }
+    const x = column * (BOX_W + GAP);
+    const calls = box.rows.flat().filter((name) => name && flowByCall[name]);
+    const lines = calls.map((name) => { const f = flowByCall[name]; return `**${f.no} ${f.title}** · _${f.owner}_\n${stepsOf(f.key)}`; });
+    // Room for the step lists (about 110 characters per line) above the nodes.
+    const textHeight = 70 + lines.reduce((h, line) => h + 26 * Math.ceil(line.length / 110) + 18, 0);
+    const height = textHeight + box.rows.length * 190 + 40;
+    rowHeight = Math.max(rowHeight, height);
+    box.rows.forEach((names, row) => names.forEach((name, col) => {
+      if (!name) return;
+      const n = wf.nodes.find((m) => m.name === name);
+      n.position = [x + 80 + col * 300, rowTop + textHeight + 40 + row * 190];
+      const f = flowByCall[name];
+      if (f) { n.notes = `Phụ trách: ${f.owner}`; n.notesInFlow = true; }
+    }));
+    notes.push({id: randomUUID(), name: `Box ${i + 1}`, type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: [x, rowTop],
+      parameters: {width: BOX_W, height, color: box.color, content: `## ${box.title}\n${lines.join('\n\n')}`}});
+  });
+  const placed = new Set(BOXES.flatMap((b) => b.rows.flat()).filter(Boolean));
+  const missing = wf.nodes.filter((n) => !placed.has(n.name)).map((n) => n.name);
+  if (missing.length) throw new Error('Orchestrator nodes outside the boxes: ' + missing.join(', '));
+  // Who owns what, plus the two workflows that are not on this canvas (13 runs on error, 14 is called from inside the others).
+  const roster = '| Luồng | Phụ trách |\n|---|---|\n' + Object.values(FLOW).map((f) => `| ${f.no} ${f.title} | ${f.owner} |`).join('\n');
+  notes.push({id: randomUUID(), name: 'About', type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: [2 * (BOX_W + GAP), rowTop],
+    parameters: {width: BOX_W, height: rowHeight, color: 1, content: `## ${wf.name}\n**Phụ trách:** ${wf.owner}\n\n${wf.description}\n\nKhông nằm trên canvas này: **13 Xử lý lỗi** chạy khi một luồng lỗi; **14 Báo tiến độ** được các luồng gọi để báo % về Studio. Bấm đúp một node luồng con để mở luồng đó.\n\n${roster}`}});
+  wf.nodes.unshift(...notes);
+};
+
 // Main nodes run left to right in build order; AI sub-nodes (models, parsers, tools) sit under
 // the node they serve. A sticky note names the workflow, its owner and its contract.
 const layout = (wf) => {
-  const subNodes = new Map();
-  for (const [from, types] of Object.entries(wf.connections)) for (const [type, outputs] of Object.entries(types)) {
-    if (type !== 'main') outputs.flat().forEach((edge) => subNodes.set(from, edge.node));
-  }
+  if (wf.key === 'main') return layoutMain(wf);
+  const subNodes = subNodesOf(wf);
   let x = 0;
   const below = {};
   for (const n of wf.nodes) {
@@ -722,10 +794,9 @@ const layout = (wf) => {
     below[parent] = (below[parent] || 0) + 1;
     n.position = [p[0] - 220 + below[parent] * 150, 540 + (below[parent] % 2) * 120];
   }
-  const roster = wf.key === 'main' ? '\n\n| Luồng | Phụ trách |\n|---|---|\n' + Object.values(FLOW).map((f) => `| ${f.no} ${f.title} | ${f.owner} |`).join('\n') : '';
   wf.nodes.unshift({id: randomUUID(), name: 'About', type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: [-60, -40],
-    parameters: {width: Math.max(900, x + 80), height: wf.key === 'main' ? 300 : 260, color: wf.key === 'main' ? 4 : 5,
-      content: `## ${wf.name}\n**Phụ trách:** ${wf.owner}\n\n${wf.description}${roster}`}});
+    parameters: {width: Math.max(900, x + 80), height: 260, color: 5,
+      content: `## ${wf.name}\n**Phụ trách:** ${wf.owner}\n\n${wf.description}`}});
 };
 
 // n8n ends an expression at the first "}}" (and a stored "} }" comes back as

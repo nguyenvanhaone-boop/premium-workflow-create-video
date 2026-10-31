@@ -5,7 +5,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "f5669eb5-973f-4748-beb8-03bc614184f2",
+      "id": "ee154b3b-548c-4721-a440-79fb23c3877e",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "8a316048-7925-485f-9194-4d69b20447fa",
+      "id": "071414c0-2dd1-4327-aab1-5cde4281ceaa",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "d6fcaea7-add9-4d02-8e12-84f613329b70",
+      "id": "516898a2-e1fe-4777-b023-228e7ec9d067",
       "name": "Start Render",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -81,7 +81,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "8c3be1d1-a092-45f3-96d3-e9d02c630c75",
+      "id": "b87e98c2-1258-4781-b18e-69f4958f39ec",
       "name": "Wait 5s",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -97,7 +97,7 @@
       "webhookId": "motion-agent-render-wait"
     },
     {
-      "id": "7ba874fb-8efe-4d3b-896f-3eb64843cf80",
+      "id": "418f8c2c-e2ed-4f71-9bc6-f6e16ed15ac5",
       "name": "Read Render Status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -128,7 +128,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "27d9d649-53f3-47b0-b795-dfe7c3f7ba80",
+      "id": "21534d47-4097-42b8-bccc-aa4358cb957a",
       "name": "Still Rendering?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -146,7 +146,7 @@
           },
           "conditions": [
             {
-              "id": "b42892a2-944e-4062-ae92-2be4b184cd1a",
+              "id": "63016b04-184a-46f9-a205-fd7eed48bd0e",
               "leftValue": "={{ $json.render.status === 'running' && $runIndex < Math.ceil(Math.max(600, $('Start').first().json.job.options.duration * 5) / 5) + 60 }}",
               "rightValue": "",
               "operator": {
@@ -162,7 +162,7 @@
       }
     },
     {
-      "id": "0272e8b7-7810-4ec7-91f9-b00e0ef23cff",
+      "id": "55105d8c-d4d0-4f4b-a8f4-2ded391b60d1",
       "name": "Render Passed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -180,7 +180,7 @@
           },
           "conditions": [
             {
-              "id": "24e375ba-5953-41e6-8dac-cbe7969f2e70",
+              "id": "06e2981c-9f56-4ee8-941c-eab21f3bdca2",
               "leftValue": "={{ $json.render.status === 'passed' }}",
               "rightValue": "",
               "operator": {
@@ -196,7 +196,7 @@
       }
     },
     {
-      "id": "7c2e240c-502f-4748-a9c1-e66525dca607",
+      "id": "de787067-6d4f-475b-830b-099664f4ccb4",
       "name": "Report: Video Ready",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -248,7 +248,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "a308222f-2303-426c-b068-70176d262967",
+      "id": "f362f04b-643d-49fc-998f-1d78bfa9eec1",
       "name": "Render Failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -261,7 +261,7 @@
       }
     },
     {
-      "id": "d079dec0-666a-4386-856a-90bd043794b0",
+      "id": "e1274106-7670-4dc2-b4c8-6488fe84664c",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
