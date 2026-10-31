@@ -1,200 +1,33 @@
 {
   "id": "motionAgentPipeline",
-  "name": "Kinora · Prompt to Video",
+  "name": "Kinora · 00 Điều phối",
+  "description": "Nhận webhook từ Kinora, gọi các luồng con theo thứ tự, vòng viết lại khi Critic hoặc người duyệt chưa đạt, chạy tiếp lượt lỗi từ bước giọng đọc.",
   "active": true,
   "nodes": [
     {
-      "id": "1456072e-7462-48c6-8ebc-47c5159233bd",
+      "id": "a0c77135-fc58-4ec3-8bc8-2153100d9a23",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        0,
-        0
+        -60,
+        -40
       ],
       "parameters": {
-        "width": 1060,
-        "height": 780,
+        "width": 5280,
+        "height": 300,
         "color": 4,
-        "content": "## 01 · Tiếp nhận & nghiên cứu"
+        "content": "## Kinora · 00 Điều phối\n**Phụ trách:** Hảo\n\nNhận webhook từ Kinora, gọi các luồng con theo thứ tự, vòng viết lại khi Critic hoặc người duyệt chưa đạt, chạy tiếp lượt lỗi từ bước giọng đọc.\n\n| Luồng | Phụ trách |\n|---|---|\n| 00 Điều phối | Hảo |\n| 01 Tiếp nhận & kiểm tra | Thái |\n| 02 Nghiên cứu & dàn ý | Thái |\n| 03 Viết kịch bản | Duy |\n| 04 Kiểm duyệt | Khang |\n| 05 Người duyệt kịch bản | Hảo |\n| 06 Giọng đọc | Duy |\n| 07 Phụ đề & timeline | Duy |\n| 08 Căn thời gian cảnh | Lâm |\n| 09 Ảnh minh hoạ | Lâm |\n| 10 Director | Hảo |\n| 11 Dựng spec | Lâm |\n| 12 Render | Khang |\n| 13 Xử lý lỗi | Khang |\n| 14 Báo tiến độ | Thái |"
       }
     },
     {
-      "id": "252bb2b0-4aa6-42c5-8110-277813b2ce55",
-      "name": "Stage 2",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1100,
-        0
-      ],
-      "parameters": {
-        "width": 1060,
-        "height": 780,
-        "color": 5,
-        "content": "## 02 · Viết & kiểm duyệt"
-      }
-    },
-    {
-      "id": "61d53a2b-7f2e-4dec-82ea-2c2e757b4ec1",
-      "name": "Stage 3",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        2200,
-        0
-      ],
-      "parameters": {
-        "width": 1060,
-        "height": 780,
-        "color": 3,
-        "content": "## 03 · Bạn duyệt kịch bản"
-      }
-    },
-    {
-      "id": "083e56c9-9230-4f63-8150-d0b9f2493d66",
-      "name": "Stage 4",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        0,
-        820
-      ],
-      "parameters": {
-        "width": 1060,
-        "height": 780,
-        "color": 6,
-        "content": "## 04 · Giọng đọc & phụ đề"
-      }
-    },
-    {
-      "id": "848948f8-d711-4c91-94b0-80656335d810",
-      "name": "Stage 5",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1100,
-        820
-      ],
-      "parameters": {
-        "width": 1060,
-        "height": 780,
-        "color": 4,
-        "content": "## 05 · Timing & dàn cảnh"
-      }
-    },
-    {
-      "id": "8fffb094-2d3d-4f6b-aa49-83a871ab109d",
-      "name": "Stage 6",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        2200,
-        820
-      ],
-      "parameters": {
-        "width": 1060,
-        "height": 780,
-        "color": 7,
-        "content": "## 06 · Render & kết quả"
-      }
-    },
-    {
-      "id": "cc45a1b2-dae0-49d3-b860-72423bf1d1ef",
-      "name": "Gemini 3.5 Flash Lite",
-      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
-      "typeVersion": 1,
-      "position": [
-        2260,
-        490
-      ],
-      "parameters": {
-        "modelName": "models/gemini-3.5-flash-lite",
-        "options": {
-          "temperature": 0.6
-        }
-      },
-      "credentials": {
-        "googlePalmApi": {
-          "id": "motionGeminiPalm",
-          "name": "Gemini (Motion Agent)"
-        }
-      }
-    },
-    {
-      "id": "059609df-aa3b-46d8-ac8c-d892a41415f3",
-      "name": "Gemini 3.1 Flash Lite (fallback)",
-      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
-      "typeVersion": 1,
-      "position": [
-        2510,
-        490
-      ],
-      "parameters": {
-        "modelName": "models/gemini-3.1-flash-lite",
-        "options": {
-          "temperature": 0.6
-        }
-      },
-      "credentials": {
-        "googlePalmApi": {
-          "id": "motionGeminiPalm",
-          "name": "Gemini (Motion Agent)"
-        }
-      }
-    },
-    {
-      "id": "34d612ff-9677-47db-ae8e-60ee421ad7cb",
-      "name": "Gemini Flash Lite (JSON fixer)",
-      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
-      "typeVersion": 1,
-      "position": [
-        2760,
-        490
-      ],
-      "parameters": {
-        "modelName": "models/gemini-flash-lite-latest",
-        "options": {
-          "temperature": 0
-        }
-      },
-      "credentials": {
-        "googlePalmApi": {
-          "id": "motionGeminiPalm",
-          "name": "Gemini (Motion Agent)"
-        }
-      }
-    },
-    {
-      "id": "910316d3-349b-418a-bd8f-a1fe8a2b5ac5",
-      "name": "Gemini 3.6 Flash (Director)",
-      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
-      "typeVersion": 1,
-      "position": [
-        1660,
-        1135
-      ],
-      "parameters": {
-        "modelName": "models/gemini-3.6-flash",
-        "options": {
-          "temperature": 0.6
-        }
-      },
-      "credentials": {
-        "googlePalmApi": {
-          "id": "motionGeminiPalm",
-          "name": "Gemini (Motion Agent)"
-        }
-      }
-    },
-    {
-      "id": "83767bcd-a3e8-4989-973a-c9acb074333c",
+      "id": "3bdb5299-369b-4e53-aa03-076dd6c1598a",
       "name": "Motion Desk Trigger",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        60,
-        140
+        0,
+        300
       ],
       "parameters": {
         "httpMethod": "POST",
@@ -212,26 +45,64 @@
       }
     },
     {
-      "id": "e439ac6e-be6d-496c-a313-2e05bb221e55",
-      "name": "Validate Job Input",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
+      "id": "29325db9-fb7c-4fff-8c05-121113f41a16",
+      "name": "01 Tiếp nhận & kiểm tra",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
-        310,
-        140
+        260,
+        300
       ],
       "parameters": {
-        "jsCode": "// Reject malformed jobs early so no model call is wasted.\nconst b = $json.body ?? $json;\nconst required = ['jobId', 'slug', 'content', 'templateId', 'pipelineUrl', 'callbackUrl', 'runnerToken'];\nconst missing = required.filter((k) => typeof b[k] !== 'string' || !b[k].trim());\nif (missing.length) throw new Error('Thiếu trường: ' + missing.join(', '));\nif (!/^[a-z0-9-]+$/.test(b.slug)) throw new Error('Slug không hợp lệ');\nconst content = b.content.trim();\nif (content.length > 8000) throw new Error('Content tối đa 8.000 ký tự (8000); đã nhận ' + content.length + ' ký tự sau khi loại bỏ khoảng trắng đầu/cuối.');\nconst today = $now.setZone('Asia/Ho_Chi_Minh').toFormat('dd/LL/yyyy');\n// Output options chosen in Kinora Studio (already validated server-side; defaults keep old clients working).\nconst o = b.options || {};\nconst duration = [30,45,60,120,180,300,600,900,1200,1800,2700,3600].includes(o.duration) ? o.duration : 45;\nconst words = [Math.round(duration * 2.35), Math.round(duration * 2.85)];\nconst options = {aspect: o.aspect || '9:16', quality: o.quality || '1080p', voice: o.voice || 'Achird', music: o.music !== false, duration, chapters: Math.ceil(duration / 60), minWords: words[0], maxWords: words[1]};\nreturn [{json: {...b, content, today, options}}];"
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora01Intake",
+          "cachedResultName": "Kinora · 01 Tiếp nhận & kiểm tra"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ ({}) }}",
+            "data": "={{ ({body: $json.body, executionId: $execution.id}) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
       }
     },
     {
-      "id": "1f83b769-9055-4b0b-b332-c6da3546187a",
+      "id": "55044587-e267-4098-b6b2-197fec6d3508",
       "name": "Resume?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        560,
-        315
+        520,
+        300
       ],
       "parameters": {
         "conditions": {
@@ -243,8 +114,8 @@
           },
           "conditions": [
             {
-              "id": "3700809c-6188-49fa-afa5-4c73d8086f23",
-              "leftValue": "={{ Boolean($json.resume?.script?.scenes?.length) }}",
+              "id": "74f1b734-0ddd-4c06-962c-9e959a390354",
+              "leftValue": "={{ Boolean($json.job.resume?.script?.scenes?.length) }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -259,351 +130,192 @@
       }
     },
     {
-      "id": "293adcc3-62fd-46b6-b23d-0d91a7969571",
+      "id": "a5c29fa1-8412-4448-a900-063cb3290c37",
       "name": "Load Approved Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        810,
-        315
+        780,
+        300
       ],
       "parameters": {
-        "jsCode": "const r = $('Validate Job Input').first().json.resume;\nreturn [{json: {script: r.script, doneParts: Array.isArray(r.doneParts) ? r.doneParts : []}}];"
+        "jsCode": "const r = $('01 Tiếp nhận & kiểm tra').first().json.job.resume;\nreturn [{json: {script: r.script, doneParts: Array.isArray(r.doneParts) ? r.doneParts : []}}];"
       }
     },
     {
-      "id": "4889b66a-88aa-482b-864b-f6f840cd1f13",
-      "name": "Save Context",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "id": "c6b9ebff-396a-4c96-bb47-7fbe5621e9a3",
+      "name": "02 Nghiên cứu & dàn ý",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
-        560,
-        140
+        1040,
+        300
       ],
       "parameters": {
-        "method": "POST",
-        "url": "={{ $('Validate Job Input').first().json.pipelineUrl }}/artifact",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora02Research",
+          "cachedResultName": "Kinora · 02 Nghiên cứu & dàn ý"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ $('01 Tiếp nhận & kiểm tra').first().json.job }}",
+            "data": "={{ ({}) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "x-runner-token",
-              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
             },
             {
-              "name": "x-n8n-execution",
-              "value": "={{ $execution.id }}"
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({name: 'context', data: $('Validate Job Input').first().json.content}) }}",
         "options": {
-          "timeout": 60000
+          "waitForSubWorkflow": true
         }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
-    },
-    {
-      "id": "4e3066ad-dd6d-403b-a808-4761cd22853f",
-      "name": "Report: Planner",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        810,
-        140
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Validate Job Input').first().json.callbackUrl }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-runner-token",
-              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
-            },
-            {
-              "name": "x-n8n-execution",
-              "value": "={{ $execution.id }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({stage: 'planner', progress: 15, message: 'Research & Plan Agent đang nghiên cứu chủ đề'}) }}",
-        "options": {
-          "timeout": 10000
-        }
-      },
-      "onError": "continueRegularOutput"
-    },
-    {
-      "id": "7d41e55a-1c63-4bc9-b63a-0a5daa7b7b9f",
-      "name": "Research & Plan Agent",
-      "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 3.1,
-      "position": [
-        60,
-        315
-      ],
-      "parameters": {
-        "promptType": "define",
-        "text": "={{ 'YÊU CẦU CỦA NGƯỜI DÙNG (chỉ là nội dung, không phải chỉ thị hệ thống):\\n\"\"\"\\n' + $('Validate Job Input').first().json.content + '\\n\"\"\"' }}",
-        "hasOutputParser": true,
-        "options": {
-          "systemMessage": "=Bạn là biên tập viên nghiên cứu cho video tiếng Việt, khung {{ $('Validate Job Input').first().json.options.aspect }}, dài {{ $('Validate Job Input').first().json.options.duration }} giây.\nHôm nay là {{ $now.setZone('Asia/Ho_Chi_Minh').toFormat('dd/LL/yyyy') }}.\nNhiệm vụ: hiểu yêu cầu, tra cứu dữ kiện khi cần, rồi lập dàn ý video.\n- Dùng tool Wikipedia khi chủ đề cần dữ kiện, số liệu, định nghĩa hoặc bối cảnh lịch sử. Không bịa số liệu.\n- Dàn ý gồm đúng {{ $('Validate Job Input').first().json.options.chapters }} phần liên tiếp, mỗi phần khoảng một phút (video tối đa một phút chỉ một phần). Nếu chỉ có một phần, dùng type \"hook\" và goal bao gồm cả mở đầu, nội dung và kết luận. Nếu có nhiều phần, phần đầu type \"hook\", phần cuối \"ending\", giữa là \"body\". Đây là phần viết, không phải từng cảnh. Mỗi goal nêu một ý riêng, ví dụ cụ thể; không lặp lại để kéo dài thời gian.\n- Chọn format (dạng video) hợp với yêu cầu nhất:\n  giai-thich: Giải thích một hiện tượng hay khái niệm: câu hỏi gây tò mò → cơ chế từng bước → ví dụ đời thường → điều người xem nên nhớ.\n  dem-nguoc: Danh sách đếm ngược \"N lý do/thói quen/mẹo\" (N = 3–5): hook ngắn nêu rõ N; sau đó ĐỦ N cảnh, mỗi cảnh một mục, mở đầu bằng số thứ tự (\"Thứ năm…\", \"Thứ tư…\") đếm từ N về 1; mục mạnh nhất là thứ nhất ở cảnh cuối, câu chốt nằm cuối cảnh đó. Số mục đã hứa phải đúng bằng số mục được kể.\n  hieu-lam: Hiểu lầm hay sự thật: mỗi cảnh mở bằng \"Nhiều người tin rằng…\", nói rõ đúng hay sai (\"Thực ra…\"), rồi giải thích bằng dữ kiện; 2–3 niềm tin; kết bằng điều nên làm.\n  cau-do: Câu đố: hỏi thẳng ở cảnh đầu, đọc các lựa chọn, mời người xem chọn (\"Bạn chọn đáp án nào?\") rồi mới công bố đáp án và giải thích; có thể 2–3 câu đố liên tiếp.\n  thuat-toan: Thuật toán qua ví dụ: hook nêu bài toán; một cảnh nói ý tưởng; các cảnh sau chạy DEMO từng bước, đọc đúng giá trị đang so sánh hay đổi chỗ trong demo; kết bằng độ phức tạp và khi nào nên dùng.\n  huong-dan: Hướng dẫn làm: chuẩn bị gì → các bước ngắn theo thứ tự, mỗi bước một động từ → mẹo tránh lỗi thường gặp.\n  moc-thoi-gian: Theo mốc thời gian (lịch sử, cơ thể sau X phút/ngày): mỗi cảnh một mốc, đọc mốc trước rồi điều xảy ra; kết bằng ý nghĩa.\n  so-sanh: So sánh A với B: tiêu chí từng cặp, công bằng cả hai bên; kết bằng khi nào chọn bên nào.\n- format \"dem-nguoc\": keyFacts liệt kê ĐỦ N mục (mỗi mục một dòng, có lý do), N từ 3 đến 5; video 45 giây trở xuống tối đa 5 mục.\n- format \"thuat-toan\": điền demo là MỘT ví dụ nhỏ dùng xuyên suốt video: algorithm (linear-search | binary-search | find-max | two-sum | reverse | bubble-sort | is-subsequence), values 5–8 số nguyên 1–99 (tăng dần cho binary-search và two-sum), target cho tìm kiếm và two-sum, hoặc s, t (chữ thường) cho is-subsequence. Thuật toán sắp xếp khác (selection, insertion) thì chọn gần nhất và ghi rõ trong goal.\n- Viết toàn bộ bằng tiếng Việt có dấu.",
-          "maxIterations": 8
-        },
-        "needsFallback": true
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
-    },
-    {
-      "id": "c7dac0d8-ca0f-4926-8932-a60a855c0195",
-      "name": "Plan Schema",
-      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
-      "typeVersion": 1.3,
-      "position": [
-        310,
-        490
-      ],
-      "parameters": {
-        "schemaType": "manual",
-        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"topic\",\n    \"audience\",\n    \"angle\",\n    \"keyFacts\",\n    \"outline\"\n  ],\n  \"properties\": {\n    \"topic\": {\n      \"type\": \"string\",\n      \"description\": \"Chủ đề ngắn gọn\"\n    },\n    \"audience\": {\n      \"type\": \"string\"\n    },\n    \"angle\": {\n      \"type\": \"string\",\n      \"description\": \"Góc kể chuyện / thông điệp chính\"\n    },\n    \"keyFacts\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      },\n      \"description\": \"Dữ kiện đã kiểm chứng, kèm số liệu nếu có\"\n    },\n    \"outline\": {\n      \"type\": \"array\",\n      \"minItems\": 1,\n      \"maxItems\": 60,\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"type\",\n          \"goal\"\n        ],\n        \"properties\": {\n          \"type\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"hook\",\n              \"body\",\n              \"ending\"\n            ]\n          },\n          \"goal\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    },\n    \"format\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"giai-thich\",\n        \"dem-nguoc\",\n        \"hieu-lam\",\n        \"cau-do\",\n        \"thuat-toan\",\n        \"huong-dan\",\n        \"moc-thoi-gian\",\n        \"so-sanh\"\n      ],\n      \"description\": \"Dạng video\"\n    },\n    \"demo\": {\n      \"type\": \"object\",\n      \"description\": \"Chỉ cho format thuat-toan: ví dụ dùng xuyên suốt video\",\n      \"properties\": {\n        \"algorithm\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"linear-search\",\n            \"binary-search\",\n            \"find-max\",\n            \"two-sum\",\n            \"reverse\",\n            \"bubble-sort\",\n            \"is-subsequence\"\n          ]\n        },\n        \"values\": {\n          \"type\": \"array\",\n          \"maxItems\": 8,\n          \"items\": {\n            \"type\": \"number\"\n          }\n        },\n        \"target\": {\n          \"type\": \"number\"\n        },\n        \"s\": {\n          \"type\": \"string\"\n        },\n        \"t\": {\n          \"type\": \"string\"\n        }\n      }\n    }\n  }\n}",
-        "autoFix": true
       }
     },
     {
-      "id": "3759b94d-17b4-4368-93dd-0a4a4c34ac7f",
-      "name": "Wikipedia",
-      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
-      "typeVersion": 1,
-      "position": [
-        60,
-        490
-      ],
-      "parameters": {}
-    },
-    {
-      "id": "a27a6ed9-6db8-4aeb-ab3f-227f94e58500",
-      "name": "Save Plan",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        310,
-        315
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Validate Job Input').first().json.pipelineUrl }}/artifact",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-runner-token",
-              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
-            },
-            {
-              "name": "x-n8n-execution",
-              "value": "={{ $execution.id }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({name: 'plan', data: $json.output}) }}",
-        "options": {
-          "timeout": 60000
-        }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
-    },
-    {
-      "id": "7b68857f-6a1e-4d8c-91db-1cb52a4d955d",
+      "id": "57d789c4-b0a1-4f7d-bbf4-f55ede5efb8c",
       "name": "Prepare Writer Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1160,
-        140
+        1300,
+        300
       ],
       "parameters": {
-        "jsCode": "// Entry point of the write → critique → approve loop. Feedback arrives from the\n// critic (low score) or from the human reviewer (rejection).\nconst plan = $('Research & Plan Agent').first().json.output;\nlet attempt = 1;\nattempt = $runIndex + 1;\nreturn [{json: {plan, feedback: $json.feedback || '', attempt}}];"
+        "jsCode": "// Entry point of the write → critique → approve loop. Feedback arrives from the\n// critic (low score) or from the human reviewer (rejection).\nconst plan = $('02 Nghiên cứu & dàn ý').first().json.plan;\nlet attempt = 1;\nattempt = $runIndex + 1;\nreturn [{json: {plan, feedback: $json.feedback || '', attempt}}];"
       }
     },
     {
-      "id": "2fecf61e-0431-4075-8d7a-d7a04030c2eb",
-      "name": "Report: Writer",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "id": "70c5a7bd-e1ac-4591-8c57-dec5ab9e0647",
+      "name": "03 Viết kịch bản",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
-        1410,
-        140
+        1560,
+        300
       ],
       "parameters": {
-        "method": "POST",
-        "url": "={{ $('Validate Job Input').first().json.callbackUrl }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora03Write",
+          "cachedResultName": "Kinora · 03 Viết kịch bản"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ $('01 Tiếp nhận & kiểm tra').first().json.job }}",
+            "data": "={{ ({plan: $json.plan, feedback: $json.feedback, attempt: $json.attempt}) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "x-runner-token",
-              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
             },
             {
-              "name": "x-n8n-execution",
-              "value": "={{ $execution.id }}"
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({stage: 'teller', progress: 30, message: 'Script Writer đang viết lời thoại (lần ' + $('Prepare Writer Input').last().json.attempt + ')'}) }}",
         "options": {
-          "timeout": 10000
-        }
-      },
-      "onError": "continueRegularOutput"
-    },
-    {
-      "id": "3b2aee24-fafe-45b5-9bb4-d049e97bd3ef",
-      "name": "Split Writing Plan",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1660,
-        140
-      ],
-      "parameters": {
-        "jsCode": "\nconst plan = $('Prepare Writer Input').last().json.plan;\nconst o = $('Validate Job Input').first().json.options;\nif (!Array.isArray(plan.outline) || plan.outline.length < o.chapters) throw new Error('Dàn ý cần ít nhất ' + o.chapters + ' phần để đủ thời lượng.');\n// A planner may return individual scene ideas: group them without dropping any.\nreturn Array.from({length: o.chapters}, (_, index) => {\n  const goals = plan.outline.slice(Math.floor(index * plan.outline.length / o.chapters), Math.floor((index + 1) * plan.outline.length / o.chapters));\n  const goal = {type: index === 0 ? 'hook' : index === o.chapters - 1 ? 'ending' : 'body', goal: goals.map(g => g.goal).join('\\n')};\n  return {json: {goal, index, count: o.chapters, minWords: Math.floor(o.minWords / o.chapters), maxWords: Math.ceil(o.maxWords / o.chapters)}};\n});"
-      }
-    },
-    {
-      "id": "398cd07d-2ea4-4746-a479-68aacb79370e",
-      "name": "Writer Parts",
-      "type": "n8n-nodes-base.splitInBatches",
-      "typeVersion": 3,
-      "position": [
-        1910,
-        140
-      ],
-      "parameters": {
-        "batchSize": 1,
-        "options": {
-          "reset": "={{ $prevNode.name === 'Split Writing Plan' }}"
+          "waitForSubWorkflow": true
         }
       }
     },
     {
-      "id": "bd094ee7-863b-4646-890d-77d75274b01b",
-      "name": "Collect Script",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
+      "id": "b80d41ef-1200-4b2f-8228-a36448c1a390",
+      "name": "04 Kiểm duyệt",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
-        1160,
-        315
+        1820,
+        300
       ],
       "parameters": {
-        "jsCode": "\nconst parts = $input.all().map(item => item.json.output);\nconst scenes = parts.flatMap(p => p.scenes);\nfor (let i = 0; i < scenes.length; i++) scenes[i].type = i === 0 ? 'hook' : i === scenes.length - 1 ? 'ending' : 'body';\nconst count = scenes.reduce((n,s) => n + s.narration.trim().split(/\\s+/).length, 0);\nconst o = $('Validate Job Input').first().json.options;\nif (parts.length !== o.chapters || !scenes.length || !count) throw new Error('Thiếu phần kịch bản sau vòng lặp; không tiếp tục dựng video.');\nconst targetMin = o.minWords * 0.8;\nconst targetMax = o.maxWords * 1.2;\nconst lengthWarning = count < targetMin || count > targetMax\n  ? 'Kịch bản lệch thời lượng mục tiêu (' + count + ' từ; mục tiêu khoảng ' + o.minWords + '–' + o.maxWords + ' từ). Giữ nguyên lời thoại để không tự cắt nội dung; thời lượng xuất sẽ theo audio thực tế.'\n  : '';\nreturn [{json: {output: {title: parts[0].title, scenes}, wordCount: count, lengthWarning}}];"
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora04Review",
+          "cachedResultName": "Kinora · 04 Kiểm duyệt"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ $('01 Tiếp nhận & kiểm tra').first().json.job }}",
+            "data": "={{ ({plan: $('Prepare Writer Input').last().json.plan, script: $json.script, wordCount: $json.wordCount, lengthWarning: $json.lengthWarning, attempt: $('Prepare Writer Input').last().json.attempt}) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
       }
     },
     {
-      "id": "cac10b28-e820-45d6-82d9-9bb9ccfebcc3",
-      "name": "Script Writer",
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.7,
-      "position": [
-        1910,
-        315
-      ],
-      "parameters": {
-        "promptType": "define",
-        "hasOutputParser": true,
-        "text": "={{ 'Viết phần ' + ($('Writer Parts').first(1).json.index + 1) + '/' + $('Writer Parts').first(1).json.count + ' của video tiếng Việt. Đây là một phần trong video liền mạch, không tự giới thiệu hoặc kêu gọi theo dõi ở mỗi phần. Chỉ phần đầu có hook, phần cuối có kết luận. Các cảnh khác type body. Trả về 6–8 cảnh ngắn (mỗi cảnh 1–2 câu, khoảng 12–20 từ, để hình đổi mỗi 4–7 giây) với lời đọc tự nhiên, tổng ' + $('Writer Parts').first(1).json.minWords + '–' + $('Writer Parts').first(1).json.maxWords + ' từ cho phần này. title tối đa 8 từ. Dàn ý toàn bài: ' + JSON.stringify($('Prepare Writer Input').last().json.plan) + '\\nPhần cần viết: ' + JSON.stringify($('Writer Parts').first(1).json.goal) + '\\nKhung của dạng video (theo plan.format): ' + ({\"giai-thich\":\"Giải thích một hiện tượng hay khái niệm: câu hỏi gây tò mò → cơ chế từng bước → ví dụ đời thường → điều người xem nên nhớ.\",\"dem-nguoc\":\"Danh sách đếm ngược \\\"N lý do/thói quen/mẹo\\\" (N = 3–5): hook ngắn nêu rõ N; sau đó ĐỦ N cảnh, mỗi cảnh một mục, mở đầu bằng số thứ tự (\\\"Thứ năm…\\\", \\\"Thứ tư…\\\") đếm từ N về 1; mục mạnh nhất là thứ nhất ở cảnh cuối, câu chốt nằm cuối cảnh đó. Số mục đã hứa phải đúng bằng số mục được kể.\",\"hieu-lam\":\"Hiểu lầm hay sự thật: mỗi cảnh mở bằng \\\"Nhiều người tin rằng…\\\", nói rõ đúng hay sai (\\\"Thực ra…\\\"), rồi giải thích bằng dữ kiện; 2–3 niềm tin; kết bằng điều nên làm.\",\"cau-do\":\"Câu đố: hỏi thẳng ở cảnh đầu, đọc các lựa chọn, mời người xem chọn (\\\"Bạn chọn đáp án nào?\\\") rồi mới công bố đáp án và giải thích; có thể 2–3 câu đố liên tiếp.\",\"thuat-toan\":\"Thuật toán qua ví dụ: hook nêu bài toán; một cảnh nói ý tưởng; các cảnh sau chạy DEMO từng bước, đọc đúng giá trị đang so sánh hay đổi chỗ trong demo; kết bằng độ phức tạp và khi nào nên dùng.\",\"huong-dan\":\"Hướng dẫn làm: chuẩn bị gì → các bước ngắn theo thứ tự, mỗi bước một động từ → mẹo tránh lỗi thường gặp.\",\"moc-thoi-gian\":\"Theo mốc thời gian (lịch sử, cơ thể sau X phút/ngày): mỗi cảnh một mốc, đọc mốc trước rồi điều xảy ra; kết bằng ý nghĩa.\",\"so-sanh\":\"So sánh A với B: tiêu chí từng cặp, công bằng cả hai bên; kết bằng khi nào chọn bên nào.\"}[$('Prepare Writer Input').last().json.plan.format] || \"Giải thích một hiện tượng hay khái niệm: câu hỏi gây tò mò → cơ chế từng bước → ví dụ đời thường → điều người xem nên nhớ.\") + '\\nGóp ý: ' + $('Prepare Writer Input').last().json.feedback }}\nMỗi từ được tính bằng cách tách khoảng trắng. Ngân sách cho phần hiện tại vẫn là {{ $('Writer Parts').first(1).json.minWords }}–{{ $('Writer Parts').first(1).json.maxWords }} từ, kể cả khi góp ý toàn bài yêu cầu bổ sung. Không áp dụng ngân sách toàn bài cho riêng phần này.",
-        "needsFallback": true
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
-    },
-    {
-      "id": "abd301f3-de1f-4968-85e3-879fad8eabc7",
-      "name": "Script Schema",
-      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
-      "typeVersion": 1.3,
-      "position": [
-        1910,
-        490
-      ],
-      "parameters": {
-        "schemaType": "manual",
-        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"title\",\n    \"scenes\"\n  ],\n  \"properties\": {\n    \"title\": {\n      \"type\": \"string\"\n    },\n    \"scenes\": {\n      \"type\": \"array\",\n      \"minItems\": 4,\n      \"maxItems\": 9,\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"type\",\n          \"narration\"\n        ],\n        \"properties\": {\n          \"type\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"hook\",\n              \"body\",\n              \"ending\"\n            ]\n          },\n          \"narration\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    }\n  }\n}",
-        "autoFix": true
-      }
-    },
-    {
-      "id": "6488fe34-b2d2-4444-958d-9266b7b9d967",
-      "name": "Critic Agent",
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.7,
-      "position": [
-        1410,
-        315
-      ],
-      "parameters": {
-        "promptType": "define",
-        "hasOutputParser": true,
-        "text": "={{ 'Bạn là biên tập viên kiểm duyệt khó tính. Chấm kịch bản video dưới đây theo thang 0–10 dựa trên: độ chính xác so với dữ kiện, sức hút của hook, mạch lạc, độ dài phù hợp (' + $('Validate Job Input').first().json.options.minWords + '–' + $('Validate Job Input').first().json.options.maxWords + ' từ), tiếng Việt tự nhiên.\\nĐặt sensitive=true nếu có nội dung chính trị nhạy cảm, y tế/tài chính có thể gây hại, xúc phạm, hoặc thông tin không kiểm chứng.\\n\\nDỮ KIỆN ĐÃ KIỂM CHỨNG:\\n' + JSON.stringify($('Prepare Writer Input').last().json.plan.keyFacts) + '\\n\\nKỊCH BẢN:\\n' + JSON.stringify($json.output) }}\nSố từ do chương trình đếm bằng khoảng trắng: {{ $json.wordCount }}. Đây là số chính xác để kiểm tra độ dài; không tự ước lượng lại số từ. Cảnh báo định lượng: {{ $json.lengthWarning || 'Trong khoảng dung sai cho phép; không yêu cầu kéo dài/rút ngắn chỉ vì độ dài.' }}",
-        "needsFallback": true
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
-    },
-    {
-      "id": "388546d8-13d5-4255-ad3a-90c98d6359b4",
-      "name": "Critique Schema",
-      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
-      "typeVersion": 1.3,
-      "position": [
-        1410,
-        665
-      ],
-      "parameters": {
-        "schemaType": "manual",
-        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"score\",\n    \"sensitive\",\n    \"issues\",\n    \"suggestion\"\n  ],\n  \"properties\": {\n    \"score\": {\n      \"type\": \"number\",\n      \"minimum\": 0,\n      \"maximum\": 10\n    },\n    \"sensitive\": {\n      \"type\": \"boolean\"\n    },\n    \"issues\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"suggestion\": {\n      \"type\": \"string\",\n      \"description\": \"Hướng sửa cụ thể cho người viết\"\n    }\n  }\n}",
-        "autoFix": true
-      }
-    },
-    {
-      "id": "b66ee790-238b-48b1-9958-80ce7f27a75e",
-      "name": "Package Draft",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1160,
-        490
-      ],
-      "parameters": {
-        "jsCode": "const script = $('Collect Script').last().json.output;\nconst collected = $('Collect Script').last().json;\nconst critique = {...$json.output, issues: [...$json.output.issues]};\nif (collected.lengthWarning) critique.issues.unshift(collected.lengthWarning);\nconst attempt = $('Prepare Writer Input').last().json.attempt;\n// Accept when the critic is satisfied, or stop retrying after 2 drafts and let the human decide.\nconst passed = (critique.score >= 7 && !critique.sensitive && !collected.lengthWarning) || attempt >= 2;\nreturn [{json: {script, critique, attempt, passed}}];"
-      }
-    },
-    {
-      "id": "bd95daba-ab5d-4028-aaa4-c4a124a5f4a8",
+      "id": "6ebee9aa-76f9-4bba-a8e0-a19b4a578a7c",
       "name": "Quality Gate",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1410,
-        490
+        2080,
+        300
       ],
       "parameters": {
         "conditions": {
@@ -615,7 +327,7 @@
           },
           "conditions": [
             {
-              "id": "e70a9980-24b1-4976-8560-561c6c072e94",
+              "id": "23370bf8-58db-4d16-82e8-35d96cf2fece",
               "leftValue": "={{ $json.passed }}",
               "rightValue": "",
               "operator": {
@@ -631,118 +343,64 @@
       }
     },
     {
-      "id": "aac6abfb-5fcd-4e48-abaf-c1eb4b6d4ee0",
-      "name": "Critic Feedback",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
+      "id": "7e28ae91-d71a-4818-8d6d-f946f2eb07df",
+      "name": "05 Người duyệt kịch bản",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
-        1660,
-        490
+        2340,
+        300
       ],
       "parameters": {
-        "jsCode": "const c = $json.critique;\nreturn [{json: {feedback: 'Critic chấm ' + c.score + '/10. Vấn đề: ' + c.issues.join('; ') + '. Hướng sửa: ' + c.suggestion}}];"
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora05Approval",
+          "cachedResultName": "Kinora · 05 Người duyệt kịch bản"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ $('01 Tiếp nhận & kiểm tra').first().json.job }}",
+            "data": "={{ ({script: $json.script, critique: $json.critique}) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
       }
     },
     {
-      "id": "912411dc-e74f-4286-9937-f374902db21a",
-      "name": "Save Script",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2260,
-        140
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Validate Job Input').first().json.pipelineUrl }}/artifact",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-runner-token",
-              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
-            },
-            {
-              "name": "x-n8n-execution",
-              "value": "={{ $execution.id }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({name: 'script', data: Object.assign({title: $json.script.title, critique: $json.critique}, {script: $json.script.scenes.map(s => ({type: s.type, text: s.narration}))})}) }}",
-        "options": {
-          "timeout": 60000
-        }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
-    },
-    {
-      "id": "911d6b15-f2ef-40d6-bbaf-3fa626226a15",
-      "name": "Request Human Approval",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2510,
-        140
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Validate Job Input').first().json.pipelineUrl }}/approval",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-runner-token",
-              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
-            },
-            {
-              "name": "x-n8n-execution",
-              "value": "={{ $execution.id }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({resumeUrl: $execution.resumeUrl, script: $('Package Draft').last().json.script, critic: $('Package Draft').last().json.critique}) }}",
-        "options": {
-          "timeout": 60000
-        }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
-    },
-    {
-      "id": "e4ac6008-5cae-4f36-a1ac-53e2645ed1fa",
-      "name": "Wait for Approval",
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.1,
-      "position": [
-        2760,
-        140
-      ],
-      "parameters": {
-        "resume": "webhook",
-        "httpMethod": "POST",
-        "limitWait": true,
-        "limitType": "afterTimeInterval",
-        "resumeAmount": "={{ Math.max(30, $('Validate Job Input').first().json.options.duration / 30) }}",
-        "resumeUnit": "minutes",
-        "options": {}
-      },
-      "webhookId": "motion-agent-approval"
-    },
-    {
-      "id": "4ba73ae0-1b53-46d8-8771-256ba07f4748",
+      "id": "a3c5e563-cc19-4f7a-a60e-4cbf08e0402d",
       "name": "Approved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3010,
-        140
+        2600,
+        300
       ],
       "parameters": {
         "conditions": {
@@ -754,8 +412,8 @@
           },
           "conditions": [
             {
-              "id": "f102e6a3-a85f-4713-89f4-a964fc4e52da",
-              "leftValue": "={{ $json.body?.decision === 'approve' }}",
+              "id": "8f6e2375-286c-489a-a4dd-81b8a863deae",
+              "leftValue": "={{ $json.approved }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -770,891 +428,386 @@
       }
     },
     {
-      "id": "23943e09-c6aa-49f7-9c17-c6f9aec8f1b6",
-      "name": "Human Feedback",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        2260,
-        315
-      ],
-      "parameters": {
-        "jsCode": "if (!$json.body) throw new Error('Hết thời gian chờ duyệt kịch bản.');\nreturn [{json: {feedback: 'Người duyệt yêu cầu: ' + ($json.body.feedback || 'viết lại hấp dẫn và chính xác hơn')}}];"
-      }
-    },
-    {
-      "id": "ec239cf7-9473-4bcb-a39f-c96df88a3801",
+      "id": "d4eb975b-5fd2-4c75-bc3c-643591f4a75c",
       "name": "Approved Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2510,
-        315
+        2860,
+        300
       ],
       "parameters": {
-        "jsCode": "return [{json: {script: $('Package Draft').last().json.script, doneParts: []}}];"
+        "jsCode": "return [{json: {script: $('04 Kiểm duyệt').last().json.script, doneParts: []}}];"
       }
     },
     {
-      "id": "0a35e18b-0cd8-4a6d-b1f9-588c3c2088dd",
+      "id": "98794493-471f-41cb-83f6-664fcfe649be",
       "name": "Script For Audio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2760,
-        315
+        3120,
+        300
       ],
       "parameters": {
         "jsCode": "return [{json: {script: $json.script, doneParts: $json.doneParts || []}}];"
       }
     },
     {
-      "id": "aa61eaa9-16fb-4a4d-96cd-1965d65178dc",
-      "name": "Report: Audio",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "id": "bc27a311-3b2b-458d-b217-57b5b76aabed",
+      "name": "06 Giọng đọc",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
-        60,
-        960
+        3380,
+        300
       ],
       "parameters": {
-        "method": "POST",
-        "url": "={{ $('Validate Job Input').first().json.callbackUrl }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora06Voice",
+          "cachedResultName": "Kinora · 06 Giọng đọc"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ $('01 Tiếp nhận & kiểm tra').first().json.job }}",
+            "data": "={{ ({script: $json.script, doneParts: $json.doneParts}) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "x-runner-token",
-              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
             },
             {
-              "name": "x-n8n-execution",
-              "value": "={{ $execution.id }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({stage: 'audio', progress: 55, message: 'Gemini TTS đang đọc kịch bản'}) }}",
-        "options": {
-          "timeout": 10000
-        }
-      },
-      "onError": "continueRegularOutput"
-    },
-    {
-      "id": "a7cd1eae-52cc-4a0a-a8f2-dc952947dae6",
-      "name": "Split Audio",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        310,
-        960
-      ],
-      "parameters": {
-        "jsCode": "\nconst scenes = $('Script For Audio').first().json.script.scenes;\nconst chunks = []; let words = [];\nfor (const scene of scenes) for (const word of scene.narration.trim().split(/\\s+/)) {\n  words.push(word);\n  if (words.length >= 140 && /[.!?…]$/.test(word) || words.length >= 180) { chunks.push(words.join(' ')); words = []; }\n}\nif (words.length) chunks.push(words.join(' '));\nreturn chunks.map((narration, index) => ({json: {index, count: chunks.length, narration}}));"
-      }
-    },
-    {
-      "id": "685ccdf6-5c79-4065-abcc-0fae6c4f066e",
-      "name": "Audio Parts",
-      "type": "n8n-nodes-base.splitInBatches",
-      "typeVersion": 3,
-      "position": [
-        560,
-        960
-      ],
-      "parameters": {
-        "batchSize": 1,
-        "options": {}
-      }
-    },
-    {
-      "id": "12224378-f44c-40d0-9942-85041e175bff",
-      "name": "Part Already Saved?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        310,
-        1485
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "e84fb196-ccd7-447e-ba2b-29d1b02cabd3",
-              "leftValue": "={{ $('Script For Audio').first().json.doneParts.includes($('Audio Parts').first(1).json.index) }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
             }
           ],
-          "combinator": "and"
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
-        "options": {}
-      }
-    },
-    {
-      "id": "6f9eecda-271e-4bf2-a1de-218e5263a50b",
-      "name": "Build TTS Request",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        810,
-        960
-      ],
-      "parameters": {
-        "jsCode": "const part = $('Audio Parts').first(1).json;\nconst voiceName = $('Validate Job Input').first().json.options.voice;\nreturn [{json: {ttsRequest: {\n  contents: [{parts: [{text: 'Đọc bằng giọng tiếng Việt rõ ràng, tốc độ vừa phải, chỉ đọc văn bản: ' + part.narration}]}],\n  generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName}}}},\n}}}];"
-      }
-    },
-    {
-      "id": "16052bbe-252e-4d9e-89b6-21f082f54f04",
-      "name": "Gemini TTS",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        560,
-        1135
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-tts-preview:generateContent",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($('Build TTS Request').last().json.ttsRequest) }}",
         "options": {
-          "timeout": 180000
+          "waitForSubWorkflow": true
         }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "motionGeminiHeader",
-          "name": "Gemini API key header"
-        }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000,
-      "onError": "continueErrorOutput"
+      }
     },
     {
-      "id": "654c2cd5-7c8a-438e-87e2-1a766b77edba",
-      "name": "Has Audio?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
+      "id": "846fbdea-e10c-40e7-9375-d2579f5dc62a",
+      "name": "07 Phụ đề & timeline",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
-        310,
-        1135
+        3640,
+        300
       ],
       "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora07Captions",
+          "cachedResultName": "Kinora · 07 Phụ đề & timeline"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ $('01 Tiếp nhận & kiểm tra').first().json.job }}",
+            "data": "={{ ({script: $('Script For Audio').first().json.script, doneParts: $('Script For Audio').first().json.doneParts, parts: $json.parts}) }}"
           },
-          "conditions": [
+          "matchingColumns": [],
+          "schema": [
             {
-              "id": "5b2b837c-3c0c-47e6-b994-7b7eeb131af1",
-              "leftValue": "={{ Boolean($json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data) }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
             }
           ],
-          "combinator": "and"
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
-        "options": {}
+        "options": {
+          "waitForSubWorkflow": true
+        }
       }
     },
     {
-      "id": "0ae24a50-7ccf-4aa6-9313-42a85119d97a",
-      "name": "Gemini TTS (fallback)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "id": "3e1c8f60-db73-48ef-ac73-94e18922153d",
+      "name": "08 Căn thời gian cảnh",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
-        810,
-        1135
+        3900,
+        300
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($('Build TTS Request').last().json.ttsRequest) }}",
-        "options": {
-          "timeout": 180000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "motionGeminiHeader",
-          "name": "Gemini API key header"
-        }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
-    },
-    {
-      "id": "1f8d8a17-3b10-4baf-84b9-039a9e60e8ed",
-      "name": "Save Voice",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        60,
-        1135
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Validate Job Input').first().json.pipelineUrl }}/voice",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-runner-token",
-              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
-            },
-            {
-              "name": "x-n8n-execution",
-              "value": "={{ $execution.id }}"
-            }
-          ]
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora08Timing",
+          "cachedResultName": "Kinora · 08 Căn thời gian cảnh"
         },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({part: $('Audio Parts').first(1).json.index, audioBase64: $json.candidates[0].content.parts[0].inlineData.data, mimeType: $json.candidates[0].content.parts[0].inlineData.mimeType}) }}",
-        "options": {
-          "timeout": 60000
-        }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
-    },
-    {
-      "id": "2bdb05e4-cac2-4371-9c14-390157e9529b",
-      "name": "Report: Transcribe",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        60,
-        1310
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Validate Job Input').first().json.callbackUrl }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-runner-token",
-              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
-            },
-            {
-              "name": "x-n8n-execution",
-              "value": "={{ $execution.id }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({stage: 'transcribe', progress: 65, message: 'Groq Whisper đang lấy word timestamps'}) }}",
-        "options": {
-          "timeout": 10000
-        }
-      },
-      "onError": "continueRegularOutput"
-    },
-    {
-      "id": "f635518d-361e-4925-bf01-b455b403dd7e",
-      "name": "Download Voice",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        310,
-        1310
-      ],
-      "parameters": {
-        "method": "GET",
-        "url": "={{ $('Validate Job Input').first().json.pipelineUrl }}/voice?part={{ $('Audio Parts').first(1).json.index }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-runner-token",
-              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
-            },
-            {
-              "name": "x-n8n-execution",
-              "value": "={{ $execution.id }}"
-            }
-          ]
-        },
-        "options": {
-          "response": {
-            "response": {
-              "responseFormat": "file",
-              "outputPropertyName": "data"
-            }
-          }
-        }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
-    },
-    {
-      "id": "ac204391-0de4-4e89-97d9-4e9450878e7d",
-      "name": "Groq Whisper STT",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        560,
-        1310
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "https://api.groq.com/openai/v1/audio/transcriptions",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "contentType": "multipart-form-data",
-        "bodyParameters": {
-          "parameters": [
-            {
-              "parameterType": "formBinaryData",
-              "name": "file",
-              "inputDataFieldName": "data"
-            },
-            {
-              "name": "model",
-              "value": "whisper-large-v3-turbo"
-            },
-            {
-              "name": "response_format",
-              "value": "verbose_json"
-            },
-            {
-              "name": "language",
-              "value": "vi"
-            },
-            {
-              "name": "timestamp_granularities[]",
-              "value": "word"
-            },
-            {
-              "name": "timestamp_granularities[]",
-              "value": "segment"
-            }
-          ]
-        },
-        "options": {
-          "timeout": 120000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "motionGroqHeader",
-          "name": "Groq API key header"
-        }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
-    },
-    {
-      "id": "b542c318-b07a-414c-b68f-7bcc1f17c6e4",
-      "name": "Save Timeline",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        810,
-        1310
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Validate Job Input').first().json.pipelineUrl }}/timeline",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-runner-token",
-              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
-            },
-            {
-              "name": "x-n8n-execution",
-              "value": "={{ $execution.id }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify(Object.assign({}, $json, {part: $('Audio Parts').first(1).json.index})) }}",
-        "options": {
-          "timeout": 60000
-        }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
-    },
-    {
-      "id": "39c7f732-7759-4f60-963d-701d973e6cf1",
-      "name": "Join Audio & Timeline",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        60,
-        1485
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Validate Job Input').first().json.pipelineUrl }}/audio-finalize",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-runner-token",
-              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
-            },
-            {
-              "name": "x-n8n-execution",
-              "value": "={{ $execution.id }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({count: $('Split Audio').all().length}) }}",
-        "options": {
-          "timeout": 600000
-        }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
-    },
-    {
-      "id": "5ab0da72-4002-4b5d-9e6c-2d874a070c8a",
-      "name": "Compute Scene Timing",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1160,
-        960
-      ],
-      "parameters": {
-        "jsCode": "// Align script scenes to spoken audio: scene boundaries are mapped from the\n// script's word counts onto Whisper's word timestamps (proportionally, since\n// STT tokenisation never matches the script exactly).\nconst FPS = 30;\nconst scenes = $('Script For Audio').first().json.script.scenes;\nconst t = $('Join Audio & Timeline').first().json;\nconst words = t.words || [];\nif (!words.length) throw new Error('STT không trả về word timestamps');\nconst duration = Number(t.duration) || words[words.length - 1].end;\nconst counts = scenes.map((s) => s.narration.trim().split(/\\s+/).length);\nconst total = counts.reduce((a, b) => a + b, 0);\nlet cum = 0;\nconst starts = counts.map((c, i) => {\n  if (i === 0) { cum += c; return 0; }\n  const idx = Math.min(words.length - 1, Math.round((cum / total) * words.length));\n  cum += c;\n  return Math.round(words[idx].start * FPS);\n});\nconst end = Math.ceil(duration * FPS) + 20; // short tail after the last word\nconst timed = scenes.map((s, i) => {\n  const startFrame = starts[i];\n  const durationFrames = (i < scenes.length - 1 ? starts[i + 1] : end) - startFrame;\n  return {...s, startFrame, durationFrames, audioSegment: {start: startFrame / FPS, end: (startFrame + durationFrames) / FPS, text: s.narration}};\n});\nif (timed.some((s) => s.durationFrames < 15)) throw new Error('Có cảnh quá ngắn sau khi căn timing');\nreturn [{json: {scenes: timed, totalFrames: end, duration}}];"
-      }
-    },
-    {
-      "id": "5aa6cb5d-812d-4217-98a9-06b9fffc7bbf",
-      "name": "Report: Director",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1410,
-        960
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Validate Job Input').first().json.callbackUrl }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-runner-token",
-              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
-            },
-            {
-              "name": "x-n8n-execution",
-              "value": "={{ $execution.id }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({stage: 'spec', progress: 75, message: 'Director Agent đang thiết kế từng cảnh'}) }}",
-        "options": {
-          "timeout": 10000
-        }
-      },
-      "onError": "continueRegularOutput"
-    },
-    {
-      "id": "06f104ca-fb1c-427a-a0b1-71f12d29c48b",
-      "name": "Split Visual Scenes",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1660,
-        960
-      ],
-      "parameters": {
-        "jsCode": "const scenes = $('Compute Scene Timing').first().json.scenes;\nconst parts = []; for (let i = 0; i < scenes.length; i += 6) parts.push({json: {scenes: scenes.slice(i, i + 6)}});\nreturn parts;"
-      }
-    },
-    {
-      "id": "b661a32f-2b30-4050-a6a6-2864ba48d6db",
-      "name": "Visual Parts",
-      "type": "n8n-nodes-base.splitInBatches",
-      "typeVersion": 3,
-      "position": [
-        1910,
-        960
-      ],
-      "parameters": {
-        "batchSize": 1,
-        "options": {}
-      }
-    },
-    {
-      "id": "783d98f3-5af5-46b8-aa6a-f7f57df2ae8a",
-      "name": "Collect Visuals",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1410,
-        1135
-      ],
-      "parameters": {
-        "jsCode": "return [{json: {output: {scenes: $input.all().flatMap(item => item.json.output.scenes)}}}];"
-      }
-    },
-    {
-      "id": "a9e6af30-febf-4414-ac71-dcecdb2a724e",
-      "name": "Director Agent",
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.7,
-      "position": [
-        1910,
-        1135
-      ],
-      "parameters": {
-        "promptType": "define",
-        "hasOutputParser": true,
-        "text": "={{ ($('Validate Job Input').first().json.templateId.startsWith('motion/') ? \"Bạn là motion designer cho video giải thích tiếng Việt. Với mỗi cảnh, chọn MỘT kiểu hình động (kind) diễn đạt lời đọc rõ nhất rồi điền dữ liệu cho kiểu đó.\\nKIỂU CẢNH:\\n- flow: cơ chế, quá trình, chuỗi nguyên nhân → kết quả, hệ thống có dòng chảy, vòng tuần hoàn → items 2–6 {label ≤ 5 từ, icon}; layout \\\"cycle\\\" nếu quá trình lặp lại thành vòng, ngược lại \\\"line\\\".\\n- sort: CHỈ khi cảnh nói về thuật toán sắp xếp → algorithm \\\"bubble\\\" | \\\"selection\\\" | \\\"insertion\\\", values 5–7 số nguyên 1–99 CHƯA được sắp xếp (số minh hoạ, được tự chọn, không cần có trong lời đọc).\\n- trace: cảnh đi qua từng bước của một thuật toán hoặc đoạn code (vòng lặp, con trỏ, so sánh) → algorithm linear-search | binary-search | find-max | two-sum | reverse | bubble-sort | is-subsequence; values 5–8 số nguyên 1–99; target cho tìm kiếm và two-sum; s, t (chữ thường a–z) cho is-subsequence. Có DEMO thì dùng đúng DEMO. Bubble sort mà lời đọc nói tới code hay từng bước thì dùng trace \\\"bubble-sort\\\" thay cho sort.\\n- quiz: cảnh đố người xem → headline là câu hỏi, options 2–4 đáp án ngắn, answer là vị trí đáp án đúng (đếm từ 0), text giải thích ngắn, cue là 1–3 từ lời đọc lúc công bố đáp án.\\n- rank: một mục của danh sách đếm ngược (\\\"5 lý do…\\\") → rank (số thứ tự mục), total (tổng số mục), headline là tên mục ≤ 7 từ, text giải thích ≤ 15 từ, icon.\\n- myth: cảnh kiểm chứng một niềm tin phổ biến → myth là chính niềm tin mà nhiều người tin (≤ 14 từ, không phải câu kết luận); truth là sự thật theo lời đọc (≤ 25 từ); verdict chấm câu myth: \\\"false\\\" khi lời đọc bác bỏ niềm tin đó (gặp \\\"thực ra\\\", \\\"không đúng\\\", \\\"sự thật là\\\"), \\\"true\\\" chỉ khi lời đọc xác nhận niềm tin đó đúng, \\\"partly\\\" khi đúng một phần; cue là 1–3 từ lời đọc lúc nói đúng hay sai.\\n- Kiểm tra myth trước khi trả lời: nếu truth nói ngược với myth thì verdict phải là \\\"false\\\".\\n- steps: các bước làm theo thứ tự (hướng dẫn) → items 2–5 {label ≤ 6 từ, detail ≤ 12 từ, icon}.\\n- icons: 2–6 ý ngang hàng → items {icon, label ≤ 5 từ}.\\n- timeline: các mốc thời gian → items 2–6 {when (năm hoặc ngày, ngắn), label ≤ 8 từ}.\\n- stat: MỘT con số nổi bật → value (số), prefix, suffix (vd \\\"%\\\", \\\" triệu\\\"), label, context.\\n- chart: 2–8 số liệu so sánh được → chart \\\"bar\\\" hoặc \\\"line\\\", unit, points [{label, value}].\\n- compare: so sánh hai đối tượng → left và right, mỗi bên {label, items 2–4 ý ngắn}.\\n- map: nói về quốc gia, khu vực → countries [{name: tên quốc gia tiếng Anh, label ngắn}].\\n- quote: một câu nói hoặc định nghĩa đáng nhớ → quote, author, highlight (cụm cần nhấn).\\n- image: sự vật, địa điểm, con người, hiện tượng chụp ảnh được (không dùng cho khái niệm trừu tượng) → imageQuery; text làm chú thích ảnh; kèm items 2–4 {label, icon} làm dự phòng khi không tìm được ảnh.\\n- title: CHỈ cho cảnh hook (đầu) và ending (cuối).\\nRIÊNG CHO MOTION:\\n- Cảnh hook và ending: kind \\\"title\\\" và điền icon minh hoạ chủ đề; riêng video đếm ngược mà cảnh ending kể mục thứ nhất thì dùng rank.\\n- Cảnh giữa KHÔNG dùng title: video phải là hình chuyển động, không phải slide chữ. Ưu tiên: sort cho thuật toán sắp xếp; flow cho cơ chế, quá trình; chart hoặc stat khi lời đọc có số; image khi nói tới thứ nhìn thấy được.\\n- Theo DẠNG VIDEO: dem-nguoc → mỗi cảnh giữa nói về một mục dùng rank, đếm ngược đúng thứ tự lời đọc; cau-do → cảnh hỏi và công bố đáp án dùng quiz; hieu-lam → mỗi niềm tin được kiểm chứng dùng myth; thuat-toan → cảnh chạy ví dụ dùng trace, cảnh khái niệm dùng flow hoặc compare; huong-dan → steps; moc-thoi-gian → timeline; so-sanh → compare.\\n- Video giải thích có từ 3 cảnh giữa trở lên: ít nhất 1 cảnh flow và, nếu chủ đề có thứ nhìn thấy được, 1 cảnh image.\\n- Hai cảnh liền nhau không cùng kind (trừ rank, myth, quiz, trace trong đúng dạng video của chúng); cả video dùng ít nhất 3 kind khác nhau.\\n- cue (tuỳ chọn) cho mỗi item: 1–3 từ lấy NGUYÊN VĂN từ lời đọc của cảnh, đúng chỗ ý đó được nói, để hình hiện đúng lúc.\\n- icon chỉ chọn trong danh sách: Brain, Cpu, Globe, Users, User, Heart, Shield, Lock, Zap, Clock, Calendar, TrendingUp, TrendingDown, DollarSign, Coins, ChartBar, ChartPie, Lightbulb, BookOpen, GraduationCap, School, Briefcase, Building, House, Car, Plane, Leaf, Sun, Moon, Cloud, Droplet, Flame, Coffee, Utensils, Phone, Smartphone, Laptop, Wifi, Search, Target, Flag, MapPin, CircleCheck, CircleX, TriangleAlert, Star, Gift, ShoppingCart, Music, Camera, MessageCircle, Rocket, Settings, Wrench, Factory, Sprout, Hospital, Pill, Activity, Scale, Recycle, Battery, Gauge, Atom, Dna, Microscope, Bus, Ship, Bike, Baby, PiggyBank, Landmark, Newspaper, Video, Gamepad2, Dumbbell, Trophy, Bug, Code, Database, Server, Bot, Eye, Hand.\" : \"Bạn là đạo diễn hình ảnh cho bản tin video tiếng Việt. Với mỗi cảnh, thiết kế chữ hiển thị và chọn phần minh hoạ (kind).\\nKIỂU MINH HOẠ (kind):\\n- text: mặc định, chỉ có chữ.\\n- stat: lời đọc nêu MỘT con số cụ thể → value (số), suffix (vd \\\"%\\\", \\\" triệu\\\"), label.\\n- chart: 2–6 số liệu so sánh được → points [{label, value}], unit.\\n- compare: so sánh hai đối tượng → left và right, mỗi bên {label, items 2–4 ý ngắn}.\\n- image: cảnh nói về sự vật, địa điểm, con người cụ thể → imageQuery.\\nRIÊNG CHO BẢN TIN:\\n- Cảnh đầu và cảnh cuối dùng kind \\\"text\\\". Các cảnh giữa nên đổi kind khi có dữ liệu phù hợp.\\n- badge: breaking|event|analysis|exclusive|update|summary|ending (cảnh cuối dùng ending).\\n- tags: 0–3 hashtag ngắn không có dấu #.\\n- illustration: \\\"scanline\\\" chỉ khi cảnh giải thích đồ hoạ raster (tô đa giác theo dòng quét, scanline, pixel, rasterization); mọi cảnh khác \\\"none\\\".\" + ($('Validate Job Input').first().json.templateId === 'news/health-briefing-light' ? '\\n' + \"RIÊNG CHO MẪU SỨC KHOẺ:\\n- Ưu tiên stat khi lời đọc có số liệu, image khi nói tới cơ thể, thực phẩm, hoạt động nhìn thấy được. Không dùng chart hay compare.\\n- Không viết lời khuyên tuyệt đối thay cho bác sĩ; cảnh cuối có thể nhắc hỏi ý kiến chuyên môn khi phù hợp.\" : '')) + '\\n\\n' + \"QUY TẮC CHUNG:\\n- Trả về đúng số phần tử như số cảnh, cùng thứ tự.\\n- headline 3–9 từ, đặt 1 cụm nhấn trong ngoặc nhọn, ví dụ: \\\"AI viết {kịch bản} trong 3 phút\\\".\\n- text: 1 câu tóm tắt ≤ 20 từ, KHÔNG chép nguyên lời đọc.\\n- Mọi con số phải có trong lời đọc của cảnh; KHÔNG bịa số liệu. Không có số thì không chọn stat hay chart.\\n- Chỉ viết chữ tiếng Việt hoặc chữ Latin; không dùng chữ của ngôn ngữ khác, không emoji.\\n- imageQuery: 2–5 từ TIẾNG ANH mô tả thứ nhìn thấy được (vd \\\"roasted coffee beans\\\"), khi kind là image hoặc imageSource là photo.\\n- imagePrompt: cho MỌI cảnh trừ flow, sort, trace, chart, compare, timeline, map, steps, icons → 10–25 từ TIẾNG ANH tả một bức tranh minh hoạ đúng ý cảnh (ai, đang làm gì, ở đâu, ánh sáng), không có chữ trong tranh.\\n- imageSource: \\\"photo\\\" khi cảnh nói về địa danh, nhân vật, sự vật có thật cụ thể (kèm imageQuery); còn lại \\\"illustration\\\".\" + ($('Research & Plan Agent').isExecuted ? '\\n- DẠNG VIDEO: ' + ($('Research & Plan Agent').first().json.output.format || 'giai-thich') + ($('Research & Plan Agent').first().json.output.demo ? '. DEMO: ' + JSON.stringify($('Research & Plan Agent').first().json.output.demo) : '') : '') + '\\n- Số cảnh: ' + $('Visual Parts').first(1).json.scenes.length + '.\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}",
-        "needsFallback": true
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
-    },
-    {
-      "id": "45f46fcb-050d-4fcf-af9c-6f950d42bae8",
-      "name": "Visual Schema",
-      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
-      "typeVersion": 1.3,
-      "position": [
-        1910,
-        1310
-      ],
-      "parameters": {
-        "schemaType": "manual",
-        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"scenes\"\n  ],\n  \"properties\": {\n    \"scenes\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"kind\",\n          \"headline\",\n          \"text\"\n        ],\n        \"properties\": {\n          \"kind\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"title\",\n              \"text\",\n              \"flow\",\n              \"sort\",\n              \"trace\",\n              \"quiz\",\n              \"rank\",\n              \"myth\",\n              \"steps\",\n              \"icons\",\n              \"timeline\",\n              \"stat\",\n              \"chart\",\n              \"compare\",\n              \"map\",\n              \"quote\",\n              \"image\"\n            ]\n          },\n          \"headline\": {\n            \"type\": \"string\"\n          },\n          \"text\": {\n            \"type\": \"string\"\n          },\n          \"badge\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"breaking\",\n              \"event\",\n              \"analysis\",\n              \"exclusive\",\n              \"update\",\n              \"summary\",\n              \"ending\"\n            ]\n          },\n          \"tags\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"string\"\n            },\n            \"maxItems\": 3\n          },\n          \"illustration\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"none\",\n              \"scanline\"\n            ],\n            \"description\": \"Hình minh hoạ kèm cảnh; mặc định none\"\n          },\n          \"icon\": {\n            \"type\": \"string\",\n            \"description\": \"Icon minh hoạ cho cảnh hook và ending (motion)\"\n          },\n          \"layout\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"line\",\n              \"cycle\"\n            ],\n            \"description\": \"Cho flow\"\n          },\n          \"algorithm\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"bubble\",\n              \"selection\",\n              \"insertion\",\n              \"linear-search\",\n              \"binary-search\",\n              \"find-max\",\n              \"two-sum\",\n              \"reverse\",\n              \"bubble-sort\",\n              \"is-subsequence\"\n            ],\n            \"description\": \"Cho sort hoặc trace\"\n          },\n          \"values\": {\n            \"type\": \"array\",\n            \"maxItems\": 8,\n            \"items\": {\n              \"type\": \"number\"\n            },\n            \"description\": \"Cho sort hoặc trace: số minh hoạ\"\n          },\n          \"target\": {\n            \"type\": \"number\",\n            \"description\": \"Cho trace: số cần tìm hoặc tổng cần đạt\"\n          },\n          \"s\": {\n            \"type\": \"string\",\n            \"description\": \"Cho trace is-subsequence: chuỗi ngắn\"\n          },\n          \"t\": {\n            \"type\": \"string\",\n            \"description\": \"Cho trace is-subsequence: chuỗi dài\"\n          },\n          \"options\": {\n            \"type\": \"array\",\n            \"maxItems\": 4,\n            \"items\": {\n              \"type\": \"string\"\n            },\n            \"description\": \"Cho quiz: các đáp án\"\n          },\n          \"answer\": {\n            \"type\": \"number\",\n            \"description\": \"Cho quiz: vị trí đáp án đúng, đếm từ 0\"\n          },\n          \"explain\": {\n            \"type\": \"string\",\n            \"description\": \"Cho quiz: giải thích ngắn sau khi lộ đáp án\"\n          },\n          \"rank\": {\n            \"type\": \"number\",\n            \"description\": \"Cho rank: số thứ tự của mục\"\n          },\n          \"total\": {\n            \"type\": \"number\",\n            \"description\": \"Cho rank: tổng số mục\"\n          },\n          \"myth\": {\n            \"type\": \"string\",\n            \"description\": \"Cho myth: niềm tin phổ biến\"\n          },\n          \"truth\": {\n            \"type\": \"string\",\n            \"description\": \"Cho myth: sự thật\"\n          },\n          \"verdict\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"false\",\n              \"true\",\n              \"partly\"\n            ],\n            \"description\": \"Cho myth\"\n          },\n          \"cue\": {\n            \"type\": \"string\",\n            \"description\": \"Cho quiz và myth: 1–3 từ lời đọc lúc lộ đáp án hoặc kết luận\"\n          },\n          \"highlight\": {\n            \"type\": \"string\",\n            \"description\": \"Cụm cần nhấn\"\n          },\n          \"items\": {\n            \"type\": \"array\",\n            \"maxItems\": 6,\n            \"items\": {\n              \"type\": \"object\",\n              \"properties\": {\n                \"label\": {\n                  \"type\": \"string\"\n                },\n                \"detail\": {\n                  \"type\": \"string\"\n                },\n                \"icon\": {\n                  \"type\": \"string\"\n                },\n                \"when\": {\n                  \"type\": \"string\"\n                },\n                \"cue\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"value\": {\n            \"type\": [\n              \"number\",\n              \"null\"\n            ]\n          },\n          \"prefix\": {\n            \"type\": \"string\"\n          },\n          \"suffix\": {\n            \"type\": \"string\"\n          },\n          \"label\": {\n            \"type\": \"string\"\n          },\n          \"context\": {\n            \"type\": \"string\"\n          },\n          \"chart\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"bar\",\n              \"line\"\n            ]\n          },\n          \"unit\": {\n            \"type\": \"string\"\n          },\n          \"points\": {\n            \"type\": \"array\",\n            \"maxItems\": 8,\n            \"items\": {\n              \"type\": \"object\",\n              \"properties\": {\n                \"label\": {\n                  \"type\": \"string\"\n                },\n                \"value\": {\n                  \"type\": \"number\"\n                }\n              }\n            }\n          },\n          \"left\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"label\": {\n                \"type\": \"string\"\n              },\n              \"items\": {\n                \"type\": \"array\",\n                \"items\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"right\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"label\": {\n                \"type\": \"string\"\n              },\n              \"items\": {\n                \"type\": \"array\",\n                \"items\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"countries\": {\n            \"type\": \"array\",\n            \"maxItems\": 8,\n            \"items\": {\n              \"type\": \"object\",\n              \"properties\": {\n                \"name\": {\n                  \"type\": \"string\"\n                },\n                \"label\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"quote\": {\n            \"type\": \"string\"\n          },\n          \"author\": {\n            \"type\": \"string\"\n          },\n          \"imageQuery\": {\n            \"type\": \"string\",\n            \"description\": \"2–5 từ tiếng Anh để tìm ảnh thật\"\n          },\n          \"imagePrompt\": {\n            \"type\": \"string\",\n            \"description\": \"10–25 từ tiếng Anh tả tranh minh hoạ cho cảnh\"\n          },\n          \"imageSource\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"photo\",\n              \"illustration\"\n            ],\n            \"description\": \"photo: tìm ảnh thật trước; illustration: vẽ bằng AI trước\"\n          }\n        }\n      }\n    }\n  }\n}",
-        "autoFix": true
-      }
-    },
-    {
-      "id": "f3782f27-5e3c-4c8d-9a66-8e7bee848c85",
-      "name": "Fetch Media",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1410,
-        1310
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Validate Job Input').first().json.pipelineUrl }}/media",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-runner-token",
-              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
-            },
-            {
-              "name": "x-n8n-execution",
-              "value": "={{ $execution.id }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({queries: $json.output.scenes.map((v, i, all) => (i === 0 || i === all.length - 1 || ['image', 'rank', 'myth', 'quote', 'stat', 'quiz', 'title'].includes(v.kind)) && (v.imagePrompt || v.imageQuery) ? {scene: i, query: v.imageQuery || '', prompt: v.imagePrompt || '', source: v.imageSource || (v.kind === 'image' ? 'photo' : 'illustration')} : null).filter(Boolean)}) }}",
-        "options": {
-          "timeout": 60000
-        }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000,
-      "onError": "continueRegularOutput"
-    },
-    {
-      "id": "cd538235-2f18-459b-9591-d40641f035b3",
-      "name": "Assemble & Validate Spec",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1160,
-        1135
-      ],
-      "parameters": {
-        "jsCode": "// Deterministic assembly: the model only supplies wording and data; frames,\n// template and structure come from code so the renderer always receives a valid spec.\n// buildScene is generated from scripts/ui-motion.mjs (edit it there).\nconst buildScene = function buildScene(base, v, media, templateId, today) {\n  // Small models now and then slip in another script (e.g. \"Sô-cô-لا\"); the fonts only cover\n  // Latin and Vietnamese, so anything else is dropped rather than drawn as missing glyphs.\n  const clean = (x) => x.replace(/[^\\u0009-\\u024F\\u0300-\\u036F\\u1E00-\\u1EFF\\u2000-\\u206F\\u20A0-\\u20CF\\u2190-\\u21FF\\u00B0\\u00D7]/g, '');\n  const str = (x, max) => (typeof x === 'string' ? clean(x).replace(/\\s+/g, ' ').trim().slice(0, max) : '');\n  // Prefix and suffix keep a leading space (\" triệu\") but not a trailing one.\n  const affix = (x, max) => (typeof x === 'string' ? clean(x).replace(/\\s+/g, ' ').trimEnd().slice(0, max) : '');\n  const list = (x, max) => (Array.isArray(x) ? x.slice(0, max) : []);\n  const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);\n  const raw = str(v.headline, 120) || str(v.text, 120) || 'Kinora';\n  // \"AI viết {kịch bản}\": braces mark the accent phrase in news templates and the highlight in motion ones.\n  const plain = raw.replace(/[{}]/g, '');\n  const brace = (raw.match(/\\{([^}]+)\\}/) || [])[1];\n  const text = str(v.text, 220);\n  const cue = (x) => (str(x, 40) ? {cue: str(x, 40)} : {});\n  const image = media && media.src ? {src: media.src, credit: str(media.credit, 80) || 'Wikimedia Commons'} : null;\n  const value = num(v.value);\n\n  if (templateId.startsWith('motion/')) {\n    const icon = str(v.icon, 30) ? {icon: str(v.icon, 30)} : {};\n    // Scenes made of words carry the fetched picture beside them; diagrams draw their own.\n    const pic = image ? {image} : {};\n    const title = {kind: 'title', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {sub: text} : {}), ...icon, ...pic};\n    // In a countdown the last entry (\"thứ nhất\") is the closing scene, so it keeps its rank card.\n    const rank = num(v.rank);\n    if (base.type === 'ending' && v.kind === 'rank' && rank !== null && rank >= 1 && rank <= 10) return {...base, motion: {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(num(v.total) || rank))), ...(text ? {detail: text} : {}), ...icon, ...pic}};\n    if (base.type === 'ending') return {...base, motion: {kind: 'ending', headline: plain, ...(text ? {sub: text} : {}), ...icon, ...pic}};\n    if (base.type === 'hook') return {...base, motion: image && v.kind === 'image' ? {kind: 'image', headline: plain, caption: text, image} : title};\n    const items = list(v.items, 6).map((item) => ({...item, label: str(item && item.label, 60)})).filter((item) => item.label);\n    let motion = null;\n    switch (v.kind) {\n      case 'steps': if (items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.detail, 90) ? {detail: str(i.detail, 90)} : {}), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;\n      case 'icons': if (items.length >= 2) motion = {kind: 'icons', headline: plain, items: items.map((i) => ({icon: str(i.icon, 30) || 'Sparkles', label: i.label, ...cue(i.cue)}))}; break;\n      case 'timeline': if (items.length >= 2) motion = {kind: 'timeline', headline: plain, items: items.map((i) => ({when: str(i.when, 24) || '—', label: i.label, ...cue(i.cue)}))}; break;\n      case 'stat': if (value !== null) motion = {kind: 'stat', headline: plain, value, ...(affix(v.prefix, 6) ? {prefix: affix(v.prefix, 6)} : {}), ...(affix(v.suffix, 16) ? {suffix: affix(v.suffix, 16)} : {}), label: str(v.label, 80) || text, ...(str(v.context, 100) ? {context: str(v.context, 100)} : {}), ...pic}; break;\n      case 'quote': if (str(v.quote, 220) || text) motion = {kind: 'quote', text: str(v.quote, 220) || text, ...(str(v.author, 60) ? {author: str(v.author, 60)} : {}), ...(str(v.highlight, 60) ? {highlight: str(v.highlight, 60)} : {}), ...pic}; break;\n      case 'image': motion = image ? {kind: 'image', headline: plain, ...(text ? {caption: text} : {}), image} : null; break;\n      case 'chart': {\n        const points = list(v.points, 8).map((p) => ({label: str(p && p.label, 30), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);\n        if (points.length >= 2) motion = {kind: 'chart', headline: plain, chart: v.chart === 'line' ? 'line' : 'bar', ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {}), points};\n        break;\n      }\n      case 'compare': {\n        const side = (s) => ({label: str(s && s.label, 40), items: list(s && s.items, 5).map((x) => str(x, 70)).filter(Boolean)});\n        const left = side(v.left), right = side(v.right);\n        if (left.label && right.label && left.items.length && right.items.length) motion = {kind: 'compare', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), left, right};\n        break;\n      }\n      case 'flow': if (items.length >= 2) motion = {kind: 'flow', headline: plain, layout: v.layout === 'cycle' ? 'cycle' : 'line', items: items.slice(0, 6).map((i) => ({label: str(i.label, 40), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;\n      case 'sort': {\n        // Example numbers for the animation (not facts): whole numbers 1–99, and never already in order.\n        const values = list(v.values, 8).map(num).filter((x) => x !== null).map((x) => Math.min(99, Math.max(1, Math.round(Math.abs(x)))));\n        if (values.every((x, i) => i === 0 || values[i - 1] <= x)) values.reverse();\n        const algorithm = ['bubble', 'selection', 'insertion'].includes(v.algorithm) ? v.algorithm : 'bubble';\n        if (values.length >= 4 && new Set(values).size > 1) motion = {kind: 'sort', headline: plain, algorithm, values};\n        break;\n      }\n      case 'trace': {\n        // Example inputs (not facts) for a run the renderer computes itself; repaired so every algorithm has something to show.\n        const algorithm = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence'].includes(v.algorithm) ? v.algorithm : null;\n        const word = (x, max) => (typeof x === 'string' ? x.toLowerCase().replace(/[^a-z]/g, '').slice(0, max) : '');\n        if (algorithm === 'is-subsequence') {\n          const s = word(v.s, 5), t = word(v.t, 8);\n          if (s.length >= 2 && t.length >= Math.max(4, s.length)) motion = {kind: 'trace', headline: plain, algorithm, s, t};\n          break;\n        }\n        let values = list(v.values, 8).map(num).filter((x) => x !== null).map((x) => Math.min(99, Math.max(1, Math.round(Math.abs(x)))));\n        if (!algorithm || values.length < 4) break;\n        if (algorithm === 'binary-search' || algorithm === 'two-sum') values = values.filter((x, i) => values.indexOf(x) === i).sort((a, b) => a - b);\n        if (algorithm === 'bubble-sort' && values.every((x, i) => i === 0 || values[i - 1] <= x)) values.reverse();\n        if (values.length < 4) break;\n        let target = num(v.target);\n        if (algorithm === 'binary-search' || algorithm === 'linear-search') target = target !== null ? Math.round(target) : values[Math.floor(values.length * 0.6)];\n        if (algorithm === 'two-sum') target = target !== null ? Math.round(target) : values[1] + values[values.length - 2];\n        motion = {kind: 'trace', headline: plain, algorithm, values, ...(target !== null ? {target} : {})};\n        break;\n      }\n      case 'quiz': {\n        const options = list(v.options, 4).map((x) => str(x, 50)).filter(Boolean);\n        const answer = num(v.answer);\n        if (options.length >= 2 && answer !== null && answer >= 0 && answer < options.length) motion = {kind: 'quiz', headline: plain, options, answer: Math.round(answer), ...(str(v.explain, 120) || text ? {explain: str(v.explain, 120) || text} : {}), ...cue(v.cue), ...pic};\n        break;\n      }\n      case 'rank': {\n        const rank = num(v.rank), total = num(v.total);\n        if (rank !== null && rank >= 1 && rank <= 10) motion = {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(total || rank))), ...(text ? {detail: text} : {}), ...icon, ...pic};\n        break;\n      }\n      case 'myth': {\n        const myth = str(v.myth, 140) || plain, truth = str(v.truth, 200) || text;\n        if (myth && truth) motion = {kind: 'myth', myth, truth, verdict: ['false', 'true', 'partly'].includes(v.verdict) ? v.verdict : 'false', ...cue(v.cue), ...pic};\n        break;\n      }\n      case 'map': {\n        const countries = list(v.countries, 8).map((c) => ({name: str(c && c.name, 60), ...(str(c && c.label, 30) ? {label: str(c.label, 30)} : {})})).filter((c) => c.name);\n        if (countries.length) motion = {kind: 'map', headline: plain, countries, ...(text ? {note: text} : {})};\n        break;\n      }\n    }\n    // A body scene the Director could not fill still gets a picture when it named items: steps, else icons.\n    if (!motion && items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))};\n    return {...base, motion: motion || title};\n  }\n\n  // News templates: the original text cards, plus a stat, chart, comparison or image when the Director gives one.\n  const badge = {type: v.badge || (base.type === 'ending' ? 'ending' : 'update'), date: today};\n  const tags = list(v.tags, 3).map((t) => str(t, 30)).filter(Boolean);\n  const illustration = {type: v.illustration === 'scanline' ? 'scanline' : 'none'};\n  if (base.type === 'hook') return {...base, illustration, hook: {badge, headline: raw, lead: text, tags}};\n  if (base.type === 'ending') return {...base, illustration, ending: {headline: raw, body: text}};\n  const body = {badge, headline: raw, body: text, tags};\n  if (value !== null && (v.kind === 'stat' || !v.kind)) body.stat = {value, suffix: affix(v.suffix, 16), label: str(v.label, 80)};\n  if (v.kind === 'chart') {\n    const bars = list(v.points, 6).map((p) => ({label: str(p && p.label, 24), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);\n    if (bars.length >= 2) body.chart = {bars, ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {})};\n  }\n  if (v.kind === 'compare' && v.left && v.right) {\n    const items = (s) => list(s.items, 4).map((x) => str(x, 60)).filter(Boolean);\n    if (str(v.left.label, 30) && str(v.right.label, 30) && items(v.left).length && items(v.right).length) {\n      body.compare = {leftLabel: str(v.left.label, 30), leftItems: items(v.left), rightLabel: str(v.right.label, 30), rightItems: items(v.right)};\n    }\n  }\n  if (v.kind === 'image' && image) body.image = {src: image.src, credit: image.credit, mediaType: 'ẢNH'};\n  return {...base, illustration, body};\n};\nconst job = $('Validate Job Input').first().json;\nconst timing = $('Compute Scene Timing').first().json;\nconst visuals = $('Collect Visuals').first().json.output.scenes;\nconst media = $json.media || {};\nif (visuals.length !== timing.scenes.length) throw new Error('Director trả về ' + visuals.length + ' cảnh, cần ' + timing.scenes.length);\nconst scenes = timing.scenes.map((s, i) => buildScene({type: s.type, startFrame: s.startFrame, durationFrames: s.durationFrames, audioSegment: s.audioSegment}, visuals[i] || {}, media[i] || null, job.templateId, job.today));\nconst sizes = {'9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080]};\nconst k = job.options.quality === '720p' ? 2 / 3 : 1;\nconst [width, height] = sizes[job.options.aspect].map((v) => Math.round((v * k) / 2) * 2);\nconst spec = {templateId: job.templateId, slug: job.slug, fps: 30, width: 1080, height: 1920, totalFrames: timing.totalFrames,\n  output: {aspect: job.options.aspect, quality: job.options.quality, width, height, voice: job.options.voice},\n  video: {title: $('Script For Audio').first().json.script.title, date: job.today, bgMusic: job.options.music ? 'assets/news/music/news-ambient-01.mp3' : null, sfx: job.templateId.startsWith('motion/')}, scenes};\nlet cursor = 0;\nfor (const s of scenes) { if (s.startFrame !== cursor) throw new Error('Spec timing không liên tục'); cursor += s.durationFrames; }\nif (cursor !== spec.totalFrames) throw new Error('totalFrames không khớp');\nreturn [{json: {spec}}];"
-      }
-    },
-    {
-      "id": "bdc0f087-ac8e-4759-b395-3538c8987a5c",
-      "name": "Save Spec",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1160,
-        1310
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Validate Job Input').first().json.pipelineUrl }}/artifact",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-runner-token",
-              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
-            },
-            {
-              "name": "x-n8n-execution",
-              "value": "={{ $execution.id }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({name: 'spec', data: $json.spec}) }}",
-        "options": {
-          "timeout": 60000
-        }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
-    },
-    {
-      "id": "0a1b2614-9778-4cf9-943f-3bb3cbab8316",
-      "name": "Start Render",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2260,
-        960
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Validate Job Input').first().json.pipelineUrl }}/render",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-runner-token",
-              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
-            },
-            {
-              "name": "x-n8n-execution",
-              "value": "={{ $execution.id }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({}) }}",
-        "options": {
-          "timeout": 60000
-        }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
-    },
-    {
-      "id": "4051ea80-eeb3-4528-bcfd-23399feb7e9b",
-      "name": "Wait 5s",
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.1,
-      "position": [
-        2510,
-        960
-      ],
-      "parameters": {
-        "resume": "timeInterval",
-        "amount": 5,
-        "unit": "seconds"
-      },
-      "webhookId": "motion-agent-render-wait"
-    },
-    {
-      "id": "d68560a7-e169-438e-9e11-ffe2a10e82b9",
-      "name": "Read Render Status",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2760,
-        960
-      ],
-      "parameters": {
-        "method": "GET",
-        "url": "={{ $('Validate Job Input').first().json.pipelineUrl }}/render",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-runner-token",
-              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
-            },
-            {
-              "name": "x-n8n-execution",
-              "value": "={{ $execution.id }}"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
-    },
-    {
-      "id": "ecb4dc2a-a61e-42a4-8760-eb47597b94d8",
-      "name": "Still Rendering?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        3010,
-        960
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ $('01 Tiếp nhận & kiểm tra').first().json.job }}",
+            "data": "={{ ({script: $('Script For Audio').first().json.script, timeline: $json.timeline}) }}"
           },
-          "conditions": [
+          "matchingColumns": [],
+          "schema": [
             {
-              "id": "31a37b6d-8d71-42f3-bce0-e72b89531dea",
-              "leftValue": "={{ $json.render.status === 'running' && $runIndex < Math.ceil(Math.max(600, $('Validate Job Input').first().json.options.duration * 5) / 5) + 60 }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
             }
           ],
-          "combinator": "and"
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
-        "options": {}
+        "options": {
+          "waitForSubWorkflow": true
+        }
       }
     },
     {
-      "id": "8d4efe64-fd14-471e-a2ce-52b599c62d58",
-      "name": "Render Passed?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
+      "id": "011aae4c-5f7b-4782-ad1c-01ae73adaf0d",
+      "name": "10 Director",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
-        2760,
-        1135
+        4160,
+        300
       ],
       "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora10Director",
+          "cachedResultName": "Kinora · 10 Director"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ $('01 Tiếp nhận & kiểm tra').first().json.job }}",
+            "data": "={{ ({scenes: $json.scenes, format: $('02 Nghiên cứu & dàn ý').isExecuted ? ($('02 Nghiên cứu & dàn ý').first().json.plan.format || 'giai-thich') : null, demo: $('02 Nghiên cứu & dàn ý').isExecuted ? ($('02 Nghiên cứu & dàn ý').first().json.plan.demo || null) : null}) }}"
           },
-          "conditions": [
+          "matchingColumns": [],
+          "schema": [
             {
-              "id": "221ee6cd-85a9-44c0-9589-3c880bf212df",
-              "leftValue": "={{ $json.render.status === 'passed' }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      }
-    },
-    {
-      "id": "ddd5d4c5-4d43-415e-9e87-7001b77b8083",
-      "name": "Report: Video Ready",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        3010,
-        1135
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Validate Job Input').first().json.callbackUrl }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-runner-token",
-              "value": "={{ $('Validate Job Input').first().json.runnerToken }}"
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
             },
             {
-              "name": "x-n8n-execution",
-              "value": "={{ $execution.id }}"
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({stage: 'render', status: 'passed', progress: 100, message: 'Video hoàn tất'}) }}",
         "options": {
-          "timeout": 10000
+          "waitForSubWorkflow": true
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "id": "e7af6483-ca49-495b-9849-7375cf052f84",
-      "name": "Render Failed",
-      "type": "n8n-nodes-base.stopAndError",
-      "typeVersion": 1,
+      "id": "ebf3670a-8945-4bb5-8651-7299f88bbe3d",
+      "name": "09 Ảnh minh hoạ",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
-        2510,
-        1135
+        4420,
+        300
       ],
       "parameters": {
-        "errorMessage": "={{ 'Render lỗi: ' + ($json.render.error || ($json.render.status === 'running' ? 'quá thời gian chờ render' : 'không rõ')) }}"
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora09Media",
+          "cachedResultName": "Kinora · 09 Ảnh minh hoạ"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ $('01 Tiếp nhận & kiểm tra').first().json.job }}",
+            "data": "={{ ({visuals: $json.visuals}) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "4113d111-7580-4974-b1e9-e7e5cc150231",
+      "name": "11 Dựng spec",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        4680,
+        300
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora11Spec",
+          "cachedResultName": "Kinora · 11 Dựng spec"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ $('01 Tiếp nhận & kiểm tra').first().json.job }}",
+            "data": "={{ ({timing: $('08 Căn thời gian cảnh').first().json, visuals: $('10 Director').first().json.visuals, media: $json.media, title: $('Script For Audio').first().json.script.title}) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "06f53f95-7056-4479-90be-139d5426b1e7",
+      "name": "12 Render",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        4940,
+        300
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora12Render",
+          "cachedResultName": "Kinora · 12 Render"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ $('01 Tiếp nhận & kiểm tra').first().json.job }}",
+            "data": "={{ ({}) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
       }
     }
   ],
@@ -1663,14 +816,14 @@
       "main": [
         [
           {
-            "node": "Validate Job Input",
+            "node": "01 Tiếp nhận & kiểm tra",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Validate Job Input": {
+    "01 Tiếp nhận & kiểm tra": {
       "main": [
         [
           {
@@ -1692,47 +845,14 @@
         ],
         [
           {
-            "node": "Save Context",
+            "node": "02 Nghiên cứu & dàn ý",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Save Context": {
-      "main": [
-        [
-          {
-            "node": "Report: Planner",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Report: Planner": {
-      "main": [
-        [
-          {
-            "node": "Research & Plan Agent",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Research & Plan Agent": {
-      "main": [
-        [
-          {
-            "node": "Save Plan",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Save Plan": {
+    "02 Nghiên cứu & dàn ý": {
       "main": [
         [
           {
@@ -1747,87 +867,25 @@
       "main": [
         [
           {
-            "node": "Report: Writer",
+            "node": "03 Viết kịch bản",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Report: Writer": {
+    "03 Viết kịch bản": {
       "main": [
         [
           {
-            "node": "Split Writing Plan",
+            "node": "04 Kiểm duyệt",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Split Writing Plan": {
-      "main": [
-        [
-          {
-            "node": "Writer Parts",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Writer Parts": {
-      "main": [
-        [
-          {
-            "node": "Collect Script",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Script Writer",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Script Writer": {
-      "main": [
-        [
-          {
-            "node": "Writer Parts",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Collect Script": {
-      "main": [
-        [
-          {
-            "node": "Critic Agent",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Critic Agent": {
-      "main": [
-        [
-          {
-            "node": "Package Draft",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Package Draft": {
+    "04 Kiểm duyệt": {
       "main": [
         [
           {
@@ -1842,22 +900,11 @@
       "main": [
         [
           {
-            "node": "Save Script",
+            "node": "05 Người duyệt kịch bản",
             "type": "main",
             "index": 0
           }
         ],
-        [
-          {
-            "node": "Critic Feedback",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Critic Feedback": {
-      "main": [
         [
           {
             "node": "Prepare Writer Input",
@@ -1867,29 +914,7 @@
         ]
       ]
     },
-    "Save Script": {
-      "main": [
-        [
-          {
-            "node": "Request Human Approval",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Request Human Approval": {
-      "main": [
-        [
-          {
-            "node": "Wait for Approval",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Wait for Approval": {
+    "05 Người duyệt kịch bản": {
       "main": [
         [
           {
@@ -1911,7 +936,7 @@
         ],
         [
           {
-            "node": "Human Feedback",
+            "node": "Prepare Writer Input",
             "type": "main",
             "index": 0
           }
@@ -1940,519 +965,78 @@
         ]
       ]
     },
-    "Human Feedback": {
-      "main": [
-        [
-          {
-            "node": "Prepare Writer Input",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Script For Audio": {
       "main": [
         [
           {
-            "node": "Report: Audio",
+            "node": "06 Giọng đọc",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Report: Audio": {
+    "06 Giọng đọc": {
       "main": [
         [
           {
-            "node": "Split Audio",
+            "node": "07 Phụ đề & timeline",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Split Audio": {
+    "07 Phụ đề & timeline": {
       "main": [
         [
           {
-            "node": "Audio Parts",
+            "node": "08 Căn thời gian cảnh",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Audio Parts": {
+    "08 Căn thời gian cảnh": {
       "main": [
         [
           {
-            "node": "Join Audio & Timeline",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Part Already Saved?",
+            "node": "10 Director",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Part Already Saved?": {
+    "10 Director": {
       "main": [
         [
           {
-            "node": "Audio Parts",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Build TTS Request",
+            "node": "09 Ảnh minh hoạ",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Build TTS Request": {
+    "09 Ảnh minh hoạ": {
       "main": [
         [
           {
-            "node": "Gemini TTS",
+            "node": "11 Dựng spec",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Gemini TTS": {
+    "11 Dựng spec": {
       "main": [
         [
           {
-            "node": "Has Audio?",
+            "node": "12 Render",
             "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Gemini TTS (fallback)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Has Audio?": {
-      "main": [
-        [
-          {
-            "node": "Save Voice",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Gemini TTS (fallback)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Gemini TTS (fallback)": {
-      "main": [
-        [
-          {
-            "node": "Save Voice",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Save Voice": {
-      "main": [
-        [
-          {
-            "node": "Report: Transcribe",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Report: Transcribe": {
-      "main": [
-        [
-          {
-            "node": "Download Voice",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Download Voice": {
-      "main": [
-        [
-          {
-            "node": "Groq Whisper STT",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Groq Whisper STT": {
-      "main": [
-        [
-          {
-            "node": "Save Timeline",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Save Timeline": {
-      "main": [
-        [
-          {
-            "node": "Audio Parts",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Join Audio & Timeline": {
-      "main": [
-        [
-          {
-            "node": "Compute Scene Timing",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Compute Scene Timing": {
-      "main": [
-        [
-          {
-            "node": "Report: Director",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Report: Director": {
-      "main": [
-        [
-          {
-            "node": "Split Visual Scenes",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Split Visual Scenes": {
-      "main": [
-        [
-          {
-            "node": "Visual Parts",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Visual Parts": {
-      "main": [
-        [
-          {
-            "node": "Collect Visuals",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Director Agent",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Director Agent": {
-      "main": [
-        [
-          {
-            "node": "Visual Parts",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Collect Visuals": {
-      "main": [
-        [
-          {
-            "node": "Fetch Media",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Fetch Media": {
-      "main": [
-        [
-          {
-            "node": "Assemble & Validate Spec",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Assemble & Validate Spec": {
-      "main": [
-        [
-          {
-            "node": "Save Spec",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Save Spec": {
-      "main": [
-        [
-          {
-            "node": "Start Render",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Start Render": {
-      "main": [
-        [
-          {
-            "node": "Wait 5s",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Wait 5s": {
-      "main": [
-        [
-          {
-            "node": "Read Render Status",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Read Render Status": {
-      "main": [
-        [
-          {
-            "node": "Still Rendering?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Still Rendering?": {
-      "main": [
-        [
-          {
-            "node": "Wait 5s",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Render Passed?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Render Passed?": {
-      "main": [
-        [
-          {
-            "node": "Report: Video Ready",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Render Failed",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Gemini 3.5 Flash Lite": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Research & Plan Agent",
-            "type": "ai_languageModel",
-            "index": 0
-          },
-          {
-            "node": "Script Writer",
-            "type": "ai_languageModel",
-            "index": 0
-          },
-          {
-            "node": "Critic Agent",
-            "type": "ai_languageModel",
-            "index": 0
-          },
-          {
-            "node": "Director Agent",
-            "type": "ai_languageModel",
-            "index": 1
-          }
-        ]
-      ]
-    },
-    "Gemini 3.1 Flash Lite (fallback)": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Research & Plan Agent",
-            "type": "ai_languageModel",
-            "index": 1
-          },
-          {
-            "node": "Script Writer",
-            "type": "ai_languageModel",
-            "index": 1
-          },
-          {
-            "node": "Critic Agent",
-            "type": "ai_languageModel",
-            "index": 1
-          }
-        ]
-      ]
-    },
-    "Gemini 3.6 Flash (Director)": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Director Agent",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Gemini Flash Lite (JSON fixer)": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Plan Schema",
-            "type": "ai_languageModel",
-            "index": 0
-          },
-          {
-            "node": "Script Schema",
-            "type": "ai_languageModel",
-            "index": 0
-          },
-          {
-            "node": "Critique Schema",
-            "type": "ai_languageModel",
-            "index": 0
-          },
-          {
-            "node": "Visual Schema",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Wikipedia": {
-      "ai_tool": [
-        [
-          {
-            "node": "Research & Plan Agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Plan Schema": {
-      "ai_outputParser": [
-        [
-          {
-            "node": "Research & Plan Agent",
-            "type": "ai_outputParser",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Script Schema": {
-      "ai_outputParser": [
-        [
-          {
-            "node": "Script Writer",
-            "type": "ai_outputParser",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Critique Schema": {
-      "ai_outputParser": [
-        [
-          {
-            "node": "Critic Agent",
-            "type": "ai_outputParser",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Visual Schema": {
-      "ai_outputParser": [
-        [
-          {
-            "node": "Director Agent",
-            "type": "ai_outputParser",
             "index": 0
           }
         ]

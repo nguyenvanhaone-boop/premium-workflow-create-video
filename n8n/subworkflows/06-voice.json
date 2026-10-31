@@ -1,0 +1,467 @@
+{
+  "id": "kinora06Voice",
+  "name": "Kinora · 06 Giọng đọc",
+  "description": "Vào: data = {script, doneParts}. Chia lời đọc thành phần ≤ 180 từ, Gemini TTS (có model dự phòng), lưu voice từng phần, bỏ qua phần đã xong. Ra: {parts}.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "177ffcd0-09c2-4974-9cb4-cd085e8c12ca",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -40
+      ],
+      "parameters": {
+        "width": 2940,
+        "height": 260,
+        "color": 5,
+        "content": "## Kinora · 06 Giọng đọc\n**Phụ trách:** Duy\n\nVào: data = {script, doneParts}. Chia lời đọc thành phần ≤ 180 từ, Gemini TTS (có model dự phòng), lưu voice từng phần, bỏ qua phần đã xong. Ra: {parts}."
+      }
+    },
+    {
+      "id": "30e3e306-0b69-4b7d-9199-174f5869f69a",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "job",
+              "type": "object"
+            },
+            {
+              "name": "data",
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ead87063-bedf-4967-b1cc-f739a86ff1e5",
+      "name": "Report: Audio",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora14Progress",
+          "cachedResultName": "Kinora · 14 Báo tiến độ"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ $('Start').first().json.job }}",
+            "data": "={{ ({stage: 'audio', progress: 55, message: 'Gemini TTS đang đọc kịch bản'}) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "a203df46-70e4-4e4f-8a92-9f5c34922ee2",
+      "name": "Split Audio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "jsCode": "\nconst scenes = $('Start').first().json.data.script.scenes;\nconst chunks = []; let words = [];\nfor (const scene of scenes) for (const word of scene.narration.trim().split(/\\s+/)) {\n  words.push(word);\n  if (words.length >= 140 && /[.!?…]$/.test(word) || words.length >= 180) { chunks.push(words.join(' ')); words = []; }\n}\nif (words.length) chunks.push(words.join(' '));\nreturn chunks.map((narration, index) => ({json: {index, count: chunks.length, narration}}));"
+      }
+    },
+    {
+      "id": "e3f00bdb-cf22-44ac-8ab8-8d4b5b9afa18",
+      "name": "Audio Parts",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "7395e95c-ea1f-4cfd-a281-ce78a616dd85",
+      "name": "Part Already Saved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3698d351-8e32-4cff-b5de-86e5efc043cc",
+              "leftValue": "={{ $('Start').first().json.data.doneParts.includes($('Audio Parts').first(1).json.index) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1c35a390-06db-4b0e-8270-5a9ef3d5eec9",
+      "name": "Build TTS Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const part = $('Audio Parts').first(1).json;\nconst voiceName = $('Start').first().json.job.options.voice;\nreturn [{json: {ttsRequest: {\n  contents: [{parts: [{text: 'Đọc bằng giọng tiếng Việt rõ ràng, tốc độ vừa phải, chỉ đọc văn bản: ' + part.narration}]}],\n  generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName}}}},\n}}}];"
+      }
+    },
+    {
+      "id": "855dbc25-53ca-426e-a864-e75f1f7a7d91",
+      "name": "Gemini TTS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-tts-preview:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Build TTS Request').last().json.ttsRequest) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "motionGeminiHeader",
+          "name": "Gemini API key header"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "16d84f11-ef54-4c22-90c0-82dfa0512795",
+      "name": "Has Audio?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1820,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bc2275bd-c8a4-4c6d-b070-027966389f41",
+              "leftValue": "={{ Boolean($json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "775d4868-5c0e-4089-a0af-316069f8e142",
+      "name": "Gemini TTS (fallback)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2080,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Build TTS Request').last().json.ttsRequest) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "motionGeminiHeader",
+          "name": "Gemini API key header"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "50088cea-afee-43a7-bb39-9db6465f1cb8",
+      "name": "Save Voice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2340,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Start').first().json.job.pipelineUrl }}/voice",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-runner-token",
+              "value": "={{ $('Start').first().json.job.runnerToken }}"
+            },
+            {
+              "name": "x-n8n-execution",
+              "value": "={{ $('Start').first().json.job.executionId }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({part: $('Audio Parts').first(1).json.index, audioBase64: $json.candidates[0].content.parts[0].inlineData.data, mimeType: $json.candidates[0].content.parts[0].inlineData.mimeType}) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "f951912a-3785-4da3-b7db-e4c3175e229d",
+      "name": "Return",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2600,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {parts: $('Split Audio').all().length}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Report: Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report: Audio": {
+      "main": [
+        [
+          {
+            "node": "Split Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Audio": {
+      "main": [
+        [
+          {
+            "node": "Audio Parts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audio Parts": {
+      "main": [
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Part Already Saved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Part Already Saved?": {
+      "main": [
+        [
+          {
+            "node": "Audio Parts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build TTS Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build TTS Request": {
+      "main": [
+        [
+          {
+            "node": "Gemini TTS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini TTS": {
+      "main": [
+        [
+          {
+            "node": "Has Audio?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gemini TTS (fallback)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Audio?": {
+      "main": [
+        [
+          {
+            "node": "Save Voice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gemini TTS (fallback)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini TTS (fallback)": {
+      "main": [
+        [
+          {
+            "node": "Save Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Voice": {
+      "main": [
+        [
+          {
+            "node": "Audio Parts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": []
+}

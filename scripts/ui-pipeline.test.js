@@ -1,13 +1,14 @@
 import {describe, expect, it} from 'vitest';
-import {mkdtemp, readFile, rm} from 'node:fs/promises';
+import {mkdtemp, rm} from 'node:fs/promises';
 import {spawn} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {renderTimeoutMs, superviseRender, validateAutoSpec} from './ui-pipeline.mjs';
+import {allNodes, byId, nodesOf, workflows} from './n8n-workflows.test-helper.js';
 
-const workflow = JSON.parse(await readFile(new URL('../n8n/motion-agent-workflow.json', import.meta.url)));
-const nodes = Object.fromEntries(workflow.nodes.map(node => [node.name, node]));
-const runCode = (name, json, refs) => new Function('$json', '$', nodes[name].parameters.jsCode)(json, (ref) => ({first: () => ({json: refs[ref]}), last: () => ({json: refs[ref]})}));
+const spec = nodesOf('kinora11Spec');
+const director = nodesOf('kinora10Director');
+const runCode = (node, json, refs) => new Function('$json', '$', node.parameters.jsCode)(json, (ref) => ({first: () => ({json: refs[ref]}), last: () => ({json: refs[ref]})}));
 
 const job = {templateId: 'news/tech-dark', slug: 'demo', today: '23/10/2026', options: {aspect: '16:9', quality: '1080p', voice: 'Achird', music: false}};
 const timing = {totalFrames: 90, scenes: [
@@ -20,18 +21,18 @@ const visual = (extra = {}) => ({headline: 'Tiêu đề {nhấn}', text: 'Tóm t
 describe('scene illustrations', () => {
   it('copies the Director choice into the spec and defaults to none', () => {
     const output = {scenes: [visual({illustration: 'scanline'}), visual(), visual({illustration: 'confetti'})]};
-    // Visuals come from "Collect Visuals"; $json is the "Fetch Media" response.
-    const {spec} = runCode('Assemble & Validate Spec', {media: {}}, {'Validate Job Input': job, 'Compute Scene Timing': timing, 'Collect Visuals': {output}, 'Script For Audio': {script: {title: 'Demo'}}})[0].json;
-    expect(spec.scenes.map(s => s.illustration.type)).toEqual(['scanline', 'none', 'none']);
-    expect(validateAutoSpec(spec, 'demo')).toEqual([]);
+    // 11 · Dựng spec receives the job profile and the earlier stages' results on its trigger.
+    const built = runCode(spec['Assemble & Validate Spec'], {}, {Start: {job, data: {timing, visuals: output.scenes, media: {}, title: 'Demo'}}})[0].json.spec;
+    expect(built.scenes.map(s => s.illustration.type)).toEqual(['scanline', 'none', 'none']);
+    expect(validateAutoSpec(built, 'demo')).toEqual([]);
   });
 
   it('lets the Director schema and prompt offer only none or scanline', () => {
-    const schema = JSON.parse(nodes['Visual Schema'].parameters.inputSchema);
+    const schema = JSON.parse(director['Visual Schema'].parameters.inputSchema);
     expect(schema.properties.scenes.items.properties.illustration.enum).toEqual(['none', 'scanline']);
     expect(schema.properties.scenes.items.required).not.toContain('illustration');
     // The rules are embedded with JSON.stringify, so their quotes arrive escaped.
-    expect(nodes['Director Agent'].parameters.text).toContain('illustration: \\"scanline\\"');
+    expect(director['Director Agent'].parameters.text).toContain('illustration: \\"scanline\\"');
   });
 
   it('rejects unknown illustrations but accepts specs written before the field existed', () => {
@@ -55,7 +56,7 @@ describe('workflow expressions', () => {
         }
       } else if (value && typeof value === 'object') Object.values(value).forEach((item) => visit(node, item));
     };
-    for (const node of workflow.nodes) visit(node.name, node.parameters);
+    for (const node of allNodes) visit(node.name, node.parameters);
     expect(broken).toEqual([]);
   });
 });
@@ -97,8 +98,8 @@ describe('render timeout', () => {
 
 describe('render wait loop', () => {
   it('stops polling once the backstop is reached', () => {
-    const condition = nodes['Still Rendering?'].parameters.conditions.conditions[0].leftValue.replace(/^=\{\{|\}\}$/g, '');
-    const check = (status, runIndex, duration) => new Function('$json', '$runIndex', '$', `return ${condition}`)({render: {status}}, runIndex, () => ({first: () => ({json: {options: {duration}}})}));
+    const condition = nodesOf('kinora12Render')['Still Rendering?'].parameters.conditions.conditions[0].leftValue.replace(/^=\{\{|\}\}$/g, '');
+    const check = (status, runIndex, duration) => new Function('$json', '$runIndex', '$', `return ${condition}`)({render: {status}}, runIndex, () => ({first: () => ({json: {job: {options: {duration}}}})}));
     expect(check('running', 0, 45)).toBe(true);
     expect(check('running', 179, 45)).toBe(true);   // 600 s / 5 s + 60
     expect(check('running', 180, 45)).toBe(false);
@@ -110,12 +111,72 @@ describe('render wait loop', () => {
 
 describe('callbacks to Kinora', () => {
   it('send the job runner token from every node that calls the callback or pipeline API', () => {
-    const calls = workflow.nodes.filter((node) => /callbackUrl|pipelineUrl/.test(node.parameters?.url || ''));
+    const calls = allNodes.filter((node) => /callbackUrl|pipelineUrl/.test(node.parameters?.url || ''));
     expect(calls.length).toBeGreaterThan(10);
     for (const node of calls) {
-      const names = (node.parameters.headerParameters?.parameters || []).map((header) => header.name);
+      const headers = Object.fromEntries((node.parameters.headerParameters?.parameters || []).map((header) => [header.name, header.value]));
       expect(node.parameters.sendHeaders, node.name).toBe(true);
-      expect(names, node.name).toContain('x-runner-token');
+      expect(headers['x-runner-token'], node.name).toBeDefined();
+      // Kinora links the job to the orchestrator run, so sub-workflows must not send their own execution id.
+      expect(headers['x-n8n-execution'], node.name).toContain('job.executionId');
     }
+  });
+});
+
+describe('sub-workflows', () => {
+  const main = byId.motionAgentPipeline;
+  const calls = allNodes.filter((node) => node.type === 'n8n-nodes-base.executeWorkflow');
+
+  it('give every team member at least three workflows', () => {
+    const owners = {};
+    for (const w of workflows) {
+      const owner = (w.nodes.find((n) => n.name === 'About')?.parameters.content || w.description).match(/Phụ trách:\*\* (\S+)/)?.[1] || 'Khang';
+      owners[owner] = (owners[owner] || 0) + 1;
+    }
+    expect(Object.keys(owners).sort()).toEqual(['Duy', 'Hảo', 'Khang', 'Lâm', 'Thái']);
+    for (const count of Object.values(owners)) expect(count).toBeGreaterThanOrEqual(3);
+  });
+
+  it('only reference nodes of their own workflow', () => {
+    const broken = [];
+    for (const w of workflows) {
+      const names = new Set(w.nodes.map((n) => n.name));
+      for (const node of w.nodes) {
+        for (const [, ref] of JSON.stringify(node.parameters).matchAll(/\$\('([^']+)'\)/g)) if (!names.has(ref)) broken.push(`${w.name} → ${node.name} → ${ref}`);
+      }
+    }
+    expect(broken).toEqual([]);
+  });
+
+  it('call existing workflows with the job profile and their stage input', () => {
+    expect(calls.length).toBeGreaterThan(15);
+    for (const node of calls) {
+      expect(byId[node.parameters.workflowId.value], node.name).toBeDefined();
+      expect(Object.keys(node.parameters.workflowInputs.value), node.name).toEqual(['job', 'data']);
+      const target = byId[node.parameters.workflowId.value];
+      const trigger = target.nodes.find((n) => n.name === 'Start');
+      expect(trigger.parameters.workflowInputs.values.map((v) => v.name), target.name).toEqual(['job', 'data']);
+    }
+  });
+
+  it('never let a progress report stop the pipeline', () => {
+    const reports = calls.filter((node) => node.parameters.workflowId.value === 'kinora14Progress');
+    expect(reports.length).toBeGreaterThanOrEqual(6);
+    for (const node of reports) expect(node.onError, node.name).toBe('continueRegularOutput');
+  });
+
+  it('report failures through the orchestrator only', () => {
+    expect(main.settings.errorWorkflow).toBe('motionAgentErrors');
+    for (const w of workflows.filter((w) => w.id !== main.id)) expect(w.settings.errorWorkflow, w.name).toBeUndefined();
+  });
+
+  it('hand the job profile from 01 to every stage in order', () => {
+    const order = [];
+    let name = 'Script For Audio';
+    while (main.connections[name]) { name = main.connections[name].main[0][0].node; order.push(name); }
+    expect(order).toEqual(['06 Giọng đọc', '07 Phụ đề & timeline', '08 Căn thời gian cảnh', '10 Director', '09 Ảnh minh hoạ', '11 Dựng spec', '12 Render']);
+    const validate = new Function('$json', '$now', nodesOf('kinora01Intake')['Validate Job Input'].parameters.jsCode);
+    const intake = validate({data: {executionId: '42', body: {jobId: 'j', slug: 'demo', content: 'Nội dung', templateId: 'news/tech-dark', pipelineUrl: 'p', callbackUrl: 'c', runnerToken: 't'}}}, {setZone: () => ({toFormat: () => '31/10/2026'})});
+    expect(intake[0].json).toMatchObject({slug: 'demo', executionId: '42', today: '31/10/2026'});
   });
 });

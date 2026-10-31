@@ -1,0 +1,381 @@
+{
+  "id": "kinora03Write",
+  "name": "Kinora · 03 Viết kịch bản",
+  "description": "Vào: data = {plan, feedback, attempt}. Chia dàn ý thành từng phần, Script Writer viết từng phần, gom lại. Ra: {script, wordCount, lengthWarning}.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "b2a3e16b-a710-4bea-a051-bd3535868d79",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -40
+      ],
+      "parameters": {
+        "width": 1900,
+        "height": 260,
+        "color": 5,
+        "content": "## Kinora · 03 Viết kịch bản\n**Phụ trách:** Duy\n\nVào: data = {plan, feedback, attempt}. Chia dàn ý thành từng phần, Script Writer viết từng phần, gom lại. Ra: {script, wordCount, lengthWarning}."
+      }
+    },
+    {
+      "id": "e14b4882-fb83-4962-a937-6382456150fd",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "job",
+              "type": "object"
+            },
+            {
+              "name": "data",
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "909fb65a-819c-41d6-94ea-6e730f8bfdbe",
+      "name": "Report: Writer",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora14Progress",
+          "cachedResultName": "Kinora · 14 Báo tiến độ"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ $('Start').first().json.job }}",
+            "data": "={{ ({stage: 'teller', progress: 30, message: 'Script Writer đang viết lời thoại (lần ' + $('Start').first().json.data.attempt + ')'}) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "28aed93e-fa52-4c94-ac08-4fa95daa33dc",
+      "name": "Split Writing Plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "jsCode": "\nconst plan = $('Start').first().json.data.plan;\nconst o = $('Start').first().json.job.options;\nif (!Array.isArray(plan.outline) || plan.outline.length < o.chapters) throw new Error('Dàn ý cần ít nhất ' + o.chapters + ' phần để đủ thời lượng.');\n// A planner may return individual scene ideas: group them without dropping any.\nreturn Array.from({length: o.chapters}, (_, index) => {\n  const goals = plan.outline.slice(Math.floor(index * plan.outline.length / o.chapters), Math.floor((index + 1) * plan.outline.length / o.chapters));\n  const goal = {type: index === 0 ? 'hook' : index === o.chapters - 1 ? 'ending' : 'body', goal: goals.map(g => g.goal).join('\\n')};\n  return {json: {goal, index, count: o.chapters, minWords: Math.floor(o.minWords / o.chapters), maxWords: Math.ceil(o.maxWords / o.chapters)}};\n});"
+      }
+    },
+    {
+      "id": "6bf9b41b-d598-48f0-9a6f-9a66f0871a93",
+      "name": "Writer Parts",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {
+          "reset": "={{ $prevNode.name === 'Split Writing Plan' }}"
+        }
+      }
+    },
+    {
+      "id": "c44d5c5b-5e87-44d1-9bf8-d7d540c2c8ee",
+      "name": "Collect Script",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        300
+      ],
+      "parameters": {
+        "jsCode": "\nconst parts = $input.all().map(item => item.json.output);\nconst scenes = parts.flatMap(p => p.scenes);\nfor (let i = 0; i < scenes.length; i++) scenes[i].type = i === 0 ? 'hook' : i === scenes.length - 1 ? 'ending' : 'body';\nconst count = scenes.reduce((n,s) => n + s.narration.trim().split(/\\s+/).length, 0);\nconst o = $('Start').first().json.job.options;\nif (parts.length !== o.chapters || !scenes.length || !count) throw new Error('Thiếu phần kịch bản sau vòng lặp; không tiếp tục dựng video.');\nconst targetMin = o.minWords * 0.8;\nconst targetMax = o.maxWords * 1.2;\nconst lengthWarning = count < targetMin || count > targetMax\n  ? 'Kịch bản lệch thời lượng mục tiêu (' + count + ' từ; mục tiêu khoảng ' + o.minWords + '–' + o.maxWords + ' từ). Giữ nguyên lời thoại để không tự cắt nội dung; thời lượng xuất sẽ theo audio thực tế.'\n  : '';\nreturn [{json: {output: {title: parts[0].title, scenes}, wordCount: count, lengthWarning}}];"
+      }
+    },
+    {
+      "id": "288b411a-903d-4905-86f7-bcb45f506cd2",
+      "name": "Script Writer",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1300,
+        300
+      ],
+      "parameters": {
+        "promptType": "define",
+        "hasOutputParser": true,
+        "text": "={{ 'Viết phần ' + ($('Writer Parts').first(1).json.index + 1) + '/' + $('Writer Parts').first(1).json.count + ' của video tiếng Việt. Đây là một phần trong video liền mạch, không tự giới thiệu hoặc kêu gọi theo dõi ở mỗi phần. Chỉ phần đầu có hook, phần cuối có kết luận. Các cảnh khác type body. Trả về 6–8 cảnh ngắn (mỗi cảnh 1–2 câu, khoảng 12–20 từ, để hình đổi mỗi 4–7 giây) với lời đọc tự nhiên, tổng ' + $('Writer Parts').first(1).json.minWords + '–' + $('Writer Parts').first(1).json.maxWords + ' từ cho phần này. title tối đa 8 từ. Dàn ý toàn bài: ' + JSON.stringify($('Start').first().json.data.plan) + '\\nPhần cần viết: ' + JSON.stringify($('Writer Parts').first(1).json.goal) + '\\nKhung của dạng video (theo plan.format): ' + ({\"giai-thich\":\"Giải thích một hiện tượng hay khái niệm: câu hỏi gây tò mò → cơ chế từng bước → ví dụ đời thường → điều người xem nên nhớ.\",\"dem-nguoc\":\"Danh sách đếm ngược \\\"N lý do/thói quen/mẹo\\\" (N = 3–5): hook ngắn nêu rõ N; sau đó ĐỦ N cảnh, mỗi cảnh một mục, mở đầu bằng số thứ tự (\\\"Thứ năm…\\\", \\\"Thứ tư…\\\") đếm từ N về 1; mục mạnh nhất là thứ nhất ở cảnh cuối, câu chốt nằm cuối cảnh đó. Số mục đã hứa phải đúng bằng số mục được kể.\",\"hieu-lam\":\"Hiểu lầm hay sự thật: mỗi cảnh mở bằng \\\"Nhiều người tin rằng…\\\", nói rõ đúng hay sai (\\\"Thực ra…\\\"), rồi giải thích bằng dữ kiện; 2–3 niềm tin; kết bằng điều nên làm.\",\"cau-do\":\"Câu đố: hỏi thẳng ở cảnh đầu, đọc các lựa chọn, mời người xem chọn (\\\"Bạn chọn đáp án nào?\\\") rồi mới công bố đáp án và giải thích; có thể 2–3 câu đố liên tiếp.\",\"thuat-toan\":\"Thuật toán qua ví dụ: hook nêu bài toán; một cảnh nói ý tưởng; các cảnh sau chạy DEMO từng bước, đọc đúng giá trị đang so sánh hay đổi chỗ trong demo; kết bằng độ phức tạp và khi nào nên dùng.\",\"huong-dan\":\"Hướng dẫn làm: chuẩn bị gì → các bước ngắn theo thứ tự, mỗi bước một động từ → mẹo tránh lỗi thường gặp.\",\"moc-thoi-gian\":\"Theo mốc thời gian (lịch sử, cơ thể sau X phút/ngày): mỗi cảnh một mốc, đọc mốc trước rồi điều xảy ra; kết bằng ý nghĩa.\",\"so-sanh\":\"So sánh A với B: tiêu chí từng cặp, công bằng cả hai bên; kết bằng khi nào chọn bên nào.\"}[$('Start').first().json.data.plan.format] || \"Giải thích một hiện tượng hay khái niệm: câu hỏi gây tò mò → cơ chế từng bước → ví dụ đời thường → điều người xem nên nhớ.\") + '\\nGóp ý: ' + $('Start').first().json.data.feedback }}\nMỗi từ được tính bằng cách tách khoảng trắng. Ngân sách cho phần hiện tại vẫn là {{ $('Writer Parts').first(1).json.minWords }}–{{ $('Writer Parts').first(1).json.maxWords }} từ, kể cả khi góp ý toàn bài yêu cầu bổ sung. Không áp dụng ngân sách toàn bài cho riêng phần này.",
+        "needsFallback": true
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "7ca8e87e-27d7-4e26-827a-5be69ef6a443",
+      "name": "Script Schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1230,
+        660
+      ],
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"title\",\n    \"scenes\"\n  ],\n  \"properties\": {\n    \"title\": {\n      \"type\": \"string\"\n    },\n    \"scenes\": {\n      \"type\": \"array\",\n      \"minItems\": 4,\n      \"maxItems\": 9,\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"type\",\n          \"narration\"\n        ],\n        \"properties\": {\n          \"type\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"hook\",\n              \"body\",\n              \"ending\"\n            ]\n          },\n          \"narration\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    }\n  }\n}",
+        "autoFix": true
+      }
+    },
+    {
+      "id": "569bef01-7eb4-4a02-aeb6-30eae9fba6a1",
+      "name": "Return",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const c = $('Collect Script').last().json;\nreturn [{json: {script: c.output, wordCount: c.wordCount, lengthWarning: c.lengthWarning}}];"
+      }
+    },
+    {
+      "id": "be8d3825-6c4b-4252-92c4-7444a76ca7d0",
+      "name": "Gemini 3.5 Flash Lite",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1380,
+        540
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.6
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "motionGeminiPalm",
+          "name": "Gemini (Motion Agent)"
+        }
+      }
+    },
+    {
+      "id": "423ad03f-13e0-44e6-bad5-73ecc1fc55fb",
+      "name": "Gemini 3.1 Flash Lite (fallback)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1530,
+        660
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0.6
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "motionGeminiPalm",
+          "name": "Gemini (Motion Agent)"
+        }
+      }
+    },
+    {
+      "id": "0b3701d7-c3f1-4b0a-998b-1bd0d1551229",
+      "name": "Gemini Flash Lite (JSON fixer)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        540
+      ],
+      "parameters": {
+        "modelName": "models/gemini-flash-lite-latest",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "motionGeminiPalm",
+          "name": "Gemini (Motion Agent)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Report: Writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report: Writer": {
+      "main": [
+        [
+          {
+            "node": "Split Writing Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Writing Plan": {
+      "main": [
+        [
+          {
+            "node": "Writer Parts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Writer Parts": {
+      "main": [
+        [
+          {
+            "node": "Collect Script",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Script Writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Script Writer": {
+      "main": [
+        [
+          {
+            "node": "Writer Parts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Script": {
+      "main": [
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini 3.5 Flash Lite": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Script Writer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini 3.1 Flash Lite (fallback)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Script Writer",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Gemini Flash Lite (JSON fixer)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Script Schema",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Script Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Script Writer",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": []
+}

@@ -1,0 +1,126 @@
+{
+  "id": "kinora14Progress",
+  "name": "Kinora · 14 Báo tiến độ",
+  "description": "Vào: data = {stage, progress, message, status?}. Gửi tiến độ về Studio. Lỗi gửi không bao giờ làm dừng pipeline. Ra: {ok}.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "922f1a12-a7d7-4f84-a1be-169422f3e61d",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -40
+      ],
+      "parameters": {
+        "width": 900,
+        "height": 260,
+        "color": 5,
+        "content": "## Kinora · 14 Báo tiến độ\n**Phụ trách:** Thái\n\nVào: data = {stage, progress, message, status?}. Gửi tiến độ về Studio. Lỗi gửi không bao giờ làm dừng pipeline. Ra: {ok}."
+      }
+    },
+    {
+      "id": "c6be77e9-c81f-4617-a137-3559a4ceda7b",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "job",
+              "type": "object"
+            },
+            {
+              "name": "data",
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "1752f7bb-209f-442b-a5dd-cccf0b59ce2a",
+      "name": "Send Progress",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Start').first().json.job.callbackUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-runner-token",
+              "value": "={{ $('Start').first().json.job.runnerToken }}"
+            },
+            {
+              "name": "x-n8n-execution",
+              "value": "={{ $('Start').first().json.job.executionId }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Start').first().json.data) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "0964283d-930b-448d-a4c6-67ff90f2645d",
+      "name": "Return",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {ok: !$json.error}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Send Progress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Progress": {
+      "main": [
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": []
+}

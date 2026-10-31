@@ -4,12 +4,13 @@ Tài liệu này giải thích cách Kinora biến một prompt tiếng Việt t
 
 ## 1. Workflow đang được dùng
 
-Kinora hiện dùng hai workflow sau:
+Pipeline gồm 15 workflow, đều sinh từ `n8n/build-motion-agent.mjs`:
 
 | Workflow | File | Vai trò |
 |---|---|---|
-| **Kinora · Prompt to Video** | `motion-agent-workflow.json` | Chạy toàn bộ pipeline AI: nghiên cứu, viết kịch bản, duyệt, TTS, STT, thiết kế cảnh và render. |
-| **Kinora · Error Handler** | `motion-agent-error-workflow.json` | Nhận lỗi từ workflow chính và đánh dấu job thất bại trên dashboard. |
+| **Kinora · 00 Điều phối** | `motion-agent-workflow.json` | Nhận webhook `motion-agent-generate`, gọi các luồng con theo thứ tự, giữ vòng viết lại và nhánh chạy tiếp. ID vẫn là `motionAgentPipeline`. |
+| **Kinora · 01 … 12, 14** | `subworkflows/NN-*.json` | Mỗi luồng một chức năng: tiếp nhận, nghiên cứu, viết, kiểm duyệt, người duyệt, giọng đọc, phụ đề, căn thời gian, ảnh, Director, dựng spec, render, báo tiến độ. Bảng người phụ trách và vào/ra ở `docs/HOC-N8N-KINORA.md` mục 5. |
+| **Kinora · 13 Xử lý lỗi** | `motion-agent-error-workflow.json` | Error Workflow của luồng điều phối: luồng con nào lỗi thì luồng điều phối lỗi theo, luồng này đánh dấu job thất bại. ID vẫn là `motionAgentErrors`. |
 
 `video-generation-workflow.json` là workflow orchestration cũ của Motion Desk. Nó chỉ khởi động một local Codex runner rồi polling trạng thái; các bước AI không chạy trong n8n. UI hiện tại gửi job vào webhook `motion-agent-generate`, vì vậy luồng chính cần dùng là **Kinora · Prompt to Video**.
 
@@ -202,7 +203,7 @@ npm run n8n:import
 npm run n8n:start
 ```
 
-Script build sẽ tạo lại `motion-agent-workflow.json` và `motion-agent-error-workflow.json`, đồng thời gắn error workflow qua `settings.errorWorkflow`. `n8n:import` cũng tự gọi build, nên lệnh build riêng là tùy chọn để kiểm tra trước. Thực hiện thêm một lần stop/start sau import như lưu ý ở mục 7.
+Script build sẽ tạo lại `motion-agent-workflow.json`, `motion-agent-error-workflow.json` và thư mục `subworkflows/`, đồng thời gắn error workflow cho luồng điều phối qua `settings.errorWorkflow`. `n8n:import` nạp và publish cả 15 workflow (n8n 2.x chỉ gọi bản đã publish của luồng con). `n8n:import` cũng tự gọi build, nên lệnh build riêng là tùy chọn để kiểm tra trước. Thực hiện thêm một lần stop/start sau import như lưu ý ở mục 7.
 
 ## 9. Tiến độ, retry và xử lý lỗi
 

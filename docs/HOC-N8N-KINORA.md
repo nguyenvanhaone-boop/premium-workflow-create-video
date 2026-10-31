@@ -5,7 +5,8 @@ phần của mình ở mục 6**. Khi thầy hỏi phần của người khác, 
 nối với luồng mình ra sao.
 
 Mọi tên node, tham số và con số trong tài liệu lấy từ code thật: [`n8n/build-motion-agent.mjs`](../n8n/build-motion-agent.mjs)
-(sinh ra [`n8n/motion-agent-workflow.json`](../n8n/motion-agent-workflow.json)).
+(sinh ra luồng điều phối [`n8n/motion-agent-workflow.json`](../n8n/motion-agent-workflow.json), luồng xử lý lỗi
+và các luồng con trong [`n8n/subworkflows/`](../n8n/subworkflows/)).
 
 ---
 
@@ -13,26 +14,28 @@ Mọi tên node, tham số và con số trong tài liệu lấy từ code thật
 
 | Từ thầy dùng | Trong n8n | Ví dụ ở Kinora |
 |---|---|---|
-| **Luồng** | **Workflow** — có trigger riêng, chạy độc lập | `Kinora · Prompt to Video`, `Kinora · Error Handler` |
+| **Luồng** | **Workflow** — có trigger riêng, chạy độc lập | `Kinora · 00 Điều phối`, `Kinora · 06 Giọng đọc` |
 | **Step** | **Node** — một bước xử lý trong workflow | `Validate Job Input`, `Gemini TTS` |
 | Nhánh | Đường đi sau node **IF** | `Quality Gate` đúng → đi tiếp, sai → viết lại |
 | Vòng lặp | Node **Loop / Split in Batches** hoặc nối ngược | `Writer Parts`, vòng chờ render |
-| Luồng con | Workflow được gọi bằng node **Execute Workflow** | (kế hoạch tách luồng, mục 5) |
+| Luồng con | Workflow được gọi bằng node **Execute Workflow** | 01–12 và 14, gọi từ `00 Điều phối` (mục 5) |
 
 Các loại node Kinora dùng:
 
 | Loại node | Số lượng | Dùng để |
 |---|---|---|
-| HTTP Request | 20 | Gọi Kinora (lưu file, báo tiến độ, render), gọi Gemini TTS, Groq Whisper |
-| Code | 16 | Xử lý dữ liệu bằng JavaScript: kiểm tra, chia đoạn, tính thời gian |
-| IF | 7 | Rẽ nhánh |
-| Loop (Split in Batches) | 3 | Lặp qua từng phần kịch bản, từng đoạn audio, từng cảnh |
+| Code | 29 | Xử lý dữ liệu bằng JavaScript: kiểm tra, chia đoạn, tính thời gian; node `Return` cuối mỗi luồng con |
+| Execute Workflow | 18 | Luồng điều phối gọi 12 luồng con; các luồng con gọi `14 Báo tiến độ` |
+| Execute Workflow Trigger | 13 | Node `Start` của mỗi luồng con: nhận `job` và `data` |
+| HTTP Request | 17 | Gọi Kinora (lưu file, báo tiến độ, render), gọi Gemini TTS, Groq Whisper |
+| IF | 8 | Rẽ nhánh |
+| Loop (Split in Batches) | 4 | Lặp qua từng phần kịch bản, từng đoạn audio (TTS, rồi STT), từng nhóm cảnh |
 | Wait | 2 | Chờ người duyệt; chờ 5 giây giữa các lần hỏi trạng thái render |
 | AI Agent | 1 | Research & Plan Agent — tự quyết định khi nào gọi tool Wikipedia |
 | Basic LLM Chain | 3 | Script Writer, Critic Agent, Director Agent |
 | Structured Output Parser | 4 | Bắt LLM trả JSON đúng schema |
-| Google Gemini Chat Model | 4 | Model chính, model dự phòng, model sửa JSON, model riêng cho Director |
-| Webhook / Stop and Error | 1 / 1 | Nhận yêu cầu / dừng có lỗi |
+| Google Gemini Chat Model | 12 | Mỗi luồng có AI giữ model riêng: chính, dự phòng, sửa JSON (Director dùng 3.6 Flash) |
+| Webhook / Stop and Error / Error Trigger | 1 / 1 / 1 | Nhận yêu cầu / dừng có lỗi / nhận lỗi ở luồng 13 |
 
 ---
 
@@ -42,15 +45,17 @@ Các loại node Kinora dùng:
 Người dùng gõ chủ đề trên Kinora Studio
         │  POST webhook (jobId, slug, nội dung, tuỳ chọn, callbackUrl, pipelineUrl, runnerToken)
         ▼
-┌──────────────────── Kinora · Prompt to Video (62 node) ────────────────────┐
-│ 01 Tiếp nhận & nghiên cứu → 02 Viết & kiểm duyệt → 03 Người duyệt kịch bản │
-│        → 04 Giọng đọc & phụ đề → 05 Timing & dàn cảnh → 06 Render & kết quả │
+┌────────────────────────── Kinora · 00 Điều phối ───────────────────────────┐
+│ 01 Tiếp nhận → 02 Nghiên cứu → 03 Viết ⇄ 04 Kiểm duyệt → 05 Người duyệt    │
+│   (chưa đạt hoặc bị từ chối thì quay lại 03 kèm góp ý)                     │
+│ → 06 Giọng đọc → 07 Phụ đề → 08 Căn thời gian → 10 Director → 09 Ảnh       │
+│ → 11 Dựng spec → 12 Render         (luồng nào cũng gọi 14 Báo tiến độ)     │
 └────────────────────────────────────────────────────────────────────────────┘
         │  mỗi bước gọi ngược Kinora: lưu file, báo tiến độ, xin render
         ▼
 Kinora lưu file, dựng video bằng Remotion → MP4 trong Thư viện
 
-Lỗi ở bất kỳ node nào ─► Kinora · Error Handler (2 node) ─► đánh dấu lượt chạy thất bại
+Lỗi ở bất kỳ luồng con nào ─► 00 dừng theo ─► 13 Xử lý lỗi ─► đánh dấu lượt chạy thất bại
 ```
 
 **Chia việc giữa n8n và Kinora:** n8n giữ phần "suy nghĩ" (agent, prompt, gọi API AI, rẽ nhánh,
@@ -59,14 +64,21 @@ giao diện, tài khoản). Hai bên nói chuyện qua HTTP; mỗi request từ 
 lượt chạy nên người ngoài không giả mạo được.
 
 **Ba cơ chế chạy xuyên suốt:**
-- **Báo tiến độ:** các node `Report: …` gửi `{stage, progress, message}` về Kinora → trang Lượt chạy
-  cập nhật. Node báo lỗi không làm dừng pipeline (`onError: continue`).
+- **Báo tiến độ:** các node `Report: …` gọi luồng `14 Báo tiến độ`, gửi `{stage, progress, message}` về
+  Kinora → trang Lượt chạy cập nhật. Báo lỗi không làm dừng pipeline (`onError: continue`).
+- **Hồ sơ job:** luồng 01 kiểm tra yêu cầu và trả về `job` (slug, template, tuỳ chọn, token, ID lượt chạy
+  của luồng điều phối). Mọi luồng con nhận `job` cùng `data` của bước mình ở node `Start`, trả kết
+  quả ở node `Return`. Luồng con gửi ID lượt chạy của **luồng điều phối** cho Kinora, không phải ID
+  của chính nó, để nút "Execution trong n8n" luôn mở đúng lượt chạy.
 - **Thử lại:** node gọi Kinora và gọi AI đặt `retryOnFail`, tối đa 3 lần, cách nhau 5 giây.
 - **Giới hạn:** cả execution tối đa 24 giờ; render có timeout riêng (SCRUM-13).
 
 ---
 
 ## 3. Sáu giai đoạn và các step hiện tại
+
+Sáu giai đoạn dưới đây là cách nhóm step trước khi tách; tên node giữ nguyên, nay mỗi step nằm
+trong luồng con tương ứng ở mục 5 (ví dụ `Validate Job Input` ở 01, `Gemini TTS` ở 06).
 
 ### 01 · Tiếp nhận & nghiên cứu — 10 node
 | # | Step | Loại | Làm gì |
@@ -177,38 +189,51 @@ lượt chạy nên người ngoài không giả mạo được.
 
 ---
 
-## 5. Kế hoạch: 19 luồng, mỗi người ít nhất 3
+## 5. 15 luồng, mỗi người 3 luồng
 
-Hiện tại 6 giai đoạn nằm **chung một workflow**. Kế hoạch tách mỗi giai đoạn thành **workflow con**
-(gọi bằng node *Execute Workflow* từ một workflow điều phối) và thêm luồng mới theo backlog Jira.
-Bảng dưới là phân công **khi tách xong**; cột "Hiện nằm ở" chỉ chỗ học trong workflow hiện tại.
+Pipeline được tách thành **1 luồng điều phối + 13 luồng con + 1 luồng xử lý lỗi**. Luồng điều phối chỉ
+gọi các luồng con theo thứ tự (node *Execute Workflow*) và giữ hai vòng viết lại; mỗi luồng con là
+một chức năng trọn vẹn, mở và chạy thử riêng được. Người phụ trách ghi ở khung ghi chú đầu mỗi luồng.
 
-| Người | Luồng | Hiện nằm ở |
+| Người | Luồng 1 | Luồng 2 | Luồng 3 |
+|---|---|---|---|
+| **Hảo** | 00 Điều phối | 05 Người duyệt kịch bản | 10 Director |
+| **Thái** | 01 Tiếp nhận & kiểm tra | 02 Nghiên cứu & dàn ý | 14 Báo tiến độ |
+| **Duy** | 03 Viết kịch bản | 06 Giọng đọc | 07 Phụ đề & timeline |
+| **Khang** | 04 Kiểm duyệt | 12 Render | 13 Xử lý lỗi |
+| **Lâm** | 08 Căn thời gian cảnh | 09 Ảnh minh hoạ | 11 Dựng spec |
+
+Vào và ra của từng luồng con (`data` là phần riêng của bước, ngoài `job` dùng chung):
+
+| Luồng | `data` vào | Trả về |
 |---|---|---|
-| **Lâm** | L1 Tiếp nhận yêu cầu | 01, step 1–6 |
-| | L2 Nạp tài liệu cho RAG | Mới (SCRUM-27) |
-| | L3 Dọn dẹp & sao lưu định kỳ | Mới |
-| **Thái** | L4 Nghiên cứu & lập dàn ý | 01, step 7–10 |
-| | L5 Viết kịch bản | 02, step 1–7 |
-| | L6 Chấm & sửa kịch bản | 02, step 8–12 |
-| | L7 Dàn cảnh (Director) | 05, step 2–7 + 3 model ở 03 |
-| **Hảo** | L8 Duyệt kịch bản bởi người | 03, step 1–7 |
-| | L9 Căn thời gian & lắp spec | 05, step 1, 8, 9 |
-| | L10 Render & trả kết quả | 06 |
-| | L11 Đăng YouTube | Mới (SCRUM-29) |
-| | (Workflow điều phối gọi các luồng con) | Toàn bộ |
-| **Duy** | L12 Tạo giọng đọc (TTS) | 04, step 1–9 |
-| | L13 Nhận dạng & căn phụ đề (STT) | 04, step 10–13 |
-| | L14 Ghép audio video dài | 04, step 14 |
-| | L15 Nhập chủ đề bằng giọng nói | Mới (SCRUM-22) |
-| **Khang** | L16 Xử lý lỗi | Error Handler |
-| | L17 Báo tiến độ | Mọi node `Report: …` |
-| | L18 Cảnh báo lỗi qua Telegram | Mới (SCRUM-25) |
-| | L19 Báo cáo số liệu hằng ngày | Mới (SCRUM-25) |
+| 01 Tiếp nhận & kiểm tra | `{body, executionId}` từ webhook | `{job}` |
+| 02 Nghiên cứu & dàn ý | — | `{plan}`, lưu `context.txt`, `plan.json` |
+| 03 Viết kịch bản | `{plan, feedback, attempt}` | `{script, wordCount, lengthWarning}` |
+| 04 Kiểm duyệt | `{plan, script, wordCount, lengthWarning, attempt}` | `{script, critique, passed, feedback}` |
+| 05 Người duyệt kịch bản | `{script, critique}` | `{approved, feedback}`; hết giờ chờ thì báo lỗi |
+| 06 Giọng đọc | `{script, doneParts}` | `{parts}`, lưu `voice.mp3` từng phần |
+| 07 Phụ đề & timeline | `{script, doneParts, parts}` | `{timeline}` đã ghép |
+| 08 Căn thời gian cảnh | `{script, timeline}` | `{scenes, totalFrames, duration}` |
+| 09 Ảnh minh hoạ | `{visuals}` | `{media}` |
+| 10 Director | `{scenes, format, demo}` | `{visuals}` |
+| 11 Dựng spec | `{timing, visuals, media, title}` | `{slug}`, lưu `spec.json` |
+| 12 Render | — | `{status}` hoặc dừng có lỗi |
+| 14 Báo tiến độ | `{stage, progress, message, status?}` | `{ok}` |
+
+Chờ duyệt nằm trong luồng con 05: node Wait tạm dừng luồng 05 và luồng điều phối cùng lúc, Kinora gọi
+`resumeUrl` thì cả hai chạy tiếp (đã thử với thời gian chờ trên 65 giây, khi n8n cất lượt chạy vào cơ
+sở dữ liệu).
+
+**Luồng mới theo backlog (chưa làm):** nạp tài liệu cho RAG (SCRUM-27, gắn vào 02), dọn dẹp và sao lưu
+định kỳ, đăng YouTube (SCRUM-29), nhập chủ đề bằng giọng nói (SCRUM-22), cảnh báo lỗi qua Telegram và
+báo cáo số liệu hằng ngày (SCRUM-25). Mỗi luồng mới thêm vào `FLOW` trong `n8n/build-motion-agent.mjs`.
 
 ---
 
 ## 6. Phần của từng người
+
+Luồng mỗi người phụ trách xem bảng ở mục 5; phần dưới là kiến thức cần nắm theo chủ đề.
 
 ### Lâm — tiếp nhận, hạ tầng n8n
 **Phải nắm:** giai đoạn 01 step 1–6; cách workflow được sinh và nạp vào n8n; credential; Docker.
@@ -276,6 +301,7 @@ npm run n8n:import    # nạp workflow (n8n phải đang tắt)
 npm run n8n:start     # mở http://127.0.0.1:5689
 ```
 
-Mở **Kinora · Prompt to Video**: 6 khung màu là 6 giai đoạn ở mục 3. Tạo một video 30 giây từ Studio
+Mở **Kinora · 00 Điều phối**: mỗi node `NN …` là một luồng con, bấm vào để mở luồng đó; các bước ở mục 3
+giờ nằm trong luồng con tương ứng. Tạo một video 30 giây từ Studio
 (`npm run ui`) rồi vào tab **Executions** để xem dữ liệu đi qua từng node — cách nhanh nhất để hiểu
 và để trả lời "node này nhận gì, trả gì".

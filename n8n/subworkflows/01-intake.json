@@ -1,0 +1,105 @@
+{
+  "id": "kinora01Intake",
+  "name": "Kinora · 01 Tiếp nhận & kiểm tra",
+  "description": "Vào: data = {body: yêu cầu từ Kinora, executionId}. Ra: {job} — hồ sơ job đã kiểm tra (slug, template, tuỳ chọn, số phần, số từ) dùng cho mọi luồng sau.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "b3738d78-3ac1-4a24-aac6-3eb3f93ec7dd",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -40
+      ],
+      "parameters": {
+        "width": 900,
+        "height": 260,
+        "color": 5,
+        "content": "## Kinora · 01 Tiếp nhận & kiểm tra\n**Phụ trách:** Thái\n\nVào: data = {body: yêu cầu từ Kinora, executionId}. Ra: {job} — hồ sơ job đã kiểm tra (slug, template, tuỳ chọn, số phần, số từ) dùng cho mọi luồng sau."
+      }
+    },
+    {
+      "id": "a38d7007-18bd-4520-939b-4a377ecce221",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "job",
+              "type": "object"
+            },
+            {
+              "name": "data",
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "f9b7a47c-8cb8-4adc-a9d2-1f594c470e74",
+      "name": "Validate Job Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Reject malformed jobs early so no model call is wasted.\n// data is what the orchestrator received from Kinora (the webhook body) plus its own execution id.\nconst input = $json.data || {};\nconst b = input.body ?? input;\nconst required = ['jobId', 'slug', 'content', 'templateId', 'pipelineUrl', 'callbackUrl', 'runnerToken'];\nconst missing = required.filter((k) => typeof b[k] !== 'string' || !b[k].trim());\nif (missing.length) throw new Error('Thiếu trường: ' + missing.join(', '));\nif (!/^[a-z0-9-]+$/.test(b.slug)) throw new Error('Slug không hợp lệ');\nconst content = b.content.trim();\nif (content.length > 8000) throw new Error('Content tối đa 8.000 ký tự (8000); đã nhận ' + content.length + ' ký tự sau khi loại bỏ khoảng trắng đầu/cuối.');\nconst today = $now.setZone('Asia/Ho_Chi_Minh').toFormat('dd/LL/yyyy');\n// Output options chosen in Kinora Studio (already validated server-side; defaults keep old clients working).\nconst o = b.options || {};\nconst duration = [30,45,60,120,180,300,600,900,1200,1800,2700,3600].includes(o.duration) ? o.duration : 45;\nconst words = [Math.round(duration * 2.35), Math.round(duration * 2.85)];\nconst options = {aspect: o.aspect || '9:16', quality: o.quality || '1080p', voice: o.voice || 'Achird', music: o.music !== false, duration, chapters: Math.ceil(duration / 60), minWords: words[0], maxWords: words[1]};\n// executionId: the orchestrator run Kinora links this job to; sub-workflows report it, not their own.\nreturn [{json: {...b, content, today, options, executionId: String(input.executionId || '')}}];"
+      }
+    },
+    {
+      "id": "0b0817db-7415-449d-9ba4-7cfaa66f5e5c",
+      "name": "Return",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {job: $json}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Validate Job Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Job Input": {
+      "main": [
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": []
+}

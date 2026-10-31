@@ -4,7 +4,7 @@
 //   /import/*.json             workflows, with the error handler pointed at KINORA_UI_URL
 //   /import/import.sh          run inside the n8n image; deletes credentials.json when done
 import {spawnSync} from 'node:child_process';
-import {chmod, copyFile, mkdir, writeFile} from 'node:fs/promises';
+import {chmod, copyFile, mkdir, readdir, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -36,16 +36,19 @@ if (build.status !== 0) process.exit(build.status || 1);
 await mkdir(out, {recursive: true});
 // The n8n image runs as user "node"; it must be able to delete the credentials file.
 await chmod(out, 0o777);
-for (const file of ['motion-agent-workflow.json', 'motion-agent-error-workflow.json']) {
-  await copyFile(path.join(root, 'n8n', file), path.join(out, file));
+// Sub-workflows first, then the orchestrator that calls them; each is published (n8n 2.x calls the published version).
+const files = [...(await readdir(path.join(root, 'n8n/subworkflows'))).filter((f) => f.endsWith('.json')).sort().map((f) => `subworkflows/${f}`),
+  'motion-agent-error-workflow.json', 'motion-agent-workflow.json'];
+const workflows = [];
+for (const file of files) {
+  const name = path.basename(file);
+  await copyFile(path.join(root, 'n8n', file), path.join(out, name));
+  workflows.push({name, id: JSON.parse(await readFile(path.join(root, 'n8n', file), 'utf8')).id});
 }
 await writeFile(path.join(out, 'credentials.json'), JSON.stringify(n8nCredentials(gemini, groq, webhookSecret), null, 2), {mode: 0o644});
 await writeFile(path.join(out, 'import.sh'), `set -eu
 n8n import:credentials --input=/import/credentials.json
 rm -f /import/credentials.json
-n8n import:workflow --input=/import/motion-agent-error-workflow.json
-n8n import:workflow --input=/import/motion-agent-workflow.json
-n8n publish:workflow --id=motionAgentErrors
-n8n publish:workflow --id=motionAgentPipeline
+${workflows.map(({name, id}) => `n8n import:workflow --input=/import/${name}\nn8n publish:workflow --id=${id}`).join('\n')}
 `, {mode: 0o644});
 console.log(`n8n import files written to ${out}`);
