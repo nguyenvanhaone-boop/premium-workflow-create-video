@@ -37,6 +37,7 @@ async function searchCommons(query, fetchImpl) {
 const STYLES = {
   'motion/paper': 'hand-drawn ink and watercolor illustration on cream paper, soft muted colors, simple shapes, gentle light',
   'motion/night': 'flat vector illustration, deep navy background, teal and violet accents, soft glow, clean shapes',
+  'motion/lecture': 'clean flat diagram illustration, deep blue-grey background, warm gold and soft cyan accents, minimal shapes, textbook style',
   news: 'editorial illustration, realistic lighting, calm colors, magazine style',
 };
 const FLUX = '@cf/black-forest-labs/flux-1-schnell';

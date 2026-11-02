@@ -87,11 +87,13 @@ async function pptxText(buffer) {
     .map((slide) => `Slide ${number(slide.name)}:\n${ooxmlText(slide.xml, 'a:t', 'a:p')}`).join('\n\n');
 }
 
+/** Text page by page, each under "Trang N:" (like "Slide N:" for decks), so scenes can cite the page. */
 async function pdfText(buffer) {
+  let pages;
   try {
-    const {text} = await extractText(await getDocumentProxy(new Uint8Array(buffer)), {mergePages: true});
-    return text;
+    ({text: pages} = await extractText(await getDocumentProxy(new Uint8Array(buffer)), {mergePages: false}));
   } catch { throw failure('Không đọc được file PDF (có thể bị mã hoá hoặc hỏng).'); }
+  return pages.map((text, i) => [i + 1, text.trim()]).filter(([, text]) => text).map(([page, text]) => `Trang ${page}:\n${text}`).join('\n\n');
 }
 
 // ─── Images ──────────────────────────────────────────────────────────────────

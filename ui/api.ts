@@ -56,6 +56,7 @@ export const TEMPLATE_LOOKS: Record<string, {bg: string; ink: string; accent: st
   'news/health-briefing-light': {bg: '#F8FCFA', ink: '#17302D', accent: '#0E8F83', accent2: '#E85D75', label: 'Sức khoẻ · sáng'},  // Kinora Motion (src/spec-video/motion/theme.ts).
   'motion/paper': {bg: '#F4EFE4', ink: '#1F2430', accent: '#D94F30', accent2: '#2F6F9F', label: 'Hình động · giấy'},
   'motion/night': {bg: '#0E1117', ink: '#EDEFF5', accent: '#5EEAD4', accent2: '#A78BFA', label: 'Hình động · đêm'},
+  'motion/lecture': {bg: '#101F2D', ink: '#EDF0E5', accent: '#FFC66A', accent2: '#8DD4DF', label: 'Bài giảng · slide'},
 };
 
 export async function api<T>(url: string, init?: RequestInit): Promise<T> {

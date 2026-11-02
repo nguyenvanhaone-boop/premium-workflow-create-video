@@ -12,7 +12,8 @@ const SIZES = {'9x16': [1080, 1920], '16x9': [1920, 1080], '1x1': [1080, 1080]} 
 const ASPECT = {'9x16': '9:16', '16x9': '16:9', '1x1': '1:1'} as const;
 const Preview = MotionVideo as unknown as React.FC<Record<string, unknown>>;
 /** The Studio's sample clip for a look (ui/looks): the core scene kinds in order. */
-const showcase = (templateId: (typeof MOTION_TEMPLATES)[number], size: keyof typeof SIZES) => sampleSpec(templateId, ['title', 'steps', 'icons', 'stat', 'quote', 'ending'], ASPECT[size]);
+const showcase = (templateId: (typeof MOTION_TEMPLATES)[number], size: keyof typeof SIZES) => sampleSpec(templateId,
+  templateId === 'motion/lecture' ? ['title', 'steps', 'trace', 'flow', 'ending'] : ['title', 'steps', 'icons', 'stat', 'quote', 'ending'], ASPECT[size]);
 
 const PreviewRoot: React.FC = () => <>
   {MOTION_TEMPLATES.map((templateId) => <Folder key={templateId} name={templateId.replace('/', '-')}>

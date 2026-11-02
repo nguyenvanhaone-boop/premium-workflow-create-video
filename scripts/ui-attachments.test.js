@@ -51,7 +51,8 @@ describe('composer attachments', () => {
   });
 
   it('reads the text layer of a PDF', async () => {
-    expect((await extractAttachment('paper.pdf', pdf('Caffeine blocks adenosine receptors'))).text).toContain('Caffeine blocks adenosine receptors');
+    // Page markers let the Director cite "trang N" under a lecture scene.
+    expect((await extractAttachment('paper.pdf', pdf('Caffeine blocks adenosine receptors'))).text).toBe('Trang 1:\nCaffeine blocks adenosine receptors');
   });
 
   it('reads plain text and strips HTML markup', async () => {

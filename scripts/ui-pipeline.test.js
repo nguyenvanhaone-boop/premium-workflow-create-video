@@ -18,6 +18,37 @@ const timing = {totalFrames: 90, scenes: [
 ]};
 const visual = (extra = {}) => ({headline: 'Tiêu đề {nhấn}', text: 'Tóm tắt', badge: 'analysis', tags: [], stat: null, ...extra});
 
+describe('lecture slides', () => {
+  const lecture = {...job, templateId: 'motion/lecture', options: {...job.options, aspect: '9:16'}};
+  const assemble = (j, visuals) => runCode(spec['Assemble & Validate Spec'], {}, {Start: {job: j, data: {timing, visuals, media: {}, title: 'Demo'}}})[0].json.spec;
+
+  it('carries the topic label and each scene source into the spec', () => {
+    const built = assemble(lecture, [
+      visual({kind: 'title', kicker: '  Bresenham  '}),
+      visual({kind: 'steps', source: 'CG.3 – 2D Graphics · trang 12', items: [{label: 'Một'}, {label: 'Hai'}]}),
+      visual({kind: 'title', source: '   '}),
+    ]);
+    expect(built.video.kicker).toBe('Bresenham');
+    expect(built.scenes.map((s) => s.source)).toEqual([undefined, 'CG.3 – 2D Graphics · trang 12', undefined]);
+    expect(validateAutoSpec(built, 'demo')).toEqual([]);
+  });
+
+  it('leaves both out when the Director gives none, and news scenes never carry a source', () => {
+    expect(assemble(lecture, [visual(), visual(), visual()]).video).not.toHaveProperty('kicker');
+    expect(assemble(job, [visual({source: 'x · trang 1'}), visual(), visual()]).scenes[0]).not.toHaveProperty('source');
+  });
+
+  it('offers source and kicker as optional Director fields and rejects a bad source', () => {
+    const items = JSON.parse(director['Visual Schema'].parameters.inputSchema).properties.scenes.items;
+    expect(items.properties).toHaveProperty('source');
+    expect(items.properties).toHaveProperty('kicker');
+    expect(items.required).not.toContain('source');
+    const built = assemble(lecture, [visual(), visual(), visual()]);
+    built.scenes[0].source = 'x'.repeat(81);
+    expect(validateAutoSpec(built, 'demo')).toEqual(['scene 0: source phải là chuỗi 1–80 ký tự']);
+  });
+});
+
 describe('scene illustrations', () => {
   it('copies the Director choice into the spec and defaults to none', () => {
     const output = {scenes: [visual({illustration: 'scanline'}), visual(), visual({illustration: 'confetti'})]};
