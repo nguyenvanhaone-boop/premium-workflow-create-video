@@ -49,7 +49,8 @@ export function sampleSpec(templateId: MotionTemplateId, kinds = Object.keys(SAM
   return {
     templateId, slug: 'motion-preview', fps, totalFrames: kinds.length * length,
     output: {aspect, quality: '1080p'},
-    video: {title: 'Kinora Motion · bản xem trước', date: '29/10/2026', bgMusic: null, sfx: false, voice: false, captions: false},
-    scenes: kinds.map((kind, i) => ({type: i === 0 ? 'hook' : i === kinds.length - 1 ? 'ending' : 'body', startFrame: i * length, durationFrames: length, motion: SAMPLE_VISUALS[kind]})),
+    video: {title: 'Kinora Motion · bản xem trước', date: '29/10/2026', kicker: 'Kinora', bgMusic: null, sfx: false, voice: false, captions: false},
+    // `source` only shows in the lecture look.
+    scenes: kinds.map((kind, i) => ({type: i === 0 ? 'hook' : i === kinds.length - 1 ? 'ending' : 'body', startFrame: i * length, durationFrames: length, source: `Tài liệu mẫu · trang ${i + 1}`, motion: SAMPLE_VISUALS[kind]})),
   };
 }

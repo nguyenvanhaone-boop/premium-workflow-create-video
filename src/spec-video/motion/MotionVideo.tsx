@@ -27,8 +27,11 @@ export type MotionSpec = {
   fps?: number;
   totalFrames: number;
   output?: {aspect?: '9:16' | '16:9' | '1:1'; quality?: string};
-  /** `voice: false` and `captions: false` are for previews without narration. */
-  video: {title: string; date: string; bgMusic?: string | null; sfx?: boolean; voice?: boolean; captions?: boolean};
+  /**
+   * `voice: false` and `captions: false` are for previews without narration.
+   * `kicker` is the short topic the lecture look prints above every scene ("BRESENHAM / 03").
+   */
+  video: {title: string; date: string; kicker?: string; bgMusic?: string | null; sfx?: boolean; voice?: boolean; captions?: boolean};
   scenes: MotionScene[];
 };
 
@@ -73,6 +76,8 @@ function Background({theme}: {theme: MotionTheme}) {
   if (theme.sketchy) {
     return <AbsoluteFill style={{background: theme.bg, backgroundImage: `radial-gradient(${theme.line} 1.6px, transparent 1.6px)`, backgroundSize: '44px 44px'}}/>;
   }
+  // A still board: one soft light in the top corner, so long reading holds feel calm.
+  if (theme.slide) return <AbsoluteFill style={{background: `radial-gradient(1500px 1200px at 82% 14%, ${theme.accent2}2E, transparent 62%), ${theme.bg}`}}/>;
   const drift = Math.sin(frame / 90) * 6;
   return <AbsoluteFill style={{background: `radial-gradient(1200px 900px at ${30 + drift}% 20%, ${theme.accent}14, transparent 60%), radial-gradient(900px 700px at ${80 - drift}% 85%, ${theme.accent2}18, transparent 60%), ${theme.bg}`}}/>;
 }
@@ -108,6 +113,32 @@ function Progress({spec, theme}: {spec: MotionSpec; theme: MotionTheme}) {
   </div>;
 }
 
+/**
+ * Lecture chrome: "TOPIC / 03" above the scene and, when the Director names
+ * one, the source page under it (between the scene and the captions).
+ */
+function SlideChrome({spec, theme}: {spec: MotionSpec; theme: MotionTheme}) {
+  const frame = useCurrentFrame();
+  const {width, height} = useVideoConfig();
+  const wide = width / height > 1.2;
+  const square = !wide && height / width < 1.2;
+  const u = (Math.min(width, height) / 1080) * (square ? 0.7 : 1);
+  const index = spec.scenes.findIndex((s) => frame >= s.startFrame && frame < s.startFrame + s.durationFrames);
+  const scene = spec.scenes[index];
+  if (!scene) return null;
+  const pad = wide ? 140 * u : 84 * u;
+  const local = frame - scene.startFrame;
+  const fade = interpolate(local, [0, 12, scene.durationFrames - 8, scene.durationFrames], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const kicker = (spec.video.kicker || spec.video.title).toUpperCase();
+  const line: React.CSSProperties = {position: 'absolute', left: pad, right: pad, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontFamily: theme.font};
+  return <>
+    <div style={{...line, top: (wide ? 70 : 110) * u, fontSize: 26 * u, fontWeight: 600, letterSpacing: 3 * u, color: theme.accent}}>
+      {kicker} / {String(index + 1).padStart(2, '0')}
+    </div>
+    {scene.source && <div style={{...line, bottom: (wide ? 150 : 215) * u, fontSize: 24 * u, color: theme.muted, opacity: fade}}>Theo {scene.source}</div>}
+  </>;
+}
+
 export const MotionVideo: React.FC<{slug: string; spec: MotionSpec}> = ({slug, spec}) => {
   const theme = motionTheme(spec.templateId);
   const voice = spec.video.voice !== false;
@@ -123,7 +154,7 @@ export const MotionVideo: React.FC<{slug: string; spec: MotionSpec}> = ({slug, s
         <SceneFrame scene={scene} index={i} theme={theme} words={words}/>
       </Series.Sequence>)}
     </Series>
-    <Progress spec={spec} theme={theme}/>
+    {theme.slide ? <SlideChrome spec={spec} theme={theme}/> : <Progress spec={spec} theme={theme}/>}
     {voice && spec.video.captions !== false && <Captions slug={slug} c={{accent: theme.accent}}/>}
   </AbsoluteFill>;
 };

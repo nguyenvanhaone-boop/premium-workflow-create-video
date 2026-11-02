@@ -504,6 +504,8 @@ const MOTION_RULES = [
   '- Hai cảnh liền nhau không cùng kind (trừ rank, myth, quiz, trace trong đúng dạng video của chúng); cả video dùng ít nhất 3 kind khác nhau.',
   '- cue (tuỳ chọn) cho mỗi item: 1–3 từ lấy NGUYÊN VĂN từ lời đọc của cảnh, đúng chỗ ý đó được nói, để hình hiện đúng lúc.',
   '- icon chỉ chọn trong danh sách: ' + MOTION_ICONS.join(', ') + '.',
+  '- source: CHỈ khi ý của cảnh lấy từ tài liệu đính kèm có đánh dấu "Trang N" hoặc "Slide N" → "<tên ngắn của tài liệu> · trang N" (nhiều trang: "trang 13–14"; slide: "slide N"), tối đa 60 ký tự. Không lấy từ tài liệu thì bỏ trống. KHÔNG bịa số trang.',
+  '- kicker: CHỈ ở cảnh đầu tiên → chủ đề 1–3 từ (vd "Bresenham", "Cà phê"), in làm nhãn trên mọi cảnh.',
 ].join('\n');
 const NEWS_RULES = [
   'Bạn là đạo diễn hình ảnh cho bản tin video tiếng Việt. Với mỗi cảnh, thiết kế chữ hiển thị và chọn phần minh hoạ (kind).',
@@ -564,6 +566,8 @@ const directorParser = parser('Visual Schema', {
     imageQuery: described('2–5 từ tiếng Anh để tìm ảnh thật'),
     imagePrompt: described('10–25 từ tiếng Anh tả tranh minh hoạ cho cảnh'),
     imageSource: {type: 'string', enum: ['photo', 'illustration'], description: 'photo: tìm ảnh thật trước; illustration: vẽ bằng AI trước'},
+    source: described('Nguồn của cảnh trong tài liệu đính kèm, vd "CG.3 – 2D Graphics · trang 12"; bỏ trống nếu không có'),
+    kicker: described('Chỉ cảnh đầu: chủ đề 1–3 từ làm nhãn trên mọi cảnh'),
   }}}},
 }, 300);
 ret(`return [{json: {visuals: $json.output.scenes}}];`);
@@ -599,12 +603,14 @@ const visuals = $('Start').first().json.data.visuals;
 const media = $('Start').first().json.data.media || {};
 if (visuals.length !== timing.scenes.length) throw new Error('Director trả về ' + visuals.length + ' cảnh, cần ' + timing.scenes.length);
 const scenes = timing.scenes.map((s, i) => buildScene({type: s.type, startFrame: s.startFrame, durationFrames: s.durationFrames, audioSegment: s.audioSegment}, visuals[i] || {}, media[i] || null, job.templateId, job.today));
+// Topic label for the lecture look, from the Director's first scene.
+const kicker = typeof visuals[0].kicker === 'string' ? visuals[0].kicker.replace(/\\s+/g, ' ').trim().slice(0, 24) : '';
 const sizes = {'9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080]};
 const k = job.options.quality === '720p' ? 2 / 3 : 1;
 const [width, height] = sizes[job.options.aspect].map((v) => Math.round((v * k) / 2) * 2);
 const spec = {templateId: job.templateId, slug: job.slug, fps: 30, width: 1080, height: 1920, totalFrames: timing.totalFrames,
   output: {aspect: job.options.aspect, quality: job.options.quality, width, height, voice: job.options.voice},
-  video: {title: $('Start').first().json.data.title, date: job.today, bgMusic: job.options.music ? 'assets/news/music/news-ambient-01.mp3' : null, sfx: job.templateId.startsWith('motion/')}, scenes};
+  video: {title: $('Start').first().json.data.title, date: job.today, ...(kicker ? {kicker} : {}), bgMusic: job.options.music ? 'assets/news/music/news-ambient-01.mp3' : null, sfx: job.templateId.startsWith('motion/')}, scenes};
 let cursor = 0;
 for (const s of scenes) { if (s.startFrame !== cursor) throw new Error('Spec timing không liên tục'); cursor += s.durationFrames; }
 if (cursor !== spec.totalFrames) throw new Error('totalFrames không khớp');

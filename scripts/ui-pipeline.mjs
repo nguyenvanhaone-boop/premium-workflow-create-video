@@ -78,6 +78,7 @@ export function validateAutoSpec(spec, slug) {
     if (MOTION_TEMPLATES.includes(spec.templateId)) for (const problem of validateMotionVisual(scene.motion)) errors.push(`scene ${i}: ${problem}`);
     else if (!scene[scene.type]) errors.push(`scene ${i}: thiếu object ${scene.type}`);
     if (scene.illustration !== undefined && !['none', 'scanline'].includes(scene.illustration?.type)) errors.push(`scene ${i}: illustration không hợp lệ`);
+    if (scene.source !== undefined && (typeof scene.source !== 'string' || !scene.source || scene.source.length > 80)) errors.push(`scene ${i}: source phải là chuỗi 1–80 ký tự`);
     if (!Number.isInteger(scene.durationFrames) || scene.durationFrames < 1) errors.push(`scene ${i}: durationFrames không hợp lệ`);
     if (scene.startFrame !== cursor) errors.push(`scene ${i}: startFrame phải là ${cursor}`);
     cursor += scene.durationFrames || 0;

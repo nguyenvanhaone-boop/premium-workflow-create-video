@@ -6,7 +6,7 @@
 // must stay self-contained (no imports, no outer variables). The renderer-side
 // types live in src/spec-video/motion/types.ts; keep the two in sync.
 
-export const MOTION_TEMPLATES = ['motion/paper', 'motion/night'];
+export const MOTION_TEMPLATES = ['motion/paper', 'motion/night', 'motion/lecture'];
 export const MOTION_KINDS = ['title', 'steps', 'icons', 'stat', 'quote', 'image', 'ending', 'chart', 'map', 'compare', 'timeline', 'flow', 'sort', 'trace', 'quiz', 'rank', 'myth'];
 /** Keep in sync with TRACE_ALGORITHMS in src/spec-video/motion/trace-steps.ts. */
 export const TRACE_ALGORITHMS = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence'];
@@ -40,6 +40,8 @@ export function buildScene(base, v, media, templateId, today) {
   const value = num(v.value);
 
   if (templateId.startsWith('motion/')) {
+    // The page or slide the scene's point comes from; the lecture look prints it under the scene.
+    if (str(v.source, 80)) base = {...base, source: str(v.source, 80)};
     const icon = str(v.icon, 30) ? {icon: str(v.icon, 30)} : {};
     // Scenes made of words carry the fetched picture beside them; diagrams draw their own.
     const pic = image ? {image} : {};

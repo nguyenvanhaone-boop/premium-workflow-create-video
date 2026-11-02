@@ -1,12 +1,19 @@
-# Kinora Motion (`motion/paper`, `motion/night`)
+# Kinora Motion (`motion/paper`, `motion/night`, `motion/lecture`)
 
 Video giải thích bằng hình động, dựng từ dữ liệu (không sinh code cho từng video).
-Hai giao diện dùng chung một bộ cảnh:
+Ba giao diện dùng chung một bộ cảnh:
 
 | Template | Giao diện |
 |---|---|
 | `motion/paper` | Nền giấy chấm, chữ viết tay (Patrick Hand), nét vẽ tay bằng rough.js |
 | `motion/night` | Nền tối, chữ Be Vietnam Pro, nét vector sạch, điểm nhấn xanh ngọc |
+| `motion/lecture` | Bài giảng dạng slide: nền bảng xanh đậm, nhấn vàng ấm và xanh lơ, nhãn `CHỦ ĐỀ / 03` trên mỗi cảnh, dòng `Theo <tài liệu> · trang N` dưới cảnh |
+
+### Bài giảng (`motion/lecture`)
+
+- `video.kicker`: chủ đề 1–3 từ, Director ghi ở cảnh đầu (trường `kicker`). Không có thì dùng tiêu đề video.
+- `scene.source`: nguồn của cảnh trong tài liệu đính kèm, ví dụ `CG.3 – 2D Graphics · trang 12`. Director chỉ ghi khi ý của cảnh lấy từ tài liệu có đánh dấu trang. PDF đính kèm được đọc theo từng trang (`Trang N:`), PPTX theo từng slide (`Slide N:`).
+- Hai template còn lại bỏ qua `source` và `kicker`.
 
 ## Pipeline n8n
 
@@ -18,7 +25,7 @@ Hai giao diện dùng chung một bộ cảnh:
 
 ## Spec
 
-Mỗi cảnh: `{type, startFrame, durationFrames, audioSegment, motion}`. Kiểu dữ liệu đầy đủ ở
+Mỗi cảnh: `{type, startFrame, durationFrames, audioSegment, source?, motion}`. Kiểu dữ liệu đầy đủ ở
 `src/spec-video/motion/types.ts`.
 
 | kind | Dữ liệu chính | Người làm |

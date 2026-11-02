@@ -527,6 +527,22 @@ export const TEMPLATE_REGISTRY: TemplateRegistryEntry[] = [
         geminiVoice: "Achird",
       },
     },
+  {
+      id: "motion/lecture",
+      behavior: "fixed",
+      name: "Kinora Bài giảng",
+      category: "motion",
+      description:
+        "Video bài giảng dạng slide trên nền bảng xanh đậm: nhãn chủ đề và số cảnh, sơ đồ và công thức hiện theo lời đọc, ghi nguồn trang tài liệu dưới mỗi cảnh. Hợp với giải thích thuật toán, công thức, bài học từ slide.",
+      aspectRatio: "9:16",
+      assetManifestPath: null,
+      defaultBgMusic: "assets/news/music/news-ambient-01.mp3",
+      specDocPath: "docs/templates/motion/kinora-motion.md",
+      voice: {
+        elevenLabsVoiceId: "K7ewtjKRNtwwt3lKQ6M0",
+        geminiVoice: "Achird",
+      },
+    },
 ];
 
 /** Look up a template entry by ID. Returns undefined if not found. */
