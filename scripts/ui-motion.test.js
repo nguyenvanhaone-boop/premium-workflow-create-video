@@ -133,6 +133,15 @@ describe('Kinora Motion scene data', () => {
     expect(buildScene(hook, {kind: 'photo', headline: 'Mở màn'}, null, 'motion/pop', '').motion.kind).toBe('title');
   });
 
+  it('turns LaTeX-style maths into Unicode in formulas, rules and diagram labels', () => {
+    expect(motion({kind: 'formula', headline: 'P', lines: [{expr: 'p_{i+1} = p_i + 2\\Delta y - 2\\Delta x', note: 'a \\cdot b \\leq c'}, {expr: 'x_{max}^2'}], result: {expr: 'p_1 = 2\\Delta y - \\Delta x'}}))
+      .toMatchObject({lines: [{expr: 'pᵢ₊₁ = pᵢ + 2Δy - 2Δx', note: 'a · b ≤ c'}, {expr: 'xₘₐₓ²'}], result: {expr: 'p₁ = 2Δy - Δx'}});
+    // Unknown commands and letters without a small form stay as written.
+    expect(motion({kind: 'formula', headline: 'P', lines: [{expr: '\\foo + p_{ij}'}, {expr: 'a^b'}]}).lines.map((l) => l.expr)).toEqual(['\\foo + p_{ij}', 'a^b']);
+    expect(motion({kind: 'rule', headline: 'R', cases: [{when: 'p_i < 0', then: 'y_{k+1} = y_k'}, {when: 'p_i \\geq 0', then: 'tăng y'}]}).cases[1].when).toBe('pᵢ ≥ 0');
+    expect(motion({kind: 'diagram', headline: 'D', items: [{type: 'measure', from: [1, 1], to: [1, 2], label: 'd_1'}, {type: 'point', at: [2, 2], label: 'P_0'}]}).items.map((i) => i.label)).toEqual(['d₁', 'P₀']);
+  });
+
   it('falls back to a title card when the data is not usable', () => {
     expect(motion({kind: 'steps', headline: 'Chỉ một', items: [{label: 'Một'}]})).toMatchObject({kind: 'title', headline: 'Chỉ một'});
     expect(motion({kind: 'stat', headline: 'Không số', value: null})).toMatchObject({kind: 'title'});
