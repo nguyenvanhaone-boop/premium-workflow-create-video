@@ -22,7 +22,8 @@ export function findCue(words: readonly Word[], cue: string, from: number, to: n
 /**
  * Frame (relative to the scene start) at which each item appears.
  * Cued items keep their spoken order: a cue found earlier than the previous
- * item is ignored, so items never appear out of order.
+ * item is ignored, so items never appear out of order. The first item never
+ * waits for its cue: a scene that opens empty for seconds looks broken.
  */
 export function itemFrames(
   items: readonly {cue?: string}[],
@@ -40,7 +41,8 @@ export function itemFrames(
     const even = Math.round(first + (items.length > 1 ? (span * i) / (items.length - 1) : 0));
     const at = item.cue ? findCue(words, item.cue, from, to) : null;
     const cued = at === null ? null : Math.max(0, Math.round((at - from) * fps) - lead);
-    const frame = cued !== null && cued > previous ? cued : Math.max(even, previous + 4);
+    const timed = cued !== null && cued > previous ? cued : Math.max(even, previous + 4);
+    const frame = i === 0 ? Math.min(timed, first) : timed;
     previous = Math.min(frame, scene.durationFrames - 1);
     return previous;
   });

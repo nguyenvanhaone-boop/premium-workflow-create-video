@@ -77,7 +77,14 @@ export function buildScene(base, v, media, templateId, today) {
       case 'steps': if (items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.detail, 90) ? {detail: str(i.detail, 90)} : {}), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;
       case 'icons': if (items.length >= 2) motion = {kind: 'icons', headline: plain, items: items.map((i) => ({icon: str(i.icon, 30) || 'Sparkles', label: i.label, ...cue(i.cue)}))}; break;
       case 'timeline': if (items.length >= 2) motion = {kind: 'timeline', headline: plain, items: items.map((i) => ({when: str(i.when, 24) || '—', label: i.label, ...cue(i.cue)}))}; break;
-      case 'stat': if (value !== null) motion = {kind: 'stat', headline: plain, value, ...(affix(v.prefix, 6) ? {prefix: affix(v.prefix, 6)} : {}), ...(affix(v.suffix, 16) ? {suffix: affix(v.suffix, 16)} : {}), label: str(v.label, 80) || text, ...(str(v.context, 100) ? {context: str(v.context, 100)} : {}), ...pic}; break;
+      case 'stat': {
+        // A prefix is a sign or currency ("$", "~", "≈"), never a word; a suffix is a unit ("%", " mg", " triệu", "/10"),
+        // never a second number written into the text ("Cạnh 3 và 4" came out as "Cạnh3 và 4").
+        const prefix = affix(v.prefix, 6), suffix = affix(v.suffix, 16);
+        const fix = {...(prefix && !/[A-Za-zÀ-ỹ]{3}/.test(prefix) ? {prefix} : {}), ...(suffix && !/\s\S*\d/.test(suffix) ? {suffix} : {})};
+        if (value !== null) motion = {kind: 'stat', headline: plain, value, ...fix, label: str(v.label, 80) || text, ...(str(v.context, 100) ? {context: str(v.context, 100)} : {}), ...pic};
+        break;
+      }
       case 'quote': if (str(v.quote, 220) || text) motion = {kind: 'quote', text: str(v.quote, 220) || text, ...(str(v.author, 60) ? {author: str(v.author, 60)} : {}), ...(str(v.highlight, 60) ? {highlight: str(v.highlight, 60)} : {}), ...pic}; break;
       case 'image': motion = image ? {kind: 'image', headline: plain, ...(text ? {caption: text} : {}), image} : null; break;
       case 'photo': motion = photo; break;

@@ -142,6 +142,14 @@ describe('Kinora Motion scene data', () => {
     expect(motion({kind: 'diagram', headline: 'D', items: [{type: 'measure', from: [1, 1], to: [1, 2], label: 'd_1'}, {type: 'point', at: [2, 2], label: 'P_0'}]}).items.map((i) => i.label)).toEqual(['d₁', 'P₀']);
   });
 
+  it('keeps units and signs on a stat but not words or a second number', () => {
+    const stat = (prefix, suffix) => motion({kind: 'stat', headline: 'X', value: 3, prefix, suffix, label: 'L'});
+    expect(stat('Cạnh', ' và 4')).not.toHaveProperty('prefix');
+    expect(stat('Cạnh', ' và 4')).not.toHaveProperty('suffix');
+    expect(stat('US$', ' tỷ USD')).toMatchObject({prefix: 'US$', suffix: ' tỷ USD'});
+    expect(stat('~', '/10')).toMatchObject({prefix: '~', suffix: '/10'});
+  });
+
   it('falls back to a title card when the data is not usable', () => {
     expect(motion({kind: 'steps', headline: 'Chỉ một', items: [{label: 'Một'}]})).toMatchObject({kind: 'title', headline: 'Chỉ một'});
     expect(motion({kind: 'stat', headline: 'Không số', value: null})).toMatchObject({kind: 'title'});
