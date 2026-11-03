@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {compareLayout, compareTiming} from './compare-layout';
+import {GLYPH, compareLayout, compareTiming} from './compare-layout';
 import {spring} from 'remotion';
 import type {CompareVisual} from './types';
 
@@ -42,6 +42,19 @@ describe('comparison layout', () => {
   it('keeps short portrait copy side by side and never stacks square or landscape', () => {
     expect(compareLayout(visual(3, 3), 912, 1430, true).stacked).toBe(false);
     expect(compareLayout(visual(5, 5, 'long '.repeat(14)), 1640, 730, false).stacked).toBe(false);
+  });
+
+  it('leaves room for a second line where bold Vietnamese copy wraps', () => {
+    // From a production video: "8 Quả Bóng Vàng" wraps at this width, and the next point used to sit on top of it.
+    const v: CompareVisual = {kind: 'compare', headline: 'So sánh thành tích sự nghiệp',
+      left: {label: 'Lionel Messi', items: ['8 Quả Bóng Vàng', 'Vô địch World Cup 2022', 'Hơn 900 bàn thắng']},
+      right: {label: 'Cristiano Ronaldo', items: ['5 Quả Bóng Vàng', 'Kỷ lục ghi bàn nhiều nhất', 'Hơn 900 bàn thắng']}};
+    const layout = compareLayout(v, 912, 1430, true);
+    expect(layout.stacked).toBe(false);
+    expect(layout.rowHeights[0]).toBeGreaterThanOrEqual(2 * layout.font * 1.3);
+    // The narrower hand-drawn face keeps it on one line.
+    const hand = compareLayout(v, 912, 1430, true, GLYPH.hand);
+    expect(hand.rowHeights[0]).toBeLessThan(2 * hand.font * 1.3);
   });
 
   it('does not silently discard extra input rows', () => {

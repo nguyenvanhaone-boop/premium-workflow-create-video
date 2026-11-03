@@ -1,8 +1,15 @@
 import type {CompareVisual} from './types';
 
+/**
+ * Average glyph width per font size, measured on Vietnamese copy: Be Vietnam Pro
+ * at weights 600–800 runs up to 0.58 em a character, Patrick Hand about 0.42.
+ * Erring wide only costs a slightly smaller font; erring narrow overlaps rows.
+ */
+export const GLYPH = {sans: 0.6, hand: 0.46};
+
 /** Deterministic line budget using an average glyph width. */
-function lines(text: string, width: number, fontSize: number) {
-  const capacity = Math.max(1, Math.floor(width / (fontSize * 0.5)));
+function lines(text: string, width: number, fontSize: number, glyph: number) {
+  const capacity = Math.max(1, Math.floor(width / (fontSize * glyph)));
   let count = 1, used = 0;
   for (const word of text.split(/\s+/).filter(Boolean)) {
     if (used && used + 1 + word.length > capacity) { count++; used = 0; }
@@ -14,7 +21,7 @@ function lines(text: string, width: number, fontSize: number) {
 }
 
 /** Geometry in scene units, independent of resolution and render order. */
-export function compareLayout(v: CompareVisual, width: number, height: number, portrait: boolean) {
+export function compareLayout(v: CompareVisual, width: number, height: number, portrait: boolean, glyph = GLYPH.sans) {
   const pairs = Array.from({length: Math.max(v.left.items.length, v.right.items.length)}, (_, i) => ({left: v.left.items[i], right: v.right.items[i]}));
   const longest = Math.max(v.left.label.length, v.right.label.length, ...pairs.flatMap((p) => [p.left?.length ?? 0, p.right?.length ?? 0]));
   const stacked = portrait && longest > 32;
@@ -27,12 +34,12 @@ export function compareLayout(v: CompareVisual, width: number, height: number, p
   const measure = () => {
     const headlineFont = font * 1.65;
     const labelFont = font * 1.18;
-    const headlineHeight = lines(v.headline, width, headlineFont) * headlineFont * 1.08;
-    const labelHeight = (label: string) => lines(label, panelWidth - 2 * pad, labelFont) * labelFont * 1.2 + 18;
+    const headlineHeight = lines(v.headline, width, headlineFont, glyph) * headlineFont * 1.08;
+    const labelHeight = (label: string) => lines(label, panelWidth - 2 * pad, labelFont, glyph) * labelFont * 1.2 + 18;
     const headerHeight = Math.max(labelHeight(v.left.label), labelHeight(v.right.label));
     const leftHeaderHeight = stacked ? labelHeight(v.left.label) : headerHeight;
     const rightHeaderHeight = stacked ? labelHeight(v.right.label) : headerHeight;
-    const rowHeight = (text: string) => Math.max(28, lines(text, textWidth, font) * font * 1.3) + 8;
+    const rowHeight = (text: string) => Math.max(28, lines(text, textWidth, font, glyph) * font * 1.3) + 8;
     const leftRowHeights = v.left.items.map(rowHeight);
     const rightRowHeights = v.right.items.map(rowHeight);
     const rowHeights = pairs.map((_, i) => Math.max(leftRowHeights[i] ?? 0, rightRowHeights[i] ?? 0));
