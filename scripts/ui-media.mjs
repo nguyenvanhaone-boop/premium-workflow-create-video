@@ -102,6 +102,8 @@ export async function fetchSceneMedia(root, slug, queries, {aspect = '9:16', tem
   const pexels = env.PEXELS_API_KEY?.trim();
   const orientation = aspect === '16:9' ? 'landscape' : aspect === '1:1' ? 'square' : 'portrait';
   const media = {}, misses = [], notes = [];
+  // Photos already used per person, so a person shown in several scenes gets a different photo each time.
+  const shown = new Map();
   const fetchOne = async (want) => {
     const q = text(want.query).slice(0, 100), prompt = text(want.prompt), person = text(want.person).slice(0, 60);
     const name = `scene-${want.scene}`;
@@ -122,17 +124,27 @@ export async function fetchSceneMedia(root, slug, queries, {aspect = '9:16', tem
       media[want.scene] = {src: `${slug}/media/${name}${ext}`, credit: found.credit};
       return true;
     };
+    const key = person.toLowerCase();
     const findPerson = async () => {
-      const found = await findPersonPhoto(person, {context: q, env, fetchImpl, lookup});
-      if (!found.url) { notes.push(`${person}: không có ảnh đúng người (${found.steps.join(' → ')})`); return false; }
+      const used = shown.get(key) || [];
+      const found = await findPersonPhoto(person, {context: q, exclude: new Set(used.map((u) => u.url)), env, fetchImpl, lookup});
+      if (!found.url) { notes.push(`${person}: không có ảnh ${used.length ? 'khác ' : ''}đúng người (${found.steps.join(' → ')})`); return false; }
       const {bytes, ext} = await downloadImage(found.url, {fetchImpl, lookup});
       await writeFile(path.join(dir, name + ext), bytes);
       notes.push(`${person}: ${found.credit} (${found.steps.join(' → ')})`);
       media[want.scene] = {src: `${slug}/media/${name}${ext}`, credit: found.credit, focus: 'top'};
+      shown.set(key, [...used, {url: found.url, media: media[want.scene]}]);
+      return true;
+    };
+    // Last resort for someone already shown: the same photo again rather than nothing.
+    const reuse = async () => {
+      const first = shown.get(key)?.[0];
+      if (!first) return false;
+      media[want.scene] = first.media;
       return true;
     };
     // A person is only ever a found photo. Another real subject is searched first; anything else is drawn first.
-    const order = person ? [findPerson, draw] : want.source === 'photo' || !prompt ? [search, draw] : [draw, search];
+    const order = person ? [findPerson, draw, reuse] : want.source === 'photo' || !prompt ? [search, draw] : [draw, search];
     const errors = [];
     for (const step of order) {
       try { if (await step()) return; } catch (error) { errors.push(error.message); }

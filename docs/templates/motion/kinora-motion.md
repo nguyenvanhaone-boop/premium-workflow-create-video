@@ -20,7 +20,8 @@ Bốn giao diện dùng chung một bộ cảnh:
 
 - Cảnh `photo`: ảnh tràn màn hình, zoom và lia chậm suốt cảnh (Ken Burns, cảnh chẵn zoom vào, cảnh lẻ zoom ra), chữ lớn trên dải tối ở đáy. Dùng được ở mọi template, Director được dặn ưu tiên ở `motion/pop`.
 - `person`: Director ghi tên đầy đủ của người thật mà cảnh nói tới. Ảnh của người đó **chỉ lấy từ ảnh có sẵn** (Wikipedia, Wikimedia Commons, Openverse, trang web tìm qua Google Search), **không bao giờ vẽ bằng AI**. Ảnh chỉ được nhận khi tiêu đề trang, chú thích hoặc tên file có tên người đó (không nhận diện khuôn mặt). Không tìm được thì vẽ minh hoạ không có người.
-- Ảnh chân dung tìm được có `image.focus: "top"` để khi cắt khung vẫn giữ phần mặt.
+- Ảnh chân dung tìm được có `image.focus: "top"` để khi cắt khung vẫn giữ phần mặt. Ảnh chân dung đặt trên chữ (khung dọc) dùng thẻ đứng gần 4:5.
+- Một người xuất hiện ở nhiều cảnh thì mỗi cảnh một ảnh khác (lần sau tìm trên Commons theo nội dung cảnh, không gọi Gemini). Hết ảnh mới thì vẽ bối cảnh không có người; không vẽ được mới dùng lại ảnh đầu.
 
 ## Pipeline n8n
 

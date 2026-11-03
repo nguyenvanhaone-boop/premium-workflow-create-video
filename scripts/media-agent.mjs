@@ -176,9 +176,11 @@ const SEARCH_TOOLS = new Set(['web_search', 'page_image']);
 /**
  * Finds a photo of `name`. Google Search (MEDIA_WEB_SEARCH=1) needs a paid Gemini tier:
  * the free tier has no quota for it, so without the flag the agent is not offered it. `context` is what the scene is about (an English search phrase).
+ * `exclude` holds photo URLs already used for this person in the video: a later scene then gets another
+ * photo, found without the agent (the first pick is the one worth Gemini calls).
  * Returns {url, credit, title, steps}, or just {steps} when nothing names the person; `steps` is a short log of what was tried.
  */
-export async function findPersonPhoto(name, {context = '', env = process.env, fetchImpl = fetch, lookup = dnsLookup} = {}) {
+export async function findPersonPhoto(name, {context = '', exclude = new Set(), env = process.env, fetchImpl = fetch, lookup = dnsLookup} = {}) {
   const gemini = env.GEMINI_API_KEY?.trim();
   const model = env.MEDIA_AGENT_MODEL?.trim() || 'gemini-3.5-flash-lite';
   const web = Boolean(gemini) && env.MEDIA_WEB_SEARCH?.trim() === '1';
@@ -189,7 +191,7 @@ export async function findPersonPhoto(name, {context = '', env = process.env, fe
     candidates.set(id, c);
     return {id, title: c.title.slice(0, 120), caption: c.caption.slice(0, 160), source: c.credit.slice(0, 60)};
   });
-  const accept = (c) => namesPerson(name, `${c.title} ${c.caption} ${decodeURIComponent(c.url.split('/').pop() || '')}`);
+  const accept = (c) => !exclude.has(c.url) && namesPerson(name, `${c.title} ${c.caption} ${decodeURIComponent(c.url.split('/').pop() || '')}`);
 
   const run = async (tool, args) => {
     steps.push(`${tool}(${Object.values(args || {}).join(', ').slice(0, 60)})`);
@@ -210,7 +212,7 @@ export async function findPersonPhoto(name, {context = '', env = process.env, fe
     }
   };
 
-  if (gemini) {
+  if (gemini && !exclude.size) {
     const contents = [{role: 'user', parts: [{text: `Tìm MỘT ảnh thật, rõ mặt của "${name}"${context ? ` (cảnh nói về: ${context})` : ''} cho video tiếng Việt.`}]}];
     const body = () => ({
       systemInstruction: {parts: [{text: 'Bạn là trợ lý tìm ảnh. Gọi công cụ để tìm ảnh thật của đúng người được hỏi: wikipedia_image trước, rồi commons_search, rồi openverse_search' + (web ? ', cuối cùng web_search rồi page_image' : '') + '. Chỉ choose ảnh có tên người trong tiêu đề, chú thích hoặc nguồn; ưu tiên ảnh chân dung hoặc ảnh người đó đang biểu diễn. Không có ảnh đúng thì give_up.'}]},
@@ -249,7 +251,11 @@ export async function findPersonPhoto(name, {context = '', env = process.env, fe
   }
 
   // Fixed order when there is no agent or it found nothing: the first candidate that names the person.
-  for (const [tool, args] of [['wikipedia_image', {name, lang: 'vi'}], ['wikipedia_image', {name, lang: 'en'}], ['commons_search', {query: name}], ['openverse_search', {query: name}]]) {
+  // Another photo of someone already shown: Commons first (many photos per person), with the scene's subject.
+  const fixed = exclude.size
+    ? [...(context ? [['commons_search', {query: `${name} ${context}`}]] : []), ['commons_search', {query: name}], ['wikipedia_image', {name, lang: 'en'}], ['openverse_search', {query: name}]]
+    : [['wikipedia_image', {name, lang: 'vi'}], ['wikipedia_image', {name, lang: 'en'}], ['commons_search', {query: name}], ['openverse_search', {query: name}]];
+  for (const [tool, args] of fixed) {
     const result = await run(tool, args).catch(() => null);
     const hit = (result?.candidates || []).map((c) => candidates.get(c.id)).find(accept);
     if (hit) return {...hit, steps};

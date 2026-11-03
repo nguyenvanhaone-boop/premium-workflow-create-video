@@ -107,4 +107,30 @@ describe('scene images', () => {
     expect(drawn).toHaveLength(1);
     expect(drawn[0]).toContain('no people, no faces');
   });
+
+  it('gives a person shown in several scenes a different photo each time, then a drawing, then the same photo', async () => {
+    const dir = await root();
+    const lookup = async () => [{address: '93.184.216.34', family: 4}];
+    const page = (n) => ({index: n, title: `File:Son Tung M-TP ${n}.jpg`, imageinfo: [{mime: 'image/jpeg', width: 1600, thumburl: `https://upload.wikimedia.org/st-${n}.jpg`, extmetadata: {}}]});
+    const fetchFor = (drawing) => async (url) => {
+      if (url.includes('/ai/run/')) return ok({result: {image: Buffer.from('drawn').toString('base64')}});
+      if (url.includes('vi.wikipedia.org')) return ok({query: {pages: {1: {index: 1, title: 'Sơn Tùng M-TP', thumbnail: {source: 'https://upload.wikimedia.org/lead.jpg', width: 1280}}}}});
+      if (url.includes('commons.wikimedia.org')) return ok({query: {pages: {2: page(2)}}});
+      if (url.includes('wikipedia.org')) return ok({query: {pages: {}}});
+      if (url.includes('openverse')) return ok({results: []});
+      return image();
+    };
+    const scenes = [0, 1, 2].map((scene) => ({scene, person: 'Sơn Tùng M-TP', query: 'concert', prompt: 'a stage with lights'}));
+    const env = {CLOUDFLARE_ACCOUNT_ID: 'acc', CLOUDFLARE_API_TOKEN: 'tok'};
+    const {media, notes} = await fetchSceneMedia(dir, 'clip', scenes, {env, fetchImpl: fetchFor(true), lookup});
+    expect(media[0].credit).toBe('Wikipedia (vi) · Sơn Tùng M-TP');
+    expect(media[1]).toMatchObject({src: 'clip/media/scene-1.jpg', focus: 'top'});
+    expect(media[1].credit).not.toBe(media[0].credit);
+    expect(notes[1]).toContain('commons_search(Sơn Tùng M-TP concert)');
+    // Out of new photos: a drawing of the setting.
+    expect(media[2]).toEqual({src: 'clip/media/scene-2.jpg', credit: 'Ảnh minh hoạ tạo bằng AI'});
+    // Without Workers AI the first photo comes back.
+    const again = await fetchSceneMedia(dir, 'clip', scenes, {env: {}, fetchImpl: fetchFor(false), lookup});
+    expect(again.media[2]).toEqual(again.media[0]);
+  });
 });
