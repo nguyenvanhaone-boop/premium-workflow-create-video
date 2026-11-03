@@ -5,7 +5,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "d404c772-1153-4310-842a-2a826c4a287c",
+      "id": "6a4422df-5601-485f-82eb-26d9d4ced513",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "61e772f4-8283-4da0-9d30-0ccec5d4ae27",
+      "id": "a9b71592-3ab9-41d7-b013-43fb8dcfe490",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "a5cdf483-b273-4116-9195-bdc5c781d882",
+      "id": "1657b45f-8715-4dbe-84dc-fcab5b5aba3a",
       "name": "Compute Scene Timing",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -54,11 +54,11 @@
         300
       ],
       "parameters": {
-        "jsCode": "// Align script scenes to spoken audio: scene boundaries are mapped from the\n// script's word counts onto Whisper's word timestamps (proportionally, since\n// STT tokenisation never matches the script exactly).\nconst FPS = 30;\nconst scenes = $('Start').first().json.data.script.scenes;\nconst t = $('Start').first().json.data.timeline;\nconst words = t.words || [];\nif (!words.length) throw new Error('STT không trả về word timestamps');\nconst duration = Number(t.duration) || words[words.length - 1].end;\nconst counts = scenes.map((s) => s.narration.trim().split(/\\s+/).length);\nconst total = counts.reduce((a, b) => a + b, 0);\nlet cum = 0;\nconst starts = counts.map((c, i) => {\n  if (i === 0) { cum += c; return 0; }\n  const idx = Math.min(words.length - 1, Math.round((cum / total) * words.length));\n  cum += c;\n  return Math.round(words[idx].start * FPS);\n});\nconst end = Math.ceil(duration * FPS) + 20; // short tail after the last word\nconst timed = scenes.map((s, i) => {\n  const startFrame = starts[i];\n  const durationFrames = (i < scenes.length - 1 ? starts[i + 1] : end) - startFrame;\n  return {...s, startFrame, durationFrames, audioSegment: {start: startFrame / FPS, end: (startFrame + durationFrames) / FPS, text: s.narration}};\n});\nif (timed.some((s) => s.durationFrames < 15)) throw new Error('Có cảnh quá ngắn sau khi căn timing');\nreturn [{json: {scenes: timed, totalFrames: end, duration}}];"
+        "jsCode": "// Align script scenes to spoken audio. Each scene starts at the word where its\n// narration is heard: its first four words are looked up in Whisper's word list\n// near where the word counts put them (STT writes numbers and names differently,\n// so the match only needs most of the words). Without a match the proportional\n// position is used.\nconst FPS = 30;\nconst scenes = $('Start').first().json.data.script.scenes;\nconst t = $('Start').first().json.data.timeline;\nconst words = t.words || [];\nif (!words.length) throw new Error('STT không trả về word timestamps');\nconst duration = Number(t.duration) || words[words.length - 1].end;\nconst fold = (w) => String(w).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]/g, '');\nconst script = [], firstOf = [];\nfor (const s of scenes) { firstOf.push(script.length); for (const w of s.narration.trim().split(/\\s+/)) script.push(fold(w)); }\nconst heard = words.map((w) => fold(w.word));\nconst WINDOW = 4, REACH = 60;\nlet previous = 0;\nconst starts = scenes.map((s, i) => {\n  if (i === 0) return 0;\n  const k = firstOf[i];\n  const target = script.slice(k, k + WINDOW).filter(Boolean);\n  const expected = Math.min(heard.length - 1, Math.round((k / script.length) * heard.length));\n  let best = -1, bestScore = 0;\n  for (let j = previous + 1; j < Math.min(heard.length, expected + REACH); j++) {\n    let score = 0;\n    target.forEach((word, n) => { if (heard[j + n] === word) score++; });\n    if (heard[j] === target[0]) score += 0.5;\n    if (score > bestScore || (score === bestScore && best >= 0 && Math.abs(j - expected) < Math.abs(best - expected))) { best = j; bestScore = score; }\n  }\n  const idx = best >= 0 && bestScore >= Math.min(2, target.length) ? best : Math.max(previous + 1, expected);\n  previous = Math.min(idx, heard.length - 1);\n  return Math.round(words[previous].start * FPS);\n});\nconst end = Math.ceil(duration * FPS) + 20; // short tail after the last word\nconst timed = scenes.map((s, i) => {\n  const startFrame = starts[i];\n  const durationFrames = (i < scenes.length - 1 ? starts[i + 1] : end) - startFrame;\n  return {...s, startFrame, durationFrames, audioSegment: {start: startFrame / FPS, end: (startFrame + durationFrames) / FPS, text: s.narration}};\n});\nif (timed.some((s) => s.durationFrames < 15)) throw new Error('Có cảnh quá ngắn sau khi căn timing');\nreturn [{json: {scenes: timed, totalFrames: end, duration}}];"
       }
     },
     {
-      "id": "e90c0815-b4ae-4f2f-9b51-0dd736615a16",
+      "id": "d9b0507d-0376-4c5e-b61d-16dc00912245",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,

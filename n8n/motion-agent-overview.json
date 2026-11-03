@@ -5,7 +5,7 @@
   "description": "Bản đồ chỉ để xem: mọi bước của 14 luồng trên một canvas, chia 5 khung theo thứ tự chạy. Không chạy workflow này; pipeline thật bắt đầu ở 00 Điều phối.",
   "nodes": [
     {
-      "id": "788ca4ca-b3b0-41d6-8dbb-83bc8758432e",
+      "id": "90fd9772-76e0-4c67-95c5-ec89b6722f91",
       "name": "Box 5",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "43382205-8240-4a85-a271-275e063d0480",
+      "id": "fca0cd6f-13b7-4437-9837-4a3d52b24749",
       "name": "Box 4",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "id": "494492db-884b-426f-9dc4-c075143f4054",
+      "id": "67170951-a1f5-4d6e-9dc6-0b442dab9f3e",
       "name": "Box 3",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -53,7 +53,7 @@
       }
     },
     {
-      "id": "ff28684f-e550-447b-a97c-d3519b22efc8",
+      "id": "24eda92a-604e-41d6-97c1-cf25b5cd9906",
       "name": "Box 2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -69,7 +69,7 @@
       }
     },
     {
-      "id": "81f127fd-c37c-48e3-a533-80fd29a450b9",
+      "id": "5414f551-5c2a-42fd-bcb5-f2ceffc1196f",
       "name": "Box 1",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -85,7 +85,7 @@
       }
     },
     {
-      "id": "59fcdef9-e943-4de3-98e9-539a31b0f98d",
+      "id": "c3281766-8b79-492b-8626-079074a582ec",
       "name": "Flow 01",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -101,7 +101,7 @@
       }
     },
     {
-      "id": "f82e8ee7-b499-4d43-a21c-6f2b954a923b",
+      "id": "bce9b5f7-e7ae-4c4c-9213-c4bfd42503e9",
       "name": "Flow 02",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -117,7 +117,7 @@
       }
     },
     {
-      "id": "d2ecc3c9-08d1-40fb-a82d-3b41b57b831d",
+      "id": "f52bd600-981d-40cf-98f2-eaa7371d5f96",
       "name": "Flow 14",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -133,7 +133,7 @@
       }
     },
     {
-      "id": "04b93be4-314d-4fc3-944e-3a313c0767ea",
+      "id": "f39ebc91-bf7a-4541-8793-f54b210733f5",
       "name": "Flow 03",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -149,7 +149,7 @@
       }
     },
     {
-      "id": "11fd1289-e0e1-4667-8c26-1672169b922f",
+      "id": "c1f3c9bb-4dee-4c2d-8caa-ef0c1decaff9",
       "name": "Flow 04",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -165,7 +165,7 @@
       }
     },
     {
-      "id": "d2188f48-8845-4fd4-9c43-af5c64eec720",
+      "id": "9f3f4c97-bce8-4da6-9cc8-1d9f73fb0999",
       "name": "Flow 05",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -181,7 +181,7 @@
       }
     },
     {
-      "id": "1e0cf8e2-c6cf-4bf5-8b62-54f72e5c116b",
+      "id": "2e561fea-4b93-4ef2-8fc9-3dcc9b1141ab",
       "name": "Flow 06",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -197,7 +197,7 @@
       }
     },
     {
-      "id": "fefceef1-c7df-4a56-83a7-6aa82a7bf771",
+      "id": "5d3b6432-2a1d-4524-8fc8-45d2873ba716",
       "name": "Flow 07",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -213,7 +213,7 @@
       }
     },
     {
-      "id": "0207f331-6bb2-4207-8291-0fe214c69c14",
+      "id": "bd175c3c-d990-4c66-9835-799b13751d71",
       "name": "Flow 08",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -229,7 +229,7 @@
       }
     },
     {
-      "id": "67bc4885-fd09-4925-8c72-1b0fa020af23",
+      "id": "ab246b0d-713e-43cc-bd2b-88a7976148cc",
       "name": "Flow 10",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -245,7 +245,7 @@
       }
     },
     {
-      "id": "31a04808-3baa-48fd-b905-dfa91368e865",
+      "id": "33bc17e1-eeea-496d-a082-6ccda7cab5ab",
       "name": "Flow 09",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -261,7 +261,7 @@
       }
     },
     {
-      "id": "f1a29d94-a839-4d6c-891b-50efe4cdd2fc",
+      "id": "7e2ea661-243b-4e01-9f32-09716cec7ade",
       "name": "Flow 11",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -277,7 +277,7 @@
       }
     },
     {
-      "id": "3a3ad195-3efa-4df6-8f20-0193ca266e07",
+      "id": "8e357d9e-36f8-4019-ab55-a6815ed29863",
       "name": "Flow 12",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -293,7 +293,7 @@
       }
     },
     {
-      "id": "86d57337-d9a3-4376-9c48-ec1943e8a385",
+      "id": "1a331ea3-7543-4cf9-a911-dcadd4c6b126",
       "name": "Flow 13",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -309,7 +309,7 @@
       }
     },
     {
-      "id": "dc78a073-1c70-4c4e-bed0-7c3132965151",
+      "id": "7a0bc188-7be0-4196-b1ab-62b2dcd8b21f",
       "name": "01 · Validate Job Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -324,7 +324,7 @@
       "notesInFlow": true
     },
     {
-      "id": "c5fabd0c-e8d3-4d29-af36-10cd64761388",
+      "id": "2bcf6e3e-6303-43f7-9d2f-3c05cbac0dea",
       "name": "02 · Save Context",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -362,7 +362,7 @@
       "notesInFlow": true
     },
     {
-      "id": "3cc3a1a2-3995-4ebb-a90f-7ea3fdeeea68",
+      "id": "51501aff-bc01-4020-a92e-1bf05f09f721",
       "name": "02 · Report: Planner",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -416,7 +416,7 @@
       "notesInFlow": true
     },
     {
-      "id": "d8f41bc8-3ecd-48f4-a104-0f22325a975f",
+      "id": "be92a7e0-cf01-4d4d-b4ee-7633d20a174d",
       "name": "02 · Research & Plan Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
@@ -441,7 +441,7 @@
       "notesInFlow": true
     },
     {
-      "id": "05f25689-62cd-400c-a431-88b06457af7b",
+      "id": "bb6b82f1-4a74-488e-b75e-6833d8e3534e",
       "name": "02 · Plan Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -458,7 +458,7 @@
       "notesInFlow": true
     },
     {
-      "id": "5709e3a8-4fad-4522-8cfb-bb198c1fcc44",
+      "id": "6cdcc28a-9095-4386-a6e4-55b86fb432b7",
       "name": "02 · Wikipedia",
       "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
       "typeVersion": 1,
@@ -471,7 +471,7 @@
       "notesInFlow": true
     },
     {
-      "id": "a20a2c0f-1cef-4c35-809c-244e1065ea7d",
+      "id": "4b002a20-4378-401c-9dbd-5f393b77a987",
       "name": "02 · Save Plan",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -509,7 +509,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e04bfa99-e827-4ccb-8633-c62a85ee5386",
+      "id": "1f73f066-ae67-48d3-bddf-3fc2a57cca96",
       "name": "02 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -533,7 +533,7 @@
       "notesInFlow": true
     },
     {
-      "id": "fc62e9ed-0d96-44b5-9ff7-a75761dfc4c9",
+      "id": "94cc4df7-23fe-4eed-b0a8-aa82b78081bd",
       "name": "02 · Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -557,7 +557,7 @@
       "notesInFlow": true
     },
     {
-      "id": "40476155-516c-42e0-a37c-441ea5c99e6b",
+      "id": "81bb3cdb-4604-4aa8-b250-eac9aae7f181",
       "name": "02 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -581,7 +581,7 @@
       "notesInFlow": true
     },
     {
-      "id": "b890061b-635a-44ad-83e9-f3fb25cd5dfa",
+      "id": "09a94305-737c-40ad-b10c-aa460eedc88d",
       "name": "14 · Send Progress",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -617,7 +617,7 @@
       "notesInFlow": true
     },
     {
-      "id": "4de7f038-583f-441f-afea-cb4f8eec6485",
+      "id": "7e249cc3-1679-409c-99cb-09122a6d0a55",
       "name": "03 · Report: Writer",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -671,7 +671,7 @@
       "notesInFlow": true
     },
     {
-      "id": "0651c200-4519-40fe-a050-86332ecdd2cc",
+      "id": "1d62d525-fa65-40c3-b50d-99e80b3150ff",
       "name": "03 · Split Writing Plan",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -686,7 +686,7 @@
       "notesInFlow": true
     },
     {
-      "id": "77004cb2-de79-4411-9b5b-b4c329e6d9aa",
+      "id": "22addb60-d091-4167-9260-ac495ef80660",
       "name": "03 · Writer Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -704,7 +704,7 @@
       "notesInFlow": true
     },
     {
-      "id": "ff5a1aa1-c6e6-4b87-9f1a-4b323a51b72b",
+      "id": "b4f0a859-6264-44d1-ac8b-be1f415e340d",
       "name": "03 · Collect Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -719,7 +719,7 @@
       "notesInFlow": true
     },
     {
-      "id": "3a658377-1869-44ee-aa40-4e067952595a",
+      "id": "ae48a29b-8627-45d7-97b3-56664a3555a5",
       "name": "03 · Script Writer",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -740,7 +740,7 @@
       "notesInFlow": true
     },
     {
-      "id": "fe5e2301-e9d0-40ae-9371-839e28b453e7",
+      "id": "849f8d9b-c976-4f76-b9ed-fc718fab6597",
       "name": "03 · Script Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -757,7 +757,7 @@
       "notesInFlow": true
     },
     {
-      "id": "d60c993b-ea7a-4653-aa0b-48c0971c0471",
+      "id": "97283464-0cfa-415e-9b9a-c1b8eeb53aeb",
       "name": "03 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -781,7 +781,7 @@
       "notesInFlow": true
     },
     {
-      "id": "784a35db-52ee-4223-ba4f-7c4e903ed94e",
+      "id": "bc39a7d6-f79c-45ec-b4ba-64d1801af344",
       "name": "03 · Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -805,7 +805,7 @@
       "notesInFlow": true
     },
     {
-      "id": "66bd556a-64e4-4dfb-bdcc-1f31f129ebab",
+      "id": "9d9e03c3-78e2-4c6d-b235-f96eec6e8193",
       "name": "03 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -829,7 +829,7 @@
       "notesInFlow": true
     },
     {
-      "id": "1097e337-3b2e-43d0-a853-05fefd8650c9",
+      "id": "fa4cea08-88f4-4d7a-be22-ebf2572acc26",
       "name": "04 · Draft For Review",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -844,7 +844,7 @@
       "notesInFlow": true
     },
     {
-      "id": "939885f8-e0f2-4ece-851c-50e367b0e27f",
+      "id": "f5210d2f-2077-4e07-a62e-6040f044d41a",
       "name": "04 · Critic Agent",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -865,7 +865,7 @@
       "notesInFlow": true
     },
     {
-      "id": "85529264-cc61-4c22-86cf-41c5d596f669",
+      "id": "594f7006-d555-4286-8d39-ff75e59e0661",
       "name": "04 · Critique Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -882,7 +882,7 @@
       "notesInFlow": true
     },
     {
-      "id": "324ec9b0-817a-4b55-b9ea-d33e7b89a7f4",
+      "id": "3d74484a-2c91-4754-ac77-654f73a4f932",
       "name": "04 · Package Draft",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -897,7 +897,7 @@
       "notesInFlow": true
     },
     {
-      "id": "b0cf98ba-a93e-4f81-9d66-9cf3e6706911",
+      "id": "35437c17-a8f8-4175-a1fc-378b960759c4",
       "name": "04 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -921,7 +921,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e800ecc9-bcfd-4cb4-ba63-779840346b57",
+      "id": "268cc1ba-e8c0-4a2e-88f4-6d775a148f3f",
       "name": "04 · Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -945,7 +945,7 @@
       "notesInFlow": true
     },
     {
-      "id": "9dd51eaf-8574-4fc1-98c9-c17488c77301",
+      "id": "339302c1-d832-4eff-91d7-71bfab192852",
       "name": "04 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -969,7 +969,7 @@
       "notesInFlow": true
     },
     {
-      "id": "878b9721-d9a6-4bf6-b711-c0d06cd414df",
+      "id": "27f783ae-d7a0-4c5c-82b2-94a39cdecba7",
       "name": "05 · Save Script",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1007,7 +1007,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7b0a66a2-764a-4a94-96c1-c89c100fd7e5",
+      "id": "c16e6438-ac76-40ed-8a8b-5e834733464a",
       "name": "05 · Request Human Approval",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1045,7 +1045,7 @@
       "notesInFlow": true
     },
     {
-      "id": "1ed932ae-9a30-44fb-bc08-e9e5c40e8e2c",
+      "id": "ffb87c5f-5d9a-4b6f-8b0f-561a79cb9451",
       "name": "05 · Wait for Approval",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -1062,12 +1062,12 @@
         "resumeUnit": "minutes",
         "options": {}
       },
-      "webhookId": "e9a68b0d-26f5-4faa-848d-ed45062ac798",
+      "webhookId": "c1a99434-d2f1-4931-a95c-6f612da2b3e2",
       "notes": "Hảo",
       "notesInFlow": true
     },
     {
-      "id": "11e29090-6115-4526-910d-8434770e1b08",
+      "id": "f4f476d6-20c0-4c20-80c1-010fdc78579f",
       "name": "06 · Report: Audio",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1121,7 +1121,7 @@
       "notesInFlow": true
     },
     {
-      "id": "608a0a73-82aa-49ec-b21d-5c0de12e49ed",
+      "id": "33ca65bd-e96e-4295-a300-a730f2c440c5",
       "name": "06 · Split Audio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1136,7 +1136,7 @@
       "notesInFlow": true
     },
     {
-      "id": "50bff3ce-19d4-42b2-9a47-0442e08538b4",
+      "id": "62b8f581-0f30-41c5-b799-c7848fc3b82f",
       "name": "06 · Audio Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -1152,7 +1152,7 @@
       "notesInFlow": true
     },
     {
-      "id": "c2a3e2a1-8e81-4f5e-acf3-8135a3646a9f",
+      "id": "33c9dbce-f1f3-41e4-a24c-1cff43578427",
       "name": "06 · Part Already Saved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1170,7 +1170,7 @@
           },
           "conditions": [
             {
-              "id": "f068b0e1-c403-450d-a867-1d106c11d48a",
+              "id": "be9967b5-31c2-46bf-ab22-a9677e09fb8c",
               "leftValue": "={{ $('Start').first().json.data.doneParts.includes($('Audio Parts').first(1).json.index) }}",
               "rightValue": "",
               "operator": {
@@ -1188,7 +1188,7 @@
       "notesInFlow": true
     },
     {
-      "id": "03cab87e-b8df-407d-950d-90bf9d41afa5",
+      "id": "01b560d7-3ab8-4880-9e3c-2c13d40d9514",
       "name": "06 · Build TTS Request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1197,13 +1197,13 @@
         1700
       ],
       "parameters": {
-        "jsCode": "const part = $('Audio Parts').first(1).json;\nconst voiceName = $('Start').first().json.job.options.voice;\nreturn [{json: {ttsRequest: {\n  contents: [{parts: [{text: 'Đọc bằng giọng tiếng Việt rõ ràng, tốc độ vừa phải, chỉ đọc văn bản: ' + part.narration}]}],\n  generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName}}}},\n}}}];"
+        "jsCode": "const part = $('Audio Parts').first(1).json;\nconst voiceName = $('Start').first().json.job.options.voice;\nreturn [{json: {ttsRequest: {\n  // Only the narration: a spoken-style instruction in front of it was sometimes read aloud as part of the voice-over.\n  contents: [{parts: [{text: part.narration}]}],\n  generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName}}}},\n}}}];"
       },
       "notes": "Duy",
       "notesInFlow": true
     },
     {
-      "id": "a83630dd-9f04-48f3-a3db-7ed615d77b54",
+      "id": "8718ece0-ca3f-4fa5-84b8-642d0cd47f06",
       "name": "06 · Gemini TTS",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1237,7 +1237,7 @@
       "notesInFlow": true
     },
     {
-      "id": "9b4da4ef-c2bd-4942-b220-198b6386a848",
+      "id": "217b1cea-e287-41b9-9ccb-3d109cbd96e8",
       "name": "06 · Has Audio?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1255,7 +1255,7 @@
           },
           "conditions": [
             {
-              "id": "0b271ab7-ea39-4352-81c9-75671a41c1d2",
+              "id": "36a4da74-6fd4-41bf-bcbf-58d5d7448d20",
               "leftValue": "={{ Boolean($json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data) }}",
               "rightValue": "",
               "operator": {
@@ -1273,7 +1273,7 @@
       "notesInFlow": true
     },
     {
-      "id": "5cbccae9-d752-427a-b579-a6f58b8859e2",
+      "id": "c4ea87a3-9adc-4002-9db9-5a1619d3e1c0",
       "name": "06 · Gemini TTS (fallback)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1306,7 +1306,7 @@
       "notesInFlow": true
     },
     {
-      "id": "00a96d13-d565-47ba-8317-4da394957e47",
+      "id": "88e9eec9-b661-4c42-a8ec-7c9ba756f816",
       "name": "06 · Save Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1344,7 +1344,7 @@
       "notesInFlow": true
     },
     {
-      "id": "362a141d-52dd-41e2-820f-40d92f0f5ed6",
+      "id": "83e38ff9-529d-4cf2-a026-fde6c6dec167",
       "name": "07 · Report: Transcribe",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1398,7 +1398,7 @@
       "notesInFlow": true
     },
     {
-      "id": "4c496183-34d4-4c52-8ad7-13e4100d1c78",
+      "id": "9166a276-0338-43a0-9baf-515fd86d1e71",
       "name": "07 · Split Transcribe Parts",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1413,7 +1413,7 @@
       "notesInFlow": true
     },
     {
-      "id": "b6f5db54-2871-42dc-8cf5-787dce956161",
+      "id": "2d5abdf5-4b0a-48f6-a995-15adafb7a973",
       "name": "07 · Transcribe Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -1429,7 +1429,7 @@
       "notesInFlow": true
     },
     {
-      "id": "50a4ab80-9841-48a3-a90d-92b18029cd41",
+      "id": "078be712-d66a-4115-b012-a489f305214b",
       "name": "07 · Part Already Transcribed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1447,7 +1447,7 @@
           },
           "conditions": [
             {
-              "id": "fb6a64ef-1916-442f-b366-37738931b721",
+              "id": "d095a658-e86a-41d3-b9ab-6d0566654752",
               "leftValue": "={{ $('Start').first().json.data.doneParts.includes($('Transcribe Parts').first(1).json.index) }}",
               "rightValue": "",
               "operator": {
@@ -1465,7 +1465,7 @@
       "notesInFlow": true
     },
     {
-      "id": "351c750f-5cca-425b-83a0-16730d6bde4a",
+      "id": "b5a99da9-b7f3-43cb-a112-e4e19083b85b",
       "name": "07 · Download Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1505,7 +1505,7 @@
       "notesInFlow": true
     },
     {
-      "id": "a763ec39-9109-4b86-9e7b-b59fe1d2fc4f",
+      "id": "228b39f5-3f3d-4c70-ac30-0eb9129cd96a",
       "name": "07 · Groq Whisper STT",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1566,7 +1566,7 @@
       "notesInFlow": true
     },
     {
-      "id": "ee6a6937-73e9-42e9-9a02-98bd188c2c3a",
+      "id": "231be2dc-63f2-4ff7-a844-961c5be2483a",
       "name": "07 · Save Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1604,7 +1604,7 @@
       "notesInFlow": true
     },
     {
-      "id": "c3ee8ba2-1f67-4f03-b8ad-be2d67f2b83f",
+      "id": "435b8a23-ff39-4151-8ac9-e2fc5ce286c5",
       "name": "07 · Join Audio & Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1642,7 +1642,7 @@
       "notesInFlow": true
     },
     {
-      "id": "f5b7778e-8544-4ea1-9f28-b54f901df42a",
+      "id": "3f7d4098-5616-4e49-8278-01e4f4cb0bde",
       "name": "08 · Compute Scene Timing",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1651,13 +1651,13 @@
         2560
       ],
       "parameters": {
-        "jsCode": "// Align script scenes to spoken audio: scene boundaries are mapped from the\n// script's word counts onto Whisper's word timestamps (proportionally, since\n// STT tokenisation never matches the script exactly).\nconst FPS = 30;\nconst scenes = $('Start').first().json.data.script.scenes;\nconst t = $('Start').first().json.data.timeline;\nconst words = t.words || [];\nif (!words.length) throw new Error('STT không trả về word timestamps');\nconst duration = Number(t.duration) || words[words.length - 1].end;\nconst counts = scenes.map((s) => s.narration.trim().split(/\\s+/).length);\nconst total = counts.reduce((a, b) => a + b, 0);\nlet cum = 0;\nconst starts = counts.map((c, i) => {\n  if (i === 0) { cum += c; return 0; }\n  const idx = Math.min(words.length - 1, Math.round((cum / total) * words.length));\n  cum += c;\n  return Math.round(words[idx].start * FPS);\n});\nconst end = Math.ceil(duration * FPS) + 20; // short tail after the last word\nconst timed = scenes.map((s, i) => {\n  const startFrame = starts[i];\n  const durationFrames = (i < scenes.length - 1 ? starts[i + 1] : end) - startFrame;\n  return {...s, startFrame, durationFrames, audioSegment: {start: startFrame / FPS, end: (startFrame + durationFrames) / FPS, text: s.narration}};\n});\nif (timed.some((s) => s.durationFrames < 15)) throw new Error('Có cảnh quá ngắn sau khi căn timing');\nreturn [{json: {scenes: timed, totalFrames: end, duration}}];"
+        "jsCode": "// Align script scenes to spoken audio. Each scene starts at the word where its\n// narration is heard: its first four words are looked up in Whisper's word list\n// near where the word counts put them (STT writes numbers and names differently,\n// so the match only needs most of the words). Without a match the proportional\n// position is used.\nconst FPS = 30;\nconst scenes = $('Start').first().json.data.script.scenes;\nconst t = $('Start').first().json.data.timeline;\nconst words = t.words || [];\nif (!words.length) throw new Error('STT không trả về word timestamps');\nconst duration = Number(t.duration) || words[words.length - 1].end;\nconst fold = (w) => String(w).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]/g, '');\nconst script = [], firstOf = [];\nfor (const s of scenes) { firstOf.push(script.length); for (const w of s.narration.trim().split(/\\s+/)) script.push(fold(w)); }\nconst heard = words.map((w) => fold(w.word));\nconst WINDOW = 4, REACH = 60;\nlet previous = 0;\nconst starts = scenes.map((s, i) => {\n  if (i === 0) return 0;\n  const k = firstOf[i];\n  const target = script.slice(k, k + WINDOW).filter(Boolean);\n  const expected = Math.min(heard.length - 1, Math.round((k / script.length) * heard.length));\n  let best = -1, bestScore = 0;\n  for (let j = previous + 1; j < Math.min(heard.length, expected + REACH); j++) {\n    let score = 0;\n    target.forEach((word, n) => { if (heard[j + n] === word) score++; });\n    if (heard[j] === target[0]) score += 0.5;\n    if (score > bestScore || (score === bestScore && best >= 0 && Math.abs(j - expected) < Math.abs(best - expected))) { best = j; bestScore = score; }\n  }\n  const idx = best >= 0 && bestScore >= Math.min(2, target.length) ? best : Math.max(previous + 1, expected);\n  previous = Math.min(idx, heard.length - 1);\n  return Math.round(words[previous].start * FPS);\n});\nconst end = Math.ceil(duration * FPS) + 20; // short tail after the last word\nconst timed = scenes.map((s, i) => {\n  const startFrame = starts[i];\n  const durationFrames = (i < scenes.length - 1 ? starts[i + 1] : end) - startFrame;\n  return {...s, startFrame, durationFrames, audioSegment: {start: startFrame / FPS, end: (startFrame + durationFrames) / FPS, text: s.narration}};\n});\nif (timed.some((s) => s.durationFrames < 15)) throw new Error('Có cảnh quá ngắn sau khi căn timing');\nreturn [{json: {scenes: timed, totalFrames: end, duration}}];"
       },
       "notes": "Lâm",
       "notesInFlow": true
     },
     {
-      "id": "17cc40b8-172e-4915-ae01-0bb28d1ce8b7",
+      "id": "23b0c3c9-cc84-45a0-9592-b68cd7f3d06c",
       "name": "10 · Report: Director",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1711,7 +1711,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7e5c85a0-fe0e-48c6-9dac-2bc4e7e3e646",
+      "id": "eba2c03a-851e-4c46-8d1e-81cb5c45b789",
       "name": "10 · Split Visual Scenes",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1726,7 +1726,7 @@
       "notesInFlow": true
     },
     {
-      "id": "355b90bd-b420-4784-98a1-8cccac66c854",
+      "id": "81bb0647-244b-4d41-b320-9321ffae3ef8",
       "name": "10 · Visual Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -1742,7 +1742,7 @@
       "notesInFlow": true
     },
     {
-      "id": "fa0fe165-782a-4d69-a133-18bf0e460118",
+      "id": "e588824c-21e7-4da4-a7e5-b7b3f7b4a9f6",
       "name": "10 · Collect Visuals",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1757,7 +1757,7 @@
       "notesInFlow": true
     },
     {
-      "id": "c40cc651-6ca7-4cdc-9a8f-b0f67606399b",
+      "id": "595b097d-4099-45f5-9c1e-0de873cf5a2c",
       "name": "10 · Director Agent",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -1778,7 +1778,7 @@
       "notesInFlow": true
     },
     {
-      "id": "4664b2a4-70c8-4646-aaef-618a71e43f82",
+      "id": "e5e44c85-8213-499e-9bbe-572c6090cc02",
       "name": "10 · Visual Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -1795,7 +1795,7 @@
       "notesInFlow": true
     },
     {
-      "id": "19c8f2cc-6275-4aeb-b037-12e025d31d21",
+      "id": "ad3b0b18-ef15-4134-b9ce-58e7a0cef3fb",
       "name": "10 · Gemini 3.6 Flash (Director)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -1819,7 +1819,7 @@
       "notesInFlow": true
     },
     {
-      "id": "a777f891-e677-41f6-8e6d-bda99ca015d3",
+      "id": "24e0d121-aaf0-45b6-a0ac-74c4a28ca632",
       "name": "10 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -1843,7 +1843,7 @@
       "notesInFlow": true
     },
     {
-      "id": "d9690254-bf94-4395-983a-fa3609a8d333",
+      "id": "66449366-775c-4fd1-a3d8-3e64706ac088",
       "name": "10 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -1867,7 +1867,7 @@
       "notesInFlow": true
     },
     {
-      "id": "62c9f477-a58c-43dd-b333-00fd3601c87d",
+      "id": "477439cd-bd9c-44eb-b689-e5f773f94e64",
       "name": "09 · Fetch Media",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1906,7 +1906,7 @@
       "notesInFlow": true
     },
     {
-      "id": "05f73c61-5815-40eb-8e04-f460393c45d4",
+      "id": "e99ba39b-7533-4571-be1a-9412850119c1",
       "name": "11 · Assemble & Validate Spec",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1921,7 +1921,7 @@
       "notesInFlow": true
     },
     {
-      "id": "792c241b-1187-4d81-b456-3e722e5cb131",
+      "id": "9a101a1c-20ba-44d7-a76b-1d878236174b",
       "name": "11 · Save Spec",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1959,7 +1959,7 @@
       "notesInFlow": true
     },
     {
-      "id": "27fee3fd-d276-44a6-8788-bdf0a5cf6605",
+      "id": "c858f153-61a8-41d0-9781-252570947a42",
       "name": "12 · Start Render",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1997,7 +1997,7 @@
       "notesInFlow": true
     },
     {
-      "id": "254e38e5-6e3c-49c4-91da-18350d23b3db",
+      "id": "0ae52eba-9d03-411b-97c7-05ad9876a89c",
       "name": "12 · Wait 5s",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -2010,12 +2010,12 @@
         "amount": 5,
         "unit": "seconds"
       },
-      "webhookId": "871bad8b-b967-46bb-88d2-d5d4db07b0f4",
+      "webhookId": "cccf214f-d998-43cb-a59d-a582e6b51b69",
       "notes": "Khang",
       "notesInFlow": true
     },
     {
-      "id": "d483e633-d68b-4281-8149-fec03a9dce19",
+      "id": "abbdbae2-a9d6-45dc-95e3-48499d5cfe75",
       "name": "12 · Read Render Status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -2048,7 +2048,7 @@
       "notesInFlow": true
     },
     {
-      "id": "c1416cd9-564d-4a0c-a183-535340bb4efd",
+      "id": "8d7ecf20-3f63-48f1-8268-4668a88ec87a",
       "name": "12 · Still Rendering?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2066,7 +2066,7 @@
           },
           "conditions": [
             {
-              "id": "243a2418-667a-451a-97c0-d5e6b367b02a",
+              "id": "e9c7bfea-e61e-4d2c-90f2-fa435a4c7b16",
               "leftValue": "={{ $json.render.status === 'running' && $runIndex < Math.ceil(Math.max(600, $('Start').first().json.job.options.duration * 5) / 5) + 60 }}",
               "rightValue": "",
               "operator": {
@@ -2084,7 +2084,7 @@
       "notesInFlow": true
     },
     {
-      "id": "4a701a3f-bd53-4e09-94b0-42f3c948ff04",
+      "id": "95e86cd7-d11a-4964-99ec-b8ec8d659fdc",
       "name": "12 · Render Passed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2102,7 +2102,7 @@
           },
           "conditions": [
             {
-              "id": "4e59e61c-ac4c-4380-90c8-2b5184acbf4b",
+              "id": "9138ed92-0d40-4a53-95fe-28b8def0b371",
               "leftValue": "={{ $json.render.status === 'passed' }}",
               "rightValue": "",
               "operator": {
@@ -2120,7 +2120,7 @@
       "notesInFlow": true
     },
     {
-      "id": "c893da3c-a535-4237-b671-9507c34e4929",
+      "id": "6845af8b-92ee-432b-8071-7d23dfa56f7f",
       "name": "12 · Report: Video Ready",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -2174,7 +2174,7 @@
       "notesInFlow": true
     },
     {
-      "id": "2fc5ecb6-4309-48a0-ac26-54bc9f1a258b",
+      "id": "fe5c82bf-125e-4400-ac61-310a356d85a2",
       "name": "12 · Render Failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -2189,7 +2189,7 @@
       "notesInFlow": true
     },
     {
-      "id": "9f080f9e-a438-49fe-8ac4-63a47d098cdd",
+      "id": "9add4562-0e11-4215-a236-c9f85fd232e1",
       "name": "13 · On Pipeline Error",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
@@ -2202,7 +2202,7 @@
       "notesInFlow": true
     },
     {
-      "id": "a0ed1042-092d-4c9a-92d1-2897bfa93a5e",
+      "id": "cd911518-7dcc-44dd-a00c-047cdf89488d",
       "name": "13 · Mark Job Failed",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -2227,7 +2227,7 @@
       "notesInFlow": true
     },
     {
-      "id": "ead5dd45-1524-4a10-ac24-017b05d661da",
+      "id": "eaf3df86-20b2-40f3-9fe5-cc4496035dd0",
       "name": "00 · Motion Desk Trigger",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -2242,7 +2242,7 @@
         "authentication": "headerAuth",
         "options": {}
       },
-      "webhookId": "1be3d0d5-faf9-437f-b1d4-06901c9bce47",
+      "webhookId": "7f666cbe-ff99-4c36-9f03-76ee8bbb0107",
       "credentials": {
         "httpHeaderAuth": {
           "id": "motionWebhookAuth",
@@ -2254,7 +2254,7 @@
       "disabled": true
     },
     {
-      "id": "53c11fbb-b1c0-4d07-b3a0-7c2c4fb5205c",
+      "id": "cd436540-d3e2-4749-954b-b45e6bacca2e",
       "name": "00 · Quality Gate",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2272,7 +2272,7 @@
           },
           "conditions": [
             {
-              "id": "426714ea-f5b5-4609-a9ac-e65440b53a8c",
+              "id": "1f2b2326-3103-4667-b573-aee855603ede",
               "leftValue": "={{ $json.passed }}",
               "rightValue": "",
               "operator": {
@@ -2290,7 +2290,7 @@
       "notesInFlow": true
     },
     {
-      "id": "ac459e95-7d3d-4553-84c2-f9cc3f0a2ac5",
+      "id": "f0a64981-3338-4890-908d-68e43b4cfcda",
       "name": "00 · Approved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2308,7 +2308,7 @@
           },
           "conditions": [
             {
-              "id": "0e437d19-edf8-4cb1-928c-99b96d5a197f",
+              "id": "dc45589e-31b1-47f7-9241-491c2dfb1c37",
               "leftValue": "={{ $json.approved }}",
               "rightValue": "",
               "operator": {

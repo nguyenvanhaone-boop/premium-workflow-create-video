@@ -88,6 +88,31 @@ describe('entertainment and real people', () => {
   });
 });
 
+describe('scene timing', () => {
+  const node = nodesOf('kinora08Timing')['Compute Scene Timing'];
+  const time = (narrations, heard) => {
+    const words = heard.split(' ').map((word, i) => ({word, start: i * 0.5, end: i * 0.5 + 0.4}));
+    return runCode(node, {}, {Start: {data: {script: {scenes: narrations.map((narration) => ({narration}))}, timeline: {duration: words.length * 0.5, words}}}})[0].json.scenes.map((s) => s.startFrame / 15);
+  };
+
+  it('starts each scene on the word where its narration is heard', () => {
+    // Whisper writes numbers as digits and adds words the script does not have.
+    expect(time(['Vì sao trời xanh?', 'Thứ năm, ánh sáng tán xạ.', 'Thứ tư, màu đỏ đi thẳng.'],
+      'ừm à Vì sao trời xanh? Thứ 5, ánh sáng tán xạ. Thứ 4, màu đỏ đi thẳng.')).toEqual([0, 6, 12]);
+  });
+
+  it('falls back to the word counts when the words are not found', () => {
+    expect(time(['một hai ba bốn', 'năm sáu bảy tám'], 'a b c d e f g h')).toEqual([0, 4]);
+  });
+
+  it('sends the TTS only the narration, with no spoken-style instruction in front', () => {
+    const voice = nodesOf('kinora06Voice');
+    const code = Object.values(voice).map((n) => n.parameters.jsCode || '').join('\n');
+    expect(code).toContain('parts: [{text: part.narration}]');
+    expect(code).not.toContain('Đọc bằng giọng');
+  });
+});
+
 describe('scene illustrations', () => {
   it('copies the Director choice into the spec and defaults to none', () => {
     const output = {scenes: [visual({illustration: 'scanline'}), visual(), visual({illustration: 'confetti'})]};
