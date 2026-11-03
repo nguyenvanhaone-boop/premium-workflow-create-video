@@ -17,9 +17,17 @@ describe('Kinora Motion cue timing', () => {
 
   it('shows cued items when they are spoken and spreads the rest', () => {
     const scene = {startFrame: 0, durationFrames: 210};
-    const [a, b, c] = itemFrames([{cue: 'adenosine tích tụ'}, {cue: 'caffeine'}, {}], scene, words, 30);
-    expect(a).toBe(Math.round(1.6 * 30) - 6);
-    expect(b).toBe(Math.round(4.5 * 30) - 6);
+    const [a, b, c] = itemFrames([{}, {cue: 'adenosine tích tụ'}, {cue: 'caffeine'}], scene, words, 30);
+    expect(a).toBe(18);
+    expect(b).toBe(Math.round(1.6 * 30) - 6);
+    expect(c).toBe(Math.round(4.5 * 30) - 6);
+  });
+
+  it('never leaves a scene empty waiting for the first cue', () => {
+    const scene = {startFrame: 0, durationFrames: 210};
+    const [a, b, c] = itemFrames([{cue: 'caffeine'}, {cue: 'chiếm chỗ'}, {}], scene, words, 30);
+    expect(a).toBe(18);
+    expect(b).toBe(Math.round(5.1 * 30) - 6);
     expect(c).toBeGreaterThan(b);
     expect(c).toBeLessThan(210);
   });
