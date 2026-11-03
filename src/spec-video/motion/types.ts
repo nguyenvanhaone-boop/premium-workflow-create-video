@@ -58,6 +58,27 @@ export type QuizVisual = {kind: 'quiz'; headline: string; options: string[]; ans
 export type RankVisual = {kind: 'rank'; headline: string; rank: number; total: number; detail?: string; icon?: string} & Picture;
 /** A common belief checked: the stamp says whether it holds, then the fact appears. `cue` times the stamp. */
 export type MythVisual = {kind: 'myth'; myth: string; truth: string; verdict: 'false' | 'true' | 'partly'} & Cue & Picture;
+/** A spot on a diagram grid, in cells: [x, y] with y pointing up from the bottom-left corner. */
+export type DiagramAt = [number, number];
+export type DiagramTone = 'ink' | 'accent' | 'accent2' | 'muted';
+/**
+ * One element of a diagram. `cell` is a pixel centred on a grid point (`outline`
+ * for a candidate, `fill` for a chosen one); `measure` is a dimension bracket
+ * beside a segment (a distance such as d₁); `text` writes `label` at a spot.
+ */
+export type DiagramItem = (
+  | {type: 'point'; at: DiagramAt; label?: string}
+  | {type: 'cell'; at: DiagramAt; label?: string; style?: 'fill' | 'outline'}
+  | {type: 'text'; at: DiagramAt; label: string}
+  | {type: 'line'; from: DiagramAt; to: DiagramAt; label?: string; dashed?: boolean}
+  | {type: 'arrow' | 'measure' | 'box'; from: DiagramAt; to: DiagramAt; label?: string}
+) & {tone?: DiagramTone} & Cue;
+/**
+ * Geometry drawn from data on a w×h grid: points, lines that draw themselves,
+ * pixels, distances, arrows and boxes, each appearing when its cue is spoken.
+ * `note` sums up the picture once everything is on screen (or at `cue`).
+ */
+export type DiagramVisual = {kind: 'diagram'; headline: string; grid: {w: number; h: number; lines?: boolean}; axes?: boolean; items: DiagramItem[]; note?: string} & Cue;
 
 // ─── Scene kinds owned by team members (see docs/motion/) ────────────────────
 // Each has a placeholder renderer in placeholders.tsx until its owner ships it.
@@ -73,7 +94,7 @@ export type TimelineVisual = {kind: 'timeline'; headline: string; items: ({when:
 
 export type MotionVisual =
   | TitleVisual | StepsVisual | IconsVisual | StatVisual | QuoteVisual | ImageVisual | EndingVisual | FlowVisual | SortVisual
-  | TraceVisual | QuizVisual | RankVisual | MythVisual
+  | TraceVisual | QuizVisual | RankVisual | MythVisual | DiagramVisual
   | ChartVisual | MapVisual | CompareVisual | TimelineVisual;
 export type MotionKind = MotionVisual['kind'];
 

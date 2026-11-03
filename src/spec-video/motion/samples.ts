@@ -27,6 +27,16 @@ export const SAMPLE_VISUALS: Record<MotionVisual['kind'], MotionVisual> = {
   trace: {kind: 'trace', headline: 'Tìm kiếm nhị phân chia đôi mỗi lần', algorithm: 'binary-search', values: [2, 5, 8, 12, 16, 23, 38, 56], target: 23},
   quiz: {kind: 'quiz', headline: 'Một tách cà phê phin có bao nhiêu caffeine?', options: ['Khoảng 10 mg', 'Khoảng 95 mg', 'Khoảng 500 mg'], answer: 1, explain: 'Gần bằng một phần tư lượng an toàn mỗi ngày.'},
   rank: {kind: 'rank', headline: 'Uống nước ngay khi thức dậy', rank: 3, total: 5, detail: 'Bù lại lượng nước mất đi sau một đêm ngủ.', icon: 'Droplet'},
+  // The Bresenham choice at one column: the ideal line passes between two candidate pixels.
+  diagram: {kind: 'diagram', headline: 'Pixel nào gần đường hơn?', grid: {w: 6, h: 4}, axes: true, items: [
+    {type: 'line', from: [0, 0.5], to: [6, 2.9], label: 'đường lý tưởng'},
+    {type: 'cell', at: [3, 1], style: 'outline', tone: 'muted', label: 'dưới'},
+    {type: 'cell', at: [3, 2], style: 'outline', tone: 'muted', label: 'trên'},
+    {type: 'point', at: [3, 1.7], tone: 'ink'},
+    {type: 'measure', from: [3, 1], to: [3, 1.7], label: 'd₁'},
+    {type: 'measure', from: [3, 1.7], to: [3, 2], label: 'd₂', tone: 'accent2'},
+    {type: 'cell', at: [3, 2]},
+  ], note: 'd₁ > d₂ → chọn pixel trên'},
   myth: {kind: 'myth', myth: 'Uống cà phê làm bạn mất nước', truth: 'Lượng nước trong ly cà phê bù lại phần lớn tác dụng lợi tiểu của caffeine.', verdict: 'false'},
   chart: {kind: 'chart', headline: 'Caffeine trong mỗi ly', chart: 'bar', unit: 'mg', points: [
     {label: 'Espresso', value: 63}, {label: 'Cà phê phin', value: 95}, {label: 'Trà xanh', value: 28}, {label: 'Nước tăng lực', value: 80},

@@ -84,6 +84,31 @@ describe('Kinora Motion scene data', () => {
     expect(motion({kind: 'icons', headline: 'Có trong', items: [{icon: 'Gift', label: 'Sô-cô-لا'}, {icon: 'Coffee', label: 'Cà phê ☕'}]}).items.map((i) => i.label)).toEqual(['Sô-cô-', 'Cà phê']);
   });
 
+  it('builds a diagram from the Director answer, keeping maths symbols and dropping broken elements', () => {
+    const d = motion({kind: 'diagram', headline: 'Pixel nào {gần hơn}', text: 'd₁ > d₂ → chọn trên', cue: 'chọn điểm trên', grid: {w: 6.4, h: 40}, axes: true, items: [
+      {type: 'line', from: [0, 0.5], to: [6, 2.9], label: 'đường lý tưởng', cue: 'đường lý tưởng'},
+      {type: 'cell', at: [3, 1], style: 'outline', tone: 'muted'},
+      {type: 'measure', from: [3, 1], to: [3, 1.7], label: 'd₁', tone: 'neon'},
+      {type: 'point', at: [30, -9], label: 'xa'},
+      {type: 'text', at: [1, 1]},
+      {type: 'line', from: [2, 2], to: [2, 2]},
+      {type: 'box', from: [1, 1], to: [1, 3]},
+      {type: 'circle', at: [1, 1]},
+      {type: 'arrow', from: [0, 0], to: ['x', 1]},
+    ]});
+    expect(d).toEqual({kind: 'diagram', headline: 'Pixel nào gần hơn', grid: {w: 6, h: 12}, axes: true, note: 'd₁ > d₂ → chọn trên', cue: 'chọn điểm trên', items: [
+      {type: 'line', from: [0, 0.5], to: [6, 2.9], label: 'đường lý tưởng', cue: 'đường lý tưởng'},
+      {type: 'cell', at: [3, 1], style: 'outline', tone: 'muted'},
+      {type: 'measure', from: [3, 1], to: [3, 1.7], label: 'd₁'},
+      // Points far off the grid are pulled back to just past its edge.
+      {type: 'point', at: [6.5, -0.5], label: 'xa'},
+    ]});
+    expect(validateMotionVisual(d)).toEqual([]);
+    expect(motion({kind: 'diagram', headline: 'Một nét', items: [{type: 'point', at: [1, 1]}]})).toMatchObject({kind: 'title'});
+    expect(validateMotionVisual({kind: 'diagram', headline: 'X', grid: {w: 4, h: 3}, items: [{type: 'line', from: [0, 0]}]}))
+      .toEqual(['diagram cần grid w, h 1–12 và 1–12 phần tử có toạ độ hợp lệ']);
+  });
+
   it('falls back to a title card when the data is not usable', () => {
     expect(motion({kind: 'steps', headline: 'Chỉ một', items: [{label: 'Một'}]})).toMatchObject({kind: 'title', headline: 'Chỉ một'});
     expect(motion({kind: 'stat', headline: 'Không số', value: null})).toMatchObject({kind: 'title'});

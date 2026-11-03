@@ -43,6 +43,11 @@ describe('lecture slides', () => {
     expect(items.properties).toHaveProperty('source');
     expect(items.properties).toHaveProperty('kicker');
     expect(items.required).not.toContain('source');
+    // Diagrams: the kind, the element types and the grid are on offer, and the rules explain them.
+    expect(items.properties.kind.enum).toContain('diagram');
+    expect(items.properties.items.items.properties.type.enum).toEqual(['point', 'cell', 'text', 'line', 'arrow', 'measure', 'box']);
+    expect(items.properties).toHaveProperty('grid');
+    expect(director['Director Agent'].parameters.text).toContain('- diagram:');
     const built = assemble(lecture, [visual(), visual(), visual()]);
     built.scenes[0].source = 'x'.repeat(81);
     expect(validateAutoSpec(built, 'demo')).toEqual(['scene 0: source phải là chuỗi 1–80 ký tự']);
