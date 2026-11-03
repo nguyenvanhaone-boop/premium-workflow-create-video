@@ -356,7 +356,8 @@ const partSaved = ifTrue('Part Already Saved?', "$('Start').first().json.data.do
 const ttsRequest = node('Build TTS Request', 'n8n-nodes-base.code', 2, {jsCode: `const part = $('Audio Parts').first(1).json;
 const voiceName = $('Start').first().json.job.options.voice;
 return [{json: {ttsRequest: {
-  contents: [{parts: [{text: 'Đọc bằng giọng tiếng Việt rõ ràng, tốc độ vừa phải, chỉ đọc văn bản: ' + part.narration}]}],
+  // Only the narration: a spoken-style instruction in front of it was sometimes read aloud as part of the voice-over.
+  contents: [{parts: [{text: part.narration}]}],
   generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName}}}},
 }}}];`});
 const ttsCall = (name, model, extra = {}) => node(name, 'n8n-nodes-base.httpRequest', 4.2, {
@@ -424,23 +425,38 @@ link(transcribeParts, finalizeAudio); chain(finalizeAudio, 'Return');
 // ─── 08 · Căn thời gian cảnh ────────────────────────────────────────────────────
 flow('timing');
 start();
-const timing = node('Compute Scene Timing', 'n8n-nodes-base.code', 2, {jsCode: `// Align script scenes to spoken audio: scene boundaries are mapped from the
-// script's word counts onto Whisper's word timestamps (proportionally, since
-// STT tokenisation never matches the script exactly).
+const timing = node('Compute Scene Timing', 'n8n-nodes-base.code', 2, {jsCode: `// Align script scenes to spoken audio. Each scene starts at the word where its
+// narration is heard: its first four words are looked up in Whisper's word list
+// near where the word counts put them (STT writes numbers and names differently,
+// so the match only needs most of the words). Without a match the proportional
+// position is used.
 const FPS = 30;
 const scenes = $('Start').first().json.data.script.scenes;
 const t = $('Start').first().json.data.timeline;
 const words = t.words || [];
 if (!words.length) throw new Error('STT không trả về word timestamps');
 const duration = Number(t.duration) || words[words.length - 1].end;
-const counts = scenes.map((s) => s.narration.trim().split(/\\s+/).length);
-const total = counts.reduce((a, b) => a + b, 0);
-let cum = 0;
-const starts = counts.map((c, i) => {
-  if (i === 0) { cum += c; return 0; }
-  const idx = Math.min(words.length - 1, Math.round((cum / total) * words.length));
-  cum += c;
-  return Math.round(words[idx].start * FPS);
+const fold = (w) => String(w).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]/g, '');
+const script = [], firstOf = [];
+for (const s of scenes) { firstOf.push(script.length); for (const w of s.narration.trim().split(/\\s+/)) script.push(fold(w)); }
+const heard = words.map((w) => fold(w.word));
+const WINDOW = 4, REACH = 60;
+let previous = 0;
+const starts = scenes.map((s, i) => {
+  if (i === 0) return 0;
+  const k = firstOf[i];
+  const target = script.slice(k, k + WINDOW).filter(Boolean);
+  const expected = Math.min(heard.length - 1, Math.round((k / script.length) * heard.length));
+  let best = -1, bestScore = 0;
+  for (let j = previous + 1; j < Math.min(heard.length, expected + REACH); j++) {
+    let score = 0;
+    target.forEach((word, n) => { if (heard[j + n] === word) score++; });
+    if (heard[j] === target[0]) score += 0.5;
+    if (score > bestScore || (score === bestScore && best >= 0 && Math.abs(j - expected) < Math.abs(best - expected))) { best = j; bestScore = score; }
+  }
+  const idx = best >= 0 && bestScore >= Math.min(2, target.length) ? best : Math.max(previous + 1, expected);
+  previous = Math.min(idx, heard.length - 1);
+  return Math.round(words[previous].start * FPS);
 });
 const end = Math.ceil(duration * FPS) + 20; // short tail after the last word
 const timed = scenes.map((s, i) => {
