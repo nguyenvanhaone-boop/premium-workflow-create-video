@@ -5,7 +5,7 @@
   "description": "Bản đồ chỉ để xem: mọi bước của 14 luồng trên một canvas, chia 5 khung theo thứ tự chạy. Không chạy workflow này; pipeline thật bắt đầu ở 00 Điều phối.",
   "nodes": [
     {
-      "id": "80401945-9ef7-4574-94a2-56c7d5327501",
+      "id": "f41506f0-f5fc-4595-88fe-8cc69ec61d18",
       "name": "Box 5",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "76cee2ee-8d75-4a47-b52a-ce427d36a37b",
+      "id": "8aaa284d-0f8f-4c49-95c7-e8298db96287",
       "name": "Box 4",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "id": "27066e64-161f-4379-baf5-67bc5dddb399",
+      "id": "a95d406d-923c-4922-8b15-2c4b348fe44d",
       "name": "Box 3",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -53,7 +53,7 @@
       }
     },
     {
-      "id": "08e112ef-0b86-4adf-a5bd-dcb810f7f6fc",
+      "id": "5199f2b8-eb7c-48bb-87fa-5038b0eb57a0",
       "name": "Box 2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -69,7 +69,7 @@
       }
     },
     {
-      "id": "2cdda5f0-1a46-48fd-b4d5-67d754646cf6",
+      "id": "c54af234-b8fd-410c-bb26-1fa715f10f6b",
       "name": "Box 1",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -85,7 +85,7 @@
       }
     },
     {
-      "id": "6ba7b3ed-06c2-4abc-b00a-ca45323fc668",
+      "id": "bae41c2d-95ea-4396-bd8a-9f335534a35d",
       "name": "Flow 01",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -101,7 +101,7 @@
       }
     },
     {
-      "id": "0569b7e2-991b-434b-8df6-71ee73ad2433",
+      "id": "e25548d8-037c-4703-a4b8-22a17766e695",
       "name": "Flow 02",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -117,7 +117,7 @@
       }
     },
     {
-      "id": "67457085-6f33-48a8-b553-41d2bc6c3f3b",
+      "id": "46407f69-0715-4701-aaec-a118f5df39c0",
       "name": "Flow 14",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -133,7 +133,7 @@
       }
     },
     {
-      "id": "3cdf28ba-8a91-4db7-978c-f7943e2e6ed6",
+      "id": "05269f2c-8cf3-4f78-83f8-7322c4c37e9c",
       "name": "Flow 03",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -149,7 +149,7 @@
       }
     },
     {
-      "id": "ba0a732c-ede1-4876-8a61-34b4ede25f67",
+      "id": "bbbbebd8-009b-4b74-8960-1b52a1831070",
       "name": "Flow 04",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -165,7 +165,7 @@
       }
     },
     {
-      "id": "e7ad050f-2ddc-4d95-a0bf-a7d732ec4c37",
+      "id": "e630b2f7-36c8-4c35-bd30-9bd39161ceff",
       "name": "Flow 05",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -181,7 +181,7 @@
       }
     },
     {
-      "id": "d1c2b3a5-ae2a-4b19-821d-63a07f74b975",
+      "id": "445f0bdd-b18c-4073-b990-723ac8e2c5fb",
       "name": "Flow 06",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -197,7 +197,7 @@
       }
     },
     {
-      "id": "99342aa5-396b-44ae-b2c9-b46600512d80",
+      "id": "859deab3-d2d7-49c8-a7be-0137a96eceaa",
       "name": "Flow 07",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -213,7 +213,7 @@
       }
     },
     {
-      "id": "ffdaa96a-b688-44af-8453-a0079d66a68c",
+      "id": "22bfe6de-2341-4ee7-b90d-59a5896cb40e",
       "name": "Flow 08",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -229,7 +229,7 @@
       }
     },
     {
-      "id": "555310d5-c87e-4faf-9bc7-53769aceb25e",
+      "id": "1a0ea0bd-2951-4499-b8b1-15597d38f575",
       "name": "Flow 10",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -245,7 +245,7 @@
       }
     },
     {
-      "id": "7da32d0c-d658-43d8-94b8-172c26f46524",
+      "id": "bc700506-f4dd-4155-adbc-9e0772ae97bc",
       "name": "Flow 09",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -261,7 +261,7 @@
       }
     },
     {
-      "id": "2c564ee5-6997-49a7-ac43-d50497e66b09",
+      "id": "ad5e62b2-30f0-4ee0-90cc-3e1d5f3d050b",
       "name": "Flow 11",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -277,7 +277,7 @@
       }
     },
     {
-      "id": "502c4470-861c-4876-b253-d25a53aaf301",
+      "id": "bfd53373-6d7b-46d0-b85b-a7716e974d25",
       "name": "Flow 12",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -293,7 +293,7 @@
       }
     },
     {
-      "id": "64e17346-b35a-482b-9f84-828bd1f48899",
+      "id": "0010bd7a-4d32-47c1-9729-39f651824b4d",
       "name": "Flow 13",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -309,7 +309,7 @@
       }
     },
     {
-      "id": "325c4e2c-d335-403b-83a9-3c8791af4987",
+      "id": "1576284d-9f6a-478d-b1f8-656e5d1cf2b0",
       "name": "01 · Validate Job Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -324,7 +324,7 @@
       "notesInFlow": true
     },
     {
-      "id": "11b50fec-78c5-4b38-8372-5c4abe26f805",
+      "id": "d4e2baaa-41ca-41b7-9fae-f0b67ad484a3",
       "name": "02 · Save Context",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -362,7 +362,7 @@
       "notesInFlow": true
     },
     {
-      "id": "0e3fd3c4-742c-459a-b2e2-1f991f5f36e0",
+      "id": "35bb6d5e-fdbe-4216-b943-c6b683c91ddc",
       "name": "02 · Report: Planner",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -416,7 +416,7 @@
       "notesInFlow": true
     },
     {
-      "id": "3ba33561-56ed-44c4-ac17-c6436b90169f",
+      "id": "a327af61-56fa-4667-b56d-1debf8d51ec2",
       "name": "02 · Research & Plan Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
@@ -441,7 +441,7 @@
       "notesInFlow": true
     },
     {
-      "id": "4f3341ed-0d8a-40ff-b773-9211d082871c",
+      "id": "cb1c850a-de33-4dd6-af90-497d340ed782",
       "name": "02 · Plan Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -458,7 +458,7 @@
       "notesInFlow": true
     },
     {
-      "id": "809c966a-61cc-40bf-bf66-7f5208bb53c1",
+      "id": "f70937dd-24e4-4860-b523-145019d30411",
       "name": "02 · Wikipedia",
       "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
       "typeVersion": 1,
@@ -471,7 +471,7 @@
       "notesInFlow": true
     },
     {
-      "id": "c0bcfeae-c157-4488-847f-1c48e1b545f1",
+      "id": "f3351553-0199-4610-82a2-3ed67be8005f",
       "name": "02 · Save Plan",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -509,7 +509,7 @@
       "notesInFlow": true
     },
     {
-      "id": "74527863-11ba-4c73-abc0-1e1b4f9cde1d",
+      "id": "7129de85-139e-498d-83bb-84018cc16a69",
       "name": "02 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -533,7 +533,7 @@
       "notesInFlow": true
     },
     {
-      "id": "1054f3e4-f625-467c-9f08-f6d5db2916b0",
+      "id": "74bbb48e-c83b-4242-9501-facf75289b61",
       "name": "02 · Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -557,7 +557,7 @@
       "notesInFlow": true
     },
     {
-      "id": "1cd4552a-5dd4-48fa-afb3-4947172bd480",
+      "id": "75f5f538-a7fb-4cb7-a954-c63de17212a3",
       "name": "02 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -581,7 +581,7 @@
       "notesInFlow": true
     },
     {
-      "id": "913ef416-d34d-42f6-a672-e4eae313be03",
+      "id": "9a76a559-fc4e-4451-9ff4-4e85e76e9be3",
       "name": "14 · Send Progress",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -617,7 +617,7 @@
       "notesInFlow": true
     },
     {
-      "id": "2d3bdcc8-e51c-45e4-8d63-185fa9f8bed4",
+      "id": "674c9dcd-9d33-4a28-8683-16be877bdbb9",
       "name": "03 · Report: Writer",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -671,7 +671,7 @@
       "notesInFlow": true
     },
     {
-      "id": "48063dce-6eda-434b-9ffc-5a72fd81e4e7",
+      "id": "c1972993-2c87-4151-bde7-b52aa2412b23",
       "name": "03 · Split Writing Plan",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -686,7 +686,7 @@
       "notesInFlow": true
     },
     {
-      "id": "3716aeda-ebe8-4a60-86f4-ab4c989795e4",
+      "id": "a8f82a10-18a8-4e00-9a6a-56b2c72492f5",
       "name": "03 · Writer Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -704,7 +704,7 @@
       "notesInFlow": true
     },
     {
-      "id": "cfb54446-82a5-4266-926c-1b7168aeae2a",
+      "id": "3b2018fb-094d-457b-b5a8-7f35c4283118",
       "name": "03 · Collect Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -719,7 +719,7 @@
       "notesInFlow": true
     },
     {
-      "id": "1688602c-152f-4eb1-8f4a-e7ef7633b432",
+      "id": "191318e8-64cc-4119-8d23-5867379b1042",
       "name": "03 · Script Writer",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -740,7 +740,7 @@
       "notesInFlow": true
     },
     {
-      "id": "60a60219-dc34-4041-a4e1-52ea9e6ea0fb",
+      "id": "5e3ff0f9-3551-4364-9bc9-aa365c392798",
       "name": "03 · Script Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -757,7 +757,7 @@
       "notesInFlow": true
     },
     {
-      "id": "68af2f8c-46d0-4233-ae4e-901b3a423c1d",
+      "id": "355f0fcd-4ecc-4f3c-ac1a-c8d3f5fb0b0b",
       "name": "03 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -781,7 +781,7 @@
       "notesInFlow": true
     },
     {
-      "id": "ef0e9bbf-a893-4a22-8caa-b7906ba8aed0",
+      "id": "815a8f14-4e0f-49ab-a5a9-8d9fdc22507c",
       "name": "03 · Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -805,7 +805,7 @@
       "notesInFlow": true
     },
     {
-      "id": "f0d753ea-bb90-417f-ad37-e8d84f698599",
+      "id": "e0abba8a-5978-46e4-bf47-aae217ea23d3",
       "name": "03 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -829,7 +829,7 @@
       "notesInFlow": true
     },
     {
-      "id": "33821f5f-80e9-4f14-9f1f-a5b1a9013a7f",
+      "id": "1774ab82-dfd0-433c-94d2-49ace1704d19",
       "name": "04 · Draft For Review",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -844,7 +844,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e48b9427-69d3-4e18-beea-b888dd6f6787",
+      "id": "f137be55-17d4-41cc-b9ad-f82e9c4c914e",
       "name": "04 · Critic Agent",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -865,7 +865,7 @@
       "notesInFlow": true
     },
     {
-      "id": "1eceefd3-5aac-4e51-9a21-8c8dc780092b",
+      "id": "88d1ed9b-2464-4e63-9d0f-cd10b4ed8fa5",
       "name": "04 · Critique Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -882,7 +882,7 @@
       "notesInFlow": true
     },
     {
-      "id": "117d2a30-2b76-473d-95b5-29beb02f4a62",
+      "id": "d3311eb3-e0bf-44d8-856c-d23a66f49b46",
       "name": "04 · Package Draft",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -897,7 +897,7 @@
       "notesInFlow": true
     },
     {
-      "id": "53516042-17be-46bd-b663-0db179b63073",
+      "id": "3ab9c59b-e79e-4877-b2c3-e9b4960035f6",
       "name": "04 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -921,7 +921,7 @@
       "notesInFlow": true
     },
     {
-      "id": "cdc4d264-1890-42fa-83ea-0dfc1ab52439",
+      "id": "c7560ff2-d782-445b-8bf9-21d6b6c65df6",
       "name": "04 · Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -945,7 +945,7 @@
       "notesInFlow": true
     },
     {
-      "id": "3e030cad-d84d-403f-9165-c77d31a8d290",
+      "id": "676c0220-081f-49b6-bc96-8bbb2ace541f",
       "name": "04 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -969,7 +969,7 @@
       "notesInFlow": true
     },
     {
-      "id": "3c35adc0-10fe-4355-a8d5-835b5f6e740d",
+      "id": "51350b7f-33d0-4c43-bf07-226e84b58b2e",
       "name": "05 · Save Script",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1007,7 +1007,7 @@
       "notesInFlow": true
     },
     {
-      "id": "ae57aede-3a34-4ab6-a851-37326248e2e3",
+      "id": "4783de52-cedb-487e-8cf6-8092c4fac184",
       "name": "05 · Request Human Approval",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1045,7 +1045,7 @@
       "notesInFlow": true
     },
     {
-      "id": "6ab9538b-7901-43cf-b125-6ee9bc75e802",
+      "id": "410d7a6d-974b-4c50-82c1-aff69ad30a16",
       "name": "05 · Wait for Approval",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -1062,12 +1062,12 @@
         "resumeUnit": "minutes",
         "options": {}
       },
-      "webhookId": "372bbe27-32c0-4c59-9c3a-6a123ae847b7",
+      "webhookId": "e6d02a23-ee28-4c6a-a551-c1602f7a08a9",
       "notes": "Hảo",
       "notesInFlow": true
     },
     {
-      "id": "d4e0108f-23cc-40d9-9763-923ffe28d73b",
+      "id": "14556cb2-71ec-4a94-9374-ec7d9970a648",
       "name": "06 · Report: Audio",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1121,7 +1121,7 @@
       "notesInFlow": true
     },
     {
-      "id": "483d0aa5-610f-4ecb-8fa5-c14bb251e5c5",
+      "id": "2f1ed131-eba2-4508-b3a2-34f16d971de3",
       "name": "06 · Split Audio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1136,7 +1136,7 @@
       "notesInFlow": true
     },
     {
-      "id": "13dc72e6-f77e-4eca-854a-86c768279ab5",
+      "id": "f7f812a9-1fb6-45ec-bab2-bd5b04500336",
       "name": "06 · Audio Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -1152,7 +1152,7 @@
       "notesInFlow": true
     },
     {
-      "id": "d21a48b1-ac22-46d3-a3ae-62da76d0577d",
+      "id": "4ca0e292-07fb-4204-892e-f09024931197",
       "name": "06 · Part Already Saved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1170,7 +1170,7 @@
           },
           "conditions": [
             {
-              "id": "b3085dad-7385-4635-8717-692c06055c2a",
+              "id": "94116e15-9d0c-473e-b81c-973aee9156e8",
               "leftValue": "={{ $('Start').first().json.data.doneParts.includes($('Audio Parts').first(1).json.index) }}",
               "rightValue": "",
               "operator": {
@@ -1188,7 +1188,7 @@
       "notesInFlow": true
     },
     {
-      "id": "de921da4-329f-4754-84e6-7673e7eb0f1c",
+      "id": "fa03e323-aa64-478d-92b7-3580628bd7f2",
       "name": "06 · Build TTS Request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1203,7 +1203,7 @@
       "notesInFlow": true
     },
     {
-      "id": "4e585ed9-6536-4998-976d-da4954d95e6d",
+      "id": "78896a0f-684e-4e7d-9e72-afc341934b28",
       "name": "06 · Gemini TTS",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1237,7 +1237,7 @@
       "notesInFlow": true
     },
     {
-      "id": "16226f97-2b15-4206-8ef0-c1eaf06184cb",
+      "id": "0a6c1d50-4f2d-4171-b0b1-c6f2dcec2934",
       "name": "06 · Has Audio?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1255,7 +1255,7 @@
           },
           "conditions": [
             {
-              "id": "d7cbd899-3615-4709-b28b-a3208f50db59",
+              "id": "fec0bf84-8da6-4cc7-85b3-ce85b3ead99d",
               "leftValue": "={{ Boolean($json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data) }}",
               "rightValue": "",
               "operator": {
@@ -1273,7 +1273,7 @@
       "notesInFlow": true
     },
     {
-      "id": "3c8f5b75-c556-46c5-94cd-29a9cb01eca4",
+      "id": "feccfbe0-805e-48e8-8299-34160fd34cb6",
       "name": "06 · Gemini TTS (fallback)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1306,7 +1306,7 @@
       "notesInFlow": true
     },
     {
-      "id": "13c0abaf-4429-46cb-8c26-9758384cfa53",
+      "id": "2f028e62-6eaf-4709-a60c-daf45deed3df",
       "name": "06 · Save Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1344,7 +1344,7 @@
       "notesInFlow": true
     },
     {
-      "id": "6cb8eacc-ba3b-441d-b03a-87bca1bff0c7",
+      "id": "144f1241-ce8f-4636-8ab0-7425222d3f8f",
       "name": "07 · Report: Transcribe",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1398,7 +1398,7 @@
       "notesInFlow": true
     },
     {
-      "id": "9b9cb574-f1d7-4b59-ba54-a06193c64c1a",
+      "id": "685aa689-e18f-4ef3-a816-737fab82fe22",
       "name": "07 · Split Transcribe Parts",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1413,7 +1413,7 @@
       "notesInFlow": true
     },
     {
-      "id": "bee1e148-3554-48a3-93c7-f5d4da33c4e1",
+      "id": "699b8f32-51cb-44d9-b2e5-a7037cc8cfd6",
       "name": "07 · Transcribe Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -1429,7 +1429,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e817eee6-411a-4a71-ad5b-430a858c7635",
+      "id": "ba1b89b9-9ae2-4f63-9f23-9c52d0472192",
       "name": "07 · Part Already Transcribed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1447,7 +1447,7 @@
           },
           "conditions": [
             {
-              "id": "65c173ae-e65e-4845-8b12-922fd7bcfe47",
+              "id": "2aa36696-f58c-41c4-9741-61db459c89f8",
               "leftValue": "={{ $('Start').first().json.data.doneParts.includes($('Transcribe Parts').first(1).json.index) }}",
               "rightValue": "",
               "operator": {
@@ -1465,7 +1465,7 @@
       "notesInFlow": true
     },
     {
-      "id": "77c21467-3871-477a-97f9-88554540bfcc",
+      "id": "3ac60adf-cae3-4083-9fe3-4c2eca8e7dc3",
       "name": "07 · Download Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1505,7 +1505,7 @@
       "notesInFlow": true
     },
     {
-      "id": "9c39189a-1a12-4453-beb6-620b3ffc49fc",
+      "id": "da1eabfe-4944-4558-9fce-930f7c60d132",
       "name": "07 · Groq Whisper STT",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1566,7 +1566,7 @@
       "notesInFlow": true
     },
     {
-      "id": "ffd1c9ea-d42d-412d-a5d8-fa58f6e673d8",
+      "id": "650bb237-37ad-4926-af32-0192036dfb9c",
       "name": "07 · Save Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1604,7 +1604,7 @@
       "notesInFlow": true
     },
     {
-      "id": "3b3a817a-84ce-4f89-9a6b-763958228601",
+      "id": "18db6206-69bb-42d5-9f41-66e90af984b1",
       "name": "07 · Join Audio & Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1642,7 +1642,7 @@
       "notesInFlow": true
     },
     {
-      "id": "48b547f3-3ea5-485b-952d-5e32c5ea77c5",
+      "id": "1a11fcad-7de9-43cf-a22f-6335dc5544eb",
       "name": "08 · Compute Scene Timing",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1657,7 +1657,7 @@
       "notesInFlow": true
     },
     {
-      "id": "eae236a8-5ad0-45f6-86f4-c11e08a5817e",
+      "id": "c9e3b95c-c102-4a90-8321-4478128cf6ca",
       "name": "10 · Report: Director",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1711,7 +1711,7 @@
       "notesInFlow": true
     },
     {
-      "id": "23f08f66-39f0-497b-baf6-65fdc939315d",
+      "id": "7c6cd269-faf3-4ed9-bf78-e685b2ec03ed",
       "name": "10 · Split Visual Scenes",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1726,7 +1726,7 @@
       "notesInFlow": true
     },
     {
-      "id": "b11d43b9-a36c-4ba2-88a8-6f7aa27b180a",
+      "id": "edddab36-cf85-4f63-b8ff-74198996bf82",
       "name": "10 · Visual Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -1742,7 +1742,7 @@
       "notesInFlow": true
     },
     {
-      "id": "192d2ba7-8fb8-424e-be1f-989ccb65e9cc",
+      "id": "2111a8e0-6d27-4768-bf43-0ff90eda944a",
       "name": "10 · Collect Visuals",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1757,7 +1757,7 @@
       "notesInFlow": true
     },
     {
-      "id": "8b55c27f-a3cc-4d4c-ae5f-212234ef5c0c",
+      "id": "4a5ca2d1-9247-4888-af80-93030e0e0008",
       "name": "10 · Director Agent",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -1768,7 +1768,7 @@
       "parameters": {
         "promptType": "define",
         "hasOutputParser": true,
-        "text": "={{ ($('Start').first().json.job.templateId.startsWith('motion/') ? \"Bạn là motion designer cho video giải thích tiếng Việt. Với mỗi cảnh, chọn MỘT kiểu hình động (kind) diễn đạt lời đọc rõ nhất rồi điền dữ liệu cho kiểu đó.\\nKIỂU CẢNH:\\n- flow: cơ chế, quá trình, chuỗi nguyên nhân → kết quả, hệ thống có dòng chảy, vòng tuần hoàn → items 2–6 {label ≤ 5 từ, icon}; layout \\\"cycle\\\" nếu quá trình lặp lại thành vòng, ngược lại \\\"line\\\".\\n- sort: CHỈ khi cảnh nói về thuật toán sắp xếp → algorithm \\\"bubble\\\" | \\\"selection\\\" | \\\"insertion\\\", values 5–7 số nguyên 1–99 CHƯA được sắp xếp (số minh hoạ, được tự chọn, không cần có trong lời đọc).\\n- trace: cảnh đi qua từng bước của một thuật toán hoặc đoạn code (vòng lặp, con trỏ, so sánh) → algorithm linear-search | binary-search | find-max | two-sum | reverse | bubble-sort | is-subsequence; values 5–8 số nguyên 1–99; target cho tìm kiếm và two-sum; s, t (chữ thường a–z) cho is-subsequence. Có DEMO thì dùng đúng DEMO. Bubble sort mà lời đọc nói tới code hay từng bước thì dùng trace \\\"bubble-sort\\\" thay cho sort.\\n- quiz: cảnh đố người xem → headline là câu hỏi, options 2–4 đáp án ngắn, answer là vị trí đáp án đúng (đếm từ 0), text giải thích ngắn, cue là 1–3 từ lời đọc lúc công bố đáp án.\\n- rank: một mục của danh sách đếm ngược (\\\"5 lý do…\\\") → rank (số thứ tự mục), total (tổng số mục), headline là tên mục ≤ 7 từ, text giải thích ≤ 15 từ, icon.\\n- myth: cảnh kiểm chứng một niềm tin phổ biến → myth là chính niềm tin mà nhiều người tin (≤ 14 từ, không phải câu kết luận); truth là sự thật theo lời đọc (≤ 25 từ); verdict chấm câu myth: \\\"false\\\" khi lời đọc bác bỏ niềm tin đó (gặp \\\"thực ra\\\", \\\"không đúng\\\", \\\"sự thật là\\\"), \\\"true\\\" chỉ khi lời đọc xác nhận niềm tin đó đúng, \\\"partly\\\" khi đúng một phần; cue là 1–3 từ lời đọc lúc nói đúng hay sai.\\n- Kiểm tra myth trước khi trả lời: nếu truth nói ngược với myth thì verdict phải là \\\"false\\\".\\n- steps: các bước làm theo thứ tự (hướng dẫn) → items 2–5 {label ≤ 6 từ, detail ≤ 12 từ, icon}.\\n- icons: 2–6 ý ngang hàng → items {icon, label ≤ 5 từ}.\\n- timeline: các mốc thời gian → items 2–6 {when (năm hoặc ngày, ngắn), label ≤ 8 từ}.\\n- stat: MỘT con số nổi bật → value (số), prefix, suffix (vd \\\"%\\\", \\\" triệu\\\"), label, context.\\n- chart: 2–8 số liệu so sánh được → chart \\\"bar\\\" hoặc \\\"line\\\", unit, points [{label, value}].\\n- compare: so sánh hai đối tượng → left và right, mỗi bên {label, items 2–4 ý ngắn}.\\n- map: nói về quốc gia, khu vực → countries [{name: tên quốc gia tiếng Anh, label ngắn}].\\n- quote: một câu nói hoặc định nghĩa đáng nhớ → quote, author, highlight (cụm cần nhấn).\\n- image: sự vật, địa điểm, con người, hiện tượng chụp ảnh được (không dùng cho khái niệm trừu tượng) → imageQuery; text làm chú thích ảnh; kèm items 2–4 {label, icon} làm dự phòng khi không tìm được ảnh.\\n- title: CHỈ cho cảnh hook (đầu) và ending (cuối).\\nRIÊNG CHO MOTION:\\n- Cảnh hook và ending: kind \\\"title\\\" và điền icon minh hoạ chủ đề; riêng video đếm ngược mà cảnh ending kể mục thứ nhất thì dùng rank.\\n- Cảnh giữa KHÔNG dùng title: video phải là hình chuyển động, không phải slide chữ. Ưu tiên: sort cho thuật toán sắp xếp; flow cho cơ chế, quá trình; chart hoặc stat khi lời đọc có số; image khi nói tới thứ nhìn thấy được.\\n- Theo DẠNG VIDEO: dem-nguoc → mỗi cảnh giữa nói về một mục dùng rank, đếm ngược đúng thứ tự lời đọc; cau-do → cảnh hỏi và công bố đáp án dùng quiz; hieu-lam → mỗi niềm tin được kiểm chứng dùng myth; thuat-toan → cảnh chạy ví dụ dùng trace, cảnh khái niệm dùng flow hoặc compare; huong-dan → steps; moc-thoi-gian → timeline; so-sanh → compare.\\n- Video giải thích có từ 3 cảnh giữa trở lên: ít nhất 1 cảnh flow và, nếu chủ đề có thứ nhìn thấy được, 1 cảnh image.\\n- Hai cảnh liền nhau không cùng kind (trừ rank, myth, quiz, trace trong đúng dạng video của chúng); cả video dùng ít nhất 3 kind khác nhau.\\n- cue (tuỳ chọn) cho mỗi item: 1–3 từ lấy NGUYÊN VĂN từ lời đọc của cảnh, đúng chỗ ý đó được nói, để hình hiện đúng lúc.\\n- icon chỉ chọn trong danh sách: Brain, Cpu, Globe, Users, User, Heart, Shield, Lock, Zap, Clock, Calendar, TrendingUp, TrendingDown, DollarSign, Coins, ChartBar, ChartPie, Lightbulb, BookOpen, GraduationCap, School, Briefcase, Building, House, Car, Plane, Leaf, Sun, Moon, Cloud, Droplet, Flame, Coffee, Utensils, Phone, Smartphone, Laptop, Wifi, Search, Target, Flag, MapPin, CircleCheck, CircleX, TriangleAlert, Star, Gift, ShoppingCart, Music, Camera, MessageCircle, Rocket, Settings, Wrench, Factory, Sprout, Hospital, Pill, Activity, Scale, Recycle, Battery, Gauge, Atom, Dna, Microscope, Bus, Ship, Bike, Baby, PiggyBank, Landmark, Newspaper, Video, Gamepad2, Dumbbell, Trophy, Bug, Code, Database, Server, Bot, Eye, Hand.\\n- source: CHỈ khi ý của cảnh lấy từ tài liệu đính kèm có đánh dấu \\\"Trang N\\\" hoặc \\\"Slide N\\\" → \\\"<tên ngắn của tài liệu> · trang N\\\" (nhiều trang: \\\"trang 13–14\\\"; slide: \\\"slide N\\\"), tối đa 60 ký tự. Không lấy từ tài liệu thì bỏ trống. KHÔNG bịa số trang.\\n- kicker: CHỈ ở cảnh đầu tiên → chủ đề 1–3 từ (vd \\\"Bresenham\\\", \\\"Cà phê\\\"), in làm nhãn trên mọi cảnh.\" : \"Bạn là đạo diễn hình ảnh cho bản tin video tiếng Việt. Với mỗi cảnh, thiết kế chữ hiển thị và chọn phần minh hoạ (kind).\\nKIỂU MINH HOẠ (kind):\\n- text: mặc định, chỉ có chữ.\\n- stat: lời đọc nêu MỘT con số cụ thể → value (số), suffix (vd \\\"%\\\", \\\" triệu\\\"), label.\\n- chart: 2–6 số liệu so sánh được → points [{label, value}], unit.\\n- compare: so sánh hai đối tượng → left và right, mỗi bên {label, items 2–4 ý ngắn}.\\n- image: cảnh nói về sự vật, địa điểm, con người cụ thể → imageQuery.\\nRIÊNG CHO BẢN TIN:\\n- Cảnh đầu và cảnh cuối dùng kind \\\"text\\\". Các cảnh giữa nên đổi kind khi có dữ liệu phù hợp.\\n- badge: breaking|event|analysis|exclusive|update|summary|ending (cảnh cuối dùng ending).\\n- tags: 0–3 hashtag ngắn không có dấu #.\\n- illustration: \\\"scanline\\\" chỉ khi cảnh giải thích đồ hoạ raster (tô đa giác theo dòng quét, scanline, pixel, rasterization); mọi cảnh khác \\\"none\\\".\" + ($('Start').first().json.job.templateId === 'news/health-briefing-light' ? '\\n' + \"RIÊNG CHO MẪU SỨC KHOẺ:\\n- Ưu tiên stat khi lời đọc có số liệu, image khi nói tới cơ thể, thực phẩm, hoạt động nhìn thấy được. Không dùng chart hay compare.\\n- Không viết lời khuyên tuyệt đối thay cho bác sĩ; cảnh cuối có thể nhắc hỏi ý kiến chuyên môn khi phù hợp.\" : '')) + '\\n\\n' + \"QUY TẮC CHUNG:\\n- Trả về đúng số phần tử như số cảnh, cùng thứ tự.\\n- headline 3–9 từ, đặt 1 cụm nhấn trong ngoặc nhọn, ví dụ: \\\"AI viết {kịch bản} trong 3 phút\\\".\\n- text: 1 câu tóm tắt ≤ 20 từ, KHÔNG chép nguyên lời đọc.\\n- Mọi con số phải có trong lời đọc của cảnh; KHÔNG bịa số liệu. Không có số thì không chọn stat hay chart.\\n- Chỉ viết chữ tiếng Việt hoặc chữ Latin; không dùng chữ của ngôn ngữ khác, không emoji.\\n- imageQuery: 2–5 từ TIẾNG ANH mô tả thứ nhìn thấy được (vd \\\"roasted coffee beans\\\"), khi kind là image hoặc imageSource là photo.\\n- imagePrompt: cho MỌI cảnh trừ flow, sort, trace, chart, compare, timeline, map, steps, icons → 10–25 từ TIẾNG ANH tả một bức tranh minh hoạ đúng ý cảnh (ai, đang làm gì, ở đâu, ánh sáng), không có chữ trong tranh.\\n- imageSource: \\\"photo\\\" khi cảnh nói về địa danh, nhân vật, sự vật có thật cụ thể (kèm imageQuery); còn lại \\\"illustration\\\".\" + ($('Start').first().json.data.format ? '\\n- DẠNG VIDEO: ' + $('Start').first().json.data.format + ($('Start').first().json.data.demo ? '. DEMO: ' + JSON.stringify($('Start').first().json.data.demo) : '') : '') + '\\n- Số cảnh: ' + $('Visual Parts').first(1).json.scenes.length + '.\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}",
+        "text": "={{ ($('Start').first().json.job.templateId.startsWith('motion/') ? \"Bạn là motion designer cho video giải thích tiếng Việt. Với mỗi cảnh, chọn MỘT kiểu hình động (kind) diễn đạt lời đọc rõ nhất rồi điền dữ liệu cho kiểu đó.\\nKIỂU CẢNH:\\n- flow: cơ chế, quá trình, chuỗi nguyên nhân → kết quả, hệ thống có dòng chảy, vòng tuần hoàn → items 2–6 {label ≤ 5 từ, icon}; layout \\\"cycle\\\" nếu quá trình lặp lại thành vòng, ngược lại \\\"line\\\".\\n- diagram: hình học, toạ độ, đồ hoạ máy tính, vật lý (đường thẳng, pixel trên lưới, khoảng cách, vectơ, lực, góc) → grid {w, h} 2–8 ô (khung dọc nên w ≤ 6), axes true khi cần trục x, y; items 2–10 phần tử, toạ độ [x, y] tính theo ô, gốc (0, 0) ở góc dưới trái, y hướng lên: point {at, label}; cell {at, style \\\"outline\\\" cho ứng viên hoặc \\\"fill\\\" cho ô được chọn} (pixel có tâm ở toạ độ nguyên); line {from, to, label, dashed}; arrow {from, to, label}; measure {from, to, label} (khoảng cách như d₁); box {from, to, label}; text {at, label}. label ≤ 4 từ, được dùng ký hiệu Δ, ₁, ₂, ≤, ≥. tone: accent (điều đang nói), accent2, ink, muted (mờ, cho thứ phụ). cue: 1–3 từ lời đọc lúc phần tử hiện. text là câu chốt ≤ 12 từ (vd \\\"d₁ > d₂ → chọn pixel trên\\\"). Toạ độ phải đúng hình học: điểm nằm trên đường thì tính đúng y.\\n- sort: CHỈ khi cảnh nói về thuật toán sắp xếp → algorithm \\\"bubble\\\" | \\\"selection\\\" | \\\"insertion\\\", values 5–7 số nguyên 1–99 CHƯA được sắp xếp (số minh hoạ, được tự chọn, không cần có trong lời đọc).\\n- trace: cảnh đi qua từng bước của một thuật toán hoặc đoạn code (vòng lặp, con trỏ, so sánh) → algorithm linear-search | binary-search | find-max | two-sum | reverse | bubble-sort | is-subsequence; values 5–8 số nguyên 1–99; target cho tìm kiếm và two-sum; s, t (chữ thường a–z) cho is-subsequence. Có DEMO thì dùng đúng DEMO. Bubble sort mà lời đọc nói tới code hay từng bước thì dùng trace \\\"bubble-sort\\\" thay cho sort.\\n- quiz: cảnh đố người xem → headline là câu hỏi, options 2–4 đáp án ngắn, answer là vị trí đáp án đúng (đếm từ 0), text giải thích ngắn, cue là 1–3 từ lời đọc lúc công bố đáp án.\\n- rank: một mục của danh sách đếm ngược (\\\"5 lý do…\\\") → rank (số thứ tự mục), total (tổng số mục), headline là tên mục ≤ 7 từ, text giải thích ≤ 15 từ, icon.\\n- myth: cảnh kiểm chứng một niềm tin phổ biến → myth là chính niềm tin mà nhiều người tin (≤ 14 từ, không phải câu kết luận); truth là sự thật theo lời đọc (≤ 25 từ); verdict chấm câu myth: \\\"false\\\" khi lời đọc bác bỏ niềm tin đó (gặp \\\"thực ra\\\", \\\"không đúng\\\", \\\"sự thật là\\\"), \\\"true\\\" chỉ khi lời đọc xác nhận niềm tin đó đúng, \\\"partly\\\" khi đúng một phần; cue là 1–3 từ lời đọc lúc nói đúng hay sai.\\n- Kiểm tra myth trước khi trả lời: nếu truth nói ngược với myth thì verdict phải là \\\"false\\\".\\n- steps: các bước làm theo thứ tự (hướng dẫn) → items 2–5 {label ≤ 6 từ, detail ≤ 12 từ, icon}.\\n- icons: 2–6 ý ngang hàng → items {icon, label ≤ 5 từ}.\\n- timeline: các mốc thời gian → items 2–6 {when (năm hoặc ngày, ngắn), label ≤ 8 từ}.\\n- stat: MỘT con số nổi bật → value (số), prefix, suffix (vd \\\"%\\\", \\\" triệu\\\"), label, context.\\n- chart: 2–8 số liệu so sánh được → chart \\\"bar\\\" hoặc \\\"line\\\", unit, points [{label, value}].\\n- compare: so sánh hai đối tượng → left và right, mỗi bên {label, items 2–4 ý ngắn}.\\n- map: nói về quốc gia, khu vực → countries [{name: tên quốc gia tiếng Anh, label ngắn}].\\n- quote: một câu nói hoặc định nghĩa đáng nhớ → quote, author, highlight (cụm cần nhấn).\\n- image: sự vật, địa điểm, con người, hiện tượng chụp ảnh được (không dùng cho khái niệm trừu tượng) → imageQuery; text làm chú thích ảnh; kèm items 2–4 {label, icon} làm dự phòng khi không tìm được ảnh.\\n- title: CHỈ cho cảnh hook (đầu) và ending (cuối).\\nRIÊNG CHO MOTION:\\n- Cảnh hook và ending: kind \\\"title\\\" và điền icon minh hoạ chủ đề; riêng video đếm ngược mà cảnh ending kể mục thứ nhất thì dùng rank.\\n- Cảnh giữa KHÔNG dùng title: video phải là hình chuyển động, không phải slide chữ. Ưu tiên: sort cho thuật toán sắp xếp; flow cho cơ chế, quá trình; chart hoặc stat khi lời đọc có số; image khi nói tới thứ nhìn thấy được.\\n- Theo DẠNG VIDEO: dem-nguoc → mỗi cảnh giữa nói về một mục dùng rank, đếm ngược đúng thứ tự lời đọc; cau-do → cảnh hỏi và công bố đáp án dùng quiz; hieu-lam → mỗi niềm tin được kiểm chứng dùng myth; thuat-toan → cảnh chạy ví dụ dùng trace, cảnh khái niệm dùng flow hoặc compare; huong-dan → steps; moc-thoi-gian → timeline; so-sanh → compare.\\n- Video giải thích có từ 3 cảnh giữa trở lên: ít nhất 1 cảnh flow và, nếu chủ đề có thứ nhìn thấy được, 1 cảnh image.\\n- Hai cảnh liền nhau không cùng kind (trừ rank, myth, quiz, trace trong đúng dạng video của chúng); cả video dùng ít nhất 3 kind khác nhau.\\n- cue (tuỳ chọn) cho mỗi item: 1–3 từ lấy NGUYÊN VĂN từ lời đọc của cảnh, đúng chỗ ý đó được nói, để hình hiện đúng lúc.\\n- icon chỉ chọn trong danh sách: Brain, Cpu, Globe, Users, User, Heart, Shield, Lock, Zap, Clock, Calendar, TrendingUp, TrendingDown, DollarSign, Coins, ChartBar, ChartPie, Lightbulb, BookOpen, GraduationCap, School, Briefcase, Building, House, Car, Plane, Leaf, Sun, Moon, Cloud, Droplet, Flame, Coffee, Utensils, Phone, Smartphone, Laptop, Wifi, Search, Target, Flag, MapPin, CircleCheck, CircleX, TriangleAlert, Star, Gift, ShoppingCart, Music, Camera, MessageCircle, Rocket, Settings, Wrench, Factory, Sprout, Hospital, Pill, Activity, Scale, Recycle, Battery, Gauge, Atom, Dna, Microscope, Bus, Ship, Bike, Baby, PiggyBank, Landmark, Newspaper, Video, Gamepad2, Dumbbell, Trophy, Bug, Code, Database, Server, Bot, Eye, Hand.\\n- source: CHỈ khi ý của cảnh lấy từ tài liệu đính kèm có đánh dấu \\\"Trang N\\\" hoặc \\\"Slide N\\\" → \\\"<tên ngắn của tài liệu> · trang N\\\" (nhiều trang: \\\"trang 13–14\\\"; slide: \\\"slide N\\\"), tối đa 60 ký tự. Không lấy từ tài liệu thì bỏ trống. KHÔNG bịa số trang.\\n- kicker: CHỈ ở cảnh đầu tiên → chủ đề 1–3 từ (vd \\\"Bresenham\\\", \\\"Cà phê\\\"), in làm nhãn trên mọi cảnh.\" : \"Bạn là đạo diễn hình ảnh cho bản tin video tiếng Việt. Với mỗi cảnh, thiết kế chữ hiển thị và chọn phần minh hoạ (kind).\\nKIỂU MINH HOẠ (kind):\\n- text: mặc định, chỉ có chữ.\\n- stat: lời đọc nêu MỘT con số cụ thể → value (số), suffix (vd \\\"%\\\", \\\" triệu\\\"), label.\\n- chart: 2–6 số liệu so sánh được → points [{label, value}], unit.\\n- compare: so sánh hai đối tượng → left và right, mỗi bên {label, items 2–4 ý ngắn}.\\n- image: cảnh nói về sự vật, địa điểm, con người cụ thể → imageQuery.\\nRIÊNG CHO BẢN TIN:\\n- Cảnh đầu và cảnh cuối dùng kind \\\"text\\\". Các cảnh giữa nên đổi kind khi có dữ liệu phù hợp.\\n- badge: breaking|event|analysis|exclusive|update|summary|ending (cảnh cuối dùng ending).\\n- tags: 0–3 hashtag ngắn không có dấu #.\\n- illustration: \\\"scanline\\\" chỉ khi cảnh giải thích đồ hoạ raster (tô đa giác theo dòng quét, scanline, pixel, rasterization); mọi cảnh khác \\\"none\\\".\" + ($('Start').first().json.job.templateId === 'news/health-briefing-light' ? '\\n' + \"RIÊNG CHO MẪU SỨC KHOẺ:\\n- Ưu tiên stat khi lời đọc có số liệu, image khi nói tới cơ thể, thực phẩm, hoạt động nhìn thấy được. Không dùng chart hay compare.\\n- Không viết lời khuyên tuyệt đối thay cho bác sĩ; cảnh cuối có thể nhắc hỏi ý kiến chuyên môn khi phù hợp.\" : '')) + '\\n\\n' + \"QUY TẮC CHUNG:\\n- Trả về đúng số phần tử như số cảnh, cùng thứ tự.\\n- headline 3–9 từ, đặt 1 cụm nhấn trong ngoặc nhọn, ví dụ: \\\"AI viết {kịch bản} trong 3 phút\\\".\\n- text: 1 câu tóm tắt ≤ 20 từ, KHÔNG chép nguyên lời đọc.\\n- Mọi con số phải có trong lời đọc của cảnh; KHÔNG bịa số liệu. Không có số thì không chọn stat hay chart.\\n- Chỉ viết chữ tiếng Việt hoặc chữ Latin; không dùng chữ của ngôn ngữ khác, không emoji.\\n- imageQuery: 2–5 từ TIẾNG ANH mô tả thứ nhìn thấy được (vd \\\"roasted coffee beans\\\"), khi kind là image hoặc imageSource là photo.\\n- imagePrompt: cho MỌI cảnh trừ flow, diagram, sort, trace, chart, compare, timeline, map, steps, icons → 10–25 từ TIẾNG ANH tả một bức tranh minh hoạ đúng ý cảnh (ai, đang làm gì, ở đâu, ánh sáng), không có chữ trong tranh.\\n- imageSource: \\\"photo\\\" khi cảnh nói về địa danh, nhân vật, sự vật có thật cụ thể (kèm imageQuery); còn lại \\\"illustration\\\".\" + ($('Start').first().json.data.format ? '\\n- DẠNG VIDEO: ' + $('Start').first().json.data.format + ($('Start').first().json.data.demo ? '. DEMO: ' + JSON.stringify($('Start').first().json.data.demo) : '') : '') + '\\n- Số cảnh: ' + $('Visual Parts').first(1).json.scenes.length + '.\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}",
         "needsFallback": true
       },
       "retryOnFail": true,
@@ -1778,7 +1778,7 @@
       "notesInFlow": true
     },
     {
-      "id": "577b90f6-fad8-423f-b825-bd9cbe105f5c",
+      "id": "320d1227-c983-4835-875c-6888c2bd7b0e",
       "name": "10 · Visual Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -1788,14 +1788,14 @@
       ],
       "parameters": {
         "schemaType": "manual",
-        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"scenes\"\n  ],\n  \"properties\": {\n    \"scenes\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"kind\",\n          \"headline\",\n          \"text\"\n        ],\n        \"properties\": {\n          \"kind\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"title\",\n              \"text\",\n              \"flow\",\n              \"sort\",\n              \"trace\",\n              \"quiz\",\n              \"rank\",\n              \"myth\",\n              \"steps\",\n              \"icons\",\n              \"timeline\",\n              \"stat\",\n              \"chart\",\n              \"compare\",\n              \"map\",\n              \"quote\",\n              \"image\"\n            ]\n          },\n          \"headline\": {\n            \"type\": \"string\"\n          },\n          \"text\": {\n            \"type\": \"string\"\n          },\n          \"badge\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"breaking\",\n              \"event\",\n              \"analysis\",\n              \"exclusive\",\n              \"update\",\n              \"summary\",\n              \"ending\"\n            ]\n          },\n          \"tags\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"string\"\n            },\n            \"maxItems\": 3\n          },\n          \"illustration\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"none\",\n              \"scanline\"\n            ],\n            \"description\": \"Hình minh hoạ kèm cảnh; mặc định none\"\n          },\n          \"icon\": {\n            \"type\": \"string\",\n            \"description\": \"Icon minh hoạ cho cảnh hook và ending (motion)\"\n          },\n          \"layout\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"line\",\n              \"cycle\"\n            ],\n            \"description\": \"Cho flow\"\n          },\n          \"algorithm\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"bubble\",\n              \"selection\",\n              \"insertion\",\n              \"linear-search\",\n              \"binary-search\",\n              \"find-max\",\n              \"two-sum\",\n              \"reverse\",\n              \"bubble-sort\",\n              \"is-subsequence\"\n            ],\n            \"description\": \"Cho sort hoặc trace\"\n          },\n          \"values\": {\n            \"type\": \"array\",\n            \"maxItems\": 8,\n            \"items\": {\n              \"type\": \"number\"\n            },\n            \"description\": \"Cho sort hoặc trace: số minh hoạ\"\n          },\n          \"target\": {\n            \"type\": \"number\",\n            \"description\": \"Cho trace: số cần tìm hoặc tổng cần đạt\"\n          },\n          \"s\": {\n            \"type\": \"string\",\n            \"description\": \"Cho trace is-subsequence: chuỗi ngắn\"\n          },\n          \"t\": {\n            \"type\": \"string\",\n            \"description\": \"Cho trace is-subsequence: chuỗi dài\"\n          },\n          \"options\": {\n            \"type\": \"array\",\n            \"maxItems\": 4,\n            \"items\": {\n              \"type\": \"string\"\n            },\n            \"description\": \"Cho quiz: các đáp án\"\n          },\n          \"answer\": {\n            \"type\": \"number\",\n            \"description\": \"Cho quiz: vị trí đáp án đúng, đếm từ 0\"\n          },\n          \"explain\": {\n            \"type\": \"string\",\n            \"description\": \"Cho quiz: giải thích ngắn sau khi lộ đáp án\"\n          },\n          \"rank\": {\n            \"type\": \"number\",\n            \"description\": \"Cho rank: số thứ tự của mục\"\n          },\n          \"total\": {\n            \"type\": \"number\",\n            \"description\": \"Cho rank: tổng số mục\"\n          },\n          \"myth\": {\n            \"type\": \"string\",\n            \"description\": \"Cho myth: niềm tin phổ biến\"\n          },\n          \"truth\": {\n            \"type\": \"string\",\n            \"description\": \"Cho myth: sự thật\"\n          },\n          \"verdict\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"false\",\n              \"true\",\n              \"partly\"\n            ],\n            \"description\": \"Cho myth\"\n          },\n          \"cue\": {\n            \"type\": \"string\",\n            \"description\": \"Cho quiz và myth: 1–3 từ lời đọc lúc lộ đáp án hoặc kết luận\"\n          },\n          \"highlight\": {\n            \"type\": \"string\",\n            \"description\": \"Cụm cần nhấn\"\n          },\n          \"items\": {\n            \"type\": \"array\",\n            \"maxItems\": 6,\n            \"items\": {\n              \"type\": \"object\",\n              \"properties\": {\n                \"label\": {\n                  \"type\": \"string\"\n                },\n                \"detail\": {\n                  \"type\": \"string\"\n                },\n                \"icon\": {\n                  \"type\": \"string\"\n                },\n                \"when\": {\n                  \"type\": \"string\"\n                },\n                \"cue\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"value\": {\n            \"type\": [\n              \"number\",\n              \"null\"\n            ]\n          },\n          \"prefix\": {\n            \"type\": \"string\"\n          },\n          \"suffix\": {\n            \"type\": \"string\"\n          },\n          \"label\": {\n            \"type\": \"string\"\n          },\n          \"context\": {\n            \"type\": \"string\"\n          },\n          \"chart\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"bar\",\n              \"line\"\n            ]\n          },\n          \"unit\": {\n            \"type\": \"string\"\n          },\n          \"points\": {\n            \"type\": \"array\",\n            \"maxItems\": 8,\n            \"items\": {\n              \"type\": \"object\",\n              \"properties\": {\n                \"label\": {\n                  \"type\": \"string\"\n                },\n                \"value\": {\n                  \"type\": \"number\"\n                }\n              }\n            }\n          },\n          \"left\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"label\": {\n                \"type\": \"string\"\n              },\n              \"items\": {\n                \"type\": \"array\",\n                \"items\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"right\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"label\": {\n                \"type\": \"string\"\n              },\n              \"items\": {\n                \"type\": \"array\",\n                \"items\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"countries\": {\n            \"type\": \"array\",\n            \"maxItems\": 8,\n            \"items\": {\n              \"type\": \"object\",\n              \"properties\": {\n                \"name\": {\n                  \"type\": \"string\"\n                },\n                \"label\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"quote\": {\n            \"type\": \"string\"\n          },\n          \"author\": {\n            \"type\": \"string\"\n          },\n          \"imageQuery\": {\n            \"type\": \"string\",\n            \"description\": \"2–5 từ tiếng Anh để tìm ảnh thật\"\n          },\n          \"imagePrompt\": {\n            \"type\": \"string\",\n            \"description\": \"10–25 từ tiếng Anh tả tranh minh hoạ cho cảnh\"\n          },\n          \"imageSource\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"photo\",\n              \"illustration\"\n            ],\n            \"description\": \"photo: tìm ảnh thật trước; illustration: vẽ bằng AI trước\"\n          },\n          \"source\": {\n            \"type\": \"string\",\n            \"description\": \"Nguồn của cảnh trong tài liệu đính kèm, vd \\\"CG.3 – 2D Graphics · trang 12\\\"; bỏ trống nếu không có\"\n          },\n          \"kicker\": {\n            \"type\": \"string\",\n            \"description\": \"Chỉ cảnh đầu: chủ đề 1–3 từ làm nhãn trên mọi cảnh\"\n          }\n        }\n      }\n    }\n  }\n}",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"scenes\"\n  ],\n  \"properties\": {\n    \"scenes\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"kind\",\n          \"headline\",\n          \"text\"\n        ],\n        \"properties\": {\n          \"kind\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"title\",\n              \"text\",\n              \"flow\",\n              \"diagram\",\n              \"sort\",\n              \"trace\",\n              \"quiz\",\n              \"rank\",\n              \"myth\",\n              \"steps\",\n              \"icons\",\n              \"timeline\",\n              \"stat\",\n              \"chart\",\n              \"compare\",\n              \"map\",\n              \"quote\",\n              \"image\"\n            ]\n          },\n          \"headline\": {\n            \"type\": \"string\"\n          },\n          \"text\": {\n            \"type\": \"string\"\n          },\n          \"badge\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"breaking\",\n              \"event\",\n              \"analysis\",\n              \"exclusive\",\n              \"update\",\n              \"summary\",\n              \"ending\"\n            ]\n          },\n          \"tags\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"string\"\n            },\n            \"maxItems\": 3\n          },\n          \"illustration\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"none\",\n              \"scanline\"\n            ],\n            \"description\": \"Hình minh hoạ kèm cảnh; mặc định none\"\n          },\n          \"icon\": {\n            \"type\": \"string\",\n            \"description\": \"Icon minh hoạ cho cảnh hook và ending (motion)\"\n          },\n          \"layout\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"line\",\n              \"cycle\"\n            ],\n            \"description\": \"Cho flow\"\n          },\n          \"algorithm\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"bubble\",\n              \"selection\",\n              \"insertion\",\n              \"linear-search\",\n              \"binary-search\",\n              \"find-max\",\n              \"two-sum\",\n              \"reverse\",\n              \"bubble-sort\",\n              \"is-subsequence\"\n            ],\n            \"description\": \"Cho sort hoặc trace\"\n          },\n          \"values\": {\n            \"type\": \"array\",\n            \"maxItems\": 8,\n            \"items\": {\n              \"type\": \"number\"\n            },\n            \"description\": \"Cho sort hoặc trace: số minh hoạ\"\n          },\n          \"target\": {\n            \"type\": \"number\",\n            \"description\": \"Cho trace: số cần tìm hoặc tổng cần đạt\"\n          },\n          \"s\": {\n            \"type\": \"string\",\n            \"description\": \"Cho trace is-subsequence: chuỗi ngắn\"\n          },\n          \"t\": {\n            \"type\": \"string\",\n            \"description\": \"Cho trace is-subsequence: chuỗi dài\"\n          },\n          \"options\": {\n            \"type\": \"array\",\n            \"maxItems\": 4,\n            \"items\": {\n              \"type\": \"string\"\n            },\n            \"description\": \"Cho quiz: các đáp án\"\n          },\n          \"answer\": {\n            \"type\": \"number\",\n            \"description\": \"Cho quiz: vị trí đáp án đúng, đếm từ 0\"\n          },\n          \"explain\": {\n            \"type\": \"string\",\n            \"description\": \"Cho quiz: giải thích ngắn sau khi lộ đáp án\"\n          },\n          \"rank\": {\n            \"type\": \"number\",\n            \"description\": \"Cho rank: số thứ tự của mục\"\n          },\n          \"total\": {\n            \"type\": \"number\",\n            \"description\": \"Cho rank: tổng số mục\"\n          },\n          \"myth\": {\n            \"type\": \"string\",\n            \"description\": \"Cho myth: niềm tin phổ biến\"\n          },\n          \"truth\": {\n            \"type\": \"string\",\n            \"description\": \"Cho myth: sự thật\"\n          },\n          \"verdict\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"false\",\n              \"true\",\n              \"partly\"\n            ],\n            \"description\": \"Cho myth\"\n          },\n          \"cue\": {\n            \"type\": \"string\",\n            \"description\": \"Cho quiz và myth: 1–3 từ lời đọc lúc lộ đáp án hoặc kết luận\"\n          },\n          \"highlight\": {\n            \"type\": \"string\",\n            \"description\": \"Cụm cần nhấn\"\n          },\n          \"items\": {\n            \"type\": \"array\",\n            \"maxItems\": 12,\n            \"items\": {\n              \"type\": \"object\",\n              \"properties\": {\n                \"label\": {\n                  \"type\": \"string\"\n                },\n                \"detail\": {\n                  \"type\": \"string\"\n                },\n                \"icon\": {\n                  \"type\": \"string\"\n                },\n                \"when\": {\n                  \"type\": \"string\"\n                },\n                \"cue\": {\n                  \"type\": \"string\"\n                },\n                \"type\": {\n                  \"type\": \"string\",\n                  \"enum\": [\n                    \"point\",\n                    \"cell\",\n                    \"text\",\n                    \"line\",\n                    \"arrow\",\n                    \"measure\",\n                    \"box\"\n                  ],\n                  \"description\": \"Cho diagram\"\n                },\n                \"at\": {\n                  \"type\": \"array\",\n                  \"maxItems\": 2,\n                  \"items\": {\n                    \"type\": \"number\"\n                  },\n                  \"description\": \"Cho diagram: [x, y] theo ô, y hướng lên\"\n                },\n                \"from\": {\n                  \"type\": \"array\",\n                  \"maxItems\": 2,\n                  \"items\": {\n                    \"type\": \"number\"\n                  }\n                },\n                \"to\": {\n                  \"type\": \"array\",\n                  \"maxItems\": 2,\n                  \"items\": {\n                    \"type\": \"number\"\n                  }\n                },\n                \"tone\": {\n                  \"type\": \"string\",\n                  \"enum\": [\n                    \"ink\",\n                    \"accent\",\n                    \"accent2\",\n                    \"muted\"\n                  ]\n                },\n                \"style\": {\n                  \"type\": \"string\",\n                  \"enum\": [\n                    \"fill\",\n                    \"outline\"\n                  ]\n                },\n                \"dashed\": {\n                  \"type\": \"boolean\"\n                }\n              }\n            }\n          },\n          \"grid\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"w\": {\n                \"type\": \"number\"\n              },\n              \"h\": {\n                \"type\": \"number\"\n              }\n            },\n            \"description\": \"Cho diagram: số ô ngang, dọc\"\n          },\n          \"axes\": {\n            \"type\": \"boolean\",\n            \"description\": \"Cho diagram: vẽ trục x, y\"\n          },\n          \"value\": {\n            \"type\": [\n              \"number\",\n              \"null\"\n            ]\n          },\n          \"prefix\": {\n            \"type\": \"string\"\n          },\n          \"suffix\": {\n            \"type\": \"string\"\n          },\n          \"label\": {\n            \"type\": \"string\"\n          },\n          \"context\": {\n            \"type\": \"string\"\n          },\n          \"chart\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"bar\",\n              \"line\"\n            ]\n          },\n          \"unit\": {\n            \"type\": \"string\"\n          },\n          \"points\": {\n            \"type\": \"array\",\n            \"maxItems\": 8,\n            \"items\": {\n              \"type\": \"object\",\n              \"properties\": {\n                \"label\": {\n                  \"type\": \"string\"\n                },\n                \"value\": {\n                  \"type\": \"number\"\n                }\n              }\n            }\n          },\n          \"left\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"label\": {\n                \"type\": \"string\"\n              },\n              \"items\": {\n                \"type\": \"array\",\n                \"items\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"right\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"label\": {\n                \"type\": \"string\"\n              },\n              \"items\": {\n                \"type\": \"array\",\n                \"items\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"countries\": {\n            \"type\": \"array\",\n            \"maxItems\": 8,\n            \"items\": {\n              \"type\": \"object\",\n              \"properties\": {\n                \"name\": {\n                  \"type\": \"string\"\n                },\n                \"label\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"quote\": {\n            \"type\": \"string\"\n          },\n          \"author\": {\n            \"type\": \"string\"\n          },\n          \"imageQuery\": {\n            \"type\": \"string\",\n            \"description\": \"2–5 từ tiếng Anh để tìm ảnh thật\"\n          },\n          \"imagePrompt\": {\n            \"type\": \"string\",\n            \"description\": \"10–25 từ tiếng Anh tả tranh minh hoạ cho cảnh\"\n          },\n          \"imageSource\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"photo\",\n              \"illustration\"\n            ],\n            \"description\": \"photo: tìm ảnh thật trước; illustration: vẽ bằng AI trước\"\n          },\n          \"source\": {\n            \"type\": \"string\",\n            \"description\": \"Nguồn của cảnh trong tài liệu đính kèm, vd \\\"CG.3 – 2D Graphics · trang 12\\\"; bỏ trống nếu không có\"\n          },\n          \"kicker\": {\n            \"type\": \"string\",\n            \"description\": \"Chỉ cảnh đầu: chủ đề 1–3 từ làm nhãn trên mọi cảnh\"\n          }\n        }\n      }\n    }\n  }\n}",
         "autoFix": true
       },
       "notes": "Hảo",
       "notesInFlow": true
     },
     {
-      "id": "ba1d9508-e3b1-4954-99ad-fe2048164da2",
+      "id": "4ea36c63-d0eb-43fb-ba92-53f831040397",
       "name": "10 · Gemini 3.6 Flash (Director)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -1819,7 +1819,7 @@
       "notesInFlow": true
     },
     {
-      "id": "934c9ccc-0ab1-42be-95cf-38ae817d7d9f",
+      "id": "4b1723ea-d0d3-4c3d-a084-c7299785e271",
       "name": "10 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -1843,7 +1843,7 @@
       "notesInFlow": true
     },
     {
-      "id": "0251c789-cc5a-45a4-bf1b-02ded58936b8",
+      "id": "77959777-1aef-4ce5-8e76-b18f567a054d",
       "name": "10 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -1867,7 +1867,7 @@
       "notesInFlow": true
     },
     {
-      "id": "ba8142cd-2024-483e-b37b-925ef8622a4c",
+      "id": "8e6febbc-a3ad-46c8-b751-add49ea306e4",
       "name": "09 · Fetch Media",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1906,7 +1906,7 @@
       "notesInFlow": true
     },
     {
-      "id": "37531819-0893-4595-9b8b-d13a38c7fba3",
+      "id": "a1be1dd6-75cc-49ee-a6c1-88906be49074",
       "name": "11 · Assemble & Validate Spec",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1915,13 +1915,13 @@
         2560
       ],
       "parameters": {
-        "jsCode": "// Deterministic assembly: the model only supplies wording and data; frames,\n// template and structure come from code so the renderer always receives a valid spec.\n// buildScene is generated from scripts/ui-motion.mjs (edit it there).\nconst buildScene = function buildScene(base, v, media, templateId, today) {\n  // Small models now and then slip in another script (e.g. \"Sô-cô-لا\"); the fonts only cover\n  // Latin and Vietnamese, so anything else is dropped rather than drawn as missing glyphs.\n  const clean = (x) => x.replace(/[^\\u0009-\\u024F\\u0300-\\u036F\\u1E00-\\u1EFF\\u2000-\\u206F\\u20A0-\\u20CF\\u2190-\\u21FF\\u00B0\\u00D7]/g, '');\n  const str = (x, max) => (typeof x === 'string' ? clean(x).replace(/\\s+/g, ' ').trim().slice(0, max) : '');\n  // Prefix and suffix keep a leading space (\" triệu\") but not a trailing one.\n  const affix = (x, max) => (typeof x === 'string' ? clean(x).replace(/\\s+/g, ' ').trimEnd().slice(0, max) : '');\n  const list = (x, max) => (Array.isArray(x) ? x.slice(0, max) : []);\n  const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);\n  const raw = str(v.headline, 120) || str(v.text, 120) || 'Kinora';\n  // \"AI viết {kịch bản}\": braces mark the accent phrase in news templates and the highlight in motion ones.\n  const plain = raw.replace(/[{}]/g, '');\n  const brace = (raw.match(/\\{([^}]+)\\}/) || [])[1];\n  const text = str(v.text, 220);\n  const cue = (x) => (str(x, 40) ? {cue: str(x, 40)} : {});\n  const image = media && media.src ? {src: media.src, credit: str(media.credit, 80) || 'Wikimedia Commons'} : null;\n  const value = num(v.value);\n\n  if (templateId.startsWith('motion/')) {\n    // The page or slide the scene's point comes from; the lecture look prints it under the scene.\n    if (str(v.source, 80)) base = {...base, source: str(v.source, 80)};\n    const icon = str(v.icon, 30) ? {icon: str(v.icon, 30)} : {};\n    // Scenes made of words carry the fetched picture beside them; diagrams draw their own.\n    const pic = image ? {image} : {};\n    const title = {kind: 'title', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {sub: text} : {}), ...icon, ...pic};\n    // In a countdown the last entry (\"thứ nhất\") is the closing scene, so it keeps its rank card.\n    const rank = num(v.rank);\n    if (base.type === 'ending' && v.kind === 'rank' && rank !== null && rank >= 1 && rank <= 10) return {...base, motion: {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(num(v.total) || rank))), ...(text ? {detail: text} : {}), ...icon, ...pic}};\n    if (base.type === 'ending') return {...base, motion: {kind: 'ending', headline: plain, ...(text ? {sub: text} : {}), ...icon, ...pic}};\n    if (base.type === 'hook') return {...base, motion: image && v.kind === 'image' ? {kind: 'image', headline: plain, caption: text, image} : title};\n    const items = list(v.items, 6).map((item) => ({...item, label: str(item && item.label, 60)})).filter((item) => item.label);\n    let motion = null;\n    switch (v.kind) {\n      case 'steps': if (items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.detail, 90) ? {detail: str(i.detail, 90)} : {}), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;\n      case 'icons': if (items.length >= 2) motion = {kind: 'icons', headline: plain, items: items.map((i) => ({icon: str(i.icon, 30) || 'Sparkles', label: i.label, ...cue(i.cue)}))}; break;\n      case 'timeline': if (items.length >= 2) motion = {kind: 'timeline', headline: plain, items: items.map((i) => ({when: str(i.when, 24) || '—', label: i.label, ...cue(i.cue)}))}; break;\n      case 'stat': if (value !== null) motion = {kind: 'stat', headline: plain, value, ...(affix(v.prefix, 6) ? {prefix: affix(v.prefix, 6)} : {}), ...(affix(v.suffix, 16) ? {suffix: affix(v.suffix, 16)} : {}), label: str(v.label, 80) || text, ...(str(v.context, 100) ? {context: str(v.context, 100)} : {}), ...pic}; break;\n      case 'quote': if (str(v.quote, 220) || text) motion = {kind: 'quote', text: str(v.quote, 220) || text, ...(str(v.author, 60) ? {author: str(v.author, 60)} : {}), ...(str(v.highlight, 60) ? {highlight: str(v.highlight, 60)} : {}), ...pic}; break;\n      case 'image': motion = image ? {kind: 'image', headline: plain, ...(text ? {caption: text} : {}), image} : null; break;\n      case 'chart': {\n        const points = list(v.points, 8).map((p) => ({label: str(p && p.label, 30), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);\n        if (points.length >= 2) motion = {kind: 'chart', headline: plain, chart: v.chart === 'line' ? 'line' : 'bar', ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {}), points};\n        break;\n      }\n      case 'compare': {\n        const side = (s) => ({label: str(s && s.label, 40), items: list(s && s.items, 5).map((x) => str(x, 70)).filter(Boolean)});\n        const left = side(v.left), right = side(v.right);\n        if (left.label && right.label && left.items.length && right.items.length) motion = {kind: 'compare', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), left, right};\n        break;\n      }\n      case 'flow': if (items.length >= 2) motion = {kind: 'flow', headline: plain, layout: v.layout === 'cycle' ? 'cycle' : 'line', items: items.slice(0, 6).map((i) => ({label: str(i.label, 40), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;\n      case 'sort': {\n        // Example numbers for the animation (not facts): whole numbers 1–99, and never already in order.\n        const values = list(v.values, 8).map(num).filter((x) => x !== null).map((x) => Math.min(99, Math.max(1, Math.round(Math.abs(x)))));\n        if (values.every((x, i) => i === 0 || values[i - 1] <= x)) values.reverse();\n        const algorithm = ['bubble', 'selection', 'insertion'].includes(v.algorithm) ? v.algorithm : 'bubble';\n        if (values.length >= 4 && new Set(values).size > 1) motion = {kind: 'sort', headline: plain, algorithm, values};\n        break;\n      }\n      case 'trace': {\n        // Example inputs (not facts) for a run the renderer computes itself; repaired so every algorithm has something to show.\n        const algorithm = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence'].includes(v.algorithm) ? v.algorithm : null;\n        const word = (x, max) => (typeof x === 'string' ? x.toLowerCase().replace(/[^a-z]/g, '').slice(0, max) : '');\n        if (algorithm === 'is-subsequence') {\n          const s = word(v.s, 5), t = word(v.t, 8);\n          if (s.length >= 2 && t.length >= Math.max(4, s.length)) motion = {kind: 'trace', headline: plain, algorithm, s, t};\n          break;\n        }\n        let values = list(v.values, 8).map(num).filter((x) => x !== null).map((x) => Math.min(99, Math.max(1, Math.round(Math.abs(x)))));\n        if (!algorithm || values.length < 4) break;\n        if (algorithm === 'binary-search' || algorithm === 'two-sum') values = values.filter((x, i) => values.indexOf(x) === i).sort((a, b) => a - b);\n        if (algorithm === 'bubble-sort' && values.every((x, i) => i === 0 || values[i - 1] <= x)) values.reverse();\n        if (values.length < 4) break;\n        let target = num(v.target);\n        if (algorithm === 'binary-search' || algorithm === 'linear-search') target = target !== null ? Math.round(target) : values[Math.floor(values.length * 0.6)];\n        if (algorithm === 'two-sum') target = target !== null ? Math.round(target) : values[1] + values[values.length - 2];\n        motion = {kind: 'trace', headline: plain, algorithm, values, ...(target !== null ? {target} : {})};\n        break;\n      }\n      case 'quiz': {\n        const options = list(v.options, 4).map((x) => str(x, 50)).filter(Boolean);\n        const answer = num(v.answer);\n        if (options.length >= 2 && answer !== null && answer >= 0 && answer < options.length) motion = {kind: 'quiz', headline: plain, options, answer: Math.round(answer), ...(str(v.explain, 120) || text ? {explain: str(v.explain, 120) || text} : {}), ...cue(v.cue), ...pic};\n        break;\n      }\n      case 'rank': {\n        const rank = num(v.rank), total = num(v.total);\n        if (rank !== null && rank >= 1 && rank <= 10) motion = {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(total || rank))), ...(text ? {detail: text} : {}), ...icon, ...pic};\n        break;\n      }\n      case 'myth': {\n        const myth = str(v.myth, 140) || plain, truth = str(v.truth, 200) || text;\n        if (myth && truth) motion = {kind: 'myth', myth, truth, verdict: ['false', 'true', 'partly'].includes(v.verdict) ? v.verdict : 'false', ...cue(v.cue), ...pic};\n        break;\n      }\n      case 'map': {\n        const countries = list(v.countries, 8).map((c) => ({name: str(c && c.name, 60), ...(str(c && c.label, 30) ? {label: str(c.label, 30)} : {})})).filter((c) => c.name);\n        if (countries.length) motion = {kind: 'map', headline: plain, countries, ...(text ? {note: text} : {})};\n        break;\n      }\n    }\n    // A body scene the Director could not fill still gets a picture when it named items: steps, else icons.\n    if (!motion && items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))};\n    return {...base, motion: motion || title};\n  }\n\n  // News templates: the original text cards, plus a stat, chart, comparison or image when the Director gives one.\n  const badge = {type: v.badge || (base.type === 'ending' ? 'ending' : 'update'), date: today};\n  const tags = list(v.tags, 3).map((t) => str(t, 30)).filter(Boolean);\n  const illustration = {type: v.illustration === 'scanline' ? 'scanline' : 'none'};\n  if (base.type === 'hook') return {...base, illustration, hook: {badge, headline: raw, lead: text, tags}};\n  if (base.type === 'ending') return {...base, illustration, ending: {headline: raw, body: text}};\n  const body = {badge, headline: raw, body: text, tags};\n  if (value !== null && (v.kind === 'stat' || !v.kind)) body.stat = {value, suffix: affix(v.suffix, 16), label: str(v.label, 80)};\n  if (v.kind === 'chart') {\n    const bars = list(v.points, 6).map((p) => ({label: str(p && p.label, 24), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);\n    if (bars.length >= 2) body.chart = {bars, ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {})};\n  }\n  if (v.kind === 'compare' && v.left && v.right) {\n    const items = (s) => list(s.items, 4).map((x) => str(x, 60)).filter(Boolean);\n    if (str(v.left.label, 30) && str(v.right.label, 30) && items(v.left).length && items(v.right).length) {\n      body.compare = {leftLabel: str(v.left.label, 30), leftItems: items(v.left), rightLabel: str(v.right.label, 30), rightItems: items(v.right)};\n    }\n  }\n  if (v.kind === 'image' && image) body.image = {src: image.src, credit: image.credit, mediaType: 'ẢNH'};\n  return {...base, illustration, body};\n};\nconst job = $('Start').first().json.job;\nconst timing = $('Start').first().json.data.timing;\nconst visuals = $('Start').first().json.data.visuals;\nconst media = $('Start').first().json.data.media || {};\nif (visuals.length !== timing.scenes.length) throw new Error('Director trả về ' + visuals.length + ' cảnh, cần ' + timing.scenes.length);\nconst scenes = timing.scenes.map((s, i) => buildScene({type: s.type, startFrame: s.startFrame, durationFrames: s.durationFrames, audioSegment: s.audioSegment}, visuals[i] || {}, media[i] || null, job.templateId, job.today));\n// Topic label for the lecture look, from the Director's first scene.\nconst kicker = typeof visuals[0].kicker === 'string' ? visuals[0].kicker.replace(/\\s+/g, ' ').trim().slice(0, 24) : '';\nconst sizes = {'9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080]};\nconst k = job.options.quality === '720p' ? 2 / 3 : 1;\nconst [width, height] = sizes[job.options.aspect].map((v) => Math.round((v * k) / 2) * 2);\nconst spec = {templateId: job.templateId, slug: job.slug, fps: 30, width: 1080, height: 1920, totalFrames: timing.totalFrames,\n  output: {aspect: job.options.aspect, quality: job.options.quality, width, height, voice: job.options.voice},\n  video: {title: $('Start').first().json.data.title, date: job.today, ...(kicker ? {kicker} : {}), bgMusic: job.options.music ? 'assets/news/music/news-ambient-01.mp3' : null, sfx: job.templateId.startsWith('motion/')}, scenes};\nlet cursor = 0;\nfor (const s of scenes) { if (s.startFrame !== cursor) throw new Error('Spec timing không liên tục'); cursor += s.durationFrames; }\nif (cursor !== spec.totalFrames) throw new Error('totalFrames không khớp');\nreturn [{json: {spec}}];"
+        "jsCode": "// Deterministic assembly: the model only supplies wording and data; frames,\n// template and structure come from code so the renderer always receives a valid spec.\n// buildScene is generated from scripts/ui-motion.mjs (edit it there).\nconst buildScene = function buildScene(base, v, media, templateId, today) {\n  // Small models now and then slip in another script (e.g. \"Sô-cô-لا\"); the fonts only cover\n  // Latin and Vietnamese, so anything else is dropped rather than drawn as missing glyphs.\n  // Greek letters, sub/superscripts and maths operators stay for diagrams and formulas (Δx, d₁, ≥).\n  const clean = (x) => x.replace(/[^\\u0009-\\u024F\\u0300-\\u036F\\u0370-\\u03FF\\u1E00-\\u1EFF\\u2000-\\u206F\\u2070-\\u209F\\u20A0-\\u20CF\\u2190-\\u21FF\\u2200-\\u22FF\\u00B0\\u00D7]/g, '');\n  const str = (x, max) => (typeof x === 'string' ? clean(x).replace(/\\s+/g, ' ').trim().slice(0, max) : '');\n  // Prefix and suffix keep a leading space (\" triệu\") but not a trailing one.\n  const affix = (x, max) => (typeof x === 'string' ? clean(x).replace(/\\s+/g, ' ').trimEnd().slice(0, max) : '');\n  const list = (x, max) => (Array.isArray(x) ? x.slice(0, max) : []);\n  const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);\n  const raw = str(v.headline, 120) || str(v.text, 120) || 'Kinora';\n  // \"AI viết {kịch bản}\": braces mark the accent phrase in news templates and the highlight in motion ones.\n  const plain = raw.replace(/[{}]/g, '');\n  const brace = (raw.match(/\\{([^}]+)\\}/) || [])[1];\n  const text = str(v.text, 220);\n  const cue = (x) => (str(x, 40) ? {cue: str(x, 40)} : {});\n  const image = media && media.src ? {src: media.src, credit: str(media.credit, 80) || 'Wikimedia Commons'} : null;\n  const value = num(v.value);\n\n  if (templateId.startsWith('motion/')) {\n    // The page or slide the scene's point comes from; the lecture look prints it under the scene.\n    if (str(v.source, 80)) base = {...base, source: str(v.source, 80)};\n    const icon = str(v.icon, 30) ? {icon: str(v.icon, 30)} : {};\n    // Scenes made of words carry the fetched picture beside them; diagrams draw their own.\n    const pic = image ? {image} : {};\n    const title = {kind: 'title', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {sub: text} : {}), ...icon, ...pic};\n    // In a countdown the last entry (\"thứ nhất\") is the closing scene, so it keeps its rank card.\n    const rank = num(v.rank);\n    if (base.type === 'ending' && v.kind === 'rank' && rank !== null && rank >= 1 && rank <= 10) return {...base, motion: {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(num(v.total) || rank))), ...(text ? {detail: text} : {}), ...icon, ...pic}};\n    if (base.type === 'ending') return {...base, motion: {kind: 'ending', headline: plain, ...(text ? {sub: text} : {}), ...icon, ...pic}};\n    if (base.type === 'hook') return {...base, motion: image && v.kind === 'image' ? {kind: 'image', headline: plain, caption: text, image} : title};\n    const items = list(v.items, 6).map((item) => ({...item, label: str(item && item.label, 60)})).filter((item) => item.label);\n    let motion = null;\n    switch (v.kind) {\n      case 'steps': if (items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.detail, 90) ? {detail: str(i.detail, 90)} : {}), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;\n      case 'icons': if (items.length >= 2) motion = {kind: 'icons', headline: plain, items: items.map((i) => ({icon: str(i.icon, 30) || 'Sparkles', label: i.label, ...cue(i.cue)}))}; break;\n      case 'timeline': if (items.length >= 2) motion = {kind: 'timeline', headline: plain, items: items.map((i) => ({when: str(i.when, 24) || '—', label: i.label, ...cue(i.cue)}))}; break;\n      case 'stat': if (value !== null) motion = {kind: 'stat', headline: plain, value, ...(affix(v.prefix, 6) ? {prefix: affix(v.prefix, 6)} : {}), ...(affix(v.suffix, 16) ? {suffix: affix(v.suffix, 16)} : {}), label: str(v.label, 80) || text, ...(str(v.context, 100) ? {context: str(v.context, 100)} : {}), ...pic}; break;\n      case 'quote': if (str(v.quote, 220) || text) motion = {kind: 'quote', text: str(v.quote, 220) || text, ...(str(v.author, 60) ? {author: str(v.author, 60)} : {}), ...(str(v.highlight, 60) ? {highlight: str(v.highlight, 60)} : {}), ...pic}; break;\n      case 'image': motion = image ? {kind: 'image', headline: plain, ...(text ? {caption: text} : {}), image} : null; break;\n      case 'chart': {\n        const points = list(v.points, 8).map((p) => ({label: str(p && p.label, 30), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);\n        if (points.length >= 2) motion = {kind: 'chart', headline: plain, chart: v.chart === 'line' ? 'line' : 'bar', ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {}), points};\n        break;\n      }\n      case 'compare': {\n        const side = (s) => ({label: str(s && s.label, 40), items: list(s && s.items, 5).map((x) => str(x, 70)).filter(Boolean)});\n        const left = side(v.left), right = side(v.right);\n        if (left.label && right.label && left.items.length && right.items.length) motion = {kind: 'compare', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), left, right};\n        break;\n      }\n      case 'flow': if (items.length >= 2) motion = {kind: 'flow', headline: plain, layout: v.layout === 'cycle' ? 'cycle' : 'line', items: items.slice(0, 6).map((i) => ({label: str(i.label, 40), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;\n      case 'sort': {\n        // Example numbers for the animation (not facts): whole numbers 1–99, and never already in order.\n        const values = list(v.values, 8).map(num).filter((x) => x !== null).map((x) => Math.min(99, Math.max(1, Math.round(Math.abs(x)))));\n        if (values.every((x, i) => i === 0 || values[i - 1] <= x)) values.reverse();\n        const algorithm = ['bubble', 'selection', 'insertion'].includes(v.algorithm) ? v.algorithm : 'bubble';\n        if (values.length >= 4 && new Set(values).size > 1) motion = {kind: 'sort', headline: plain, algorithm, values};\n        break;\n      }\n      case 'diagram': {\n        // Geometry on a w×h grid with y pointing up. Points are kept just past the grid; broken elements are dropped.\n        const size = (x, fallback) => Math.min(12, Math.max(1, Math.round(num(x) || fallback)));\n        const w = size(v.grid && v.grid.w, 6), h = size(v.grid && v.grid.h, 4);\n        const spot = (p) => (Array.isArray(p) && p.length === 2 && num(p[0]) !== null && num(p[1]) !== null\n          ? [Math.min(w + 0.5, Math.max(-0.5, Math.round(p[0] * 100) / 100)), Math.min(h + 0.5, Math.max(-0.5, Math.round(p[1] * 100) / 100))] : null);\n        const shapes = list(v.items, 12).map((i) => {\n          if (!i || typeof i !== 'object') return null;\n          const label = str(i.label, 24);\n          const extra = {...(label ? {label} : {}), ...(['ink', 'accent', 'accent2', 'muted'].includes(i.tone) ? {tone: i.tone} : {}), ...cue(i.cue)};\n          if (['point', 'cell', 'text'].includes(i.type)) {\n            const at = spot(i.at);\n            if (!at || (i.type === 'text' && !label)) return null;\n            return {type: i.type, at, ...(i.type === 'cell' && ['fill', 'outline'].includes(i.style) ? {style: i.style} : {}), ...extra};\n          }\n          if (['line', 'arrow', 'measure', 'box'].includes(i.type)) {\n            const from = spot(i.from), to = spot(i.to);\n            if (!from || !to || (from[0] === to[0] && from[1] === to[1]) || (i.type === 'box' && (from[0] === to[0] || from[1] === to[1]))) return null;\n            return {type: i.type, from, to, ...(i.type === 'line' && i.dashed === true ? {dashed: true} : {}), ...extra};\n          }\n          return null;\n        }).filter(Boolean);\n        if (shapes.length >= 2) motion = {kind: 'diagram', headline: plain, grid: {w, h, ...(v.grid && v.grid.lines === false ? {lines: false} : {})}, ...(v.axes === true ? {axes: true} : {}),\n          items: shapes, ...(str(v.text, 90) ? {note: str(v.text, 90)} : {}), ...cue(v.cue)};\n        break;\n      }\n      case 'trace': {\n        // Example inputs (not facts) for a run the renderer computes itself; repaired so every algorithm has something to show.\n        const algorithm = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence'].includes(v.algorithm) ? v.algorithm : null;\n        const word = (x, max) => (typeof x === 'string' ? x.toLowerCase().replace(/[^a-z]/g, '').slice(0, max) : '');\n        if (algorithm === 'is-subsequence') {\n          const s = word(v.s, 5), t = word(v.t, 8);\n          if (s.length >= 2 && t.length >= Math.max(4, s.length)) motion = {kind: 'trace', headline: plain, algorithm, s, t};\n          break;\n        }\n        let values = list(v.values, 8).map(num).filter((x) => x !== null).map((x) => Math.min(99, Math.max(1, Math.round(Math.abs(x)))));\n        if (!algorithm || values.length < 4) break;\n        if (algorithm === 'binary-search' || algorithm === 'two-sum') values = values.filter((x, i) => values.indexOf(x) === i).sort((a, b) => a - b);\n        if (algorithm === 'bubble-sort' && values.every((x, i) => i === 0 || values[i - 1] <= x)) values.reverse();\n        if (values.length < 4) break;\n        let target = num(v.target);\n        if (algorithm === 'binary-search' || algorithm === 'linear-search') target = target !== null ? Math.round(target) : values[Math.floor(values.length * 0.6)];\n        if (algorithm === 'two-sum') target = target !== null ? Math.round(target) : values[1] + values[values.length - 2];\n        motion = {kind: 'trace', headline: plain, algorithm, values, ...(target !== null ? {target} : {})};\n        break;\n      }\n      case 'quiz': {\n        const options = list(v.options, 4).map((x) => str(x, 50)).filter(Boolean);\n        const answer = num(v.answer);\n        if (options.length >= 2 && answer !== null && answer >= 0 && answer < options.length) motion = {kind: 'quiz', headline: plain, options, answer: Math.round(answer), ...(str(v.explain, 120) || text ? {explain: str(v.explain, 120) || text} : {}), ...cue(v.cue), ...pic};\n        break;\n      }\n      case 'rank': {\n        const rank = num(v.rank), total = num(v.total);\n        if (rank !== null && rank >= 1 && rank <= 10) motion = {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(total || rank))), ...(text ? {detail: text} : {}), ...icon, ...pic};\n        break;\n      }\n      case 'myth': {\n        const myth = str(v.myth, 140) || plain, truth = str(v.truth, 200) || text;\n        if (myth && truth) motion = {kind: 'myth', myth, truth, verdict: ['false', 'true', 'partly'].includes(v.verdict) ? v.verdict : 'false', ...cue(v.cue), ...pic};\n        break;\n      }\n      case 'map': {\n        const countries = list(v.countries, 8).map((c) => ({name: str(c && c.name, 60), ...(str(c && c.label, 30) ? {label: str(c.label, 30)} : {})})).filter((c) => c.name);\n        if (countries.length) motion = {kind: 'map', headline: plain, countries, ...(text ? {note: text} : {})};\n        break;\n      }\n    }\n    // A body scene the Director could not fill still gets a picture when it named items: steps, else icons.\n    if (!motion && items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))};\n    return {...base, motion: motion || title};\n  }\n\n  // News templates: the original text cards, plus a stat, chart, comparison or image when the Director gives one.\n  const badge = {type: v.badge || (base.type === 'ending' ? 'ending' : 'update'), date: today};\n  const tags = list(v.tags, 3).map((t) => str(t, 30)).filter(Boolean);\n  const illustration = {type: v.illustration === 'scanline' ? 'scanline' : 'none'};\n  if (base.type === 'hook') return {...base, illustration, hook: {badge, headline: raw, lead: text, tags}};\n  if (base.type === 'ending') return {...base, illustration, ending: {headline: raw, body: text}};\n  const body = {badge, headline: raw, body: text, tags};\n  if (value !== null && (v.kind === 'stat' || !v.kind)) body.stat = {value, suffix: affix(v.suffix, 16), label: str(v.label, 80)};\n  if (v.kind === 'chart') {\n    const bars = list(v.points, 6).map((p) => ({label: str(p && p.label, 24), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);\n    if (bars.length >= 2) body.chart = {bars, ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {})};\n  }\n  if (v.kind === 'compare' && v.left && v.right) {\n    const items = (s) => list(s.items, 4).map((x) => str(x, 60)).filter(Boolean);\n    if (str(v.left.label, 30) && str(v.right.label, 30) && items(v.left).length && items(v.right).length) {\n      body.compare = {leftLabel: str(v.left.label, 30), leftItems: items(v.left), rightLabel: str(v.right.label, 30), rightItems: items(v.right)};\n    }\n  }\n  if (v.kind === 'image' && image) body.image = {src: image.src, credit: image.credit, mediaType: 'ẢNH'};\n  return {...base, illustration, body};\n};\nconst job = $('Start').first().json.job;\nconst timing = $('Start').first().json.data.timing;\nconst visuals = $('Start').first().json.data.visuals;\nconst media = $('Start').first().json.data.media || {};\nif (visuals.length !== timing.scenes.length) throw new Error('Director trả về ' + visuals.length + ' cảnh, cần ' + timing.scenes.length);\nconst scenes = timing.scenes.map((s, i) => buildScene({type: s.type, startFrame: s.startFrame, durationFrames: s.durationFrames, audioSegment: s.audioSegment}, visuals[i] || {}, media[i] || null, job.templateId, job.today));\n// Topic label for the lecture look, from the Director's first scene.\nconst kicker = typeof visuals[0].kicker === 'string' ? visuals[0].kicker.replace(/\\s+/g, ' ').trim().slice(0, 24) : '';\nconst sizes = {'9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080]};\nconst k = job.options.quality === '720p' ? 2 / 3 : 1;\nconst [width, height] = sizes[job.options.aspect].map((v) => Math.round((v * k) / 2) * 2);\nconst spec = {templateId: job.templateId, slug: job.slug, fps: 30, width: 1080, height: 1920, totalFrames: timing.totalFrames,\n  output: {aspect: job.options.aspect, quality: job.options.quality, width, height, voice: job.options.voice},\n  video: {title: $('Start').first().json.data.title, date: job.today, ...(kicker ? {kicker} : {}), bgMusic: job.options.music ? 'assets/news/music/news-ambient-01.mp3' : null, sfx: job.templateId.startsWith('motion/')}, scenes};\nlet cursor = 0;\nfor (const s of scenes) { if (s.startFrame !== cursor) throw new Error('Spec timing không liên tục'); cursor += s.durationFrames; }\nif (cursor !== spec.totalFrames) throw new Error('totalFrames không khớp');\nreturn [{json: {spec}}];"
       },
       "notes": "Lâm",
       "notesInFlow": true
     },
     {
-      "id": "59b63186-8d20-4c0c-ba85-9fd29017f9bb",
+      "id": "e9071e86-b227-447d-8e45-708103fdfc48",
       "name": "11 · Save Spec",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1959,7 +1959,7 @@
       "notesInFlow": true
     },
     {
-      "id": "fde15431-4b80-4ad7-bc1b-bae75f14953e",
+      "id": "9dc382d5-a82b-4f85-9c35-69957ffc0512",
       "name": "12 · Start Render",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1997,7 +1997,7 @@
       "notesInFlow": true
     },
     {
-      "id": "4f6e4b96-49f8-46a4-b847-379c98e6a4d2",
+      "id": "cb96adc2-71d5-40c8-99b8-12e909af607f",
       "name": "12 · Wait 5s",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -2010,12 +2010,12 @@
         "amount": 5,
         "unit": "seconds"
       },
-      "webhookId": "c1323d98-c31a-48f1-8d4f-432bc1fb9a8a",
+      "webhookId": "bc8bd9ff-043a-4569-afc1-03c630ccff45",
       "notes": "Khang",
       "notesInFlow": true
     },
     {
-      "id": "3c8d7a52-d387-428b-a023-5bd8d17e665b",
+      "id": "1c8bc28d-30e8-4beb-8dd1-7689c316c787",
       "name": "12 · Read Render Status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -2048,7 +2048,7 @@
       "notesInFlow": true
     },
     {
-      "id": "5e49e8c3-cf7d-49cf-9a01-a1f4c603ad30",
+      "id": "fcb2880d-6444-4694-b2bc-6da93a9ef4fa",
       "name": "12 · Still Rendering?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2066,7 +2066,7 @@
           },
           "conditions": [
             {
-              "id": "90382bce-bfcb-4d4f-85d2-0d66169b8b6c",
+              "id": "31c05f24-9e58-4ee4-9742-63f7fa681472",
               "leftValue": "={{ $json.render.status === 'running' && $runIndex < Math.ceil(Math.max(600, $('Start').first().json.job.options.duration * 5) / 5) + 60 }}",
               "rightValue": "",
               "operator": {
@@ -2084,7 +2084,7 @@
       "notesInFlow": true
     },
     {
-      "id": "34d2ab4b-c749-44b5-a680-68e3ea9154b3",
+      "id": "872601cb-0586-47bc-bc1c-316109b837f8",
       "name": "12 · Render Passed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2102,7 +2102,7 @@
           },
           "conditions": [
             {
-              "id": "e3b61812-ac58-4bd7-951d-a00cdd1a68f7",
+              "id": "a2844e6d-b0c2-4ec7-944d-f22274222b3f",
               "leftValue": "={{ $json.render.status === 'passed' }}",
               "rightValue": "",
               "operator": {
@@ -2120,7 +2120,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e5eb2ab6-6d90-452c-9c73-b2a08f380852",
+      "id": "993efe74-f139-4614-8ea9-eb109202849b",
       "name": "12 · Report: Video Ready",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -2174,7 +2174,7 @@
       "notesInFlow": true
     },
     {
-      "id": "fe213474-cadd-4627-865f-c053a68d85a4",
+      "id": "04c1d0c1-c73d-4d7f-94de-124b973ae510",
       "name": "12 · Render Failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -2189,7 +2189,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7c85b4d6-299d-4da0-818d-078f76e583fd",
+      "id": "467158a7-cc86-4d1b-bd01-629669f05690",
       "name": "13 · On Pipeline Error",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
@@ -2202,7 +2202,7 @@
       "notesInFlow": true
     },
     {
-      "id": "b2e99e6f-f893-4e94-9e31-cfe6b113b41e",
+      "id": "772a7430-c0e9-4050-abb1-1270c7961448",
       "name": "13 · Mark Job Failed",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -2227,7 +2227,7 @@
       "notesInFlow": true
     },
     {
-      "id": "d683f75b-6238-466e-9744-bad375deff8d",
+      "id": "0be0a6ec-eb6d-4fe3-a984-987abad82d97",
       "name": "00 · Motion Desk Trigger",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -2242,7 +2242,7 @@
         "authentication": "headerAuth",
         "options": {}
       },
-      "webhookId": "24d1be7e-c391-48a0-bc50-75d6a77b8e54",
+      "webhookId": "eea07614-271b-4fc3-abc8-934de4ce3e96",
       "credentials": {
         "httpHeaderAuth": {
           "id": "motionWebhookAuth",
@@ -2254,7 +2254,7 @@
       "disabled": true
     },
     {
-      "id": "cb5d36bf-0c5b-47aa-9072-117eca5441db",
+      "id": "c0adcb56-d4a9-4f82-a460-eb54beecb583",
       "name": "00 · Quality Gate",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2272,7 +2272,7 @@
           },
           "conditions": [
             {
-              "id": "66c9c9d2-2a62-487c-9f47-049f6e3d9383",
+              "id": "42f20c03-0295-4234-aa13-0be07affc7da",
               "leftValue": "={{ $json.passed }}",
               "rightValue": "",
               "operator": {
@@ -2290,7 +2290,7 @@
       "notesInFlow": true
     },
     {
-      "id": "5dda4a71-40bc-4855-a9c2-46d3e34603d3",
+      "id": "bc47d1d6-9a6c-48a9-8ae8-de44ab81ad49",
       "name": "00 · Approved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2308,7 +2308,7 @@
           },
           "conditions": [
             {
-              "id": "8a081f17-66a9-4ed4-98d1-a48d82c26551",
+              "id": "3383925e-6946-4072-bb90-d6910e588ce5",
               "leftValue": "={{ $json.approved }}",
               "rightValue": "",
               "operator": {

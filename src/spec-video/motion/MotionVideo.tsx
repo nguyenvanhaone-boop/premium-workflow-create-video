@@ -12,6 +12,7 @@ import {MotionProvider} from './primitives';
 import {WithPicture} from './picture';
 import {EndingScene, IconsScene, ImageScene, QuoteScene, StatScene, StepsScene, TitleScene} from './scenes';
 import {ChartScene} from './chart';
+import {DiagramScene} from './diagram';
 import {CompareScene} from './compare';
 import {FlowScene} from './flow';
 import {MapScene, TimelineScene} from './placeholders';
@@ -54,6 +55,7 @@ export function Visual({v}: {v: MotionVisual}) {
     case 'quiz': return <QuizScene v={v}/>;
     case 'rank': return <RankScene v={v}/>;
     case 'myth': return <MythScene v={v}/>;
+    case 'diagram': return <DiagramScene v={v}/>;
   }
 }
 

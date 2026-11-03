@@ -7,12 +7,12 @@
 // types live in src/spec-video/motion/types.ts; keep the two in sync.
 
 export const MOTION_TEMPLATES = ['motion/paper', 'motion/night', 'motion/lecture'];
-export const MOTION_KINDS = ['title', 'steps', 'icons', 'stat', 'quote', 'image', 'ending', 'chart', 'map', 'compare', 'timeline', 'flow', 'sort', 'trace', 'quiz', 'rank', 'myth'];
+export const MOTION_KINDS = ['title', 'steps', 'icons', 'stat', 'quote', 'image', 'ending', 'chart', 'map', 'compare', 'timeline', 'flow', 'sort', 'trace', 'quiz', 'rank', 'myth', 'diagram'];
 /** Keep in sync with TRACE_ALGORITHMS in src/spec-video/motion/trace-steps.ts. */
 export const TRACE_ALGORITHMS = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence'];
 /** What the Director may pick for each family of templates (hook and ending scenes are fixed). */
 export const DIRECTOR_KINDS = {
-  motion: ['flow', 'sort', 'trace', 'quiz', 'rank', 'myth', 'steps', 'icons', 'stat', 'quote', 'image', 'chart', 'map', 'compare', 'timeline'],
+  motion: ['flow', 'diagram', 'sort', 'trace', 'quiz', 'rank', 'myth', 'steps', 'icons', 'stat', 'quote', 'image', 'chart', 'map', 'compare', 'timeline'],
   news: ['text', 'stat', 'chart', 'compare', 'image'],
 };
 
@@ -24,7 +24,8 @@ export const DIRECTOR_KINDS = {
 export function buildScene(base, v, media, templateId, today) {
   // Small models now and then slip in another script (e.g. "Sô-cô-لا"); the fonts only cover
   // Latin and Vietnamese, so anything else is dropped rather than drawn as missing glyphs.
-  const clean = (x) => x.replace(/[^\u0009-\u024F\u0300-\u036F\u1E00-\u1EFF\u2000-\u206F\u20A0-\u20CF\u2190-\u21FF\u00B0\u00D7]/g, '');
+  // Greek letters, sub/superscripts and maths operators stay for diagrams and formulas (Δx, d₁, ≥).
+  const clean = (x) => x.replace(/[^\u0009-\u024F\u0300-\u036F\u0370-\u03FF\u1E00-\u1EFF\u2000-\u206F\u2070-\u209F\u20A0-\u20CF\u2190-\u21FF\u2200-\u22FF\u00B0\u00D7]/g, '');
   const str = (x, max) => (typeof x === 'string' ? clean(x).replace(/\s+/g, ' ').trim().slice(0, max) : '');
   // Prefix and suffix keep a leading space (" triệu") but not a trailing one.
   const affix = (x, max) => (typeof x === 'string' ? clean(x).replace(/\s+/g, ' ').trimEnd().slice(0, max) : '');
@@ -78,6 +79,32 @@ export function buildScene(base, v, media, templateId, today) {
         if (values.every((x, i) => i === 0 || values[i - 1] <= x)) values.reverse();
         const algorithm = ['bubble', 'selection', 'insertion'].includes(v.algorithm) ? v.algorithm : 'bubble';
         if (values.length >= 4 && new Set(values).size > 1) motion = {kind: 'sort', headline: plain, algorithm, values};
+        break;
+      }
+      case 'diagram': {
+        // Geometry on a w×h grid with y pointing up. Points are kept just past the grid; broken elements are dropped.
+        const size = (x, fallback) => Math.min(12, Math.max(1, Math.round(num(x) || fallback)));
+        const w = size(v.grid && v.grid.w, 6), h = size(v.grid && v.grid.h, 4);
+        const spot = (p) => (Array.isArray(p) && p.length === 2 && num(p[0]) !== null && num(p[1]) !== null
+          ? [Math.min(w + 0.5, Math.max(-0.5, Math.round(p[0] * 100) / 100)), Math.min(h + 0.5, Math.max(-0.5, Math.round(p[1] * 100) / 100))] : null);
+        const shapes = list(v.items, 12).map((i) => {
+          if (!i || typeof i !== 'object') return null;
+          const label = str(i.label, 24);
+          const extra = {...(label ? {label} : {}), ...(['ink', 'accent', 'accent2', 'muted'].includes(i.tone) ? {tone: i.tone} : {}), ...cue(i.cue)};
+          if (['point', 'cell', 'text'].includes(i.type)) {
+            const at = spot(i.at);
+            if (!at || (i.type === 'text' && !label)) return null;
+            return {type: i.type, at, ...(i.type === 'cell' && ['fill', 'outline'].includes(i.style) ? {style: i.style} : {}), ...extra};
+          }
+          if (['line', 'arrow', 'measure', 'box'].includes(i.type)) {
+            const from = spot(i.from), to = spot(i.to);
+            if (!from || !to || (from[0] === to[0] && from[1] === to[1]) || (i.type === 'box' && (from[0] === to[0] || from[1] === to[1]))) return null;
+            return {type: i.type, from, to, ...(i.type === 'line' && i.dashed === true ? {dashed: true} : {}), ...extra};
+          }
+          return null;
+        }).filter(Boolean);
+        if (shapes.length >= 2) motion = {kind: 'diagram', headline: plain, grid: {w, h, ...(v.grid && v.grid.lines === false ? {lines: false} : {})}, ...(v.axes === true ? {axes: true} : {}),
+          items: shapes, ...(str(v.text, 90) ? {note: str(v.text, 90)} : {}), ...cue(v.cue)};
         break;
       }
       case 'trace': {
@@ -174,5 +201,12 @@ export function validateMotionVisual(m) {
   if (m.kind === 'rank' && !(Number.isInteger(m.rank) && Number.isInteger(m.total) && m.rank >= 1 && m.rank <= m.total && m.total <= 10)) errors.push('rank cần rank 1–total và total ≤ 10');
   if (m.kind === 'myth' && !(text(m.myth) && text(m.truth) && ['false', 'true', 'partly'].includes(m.verdict))) errors.push('myth cần myth, truth và verdict false|true|partly');
   if (m.kind === 'map' && !(Array.isArray(m.countries) && m.countries.length >= 1 && m.countries.every((c) => text(c.name)))) errors.push('map cần ít nhất 1 quốc gia');
+  if (m.kind === 'diagram') {
+    const spot = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
+    const size = (x) => Number.isInteger(x) && x >= 1 && x <= 12;
+    const shape = (i) => (['point', 'cell'].includes(i.type) && spot(i.at)) || (i.type === 'text' && spot(i.at) && text(i.label))
+      || (['line', 'arrow', 'measure', 'box'].includes(i.type) && spot(i.from) && spot(i.to));
+    if (!(m.grid && size(m.grid.w) && size(m.grid.h) && items(1, 12) && m.items.every(shape))) errors.push('diagram cần grid w, h 1–12 và 1–12 phần tử có toạ độ hợp lệ');
+  }
   return errors;
 }
