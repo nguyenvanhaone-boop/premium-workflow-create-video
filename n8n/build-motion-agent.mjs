@@ -473,7 +473,7 @@ const SHARED_RULES = [
   '- Mọi con số phải có trong lời đọc của cảnh; KHÔNG bịa số liệu. Không có số thì không chọn stat hay chart.',
   '- Chỉ viết chữ tiếng Việt hoặc chữ Latin; không dùng chữ của ngôn ngữ khác, không emoji.',
   '- imageQuery: 2–5 từ TIẾNG ANH mô tả thứ nhìn thấy được (vd "roasted coffee beans"), khi kind là image hoặc imageSource là photo.',
-  '- imagePrompt: cho MỌI cảnh trừ flow, diagram, sort, trace, chart, compare, timeline, map, steps, icons → 10–25 từ TIẾNG ANH tả một bức tranh minh hoạ đúng ý cảnh (ai, đang làm gì, ở đâu, ánh sáng), không có chữ trong tranh.',
+  '- imagePrompt: cho MỌI cảnh trừ flow, diagram, formula, rule, sort, trace, chart, compare, timeline, map, steps, icons → 10–25 từ TIẾNG ANH tả một bức tranh minh hoạ đúng ý cảnh (ai, đang làm gì, ở đâu, ánh sáng), không có chữ trong tranh.',
   '- imageSource: "photo" khi cảnh nói về địa danh, nhân vật, sự vật có thật cụ thể (kèm imageQuery); còn lại "illustration".',
 ].join('\n');
 const MOTION_RULES = [
@@ -481,6 +481,8 @@ const MOTION_RULES = [
   'KIỂU CẢNH:',
   '- flow: cơ chế, quá trình, chuỗi nguyên nhân → kết quả, hệ thống có dòng chảy, vòng tuần hoàn → items 2–6 {label ≤ 5 từ, icon}; layout "cycle" nếu quá trình lặp lại thành vòng, ngược lại "line".',
   '- diagram: hình học, toạ độ, đồ hoạ máy tính, vật lý (đường thẳng, pixel trên lưới, khoảng cách, vectơ, lực, góc) → grid {w, h} 2–8 ô (khung dọc nên w ≤ 6), axes true khi cần trục x, y; items 2–10 phần tử, toạ độ [x, y] tính theo ô, gốc (0, 0) ở góc dưới trái, y hướng lên: point {at, label}; cell {at, style "outline" cho ứng viên hoặc "fill" cho ô được chọn} (pixel có tâm ở toạ độ nguyên); line {from, to, label, dashed}; arrow {from, to, label}; measure {from, to, label} (khoảng cách như d₁); box {from, to, label}; text {at, label}. label ≤ 4 từ, được dùng ký hiệu Δ, ₁, ₂, ≤, ≥. tone: accent (điều đang nói), accent2, ink, muted (mờ, cho thứ phụ). cue: 1–3 từ lời đọc lúc phần tử hiện. text là câu chốt ≤ 12 từ (vd "d₁ > d₂ → chọn pixel trên"). Toạ độ phải đúng hình học: điểm nằm trên đường thì tính đúng y.',
+  '- formula: cảnh biến đổi hoặc dẫn ra một công thức (toán, lý, hoá, tài chính, độ phức tạp) → lines 1–5 dòng {expr ≤ 40 ký tự, note ≤ 10 từ, cue}, result {expr, label ≤ 6 từ, cue} cho kết quả cuối. Viết bằng ký tự Unicode thường (Δx, d₁, x², ≥, −, ·), KHÔNG dùng LaTeX. Chỉ dùng công thức có trong lời đọc hoặc tài liệu.',
+  '- rule: quy tắc rẽ nhánh "nếu… thì…" (điều kiện của thuật toán, luật chơi, cách chọn) → subject ≤ 12 từ nói điều đang xét, cases 2–3 nhánh {when ≤ 6 từ (vd "p < 0", "ngược lại"), then ≤ 6 từ, detail ≤ 10 từ, cue}.',
   '- sort: CHỈ khi cảnh nói về thuật toán sắp xếp → algorithm "bubble" | "selection" | "insertion", values 5–7 số nguyên 1–99 CHƯA được sắp xếp (số minh hoạ, được tự chọn, không cần có trong lời đọc).',
   '- trace: cảnh đi qua từng bước của một thuật toán hoặc đoạn code (vòng lặp, con trỏ, so sánh) → algorithm ' + TRACE_ALGORITHMS.join(' | ') + '; values 5–8 số nguyên 1–99; target cho tìm kiếm và two-sum; s, t (chữ thường a–z) cho is-subsequence. Có DEMO thì dùng đúng DEMO. Bubble sort mà lời đọc nói tới code hay từng bước thì dùng trace "bubble-sort" thay cho sort.',
   '- quiz: cảnh đố người xem → headline là câu hỏi, options 2–4 đáp án ngắn, answer là vị trí đáp án đúng (đếm từ 0), text giải thích ngắn, cue là 1–3 từ lời đọc lúc công bố đáp án.',
@@ -537,7 +539,7 @@ const described = (description) => ({type: 'string', description});
 const directorParser = parser('Visual Schema', {
   type: 'object', required: ['scenes'],
   properties: {scenes: {type: 'array', items: {type: 'object', required: ['kind', 'headline', 'text'], properties: {
-    kind: {type: 'string', enum: ['title', 'text', 'flow', 'diagram', 'sort', 'trace', 'quiz', 'rank', 'myth', 'steps', 'icons', 'timeline', 'stat', 'chart', 'compare', 'map', 'quote', 'image']},
+    kind: {type: 'string', enum: ['title', 'text', 'flow', 'diagram', 'formula', 'rule', 'sort', 'trace', 'quiz', 'rank', 'myth', 'steps', 'icons', 'timeline', 'stat', 'chart', 'compare', 'map', 'quote', 'image']},
     headline: {type: 'string'}, text: {type: 'string'},
     badge: {type: 'string', enum: ['breaking', 'event', 'analysis', 'exclusive', 'update', 'summary', 'ending']},
     tags: {type: 'array', items: {type: 'string'}, maxItems: 3},
@@ -563,6 +565,10 @@ const directorParser = parser('Visual Schema', {
       tone: {type: 'string', enum: ['ink', 'accent', 'accent2', 'muted']}, style: {type: 'string', enum: ['fill', 'outline']}, dashed: {type: 'boolean'}}}},
     grid: {type: 'object', properties: {w: {type: 'number'}, h: {type: 'number'}}, description: 'Cho diagram: số ô ngang, dọc'},
     axes: {type: 'boolean', description: 'Cho diagram: vẽ trục x, y'},
+    lines: {type: 'array', maxItems: 6, items: {type: 'object', properties: {expr: {type: 'string'}, note: {type: 'string'}, cue: {type: 'string'}}}, description: 'Cho formula: các dòng biến đổi'},
+    result: {type: 'object', properties: {expr: {type: 'string'}, label: {type: 'string'}, cue: {type: 'string'}}, description: 'Cho formula: kết quả đóng khung'},
+    subject: described('Cho rule: điều đang xét'),
+    cases: {type: 'array', maxItems: 3, items: {type: 'object', properties: {when: {type: 'string'}, then: {type: 'string'}, detail: {type: 'string'}, cue: {type: 'string'}}}, description: 'Cho rule: các nhánh'},
     value: {type: ['number', 'null']}, prefix: {type: 'string'}, suffix: {type: 'string'}, label: {type: 'string'}, context: {type: 'string'},
     chart: {type: 'string', enum: ['bar', 'line']}, unit: {type: 'string'},
     points: {type: 'array', maxItems: 8, items: {type: 'object', properties: {label: {type: 'string'}, value: {type: 'number'}}}},

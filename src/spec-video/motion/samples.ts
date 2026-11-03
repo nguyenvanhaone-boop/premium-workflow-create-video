@@ -37,6 +37,16 @@ export const SAMPLE_VISUALS: Record<MotionVisual['kind'], MotionVisual> = {
     {type: 'measure', from: [3, 1.7], to: [3, 2], label: 'd₂', tone: 'accent2'},
     {type: 'cell', at: [3, 2]},
   ], note: 'd₁ > d₂ → chọn pixel trên'},
+  // Bresenham's decision variable: from comparing distances to an integer-only start value.
+  formula: {kind: 'formula', headline: 'Giữ dấu, bỏ số thực', lines: [
+    {expr: 'pᵢ = Δx(d₁ − d₂)', note: 'Δx > 0 nên dấu không đổi'},
+    {expr: 'm = Δy / Δx'},
+    {expr: 'pᵢ = 2Δy·xᵢ − 2Δx·yᵢ + c', note: 'c là hằng số của đoạn thẳng'},
+  ], result: {expr: 'p₁ = 2Δy − Δx', label: 'Khởi tạo ở điểm đầu'}},
+  rule: {kind: 'rule', headline: 'Sai số dẫn đường', subject: 'Mỗi bước, x tăng 1 và xét dấu của p', cases: [
+    {when: 'p < 0', then: 'đi ngang', detail: 'p mới = p + 2Δy'},
+    {when: 'p ≥ 0', then: 'đi chéo, y tăng 1', detail: 'p mới = p + 2(Δy − Δx)'},
+  ]},
   myth: {kind: 'myth', myth: 'Uống cà phê làm bạn mất nước', truth: 'Lượng nước trong ly cà phê bù lại phần lớn tác dụng lợi tiểu của caffeine.', verdict: 'false'},
   chart: {kind: 'chart', headline: 'Caffeine trong mỗi ly', chart: 'bar', unit: 'mg', points: [
     {label: 'Espresso', value: 63}, {label: 'Cà phê phin', value: 95}, {label: 'Trà xanh', value: 28}, {label: 'Nước tăng lực', value: 80},

@@ -48,6 +48,10 @@ describe('lecture slides', () => {
     expect(items.properties.items.items.properties.type.enum).toEqual(['point', 'cell', 'text', 'line', 'arrow', 'measure', 'box']);
     expect(items.properties).toHaveProperty('grid');
     expect(director['Director Agent'].parameters.text).toContain('- diagram:');
+    // Formulas and rules, with their own fields.
+    expect(items.properties.kind.enum).toEqual(expect.arrayContaining(['formula', 'rule']));
+    expect(Object.keys(items.properties)).toEqual(expect.arrayContaining(['lines', 'result', 'subject', 'cases']));
+    expect(director['Director Agent'].parameters.text).toContain('KHÔNG dùng LaTeX');
     const built = assemble(lecture, [visual(), visual(), visual()]);
     built.scenes[0].source = 'x'.repeat(81);
     expect(validateAutoSpec(built, 'demo')).toEqual(['scene 0: source phải là chuỗi 1–80 ký tự']);

@@ -79,6 +79,17 @@ export type DiagramItem = (
  * `note` sums up the picture once everything is on screen (or at `cue`).
  */
 export type DiagramVisual = {kind: 'diagram'; headline: string; grid: {w: number; h: number; lines?: boolean}; axes?: boolean; items: DiagramItem[]; note?: string} & Cue;
+/**
+ * A derivation written line by line, as on a board: each line appears when
+ * its cue is spoken and the newest is the bright one; `result` closes it in a
+ * box. Maths is plain Unicode text (Δx, d₁, ≥, ²), not LaTeX.
+ */
+export type FormulaVisual = {kind: 'formula'; headline: string; lines: ({expr: string; note?: string} & Cue)[]; result?: {expr: string; label?: string} & Cue};
+/**
+ * A rule with 2–3 branches ("if p < 0 then go straight"): each branch lights
+ * up when its cue is spoken while the others dim. `subject` names what is tested.
+ */
+export type RuleVisual = {kind: 'rule'; headline: string; subject?: string; cases: ({when: string; then: string; detail?: string} & Cue)[]};
 
 // ─── Scene kinds owned by team members (see docs/motion/) ────────────────────
 // Each has a placeholder renderer in placeholders.tsx until its owner ships it.
@@ -94,7 +105,7 @@ export type TimelineVisual = {kind: 'timeline'; headline: string; items: ({when:
 
 export type MotionVisual =
   | TitleVisual | StepsVisual | IconsVisual | StatVisual | QuoteVisual | ImageVisual | EndingVisual | FlowVisual | SortVisual
-  | TraceVisual | QuizVisual | RankVisual | MythVisual | DiagramVisual
+  | TraceVisual | QuizVisual | RankVisual | MythVisual | DiagramVisual | FormulaVisual | RuleVisual
   | ChartVisual | MapVisual | CompareVisual | TimelineVisual;
 export type MotionKind = MotionVisual['kind'];
 
