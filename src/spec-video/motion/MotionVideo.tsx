@@ -13,6 +13,7 @@ import {WithPicture} from './picture';
 import {EndingScene, IconsScene, ImageScene, QuoteScene, StatScene, StepsScene, TitleScene} from './scenes';
 import {ChartScene} from './chart';
 import {DiagramScene} from './diagram';
+import {FormulaScene, RuleScene} from './lecture';
 import {CompareScene} from './compare';
 import {FlowScene} from './flow';
 import {MapScene, TimelineScene} from './placeholders';
@@ -56,6 +57,8 @@ export function Visual({v}: {v: MotionVisual}) {
     case 'rank': return <RankScene v={v}/>;
     case 'myth': return <MythScene v={v}/>;
     case 'diagram': return <DiagramScene v={v}/>;
+    case 'formula': return <FormulaScene v={v}/>;
+    case 'rule': return <RuleScene v={v}/>;
   }
 }
 

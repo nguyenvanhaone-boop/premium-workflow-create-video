@@ -7,12 +7,12 @@
 // types live in src/spec-video/motion/types.ts; keep the two in sync.
 
 export const MOTION_TEMPLATES = ['motion/paper', 'motion/night', 'motion/lecture'];
-export const MOTION_KINDS = ['title', 'steps', 'icons', 'stat', 'quote', 'image', 'ending', 'chart', 'map', 'compare', 'timeline', 'flow', 'sort', 'trace', 'quiz', 'rank', 'myth', 'diagram'];
+export const MOTION_KINDS = ['title', 'steps', 'icons', 'stat', 'quote', 'image', 'ending', 'chart', 'map', 'compare', 'timeline', 'flow', 'sort', 'trace', 'quiz', 'rank', 'myth', 'diagram', 'formula', 'rule'];
 /** Keep in sync with TRACE_ALGORITHMS in src/spec-video/motion/trace-steps.ts. */
 export const TRACE_ALGORITHMS = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence'];
 /** What the Director may pick for each family of templates (hook and ending scenes are fixed). */
 export const DIRECTOR_KINDS = {
-  motion: ['flow', 'diagram', 'sort', 'trace', 'quiz', 'rank', 'myth', 'steps', 'icons', 'stat', 'quote', 'image', 'chart', 'map', 'compare', 'timeline'],
+  motion: ['flow', 'diagram', 'formula', 'rule', 'sort', 'trace', 'quiz', 'rank', 'myth', 'steps', 'icons', 'stat', 'quote', 'image', 'chart', 'map', 'compare', 'timeline'],
   news: ['text', 'stat', 'chart', 'compare', 'image'],
 };
 
@@ -24,8 +24,8 @@ export const DIRECTOR_KINDS = {
 export function buildScene(base, v, media, templateId, today) {
   // Small models now and then slip in another script (e.g. "Sô-cô-لا"); the fonts only cover
   // Latin and Vietnamese, so anything else is dropped rather than drawn as missing glyphs.
-  // Greek letters, sub/superscripts and maths operators stay for diagrams and formulas (Δx, d₁, ≥).
-  const clean = (x) => x.replace(/[^\u0009-\u024F\u0300-\u036F\u0370-\u03FF\u1E00-\u1EFF\u2000-\u206F\u2070-\u209F\u20A0-\u20CF\u2190-\u21FF\u2200-\u22FF\u00B0\u00D7]/g, '');
+  // Greek letters, sub/superscripts (pᵢ, d₁) and maths operators (≥, −) stay for diagrams and formulas.
+  const clean = (x) => x.replace(/[^\u0009-\u024F\u0300-\u036F\u0370-\u03FF\u1D00-\u1D7F\u1E00-\u1EFF\u2000-\u206F\u2070-\u209F\u20A0-\u20CF\u2190-\u21FF\u2200-\u22FF\u00B0\u00D7]/g, '');
   const str = (x, max) => (typeof x === 'string' ? clean(x).replace(/\s+/g, ' ').trim().slice(0, max) : '');
   // Prefix and suffix keep a leading space (" triệu") but not a trailing one.
   const affix = (x, max) => (typeof x === 'string' ? clean(x).replace(/\s+/g, ' ').trimEnd().slice(0, max) : '');
@@ -105,6 +105,19 @@ export function buildScene(base, v, media, templateId, today) {
         }).filter(Boolean);
         if (shapes.length >= 2) motion = {kind: 'diagram', headline: plain, grid: {w, h, ...(v.grid && v.grid.lines === false ? {lines: false} : {})}, ...(v.axes === true ? {axes: true} : {}),
           items: shapes, ...(str(v.text, 90) ? {note: str(v.text, 90)} : {}), ...cue(v.cue)};
+        break;
+      }
+      case 'formula': {
+        // A derivation line by line; maths stays plain Unicode text.
+        const lines = list(v.lines, 6).map((l) => ({expr: str(l && l.expr, 60), ...(str(l && l.note, 60) ? {note: str(l.note, 60)} : {}), ...cue(l && l.cue)})).filter((l) => l.expr);
+        const result = v.result && str(v.result.expr, 50) ? {expr: str(v.result.expr, 50), ...(str(v.result.label, 40) ? {label: str(v.result.label, 40)} : {}), ...cue(v.result.cue)} : null;
+        // At least two things to show: two lines, or a line and its boxed result.
+        if (lines.length >= 1 && lines.length + (result ? 1 : 0) >= 2) motion = {kind: 'formula', headline: plain, lines, ...(result ? {result} : {})};
+        break;
+      }
+      case 'rule': {
+        const cases = list(v.cases, 3).map((c) => ({when: str(c && c.when, 30), then: str(c && c.then, 40), ...(str(c && c.detail, 60) ? {detail: str(c.detail, 60)} : {}), ...cue(c && c.cue)})).filter((c) => c.when && c.then);
+        if (cases.length >= 2) motion = {kind: 'rule', headline: plain, ...(str(v.subject, 70) ? {subject: str(v.subject, 70)} : {}), cases};
         break;
       }
       case 'trace': {
@@ -201,6 +214,8 @@ export function validateMotionVisual(m) {
   if (m.kind === 'rank' && !(Number.isInteger(m.rank) && Number.isInteger(m.total) && m.rank >= 1 && m.rank <= m.total && m.total <= 10)) errors.push('rank cần rank 1–total và total ≤ 10');
   if (m.kind === 'myth' && !(text(m.myth) && text(m.truth) && ['false', 'true', 'partly'].includes(m.verdict))) errors.push('myth cần myth, truth và verdict false|true|partly');
   if (m.kind === 'map' && !(Array.isArray(m.countries) && m.countries.length >= 1 && m.countries.every((c) => text(c.name)))) errors.push('map cần ít nhất 1 quốc gia');
+  if (m.kind === 'formula' && !(Array.isArray(m.lines) && m.lines.length >= 1 && m.lines.length <= 6 && m.lines.every((l) => text(l.expr)) && (m.result === undefined || text(m.result.expr)))) errors.push('formula cần 1–6 dòng có expr');
+  if (m.kind === 'rule' && !(Array.isArray(m.cases) && m.cases.length >= 2 && m.cases.length <= 3 && m.cases.every((c) => text(c.when) && text(c.then)))) errors.push('rule cần 2–3 nhánh có when và then');
   if (m.kind === 'diagram') {
     const spot = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
     const size = (x) => Number.isInteger(x) && x >= 1 && x <= 12;
