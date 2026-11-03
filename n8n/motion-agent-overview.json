@@ -5,7 +5,7 @@
   "description": "Bản đồ chỉ để xem: mọi bước của 14 luồng trên một canvas, chia 5 khung theo thứ tự chạy. Không chạy workflow này; pipeline thật bắt đầu ở 00 Điều phối.",
   "nodes": [
     {
-      "id": "7ce2ab1f-f162-46ce-b7d0-6b234c70f3cc",
+      "id": "788ca4ca-b3b0-41d6-8dbb-83bc8758432e",
       "name": "Box 5",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "dde5fd54-394a-4901-be1c-b8a97cc8d938",
+      "id": "43382205-8240-4a85-a271-275e063d0480",
       "name": "Box 4",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "id": "91a4559c-94d6-4d79-a474-972040308766",
+      "id": "494492db-884b-426f-9dc4-c075143f4054",
       "name": "Box 3",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -53,7 +53,7 @@
       }
     },
     {
-      "id": "c9a90743-5f7f-4128-b0bd-d3bceab7ce10",
+      "id": "ff28684f-e550-447b-a97c-d3519b22efc8",
       "name": "Box 2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -69,7 +69,7 @@
       }
     },
     {
-      "id": "fadc9fd1-62d9-4bfb-9721-607dfcb668e9",
+      "id": "81f127fd-c37c-48e3-a533-80fd29a450b9",
       "name": "Box 1",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -85,7 +85,7 @@
       }
     },
     {
-      "id": "c39265ef-8e58-42c7-86dc-50026d50d38e",
+      "id": "59fcdef9-e943-4de3-98e9-539a31b0f98d",
       "name": "Flow 01",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -101,7 +101,7 @@
       }
     },
     {
-      "id": "03ddbb3f-b7eb-4514-be49-5a6ac0f37060",
+      "id": "f82e8ee7-b499-4d43-a21c-6f2b954a923b",
       "name": "Flow 02",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -117,7 +117,7 @@
       }
     },
     {
-      "id": "614ac7e9-6582-49e1-a0c3-56c03c1f0743",
+      "id": "d2ecc3c9-08d1-40fb-a82d-3b41b57b831d",
       "name": "Flow 14",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -133,7 +133,7 @@
       }
     },
     {
-      "id": "5141f97b-0384-408c-b16f-a3105f4ade66",
+      "id": "04b93be4-314d-4fc3-944e-3a313c0767ea",
       "name": "Flow 03",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -149,7 +149,7 @@
       }
     },
     {
-      "id": "641db30e-e902-4101-8306-2d5c69f752ba",
+      "id": "11fd1289-e0e1-4667-8c26-1672169b922f",
       "name": "Flow 04",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -165,7 +165,7 @@
       }
     },
     {
-      "id": "513cb5e6-8ad5-474f-8c7f-bb9649561ac7",
+      "id": "d2188f48-8845-4fd4-9c43-af5c64eec720",
       "name": "Flow 05",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -181,7 +181,7 @@
       }
     },
     {
-      "id": "59afd352-b022-4aa3-8bfa-e088cd963d31",
+      "id": "1e0cf8e2-c6cf-4bf5-8b62-54f72e5c116b",
       "name": "Flow 06",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -197,7 +197,7 @@
       }
     },
     {
-      "id": "a0792397-7a94-4225-8499-9888476cf065",
+      "id": "fefceef1-c7df-4a56-83a7-6aa82a7bf771",
       "name": "Flow 07",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -213,7 +213,7 @@
       }
     },
     {
-      "id": "5988db0d-b675-4603-a16e-fdb5733a017f",
+      "id": "0207f331-6bb2-4207-8291-0fe214c69c14",
       "name": "Flow 08",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -229,7 +229,7 @@
       }
     },
     {
-      "id": "d26b35db-e739-482e-b583-a859687dd93e",
+      "id": "67bc4885-fd09-4925-8c72-1b0fa020af23",
       "name": "Flow 10",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -245,7 +245,7 @@
       }
     },
     {
-      "id": "d624f6fe-e571-4064-a9bb-0492536ffeb6",
+      "id": "31a04808-3baa-48fd-b905-dfa91368e865",
       "name": "Flow 09",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -261,7 +261,7 @@
       }
     },
     {
-      "id": "1f1d42b6-48bf-4998-b208-8f428bf40258",
+      "id": "f1a29d94-a839-4d6c-891b-50efe4cdd2fc",
       "name": "Flow 11",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -277,7 +277,7 @@
       }
     },
     {
-      "id": "f34611ad-73a8-4629-8aa5-2ddf341887f3",
+      "id": "3a3ad195-3efa-4df6-8f20-0193ca266e07",
       "name": "Flow 12",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -293,7 +293,7 @@
       }
     },
     {
-      "id": "886be823-8922-400a-aba0-1d06d4e7ce9e",
+      "id": "86d57337-d9a3-4376-9c48-ec1943e8a385",
       "name": "Flow 13",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -309,7 +309,7 @@
       }
     },
     {
-      "id": "eb194a87-2c13-4860-83e0-fa59685d2626",
+      "id": "dc78a073-1c70-4c4e-bed0-7c3132965151",
       "name": "01 · Validate Job Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -324,7 +324,7 @@
       "notesInFlow": true
     },
     {
-      "id": "21876ea4-8ab9-44a1-93e5-8821e012e38f",
+      "id": "c5fabd0c-e8d3-4d29-af36-10cd64761388",
       "name": "02 · Save Context",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -362,7 +362,7 @@
       "notesInFlow": true
     },
     {
-      "id": "87b59668-9bab-44d6-88e1-b83abaed28fd",
+      "id": "3cc3a1a2-3995-4ebb-a90f-7ea3fdeeea68",
       "name": "02 · Report: Planner",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -416,7 +416,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7fa9e0b0-823c-4c03-97d0-116d8b74da66",
+      "id": "d8f41bc8-3ecd-48f4-a104-0f22325a975f",
       "name": "02 · Research & Plan Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
@@ -441,7 +441,7 @@
       "notesInFlow": true
     },
     {
-      "id": "3de09a20-dc99-49ce-83fb-f137c7f29361",
+      "id": "05f25689-62cd-400c-a431-88b06457af7b",
       "name": "02 · Plan Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -458,7 +458,7 @@
       "notesInFlow": true
     },
     {
-      "id": "bcfd0e1c-7141-4fe1-ab46-5d2e829269a5",
+      "id": "5709e3a8-4fad-4522-8cfb-bb198c1fcc44",
       "name": "02 · Wikipedia",
       "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
       "typeVersion": 1,
@@ -471,7 +471,7 @@
       "notesInFlow": true
     },
     {
-      "id": "0849fb69-8e27-4da7-8414-8673afcccadd",
+      "id": "a20a2c0f-1cef-4c35-809c-244e1065ea7d",
       "name": "02 · Save Plan",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -509,7 +509,7 @@
       "notesInFlow": true
     },
     {
-      "id": "30f6cac7-2cb0-437e-a175-985151217b47",
+      "id": "e04bfa99-e827-4ccb-8633-c62a85ee5386",
       "name": "02 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -533,7 +533,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7487e289-3fac-4b40-828d-4ed48d8c504f",
+      "id": "fc62e9ed-0d96-44b5-9ff7-a75761dfc4c9",
       "name": "02 · Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -557,7 +557,7 @@
       "notesInFlow": true
     },
     {
-      "id": "71370326-0c0e-4321-9243-6082feebdaff",
+      "id": "40476155-516c-42e0-a37c-441ea5c99e6b",
       "name": "02 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -581,7 +581,7 @@
       "notesInFlow": true
     },
     {
-      "id": "aa640b63-4630-4c45-bbba-06b1c8ee3528",
+      "id": "b890061b-635a-44ad-83e9-f3fb25cd5dfa",
       "name": "14 · Send Progress",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -617,7 +617,7 @@
       "notesInFlow": true
     },
     {
-      "id": "5274b0ca-a5ee-4d7b-bad4-35b95544dddf",
+      "id": "4de7f038-583f-441f-afea-cb4f8eec6485",
       "name": "03 · Report: Writer",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -671,7 +671,7 @@
       "notesInFlow": true
     },
     {
-      "id": "ec95884a-72c0-4cb2-b708-0ad83a34decb",
+      "id": "0651c200-4519-40fe-a050-86332ecdd2cc",
       "name": "03 · Split Writing Plan",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -686,7 +686,7 @@
       "notesInFlow": true
     },
     {
-      "id": "9ea3b053-a89e-44ed-9d76-9782a8645907",
+      "id": "77004cb2-de79-4411-9b5b-b4c329e6d9aa",
       "name": "03 · Writer Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -704,7 +704,7 @@
       "notesInFlow": true
     },
     {
-      "id": "46150dae-4726-4974-a282-d2033482c448",
+      "id": "ff5a1aa1-c6e6-4b87-9f1a-4b323a51b72b",
       "name": "03 · Collect Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -719,7 +719,7 @@
       "notesInFlow": true
     },
     {
-      "id": "17b91a7a-a00a-4ec5-8c86-38768baba0ae",
+      "id": "3a658377-1869-44ee-aa40-4e067952595a",
       "name": "03 · Script Writer",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -740,7 +740,7 @@
       "notesInFlow": true
     },
     {
-      "id": "564c16a4-68ab-4305-b584-078a53cce44f",
+      "id": "fe5e2301-e9d0-40ae-9371-839e28b453e7",
       "name": "03 · Script Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -757,7 +757,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7f3169b8-4833-467b-9d5e-02e80edae2ba",
+      "id": "d60c993b-ea7a-4653-aa0b-48c0971c0471",
       "name": "03 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -781,7 +781,7 @@
       "notesInFlow": true
     },
     {
-      "id": "d115b820-3ea9-4d47-b70c-2438ea7395eb",
+      "id": "784a35db-52ee-4223-ba4f-7c4e903ed94e",
       "name": "03 · Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -805,7 +805,7 @@
       "notesInFlow": true
     },
     {
-      "id": "0b16e70e-23ef-48e4-a5ae-5e56c329937b",
+      "id": "66bd556a-64e4-4dfb-bdcc-1f31f129ebab",
       "name": "03 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -829,7 +829,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e4e890a8-438b-4353-a72c-e83812b89ce3",
+      "id": "1097e337-3b2e-43d0-a853-05fefd8650c9",
       "name": "04 · Draft For Review",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -844,7 +844,7 @@
       "notesInFlow": true
     },
     {
-      "id": "4776218d-1026-4196-8f57-25d40ea73315",
+      "id": "939885f8-e0f2-4ece-851c-50e367b0e27f",
       "name": "04 · Critic Agent",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -865,7 +865,7 @@
       "notesInFlow": true
     },
     {
-      "id": "8bfc984d-296c-42ad-b683-81ac2b8f41c7",
+      "id": "85529264-cc61-4c22-86cf-41c5d596f669",
       "name": "04 · Critique Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -882,7 +882,7 @@
       "notesInFlow": true
     },
     {
-      "id": "558deffa-f0fb-4943-8d27-db3c092333e8",
+      "id": "324ec9b0-817a-4b55-b9ea-d33e7b89a7f4",
       "name": "04 · Package Draft",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -897,7 +897,7 @@
       "notesInFlow": true
     },
     {
-      "id": "9e5f7fb0-3e55-4b52-a9bb-bd56e9095386",
+      "id": "b0cf98ba-a93e-4f81-9d66-9cf3e6706911",
       "name": "04 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -921,7 +921,7 @@
       "notesInFlow": true
     },
     {
-      "id": "6fab62bb-8872-4b5f-98d9-0e5956d36392",
+      "id": "e800ecc9-bcfd-4cb4-ba63-779840346b57",
       "name": "04 · Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -945,7 +945,7 @@
       "notesInFlow": true
     },
     {
-      "id": "d8e26866-da47-4b49-b687-b468437f84c4",
+      "id": "9dd51eaf-8574-4fc1-98c9-c17488c77301",
       "name": "04 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -969,7 +969,7 @@
       "notesInFlow": true
     },
     {
-      "id": "5def4556-038b-493e-82e3-35f094d6f0ed",
+      "id": "878b9721-d9a6-4bf6-b711-c0d06cd414df",
       "name": "05 · Save Script",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1007,7 +1007,7 @@
       "notesInFlow": true
     },
     {
-      "id": "01ab0e13-f510-4921-993d-eed08b24c21c",
+      "id": "7b0a66a2-764a-4a94-96c1-c89c100fd7e5",
       "name": "05 · Request Human Approval",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1045,7 +1045,7 @@
       "notesInFlow": true
     },
     {
-      "id": "02490a40-c174-47c8-9b23-86b6c0d9deed",
+      "id": "1ed932ae-9a30-44fb-bc08-e9e5c40e8e2c",
       "name": "05 · Wait for Approval",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -1062,12 +1062,12 @@
         "resumeUnit": "minutes",
         "options": {}
       },
-      "webhookId": "50bae5a5-ac81-4f28-977a-cb93773f2caf",
+      "webhookId": "e9a68b0d-26f5-4faa-848d-ed45062ac798",
       "notes": "Hảo",
       "notesInFlow": true
     },
     {
-      "id": "439a1356-1237-4ac5-ba3c-83b6f6b78317",
+      "id": "11e29090-6115-4526-910d-8434770e1b08",
       "name": "06 · Report: Audio",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1121,7 +1121,7 @@
       "notesInFlow": true
     },
     {
-      "id": "5ffea14c-bdee-487e-81e6-5516f7b55f81",
+      "id": "608a0a73-82aa-49ec-b21d-5c0de12e49ed",
       "name": "06 · Split Audio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1136,7 +1136,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e26b2924-5d24-425f-8409-aa733c348536",
+      "id": "50bff3ce-19d4-42b2-9a47-0442e08538b4",
       "name": "06 · Audio Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -1152,7 +1152,7 @@
       "notesInFlow": true
     },
     {
-      "id": "60613192-2057-40df-b732-f51c5edc27eb",
+      "id": "c2a3e2a1-8e81-4f5e-acf3-8135a3646a9f",
       "name": "06 · Part Already Saved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1170,7 +1170,7 @@
           },
           "conditions": [
             {
-              "id": "28a769ce-61d9-4943-9319-7548698f3303",
+              "id": "f068b0e1-c403-450d-a867-1d106c11d48a",
               "leftValue": "={{ $('Start').first().json.data.doneParts.includes($('Audio Parts').first(1).json.index) }}",
               "rightValue": "",
               "operator": {
@@ -1188,7 +1188,7 @@
       "notesInFlow": true
     },
     {
-      "id": "c7d4d482-9afe-4639-9324-fc2051f81f1b",
+      "id": "03cab87e-b8df-407d-950d-90bf9d41afa5",
       "name": "06 · Build TTS Request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1203,7 +1203,7 @@
       "notesInFlow": true
     },
     {
-      "id": "631f806e-8d04-46af-83cd-18631eca8f68",
+      "id": "a83630dd-9f04-48f3-a3db-7ed615d77b54",
       "name": "06 · Gemini TTS",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1237,7 +1237,7 @@
       "notesInFlow": true
     },
     {
-      "id": "4d2c5994-56c9-435a-bde6-72d0b089774f",
+      "id": "9b4da4ef-c2bd-4942-b220-198b6386a848",
       "name": "06 · Has Audio?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1255,7 +1255,7 @@
           },
           "conditions": [
             {
-              "id": "12da8ed7-453e-43af-9cf8-6ed47330156d",
+              "id": "0b271ab7-ea39-4352-81c9-75671a41c1d2",
               "leftValue": "={{ Boolean($json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data) }}",
               "rightValue": "",
               "operator": {
@@ -1273,7 +1273,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e838874c-d6e2-481d-8724-b5c546c2bddb",
+      "id": "5cbccae9-d752-427a-b579-a6f58b8859e2",
       "name": "06 · Gemini TTS (fallback)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1306,7 +1306,7 @@
       "notesInFlow": true
     },
     {
-      "id": "42cd069b-dec9-43c6-a08a-8e5ae9ff4a9f",
+      "id": "00a96d13-d565-47ba-8317-4da394957e47",
       "name": "06 · Save Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1344,7 +1344,7 @@
       "notesInFlow": true
     },
     {
-      "id": "63d85997-9ebb-40e7-a60e-ad208984e0f9",
+      "id": "362a141d-52dd-41e2-820f-40d92f0f5ed6",
       "name": "07 · Report: Transcribe",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1398,7 +1398,7 @@
       "notesInFlow": true
     },
     {
-      "id": "a9b9efc7-dd5f-4a8d-8742-698812fa1eff",
+      "id": "4c496183-34d4-4c52-8ad7-13e4100d1c78",
       "name": "07 · Split Transcribe Parts",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1413,7 +1413,7 @@
       "notesInFlow": true
     },
     {
-      "id": "df21d2e8-b4bf-4f39-9949-e5097e4e5d38",
+      "id": "b6f5db54-2871-42dc-8cf5-787dce956161",
       "name": "07 · Transcribe Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -1429,7 +1429,7 @@
       "notesInFlow": true
     },
     {
-      "id": "b49f467c-57d7-4dcf-af2c-9f5b444334c4",
+      "id": "50a4ab80-9841-48a3-a90d-92b18029cd41",
       "name": "07 · Part Already Transcribed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1447,7 +1447,7 @@
           },
           "conditions": [
             {
-              "id": "ec8fa071-d534-4a6b-a7d2-4c051f2dec39",
+              "id": "fb6a64ef-1916-442f-b366-37738931b721",
               "leftValue": "={{ $('Start').first().json.data.doneParts.includes($('Transcribe Parts').first(1).json.index) }}",
               "rightValue": "",
               "operator": {
@@ -1465,7 +1465,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7be59af3-be58-4983-b95b-66c821e5f374",
+      "id": "351c750f-5cca-425b-83a0-16730d6bde4a",
       "name": "07 · Download Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1505,7 +1505,7 @@
       "notesInFlow": true
     },
     {
-      "id": "2c65c38f-1f2e-413c-8b41-8de39cc93747",
+      "id": "a763ec39-9109-4b86-9e7b-b59fe1d2fc4f",
       "name": "07 · Groq Whisper STT",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1566,7 +1566,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e5fcd09f-d4cb-4039-9f3d-2ab827bad2a4",
+      "id": "ee6a6937-73e9-42e9-9a02-98bd188c2c3a",
       "name": "07 · Save Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1604,7 +1604,7 @@
       "notesInFlow": true
     },
     {
-      "id": "39b01114-9890-40c3-9437-62c4c4b5a690",
+      "id": "c3ee8ba2-1f67-4f03-b8ad-be2d67f2b83f",
       "name": "07 · Join Audio & Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1642,7 +1642,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e2bb729a-8863-4faa-a7c5-a6dc64555c0c",
+      "id": "f5b7778e-8544-4ea1-9f28-b54f901df42a",
       "name": "08 · Compute Scene Timing",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1657,7 +1657,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e4f9d7bf-69a4-4e0c-974f-488d44177a13",
+      "id": "17cc40b8-172e-4915-ae01-0bb28d1ce8b7",
       "name": "10 · Report: Director",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1711,7 +1711,7 @@
       "notesInFlow": true
     },
     {
-      "id": "f8476501-d1dc-457f-9320-746eb8e8ff15",
+      "id": "7e5c85a0-fe0e-48c6-9dac-2bc4e7e3e646",
       "name": "10 · Split Visual Scenes",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1726,7 +1726,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e0034899-d754-4c54-83e6-3df5b26f67d9",
+      "id": "355b90bd-b420-4784-98a1-8cccac66c854",
       "name": "10 · Visual Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -1742,7 +1742,7 @@
       "notesInFlow": true
     },
     {
-      "id": "04dac7b3-82dc-4ba6-89d3-074457035817",
+      "id": "fa0fe165-782a-4d69-a133-18bf0e460118",
       "name": "10 · Collect Visuals",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1757,7 +1757,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7036173e-8805-4cfe-aa2f-9249a39225f1",
+      "id": "c40cc651-6ca7-4cdc-9a8f-b0f67606399b",
       "name": "10 · Director Agent",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -1778,7 +1778,7 @@
       "notesInFlow": true
     },
     {
-      "id": "8ae52613-f1f0-477a-8da8-a5ba817cd50f",
+      "id": "4664b2a4-70c8-4646-aaef-618a71e43f82",
       "name": "10 · Visual Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -1795,7 +1795,7 @@
       "notesInFlow": true
     },
     {
-      "id": "6174858c-b46e-4769-8498-a692dd286231",
+      "id": "19c8f2cc-6275-4aeb-b037-12e025d31d21",
       "name": "10 · Gemini 3.6 Flash (Director)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -1819,7 +1819,7 @@
       "notesInFlow": true
     },
     {
-      "id": "f7687a59-e36a-4358-ac6b-bc82a504588f",
+      "id": "a777f891-e677-41f6-8e6d-bda99ca015d3",
       "name": "10 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -1843,7 +1843,7 @@
       "notesInFlow": true
     },
     {
-      "id": "3df8f3f8-6e1d-4502-bb50-f272d52da962",
+      "id": "d9690254-bf94-4395-983a-fa3609a8d333",
       "name": "10 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -1867,7 +1867,7 @@
       "notesInFlow": true
     },
     {
-      "id": "a7d85efb-1c96-4d0a-9d87-b40324763769",
+      "id": "62c9f477-a58c-43dd-b333-00fd3601c87d",
       "name": "09 · Fetch Media",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1906,7 +1906,7 @@
       "notesInFlow": true
     },
     {
-      "id": "6e643269-d56c-4509-a41c-01f3e08e5d84",
+      "id": "05f73c61-5815-40eb-8e04-f460393c45d4",
       "name": "11 · Assemble & Validate Spec",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1915,13 +1915,13 @@
         2560
       ],
       "parameters": {
-        "jsCode": "// Deterministic assembly: the model only supplies wording and data; frames,\n// template and structure come from code so the renderer always receives a valid spec.\n// buildScene is generated from scripts/ui-motion.mjs (edit it there).\nconst buildScene = function buildScene(base, v, media, templateId, today) {\n  // Small models now and then slip in another script (e.g. \"Sô-cô-لا\"); the fonts only cover\n  // Latin and Vietnamese, so anything else is dropped rather than drawn as missing glyphs.\n  // Greek letters, sub/superscripts (pᵢ, d₁) and maths operators (≥, −) stay for diagrams and formulas.\n  const clean = (x) => x.replace(/[^\\u0009-\\u024F\\u0300-\\u036F\\u0370-\\u03FF\\u1D00-\\u1D7F\\u1E00-\\u1EFF\\u2000-\\u206F\\u2070-\\u209F\\u20A0-\\u20CF\\u2190-\\u21FF\\u2200-\\u22FF\\u00B0\\u00D7]/g, '');\n  const str = (x, max) => (typeof x === 'string' ? clean(x).replace(/\\s+/g, ' ').trim().slice(0, max) : '');\n  // Prefix and suffix keep a leading space (\" triệu\") but not a trailing one.\n  const affix = (x, max) => (typeof x === 'string' ? clean(x).replace(/\\s+/g, ' ').trimEnd().slice(0, max) : '');\n  const list = (x, max) => (Array.isArray(x) ? x.slice(0, max) : []);\n  const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);\n  const raw = str(v.headline, 120) || str(v.text, 120) || 'Kinora';\n  // \"AI viết {kịch bản}\": braces mark the accent phrase in news templates and the highlight in motion ones.\n  const plain = raw.replace(/[{}]/g, '');\n  const brace = (raw.match(/\\{([^}]+)\\}/) || [])[1];\n  const text = str(v.text, 220);\n  const cue = (x) => (str(x, 40) ? {cue: str(x, 40)} : {});\n  // A found portrait is cropped from the top, where the face is.\n  const image = media && media.src ? {src: media.src, credit: str(media.credit, 80) || 'Wikimedia Commons', ...(media.focus === 'top' ? {focus: 'top'} : {})} : null;\n  const person = str(v.person, 60);\n  const value = num(v.value);\n\n  if (templateId.startsWith('motion/')) {\n    // The page or slide the scene's point comes from; the lecture look prints it under the scene.\n    if (str(v.source, 80)) base = {...base, source: str(v.source, 80)};\n    const icon = str(v.icon, 30) ? {icon: str(v.icon, 30)} : {};\n    // Scenes made of words carry the fetched picture beside them; diagrams draw their own.\n    const pic = image ? {image} : {};\n    const title = {kind: 'title', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {sub: text} : {}), ...icon, ...pic};\n    // In a countdown the last entry (\"thứ nhất\") is the closing scene, so it keeps its rank card.\n    const rank = num(v.rank);\n    if (base.type === 'ending' && v.kind === 'rank' && rank !== null && rank >= 1 && rank <= 10) return {...base, motion: {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(num(v.total) || rank))), ...(text ? {detail: text} : {}), ...icon, ...pic}};\n    if (base.type === 'ending') return {...base, motion: {kind: 'ending', headline: plain, ...(text ? {sub: text} : {}), ...icon, ...pic}};\n    // A full-frame photo for a real person, place or event; without one the scene becomes a title card.\n    const photo = image ? {kind: 'photo', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {caption: text} : {}), ...(person ? {person} : {}), image} : null;\n    if (base.type === 'hook') return {...base, motion: image && v.kind === 'image' ? {kind: 'image', headline: plain, caption: text, image} : (v.kind === 'photo' && photo) || title};\n    const items = list(v.items, 6).map((item) => ({...item, label: str(item && item.label, 60)})).filter((item) => item.label);\n    let motion = null;\n    switch (v.kind) {\n      case 'steps': if (items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.detail, 90) ? {detail: str(i.detail, 90)} : {}), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;\n      case 'icons': if (items.length >= 2) motion = {kind: 'icons', headline: plain, items: items.map((i) => ({icon: str(i.icon, 30) || 'Sparkles', label: i.label, ...cue(i.cue)}))}; break;\n      case 'timeline': if (items.length >= 2) motion = {kind: 'timeline', headline: plain, items: items.map((i) => ({when: str(i.when, 24) || '—', label: i.label, ...cue(i.cue)}))}; break;\n      case 'stat': if (value !== null) motion = {kind: 'stat', headline: plain, value, ...(affix(v.prefix, 6) ? {prefix: affix(v.prefix, 6)} : {}), ...(affix(v.suffix, 16) ? {suffix: affix(v.suffix, 16)} : {}), label: str(v.label, 80) || text, ...(str(v.context, 100) ? {context: str(v.context, 100)} : {}), ...pic}; break;\n      case 'quote': if (str(v.quote, 220) || text) motion = {kind: 'quote', text: str(v.quote, 220) || text, ...(str(v.author, 60) ? {author: str(v.author, 60)} : {}), ...(str(v.highlight, 60) ? {highlight: str(v.highlight, 60)} : {}), ...pic}; break;\n      case 'image': motion = image ? {kind: 'image', headline: plain, ...(text ? {caption: text} : {}), image} : null; break;\n      case 'photo': motion = photo; break;\n      case 'chart': {\n        const points = list(v.points, 8).map((p) => ({label: str(p && p.label, 30), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);\n        if (points.length >= 2) motion = {kind: 'chart', headline: plain, chart: v.chart === 'line' ? 'line' : 'bar', ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {}), points};\n        break;\n      }\n      case 'compare': {\n        const side = (s) => ({label: str(s && s.label, 40), items: list(s && s.items, 5).map((x) => str(x, 70)).filter(Boolean)});\n        const left = side(v.left), right = side(v.right);\n        if (left.label && right.label && left.items.length && right.items.length) motion = {kind: 'compare', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), left, right};\n        break;\n      }\n      case 'flow': if (items.length >= 2) motion = {kind: 'flow', headline: plain, layout: v.layout === 'cycle' ? 'cycle' : 'line', items: items.slice(0, 6).map((i) => ({label: str(i.label, 40), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;\n      case 'sort': {\n        // Example numbers for the animation (not facts): whole numbers 1–99, and never already in order.\n        const values = list(v.values, 8).map(num).filter((x) => x !== null).map((x) => Math.min(99, Math.max(1, Math.round(Math.abs(x)))));\n        if (values.every((x, i) => i === 0 || values[i - 1] <= x)) values.reverse();\n        const algorithm = ['bubble', 'selection', 'insertion'].includes(v.algorithm) ? v.algorithm : 'bubble';\n        if (values.length >= 4 && new Set(values).size > 1) motion = {kind: 'sort', headline: plain, algorithm, values};\n        break;\n      }\n      case 'diagram': {\n        // Geometry on a w×h grid with y pointing up. Points are kept just past the grid; broken elements are dropped.\n        const size = (x, fallback) => Math.min(12, Math.max(1, Math.round(num(x) || fallback)));\n        const w = size(v.grid && v.grid.w, 6), h = size(v.grid && v.grid.h, 4);\n        const spot = (p) => (Array.isArray(p) && p.length === 2 && num(p[0]) !== null && num(p[1]) !== null\n          ? [Math.min(w + 0.5, Math.max(-0.5, Math.round(p[0] * 100) / 100)), Math.min(h + 0.5, Math.max(-0.5, Math.round(p[1] * 100) / 100))] : null);\n        const shapes = list(v.items, 12).map((i) => {\n          if (!i || typeof i !== 'object') return null;\n          const label = str(i.label, 24);\n          const extra = {...(label ? {label} : {}), ...(['ink', 'accent', 'accent2', 'muted'].includes(i.tone) ? {tone: i.tone} : {}), ...cue(i.cue)};\n          if (['point', 'cell', 'text'].includes(i.type)) {\n            const at = spot(i.at);\n            if (!at || (i.type === 'text' && !label)) return null;\n            return {type: i.type, at, ...(i.type === 'cell' && ['fill', 'outline'].includes(i.style) ? {style: i.style} : {}), ...extra};\n          }\n          if (['line', 'arrow', 'measure', 'box'].includes(i.type)) {\n            const from = spot(i.from), to = spot(i.to);\n            if (!from || !to || (from[0] === to[0] && from[1] === to[1]) || (i.type === 'box' && (from[0] === to[0] || from[1] === to[1]))) return null;\n            return {type: i.type, from, to, ...(i.type === 'line' && i.dashed === true ? {dashed: true} : {}), ...extra};\n          }\n          return null;\n        }).filter(Boolean);\n        if (shapes.length >= 2) motion = {kind: 'diagram', headline: plain, grid: {w, h, ...(v.grid && v.grid.lines === false ? {lines: false} : {})}, ...(v.axes === true ? {axes: true} : {}),\n          items: shapes, ...(str(v.text, 90) ? {note: str(v.text, 90)} : {}), ...cue(v.cue)};\n        break;\n      }\n      case 'formula': {\n        // A derivation line by line; maths stays plain Unicode text.\n        const lines = list(v.lines, 6).map((l) => ({expr: str(l && l.expr, 60), ...(str(l && l.note, 60) ? {note: str(l.note, 60)} : {}), ...cue(l && l.cue)})).filter((l) => l.expr);\n        const result = v.result && str(v.result.expr, 50) ? {expr: str(v.result.expr, 50), ...(str(v.result.label, 40) ? {label: str(v.result.label, 40)} : {}), ...cue(v.result.cue)} : null;\n        // At least two things to show: two lines, or a line and its boxed result.\n        if (lines.length >= 1 && lines.length + (result ? 1 : 0) >= 2) motion = {kind: 'formula', headline: plain, lines, ...(result ? {result} : {})};\n        break;\n      }\n      case 'rule': {\n        const cases = list(v.cases, 3).map((c) => ({when: str(c && c.when, 30), then: str(c && c.then, 40), ...(str(c && c.detail, 60) ? {detail: str(c.detail, 60)} : {}), ...cue(c && c.cue)})).filter((c) => c.when && c.then);\n        if (cases.length >= 2) motion = {kind: 'rule', headline: plain, ...(str(v.subject, 70) ? {subject: str(v.subject, 70)} : {}), cases};\n        break;\n      }\n      case 'trace': {\n        // Example inputs (not facts) for a run the renderer computes itself; repaired so every algorithm has something to show.\n        const algorithm = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence'].includes(v.algorithm) ? v.algorithm : null;\n        const word = (x, max) => (typeof x === 'string' ? x.toLowerCase().replace(/[^a-z]/g, '').slice(0, max) : '');\n        if (algorithm === 'is-subsequence') {\n          const s = word(v.s, 5), t = word(v.t, 8);\n          if (s.length >= 2 && t.length >= Math.max(4, s.length)) motion = {kind: 'trace', headline: plain, algorithm, s, t};\n          break;\n        }\n        let values = list(v.values, 8).map(num).filter((x) => x !== null).map((x) => Math.min(99, Math.max(1, Math.round(Math.abs(x)))));\n        if (!algorithm || values.length < 4) break;\n        if (algorithm === 'binary-search' || algorithm === 'two-sum') values = values.filter((x, i) => values.indexOf(x) === i).sort((a, b) => a - b);\n        if (algorithm === 'bubble-sort' && values.every((x, i) => i === 0 || values[i - 1] <= x)) values.reverse();\n        if (values.length < 4) break;\n        let target = num(v.target);\n        if (algorithm === 'binary-search' || algorithm === 'linear-search') target = target !== null ? Math.round(target) : values[Math.floor(values.length * 0.6)];\n        if (algorithm === 'two-sum') target = target !== null ? Math.round(target) : values[1] + values[values.length - 2];\n        motion = {kind: 'trace', headline: plain, algorithm, values, ...(target !== null ? {target} : {})};\n        break;\n      }\n      case 'quiz': {\n        const options = list(v.options, 4).map((x) => str(x, 50)).filter(Boolean);\n        const answer = num(v.answer);\n        if (options.length >= 2 && answer !== null && answer >= 0 && answer < options.length) motion = {kind: 'quiz', headline: plain, options, answer: Math.round(answer), ...(str(v.explain, 120) || text ? {explain: str(v.explain, 120) || text} : {}), ...cue(v.cue), ...pic};\n        break;\n      }\n      case 'rank': {\n        const rank = num(v.rank), total = num(v.total);\n        if (rank !== null && rank >= 1 && rank <= 10) motion = {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(total || rank))), ...(text ? {detail: text} : {}), ...icon, ...pic};\n        break;\n      }\n      case 'myth': {\n        const myth = str(v.myth, 140) || plain, truth = str(v.truth, 200) || text;\n        if (myth && truth) motion = {kind: 'myth', myth, truth, verdict: ['false', 'true', 'partly'].includes(v.verdict) ? v.verdict : 'false', ...cue(v.cue), ...pic};\n        break;\n      }\n      case 'map': {\n        const countries = list(v.countries, 8).map((c) => ({name: str(c && c.name, 60), ...(str(c && c.label, 30) ? {label: str(c.label, 30)} : {})})).filter((c) => c.name);\n        if (countries.length) motion = {kind: 'map', headline: plain, countries, ...(text ? {note: text} : {})};\n        break;\n      }\n    }\n    // A body scene the Director could not fill still gets a picture when it named items: steps, else icons.\n    if (!motion && items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))};\n    return {...base, motion: motion || title};\n  }\n\n  // News templates: the original text cards, plus a stat, chart, comparison or image when the Director gives one.\n  const badge = {type: v.badge || (base.type === 'ending' ? 'ending' : 'update'), date: today};\n  const tags = list(v.tags, 3).map((t) => str(t, 30)).filter(Boolean);\n  const illustration = {type: v.illustration === 'scanline' ? 'scanline' : 'none'};\n  if (base.type === 'hook') return {...base, illustration, hook: {badge, headline: raw, lead: text, tags}};\n  if (base.type === 'ending') return {...base, illustration, ending: {headline: raw, body: text}};\n  const body = {badge, headline: raw, body: text, tags};\n  if (value !== null && (v.kind === 'stat' || !v.kind)) body.stat = {value, suffix: affix(v.suffix, 16), label: str(v.label, 80)};\n  if (v.kind === 'chart') {\n    const bars = list(v.points, 6).map((p) => ({label: str(p && p.label, 24), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);\n    if (bars.length >= 2) body.chart = {bars, ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {})};\n  }\n  if (v.kind === 'compare' && v.left && v.right) {\n    const items = (s) => list(s.items, 4).map((x) => str(x, 60)).filter(Boolean);\n    if (str(v.left.label, 30) && str(v.right.label, 30) && items(v.left).length && items(v.right).length) {\n      body.compare = {leftLabel: str(v.left.label, 30), leftItems: items(v.left), rightLabel: str(v.right.label, 30), rightItems: items(v.right)};\n    }\n  }\n  if (v.kind === 'image' && image) body.image = {src: image.src, credit: image.credit, mediaType: 'ẢNH'};\n  return {...base, illustration, body};\n};\nconst job = $('Start').first().json.job;\nconst timing = $('Start').first().json.data.timing;\nconst visuals = $('Start').first().json.data.visuals;\nconst media = $('Start').first().json.data.media || {};\nif (visuals.length !== timing.scenes.length) throw new Error('Director trả về ' + visuals.length + ' cảnh, cần ' + timing.scenes.length);\nconst scenes = timing.scenes.map((s, i) => buildScene({type: s.type, startFrame: s.startFrame, durationFrames: s.durationFrames, audioSegment: s.audioSegment}, visuals[i] || {}, media[i] || null, job.templateId, job.today));\n// Topic label for the lecture look, from the Director's first scene.\nconst kicker = typeof visuals[0].kicker === 'string' ? visuals[0].kicker.replace(/\\s+/g, ' ').trim().slice(0, 24) : '';\nconst sizes = {'9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080]};\nconst k = job.options.quality === '720p' ? 2 / 3 : 1;\nconst [width, height] = sizes[job.options.aspect].map((v) => Math.round((v * k) / 2) * 2);\nconst spec = {templateId: job.templateId, slug: job.slug, fps: 30, width: 1080, height: 1920, totalFrames: timing.totalFrames,\n  output: {aspect: job.options.aspect, quality: job.options.quality, width, height, voice: job.options.voice},\n  video: {title: $('Start').first().json.data.title, date: job.today, ...(kicker ? {kicker} : {}), bgMusic: job.options.music ? 'assets/news/music/news-ambient-01.mp3' : null, sfx: job.templateId.startsWith('motion/')}, scenes};\nlet cursor = 0;\nfor (const s of scenes) { if (s.startFrame !== cursor) throw new Error('Spec timing không liên tục'); cursor += s.durationFrames; }\nif (cursor !== spec.totalFrames) throw new Error('totalFrames không khớp');\nreturn [{json: {spec}}];"
+        "jsCode": "// Deterministic assembly: the model only supplies wording and data; frames,\n// template and structure come from code so the renderer always receives a valid spec.\n// buildScene is generated from scripts/ui-motion.mjs (edit it there).\nconst buildScene = function buildScene(base, v, media, templateId, today) {\n  // Small models now and then slip in another script (e.g. \"Sô-cô-لا\"); the fonts only cover\n  // Latin and Vietnamese, so anything else is dropped rather than drawn as missing glyphs.\n  // Greek letters, sub/superscripts (pᵢ, d₁) and maths operators (≥, −) stay for diagrams and formulas.\n  const clean = (x) => x.replace(/[^\\u0009-\\u024F\\u0300-\\u036F\\u0370-\\u03FF\\u1D00-\\u1D7F\\u1E00-\\u1EFF\\u2000-\\u206F\\u2070-\\u209F\\u20A0-\\u20CF\\u2190-\\u21FF\\u2200-\\u22FF\\u00B0\\u00D7]/g, '');\n  const str = (x, max) => (typeof x === 'string' ? clean(x).replace(/\\s+/g, ' ').trim().slice(0, max) : '');\n  // Models slip into LaTeX despite the rules: p_i, p_{i+1}, x^2, \\Delta, \\cdot become the Unicode the fonts draw.\n  // A sub- or superscript with a character Unicode has no small form for is left as written.\n  const SUB = {'0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', '+': '₊', '-': '₋', '−': '₋', '=': '₌', '(': '₍', ')': '₎',\n    a: 'ₐ', e: 'ₑ', o: 'ₒ', x: 'ₓ', h: 'ₕ', k: 'ₖ', l: 'ₗ', m: 'ₘ', n: 'ₙ', p: 'ₚ', s: 'ₛ', t: 'ₜ', i: 'ᵢ', r: 'ᵣ', u: 'ᵤ', v: 'ᵥ'};\n  const SUP = {'0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻', '−': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', n: 'ⁿ', i: 'ⁱ'};\n  const TEX = {Delta: 'Δ', delta: 'δ', alpha: 'α', beta: 'β', gamma: 'γ', theta: 'θ', lambda: 'λ', pi: 'π', sigma: 'σ', Sigma: 'Σ', omega: 'ω', cdot: '·', times: '×', div: '÷', pm: '±',\n    leq: '≤', le: '≤', geq: '≥', ge: '≥', neq: '≠', ne: '≠', approx: '≈', infty: '∞', sqrt: '√', to: '→', rightarrow: '→', Rightarrow: '⇒', sum: '∑', in: '∈'};\n  const small = (map) => (whole, braced, single) => {\n    const body = braced === undefined ? single : braced.replace(/\\s+/g, '');\n    return [...body].every((c) => map[c]) ? [...body].map((c) => map[c]).join('') : whole;\n  };\n  // A space after a letter command only ends the command in LaTeX (\"\\\\Delta y\" is Δy); operators keep theirs.\n  const math = (x) => x.replace(/\\\\([A-Za-z]+)( ?)/g, (whole, name, space) => (TEX[name] ? TEX[name] + (/^[A-Za-z]/.test(name) && TEX[name].toLowerCase() !== TEX[name].toUpperCase() ? '' : space) : whole))\n    .replace(/_(?:\\{([^{}]{1,8})\\}|([0-9a-z+\\-−=()]))/g, small(SUB)).replace(/\\^(?:\\{([^{}]{1,8})\\}|([0-9n+\\-−=()]))/g, small(SUP));\n  const expr = (x, max) => (typeof x === 'string' ? str(math(x), max) : '');\n  // Prefix and suffix keep a leading space (\" triệu\") but not a trailing one.\n  const affix = (x, max) => (typeof x === 'string' ? clean(x).replace(/\\s+/g, ' ').trimEnd().slice(0, max) : '');\n  const list = (x, max) => (Array.isArray(x) ? x.slice(0, max) : []);\n  const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);\n  const raw = str(v.headline, 120) || str(v.text, 120) || 'Kinora';\n  // \"AI viết {kịch bản}\": braces mark the accent phrase in news templates and the highlight in motion ones.\n  const plain = raw.replace(/[{}]/g, '');\n  const brace = (raw.match(/\\{([^}]+)\\}/) || [])[1];\n  const text = str(v.text, 220);\n  const cue = (x) => (str(x, 40) ? {cue: str(x, 40)} : {});\n  // A found portrait is cropped from the top, where the face is.\n  const image = media && media.src ? {src: media.src, credit: str(media.credit, 80) || 'Wikimedia Commons', ...(media.focus === 'top' ? {focus: 'top'} : {})} : null;\n  const person = str(v.person, 60);\n  const value = num(v.value);\n\n  if (templateId.startsWith('motion/')) {\n    // The page or slide the scene's point comes from; the lecture look prints it under the scene.\n    if (str(v.source, 80)) base = {...base, source: str(v.source, 80)};\n    const icon = str(v.icon, 30) ? {icon: str(v.icon, 30)} : {};\n    // Scenes made of words carry the fetched picture beside them; diagrams draw their own.\n    const pic = image ? {image} : {};\n    const title = {kind: 'title', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {sub: text} : {}), ...icon, ...pic};\n    // In a countdown the last entry (\"thứ nhất\") is the closing scene, so it keeps its rank card.\n    const rank = num(v.rank);\n    if (base.type === 'ending' && v.kind === 'rank' && rank !== null && rank >= 1 && rank <= 10) return {...base, motion: {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(num(v.total) || rank))), ...(text ? {detail: text} : {}), ...icon, ...pic}};\n    if (base.type === 'ending') return {...base, motion: {kind: 'ending', headline: plain, ...(text ? {sub: text} : {}), ...icon, ...pic}};\n    // A full-frame photo for a real person, place or event; without one the scene becomes a title card.\n    const photo = image ? {kind: 'photo', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {caption: text} : {}), ...(person ? {person} : {}), image} : null;\n    if (base.type === 'hook') return {...base, motion: image && v.kind === 'image' ? {kind: 'image', headline: plain, caption: text, image} : (v.kind === 'photo' && photo) || title};\n    const items = list(v.items, 6).map((item) => ({...item, label: str(item && item.label, 60)})).filter((item) => item.label);\n    let motion = null;\n    switch (v.kind) {\n      case 'steps': if (items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.detail, 90) ? {detail: str(i.detail, 90)} : {}), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;\n      case 'icons': if (items.length >= 2) motion = {kind: 'icons', headline: plain, items: items.map((i) => ({icon: str(i.icon, 30) || 'Sparkles', label: i.label, ...cue(i.cue)}))}; break;\n      case 'timeline': if (items.length >= 2) motion = {kind: 'timeline', headline: plain, items: items.map((i) => ({when: str(i.when, 24) || '—', label: i.label, ...cue(i.cue)}))}; break;\n      case 'stat': if (value !== null) motion = {kind: 'stat', headline: plain, value, ...(affix(v.prefix, 6) ? {prefix: affix(v.prefix, 6)} : {}), ...(affix(v.suffix, 16) ? {suffix: affix(v.suffix, 16)} : {}), label: str(v.label, 80) || text, ...(str(v.context, 100) ? {context: str(v.context, 100)} : {}), ...pic}; break;\n      case 'quote': if (str(v.quote, 220) || text) motion = {kind: 'quote', text: str(v.quote, 220) || text, ...(str(v.author, 60) ? {author: str(v.author, 60)} : {}), ...(str(v.highlight, 60) ? {highlight: str(v.highlight, 60)} : {}), ...pic}; break;\n      case 'image': motion = image ? {kind: 'image', headline: plain, ...(text ? {caption: text} : {}), image} : null; break;\n      case 'photo': motion = photo; break;\n      case 'chart': {\n        const points = list(v.points, 8).map((p) => ({label: str(p && p.label, 30), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);\n        if (points.length >= 2) motion = {kind: 'chart', headline: plain, chart: v.chart === 'line' ? 'line' : 'bar', ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {}), points};\n        break;\n      }\n      case 'compare': {\n        const side = (s) => ({label: str(s && s.label, 40), items: list(s && s.items, 5).map((x) => str(x, 70)).filter(Boolean)});\n        const left = side(v.left), right = side(v.right);\n        if (left.label && right.label && left.items.length && right.items.length) motion = {kind: 'compare', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), left, right};\n        break;\n      }\n      case 'flow': if (items.length >= 2) motion = {kind: 'flow', headline: plain, layout: v.layout === 'cycle' ? 'cycle' : 'line', items: items.slice(0, 6).map((i) => ({label: str(i.label, 40), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;\n      case 'sort': {\n        // Example numbers for the animation (not facts): whole numbers 1–99, and never already in order.\n        const values = list(v.values, 8).map(num).filter((x) => x !== null).map((x) => Math.min(99, Math.max(1, Math.round(Math.abs(x)))));\n        if (values.every((x, i) => i === 0 || values[i - 1] <= x)) values.reverse();\n        const algorithm = ['bubble', 'selection', 'insertion'].includes(v.algorithm) ? v.algorithm : 'bubble';\n        if (values.length >= 4 && new Set(values).size > 1) motion = {kind: 'sort', headline: plain, algorithm, values};\n        break;\n      }\n      case 'diagram': {\n        // Geometry on a w×h grid with y pointing up. Points are kept just past the grid; broken elements are dropped.\n        const size = (x, fallback) => Math.min(12, Math.max(1, Math.round(num(x) || fallback)));\n        const w = size(v.grid && v.grid.w, 6), h = size(v.grid && v.grid.h, 4);\n        const spot = (p) => (Array.isArray(p) && p.length === 2 && num(p[0]) !== null && num(p[1]) !== null\n          ? [Math.min(w + 0.5, Math.max(-0.5, Math.round(p[0] * 100) / 100)), Math.min(h + 0.5, Math.max(-0.5, Math.round(p[1] * 100) / 100))] : null);\n        const shapes = list(v.items, 12).map((i) => {\n          if (!i || typeof i !== 'object') return null;\n          const label = expr(i.label, 24);\n          const extra = {...(label ? {label} : {}), ...(['ink', 'accent', 'accent2', 'muted'].includes(i.tone) ? {tone: i.tone} : {}), ...cue(i.cue)};\n          if (['point', 'cell', 'text'].includes(i.type)) {\n            const at = spot(i.at);\n            if (!at || (i.type === 'text' && !label)) return null;\n            return {type: i.type, at, ...(i.type === 'cell' && ['fill', 'outline'].includes(i.style) ? {style: i.style} : {}), ...extra};\n          }\n          if (['line', 'arrow', 'measure', 'box'].includes(i.type)) {\n            const from = spot(i.from), to = spot(i.to);\n            if (!from || !to || (from[0] === to[0] && from[1] === to[1]) || (i.type === 'box' && (from[0] === to[0] || from[1] === to[1]))) return null;\n            return {type: i.type, from, to, ...(i.type === 'line' && i.dashed === true ? {dashed: true} : {}), ...extra};\n          }\n          return null;\n        }).filter(Boolean);\n        if (shapes.length >= 2) motion = {kind: 'diagram', headline: plain, grid: {w, h, ...(v.grid && v.grid.lines === false ? {lines: false} : {})}, ...(v.axes === true ? {axes: true} : {}),\n          items: shapes, ...(str(v.text, 90) ? {note: str(v.text, 90)} : {}), ...cue(v.cue)};\n        break;\n      }\n      case 'formula': {\n        // A derivation line by line; maths stays plain Unicode text.\n        const lines = list(v.lines, 6).map((l) => ({expr: expr(l && l.expr, 60), ...(expr(l && l.note, 60) ? {note: expr(l.note, 60)} : {}), ...cue(l && l.cue)})).filter((l) => l.expr);\n        const result = v.result && expr(v.result.expr, 50) ? {expr: expr(v.result.expr, 50), ...(str(v.result.label, 40) ? {label: str(v.result.label, 40)} : {}), ...cue(v.result.cue)} : null;\n        // At least two things to show: two lines, or a line and its boxed result.\n        if (lines.length >= 1 && lines.length + (result ? 1 : 0) >= 2) motion = {kind: 'formula', headline: plain, lines, ...(result ? {result} : {})};\n        break;\n      }\n      case 'rule': {\n        const cases = list(v.cases, 3).map((c) => ({when: expr(c && c.when, 30), then: expr(c && c.then, 40), ...(expr(c && c.detail, 60) ? {detail: expr(c.detail, 60)} : {}), ...cue(c && c.cue)})).filter((c) => c.when && c.then);\n        if (cases.length >= 2) motion = {kind: 'rule', headline: plain, ...(str(v.subject, 70) ? {subject: str(v.subject, 70)} : {}), cases};\n        break;\n      }\n      case 'trace': {\n        // Example inputs (not facts) for a run the renderer computes itself; repaired so every algorithm has something to show.\n        const algorithm = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence'].includes(v.algorithm) ? v.algorithm : null;\n        const word = (x, max) => (typeof x === 'string' ? x.toLowerCase().replace(/[^a-z]/g, '').slice(0, max) : '');\n        if (algorithm === 'is-subsequence') {\n          const s = word(v.s, 5), t = word(v.t, 8);\n          if (s.length >= 2 && t.length >= Math.max(4, s.length)) motion = {kind: 'trace', headline: plain, algorithm, s, t};\n          break;\n        }\n        let values = list(v.values, 8).map(num).filter((x) => x !== null).map((x) => Math.min(99, Math.max(1, Math.round(Math.abs(x)))));\n        if (!algorithm || values.length < 4) break;\n        if (algorithm === 'binary-search' || algorithm === 'two-sum') values = values.filter((x, i) => values.indexOf(x) === i).sort((a, b) => a - b);\n        if (algorithm === 'bubble-sort' && values.every((x, i) => i === 0 || values[i - 1] <= x)) values.reverse();\n        if (values.length < 4) break;\n        let target = num(v.target);\n        if (algorithm === 'binary-search' || algorithm === 'linear-search') target = target !== null ? Math.round(target) : values[Math.floor(values.length * 0.6)];\n        if (algorithm === 'two-sum') target = target !== null ? Math.round(target) : values[1] + values[values.length - 2];\n        motion = {kind: 'trace', headline: plain, algorithm, values, ...(target !== null ? {target} : {})};\n        break;\n      }\n      case 'quiz': {\n        const options = list(v.options, 4).map((x) => str(x, 50)).filter(Boolean);\n        const answer = num(v.answer);\n        if (options.length >= 2 && answer !== null && answer >= 0 && answer < options.length) motion = {kind: 'quiz', headline: plain, options, answer: Math.round(answer), ...(str(v.explain, 120) || text ? {explain: str(v.explain, 120) || text} : {}), ...cue(v.cue), ...pic};\n        break;\n      }\n      case 'rank': {\n        const rank = num(v.rank), total = num(v.total);\n        if (rank !== null && rank >= 1 && rank <= 10) motion = {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(total || rank))), ...(text ? {detail: text} : {}), ...icon, ...pic};\n        break;\n      }\n      case 'myth': {\n        const myth = str(v.myth, 140) || plain, truth = str(v.truth, 200) || text;\n        if (myth && truth) motion = {kind: 'myth', myth, truth, verdict: ['false', 'true', 'partly'].includes(v.verdict) ? v.verdict : 'false', ...cue(v.cue), ...pic};\n        break;\n      }\n      case 'map': {\n        const countries = list(v.countries, 8).map((c) => ({name: str(c && c.name, 60), ...(str(c && c.label, 30) ? {label: str(c.label, 30)} : {})})).filter((c) => c.name);\n        if (countries.length) motion = {kind: 'map', headline: plain, countries, ...(text ? {note: text} : {})};\n        break;\n      }\n    }\n    // A body scene the Director could not fill still gets a picture when it named items: steps, else icons.\n    if (!motion && items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))};\n    return {...base, motion: motion || title};\n  }\n\n  // News templates: the original text cards, plus a stat, chart, comparison or image when the Director gives one.\n  const badge = {type: v.badge || (base.type === 'ending' ? 'ending' : 'update'), date: today};\n  const tags = list(v.tags, 3).map((t) => str(t, 30)).filter(Boolean);\n  const illustration = {type: v.illustration === 'scanline' ? 'scanline' : 'none'};\n  if (base.type === 'hook') return {...base, illustration, hook: {badge, headline: raw, lead: text, tags}};\n  if (base.type === 'ending') return {...base, illustration, ending: {headline: raw, body: text}};\n  const body = {badge, headline: raw, body: text, tags};\n  if (value !== null && (v.kind === 'stat' || !v.kind)) body.stat = {value, suffix: affix(v.suffix, 16), label: str(v.label, 80)};\n  if (v.kind === 'chart') {\n    const bars = list(v.points, 6).map((p) => ({label: str(p && p.label, 24), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);\n    if (bars.length >= 2) body.chart = {bars, ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {})};\n  }\n  if (v.kind === 'compare' && v.left && v.right) {\n    const items = (s) => list(s.items, 4).map((x) => str(x, 60)).filter(Boolean);\n    if (str(v.left.label, 30) && str(v.right.label, 30) && items(v.left).length && items(v.right).length) {\n      body.compare = {leftLabel: str(v.left.label, 30), leftItems: items(v.left), rightLabel: str(v.right.label, 30), rightItems: items(v.right)};\n    }\n  }\n  if (v.kind === 'image' && image) body.image = {src: image.src, credit: image.credit, mediaType: 'ẢNH'};\n  return {...base, illustration, body};\n};\nconst job = $('Start').first().json.job;\nconst timing = $('Start').first().json.data.timing;\nconst visuals = $('Start').first().json.data.visuals;\nconst media = $('Start').first().json.data.media || {};\nif (visuals.length !== timing.scenes.length) throw new Error('Director trả về ' + visuals.length + ' cảnh, cần ' + timing.scenes.length);\nconst scenes = timing.scenes.map((s, i) => buildScene({type: s.type, startFrame: s.startFrame, durationFrames: s.durationFrames, audioSegment: s.audioSegment}, visuals[i] || {}, media[i] || null, job.templateId, job.today));\n// Topic label for the lecture look, from the Director's first scene.\nconst kicker = typeof visuals[0].kicker === 'string' ? visuals[0].kicker.replace(/\\s+/g, ' ').trim().slice(0, 24) : '';\nconst sizes = {'9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080]};\nconst k = job.options.quality === '720p' ? 2 / 3 : 1;\nconst [width, height] = sizes[job.options.aspect].map((v) => Math.round((v * k) / 2) * 2);\nconst spec = {templateId: job.templateId, slug: job.slug, fps: 30, width: 1080, height: 1920, totalFrames: timing.totalFrames,\n  output: {aspect: job.options.aspect, quality: job.options.quality, width, height, voice: job.options.voice},\n  video: {title: $('Start').first().json.data.title, date: job.today, ...(kicker ? {kicker} : {}), bgMusic: job.options.music ? 'assets/news/music/news-ambient-01.mp3' : null, sfx: job.templateId.startsWith('motion/')}, scenes};\nlet cursor = 0;\nfor (const s of scenes) { if (s.startFrame !== cursor) throw new Error('Spec timing không liên tục'); cursor += s.durationFrames; }\nif (cursor !== spec.totalFrames) throw new Error('totalFrames không khớp');\nreturn [{json: {spec}}];"
       },
       "notes": "Lâm",
       "notesInFlow": true
     },
     {
-      "id": "2da231b7-6f88-4890-9312-d9a3be5aa629",
+      "id": "792c241b-1187-4d81-b456-3e722e5cb131",
       "name": "11 · Save Spec",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1959,7 +1959,7 @@
       "notesInFlow": true
     },
     {
-      "id": "22c39e43-076c-4e60-9e28-e492c98abfd2",
+      "id": "27fee3fd-d276-44a6-8788-bdf0a5cf6605",
       "name": "12 · Start Render",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1997,7 +1997,7 @@
       "notesInFlow": true
     },
     {
-      "id": "57b3aad2-b126-4708-a6b5-1c8a789e1dda",
+      "id": "254e38e5-6e3c-49c4-91da-18350d23b3db",
       "name": "12 · Wait 5s",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -2010,12 +2010,12 @@
         "amount": 5,
         "unit": "seconds"
       },
-      "webhookId": "87a48766-cfbe-43c8-9699-d167e4e548d6",
+      "webhookId": "871bad8b-b967-46bb-88d2-d5d4db07b0f4",
       "notes": "Khang",
       "notesInFlow": true
     },
     {
-      "id": "326f6b6a-9719-452c-97e2-148d9ba64598",
+      "id": "d483e633-d68b-4281-8149-fec03a9dce19",
       "name": "12 · Read Render Status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -2048,7 +2048,7 @@
       "notesInFlow": true
     },
     {
-      "id": "a11c9fea-3edb-45a1-b403-a0dc2bcdadf3",
+      "id": "c1416cd9-564d-4a0c-a183-535340bb4efd",
       "name": "12 · Still Rendering?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2066,7 +2066,7 @@
           },
           "conditions": [
             {
-              "id": "90a1ad2c-5287-4a4f-a2ec-22cbf51bc56e",
+              "id": "243a2418-667a-451a-97c0-d5e6b367b02a",
               "leftValue": "={{ $json.render.status === 'running' && $runIndex < Math.ceil(Math.max(600, $('Start').first().json.job.options.duration * 5) / 5) + 60 }}",
               "rightValue": "",
               "operator": {
@@ -2084,7 +2084,7 @@
       "notesInFlow": true
     },
     {
-      "id": "cc79131d-c31c-454e-b596-219bfaf00933",
+      "id": "4a701a3f-bd53-4e09-94b0-42f3c948ff04",
       "name": "12 · Render Passed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2102,7 +2102,7 @@
           },
           "conditions": [
             {
-              "id": "6ddd935b-4443-4123-93b9-bfdc43587b5b",
+              "id": "4e59e61c-ac4c-4380-90c8-2b5184acbf4b",
               "leftValue": "={{ $json.render.status === 'passed' }}",
               "rightValue": "",
               "operator": {
@@ -2120,7 +2120,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7bce5422-8527-44b1-bfb4-bb5f546029e3",
+      "id": "c893da3c-a535-4237-b671-9507c34e4929",
       "name": "12 · Report: Video Ready",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -2174,7 +2174,7 @@
       "notesInFlow": true
     },
     {
-      "id": "73607f4e-6dee-466d-906f-89a3ec41a519",
+      "id": "2fc5ecb6-4309-48a0-ac26-54bc9f1a258b",
       "name": "12 · Render Failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -2189,7 +2189,7 @@
       "notesInFlow": true
     },
     {
-      "id": "8a252952-9d4a-42c2-8851-9e61e23cb1bf",
+      "id": "9f080f9e-a438-49fe-8ac4-63a47d098cdd",
       "name": "13 · On Pipeline Error",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
@@ -2202,7 +2202,7 @@
       "notesInFlow": true
     },
     {
-      "id": "b6a9c9f2-df70-41a7-900a-d8170ef97993",
+      "id": "a0ed1042-092d-4c9a-92d1-2897bfa93a5e",
       "name": "13 · Mark Job Failed",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -2227,7 +2227,7 @@
       "notesInFlow": true
     },
     {
-      "id": "b9686c13-efad-48b0-89cd-dccc00eb33d3",
+      "id": "ead5dd45-1524-4a10-ac24-017b05d661da",
       "name": "00 · Motion Desk Trigger",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -2242,7 +2242,7 @@
         "authentication": "headerAuth",
         "options": {}
       },
-      "webhookId": "91b65491-5f54-46aa-8c25-9b8157ce44e4",
+      "webhookId": "1be3d0d5-faf9-437f-b1d4-06901c9bce47",
       "credentials": {
         "httpHeaderAuth": {
           "id": "motionWebhookAuth",
@@ -2254,7 +2254,7 @@
       "disabled": true
     },
     {
-      "id": "d57cd686-9ff1-4048-bb2d-e71b4662d5d8",
+      "id": "53c11fbb-b1c0-4d07-b3a0-7c2c4fb5205c",
       "name": "00 · Quality Gate",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2272,7 +2272,7 @@
           },
           "conditions": [
             {
-              "id": "0e76a2f3-5cca-4e7b-a99e-8b3aeb07bcc6",
+              "id": "426714ea-f5b5-4609-a9ac-e65440b53a8c",
               "leftValue": "={{ $json.passed }}",
               "rightValue": "",
               "operator": {
@@ -2290,7 +2290,7 @@
       "notesInFlow": true
     },
     {
-      "id": "c4ea3d88-1107-4f9d-a891-929bf0d6ca33",
+      "id": "ac459e95-7d3d-4553-84c2-f9cc3f0a2ac5",
       "name": "00 · Approved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2308,7 +2308,7 @@
           },
           "conditions": [
             {
-              "id": "18ddd099-80fe-4468-9fa7-fe9e9f325511",
+              "id": "0e437d19-edf8-4cb1-928c-99b96d5a197f",
               "leftValue": "={{ $json.approved }}",
               "rightValue": "",
               "operator": {

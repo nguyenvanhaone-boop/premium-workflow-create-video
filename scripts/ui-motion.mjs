@@ -27,6 +27,21 @@ export function buildScene(base, v, media, templateId, today) {
   // Greek letters, sub/superscripts (pᵢ, d₁) and maths operators (≥, −) stay for diagrams and formulas.
   const clean = (x) => x.replace(/[^\u0009-\u024F\u0300-\u036F\u0370-\u03FF\u1D00-\u1D7F\u1E00-\u1EFF\u2000-\u206F\u2070-\u209F\u20A0-\u20CF\u2190-\u21FF\u2200-\u22FF\u00B0\u00D7]/g, '');
   const str = (x, max) => (typeof x === 'string' ? clean(x).replace(/\s+/g, ' ').trim().slice(0, max) : '');
+  // Models slip into LaTeX despite the rules: p_i, p_{i+1}, x^2, \Delta, \cdot become the Unicode the fonts draw.
+  // A sub- or superscript with a character Unicode has no small form for is left as written.
+  const SUB = {'0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', '+': '₊', '-': '₋', '−': '₋', '=': '₌', '(': '₍', ')': '₎',
+    a: 'ₐ', e: 'ₑ', o: 'ₒ', x: 'ₓ', h: 'ₕ', k: 'ₖ', l: 'ₗ', m: 'ₘ', n: 'ₙ', p: 'ₚ', s: 'ₛ', t: 'ₜ', i: 'ᵢ', r: 'ᵣ', u: 'ᵤ', v: 'ᵥ'};
+  const SUP = {'0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻', '−': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', n: 'ⁿ', i: 'ⁱ'};
+  const TEX = {Delta: 'Δ', delta: 'δ', alpha: 'α', beta: 'β', gamma: 'γ', theta: 'θ', lambda: 'λ', pi: 'π', sigma: 'σ', Sigma: 'Σ', omega: 'ω', cdot: '·', times: '×', div: '÷', pm: '±',
+    leq: '≤', le: '≤', geq: '≥', ge: '≥', neq: '≠', ne: '≠', approx: '≈', infty: '∞', sqrt: '√', to: '→', rightarrow: '→', Rightarrow: '⇒', sum: '∑', in: '∈'};
+  const small = (map) => (whole, braced, single) => {
+    const body = braced === undefined ? single : braced.replace(/\s+/g, '');
+    return [...body].every((c) => map[c]) ? [...body].map((c) => map[c]).join('') : whole;
+  };
+  // A space after a letter command only ends the command in LaTeX ("\\Delta y" is Δy); operators keep theirs.
+  const math = (x) => x.replace(/\\([A-Za-z]+)( ?)/g, (whole, name, space) => (TEX[name] ? TEX[name] + (/^[A-Za-z]/.test(name) && TEX[name].toLowerCase() !== TEX[name].toUpperCase() ? '' : space) : whole))
+    .replace(/_(?:\{([^{}]{1,8})\}|([0-9a-z+\-−=()]))/g, small(SUB)).replace(/\^(?:\{([^{}]{1,8})\}|([0-9n+\-−=()]))/g, small(SUP));
+  const expr = (x, max) => (typeof x === 'string' ? str(math(x), max) : '');
   // Prefix and suffix keep a leading space (" triệu") but not a trailing one.
   const affix = (x, max) => (typeof x === 'string' ? clean(x).replace(/\s+/g, ' ').trimEnd().slice(0, max) : '');
   const list = (x, max) => (Array.isArray(x) ? x.slice(0, max) : []);
@@ -94,7 +109,7 @@ export function buildScene(base, v, media, templateId, today) {
           ? [Math.min(w + 0.5, Math.max(-0.5, Math.round(p[0] * 100) / 100)), Math.min(h + 0.5, Math.max(-0.5, Math.round(p[1] * 100) / 100))] : null);
         const shapes = list(v.items, 12).map((i) => {
           if (!i || typeof i !== 'object') return null;
-          const label = str(i.label, 24);
+          const label = expr(i.label, 24);
           const extra = {...(label ? {label} : {}), ...(['ink', 'accent', 'accent2', 'muted'].includes(i.tone) ? {tone: i.tone} : {}), ...cue(i.cue)};
           if (['point', 'cell', 'text'].includes(i.type)) {
             const at = spot(i.at);
@@ -114,14 +129,14 @@ export function buildScene(base, v, media, templateId, today) {
       }
       case 'formula': {
         // A derivation line by line; maths stays plain Unicode text.
-        const lines = list(v.lines, 6).map((l) => ({expr: str(l && l.expr, 60), ...(str(l && l.note, 60) ? {note: str(l.note, 60)} : {}), ...cue(l && l.cue)})).filter((l) => l.expr);
-        const result = v.result && str(v.result.expr, 50) ? {expr: str(v.result.expr, 50), ...(str(v.result.label, 40) ? {label: str(v.result.label, 40)} : {}), ...cue(v.result.cue)} : null;
+        const lines = list(v.lines, 6).map((l) => ({expr: expr(l && l.expr, 60), ...(expr(l && l.note, 60) ? {note: expr(l.note, 60)} : {}), ...cue(l && l.cue)})).filter((l) => l.expr);
+        const result = v.result && expr(v.result.expr, 50) ? {expr: expr(v.result.expr, 50), ...(str(v.result.label, 40) ? {label: str(v.result.label, 40)} : {}), ...cue(v.result.cue)} : null;
         // At least two things to show: two lines, or a line and its boxed result.
         if (lines.length >= 1 && lines.length + (result ? 1 : 0) >= 2) motion = {kind: 'formula', headline: plain, lines, ...(result ? {result} : {})};
         break;
       }
       case 'rule': {
-        const cases = list(v.cases, 3).map((c) => ({when: str(c && c.when, 30), then: str(c && c.then, 40), ...(str(c && c.detail, 60) ? {detail: str(c.detail, 60)} : {}), ...cue(c && c.cue)})).filter((c) => c.when && c.then);
+        const cases = list(v.cases, 3).map((c) => ({when: expr(c && c.when, 30), then: expr(c && c.then, 40), ...(expr(c && c.detail, 60) ? {detail: expr(c.detail, 60)} : {}), ...cue(c && c.cue)})).filter((c) => c.when && c.then);
         if (cases.length >= 2) motion = {kind: 'rule', headline: plain, ...(str(v.subject, 70) ? {subject: str(v.subject, 70)} : {}), cases};
         break;
       }
