@@ -44,6 +44,8 @@ Mỗi cảnh: `{type, startFrame, durationFrames, audioSegment, source?, motion}
 | `rank` | rank, total, headline, detail, icon: một mục của danh sách đếm ngược, số lớn đập vào, chấm tiến độ | nhóm trưởng |
 | `myth` | myth, truth, verdict false/true/partly, cue: đóng dấu SAI/ĐÚNG, gạch câu sai, hiện sự thật | nhóm trưởng |
 | `diagram` | grid {w, h} 1–12 ô (y hướng lên), axes, 2–12 phần tử `point`/`cell`/`text` {at} hoặc `line`/`arrow`/`measure`/`box` {from, to}, mỗi phần tử có label, tone, cue; note chốt ý. Vẽ hình học từ dữ liệu: đường tự vẽ, pixel tô, đoạn đo khoảng cách | nhóm trưởng |
+| `formula` | 1–6 dòng {expr, note, cue}, result {expr, label, cue}: biến đổi công thức từng dòng (dòng đang đọc sáng, dòng sắp tới mờ), kết quả đóng khung. Ký tự Unicode thường (Δx, d₁, ≥), không LaTeX | nhóm trưởng |
+| `rule` | subject, 2–3 nhánh {when, then, detail, cue}: quy tắc "nếu… thì…", nhánh đang đọc sáng lên, nhánh khác mờ | nhóm trưởng |
 | `chart` | chart bar/line, unit, 2–8 points | nhóm trưởng ([brief](../../motion/chart.md)) |
 | `map` | countries [{name, label}], note | Lâm ([brief](../../motion/map.md)) |
 | `compare` | left/right {label, items} | nhóm trưởng ([brief](../../motion/compare.md)) |

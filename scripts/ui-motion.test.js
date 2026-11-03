@@ -109,6 +109,18 @@ describe('Kinora Motion scene data', () => {
       .toEqual(['diagram cần grid w, h 1–12 và 1–12 phần tử có toạ độ hợp lệ']);
   });
 
+  it('builds a derivation and a branching rule, keeping maths characters', () => {
+    expect(motion({kind: 'formula', headline: 'Giữ {dấu}', lines: [{expr: 'pᵢ = Δx(d₁ − d₂)', note: 'Δx > 0', cue: 'không đổi dấu'}, {expr: ''}, {expr: 'm = Δy / Δx'}], result: {expr: 'p₁ = 2Δy − Δx', label: 'Điểm đầu'}}))
+      .toEqual({kind: 'formula', headline: 'Giữ dấu', lines: [{expr: 'pᵢ = Δx(d₁ − d₂)', note: 'Δx > 0', cue: 'không đổi dấu'}, {expr: 'm = Δy / Δx'}], result: {expr: 'p₁ = 2Δy − Δx', label: 'Điểm đầu'}});
+    expect(motion({kind: 'formula', headline: 'Một dòng', lines: [{expr: 'E = mc²'}], result: {expr: 'E ≈ 9·10¹⁶ J'}}).kind).toBe('formula');
+    expect(motion({kind: 'formula', headline: 'Trơ trọi', lines: [{expr: 'E = mc²'}]})).toMatchObject({kind: 'title'});
+    expect(motion({kind: 'rule', headline: 'Sai số', subject: 'Xét dấu p', cases: [{when: 'p < 0', then: 'đi ngang', detail: 'p + 2Δy'}, {when: 'ngược lại', then: 'đi chéo'}, {when: 'x', then: ''}, {when: 'thừa', then: 'bỏ'}]}))
+      .toEqual({kind: 'rule', headline: 'Sai số', subject: 'Xét dấu p', cases: [{when: 'p < 0', then: 'đi ngang', detail: 'p + 2Δy'}, {when: 'ngược lại', then: 'đi chéo'}]});
+    expect(motion({kind: 'rule', headline: 'Một nhánh', cases: [{when: 'a', then: 'b'}]})).toMatchObject({kind: 'title'});
+    expect(validateMotionVisual({kind: 'formula', headline: 'X', lines: []})).toEqual(['formula cần 1–6 dòng có expr']);
+    expect(validateMotionVisual({kind: 'rule', headline: 'X', cases: [{when: 'a', then: 'b'}]})).toEqual(['rule cần 2–3 nhánh có when và then']);
+  });
+
   it('falls back to a title card when the data is not usable', () => {
     expect(motion({kind: 'steps', headline: 'Chỉ một', items: [{label: 'Một'}]})).toMatchObject({kind: 'title', headline: 'Chỉ một'});
     expect(motion({kind: 'stat', headline: 'Không số', value: null})).toMatchObject({kind: 'title'});
