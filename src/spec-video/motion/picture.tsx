@@ -19,8 +19,9 @@ export function WithPicture({image, children}: {image?: Image; children: React.R
   // Side by side unless the frame is clearly taller than wide (square frames included).
   const side = innerHeight < inner * 1.25;
   const gap = (side ? 60 : 44) * u;
-  const w = side ? inner * 0.42 : inner;
-  const h = side ? Math.min(innerHeight, w * 1.15) : Math.min(innerHeight * 0.4, inner * 0.78);
+  const h = side ? Math.min(innerHeight, inner * 0.42 * 1.15) : Math.min(innerHeight * 0.4, inner * 0.78);
+  // A portrait above the words gets an upright card, or a wide crop would keep only the eyes.
+  const w = side ? inner * 0.42 : image.focus === 'top' ? Math.min(inner, h * 0.82) : inner;
   const rest = side ? {inner: inner - w - gap, innerHeight} : {inner, innerHeight: innerHeight - h - gap};
   return <div style={{display: 'flex', flexDirection: side ? 'row' : 'column', gap, height: '100%', alignItems: 'center', justifyContent: 'center'}}>
     <PictureCard image={image} width={w} height={h}/>
