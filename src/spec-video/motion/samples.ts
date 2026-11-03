@@ -19,6 +19,7 @@ export const SAMPLE_VISUALS: Record<MotionVisual['kind'], MotionVisual> = {
   stat: {kind: 'stat', headline: 'Lượng an toàn mỗi ngày', value: 400, suffix: ' mg', label: 'cho người trưởng thành', context: 'Khoảng 4 tách cà phê pha phin'},
   quote: {kind: 'quote', text: 'Caffeine không tạo ra năng lượng, nó chỉ che đi cảm giác mệt.', highlight: 'che đi cảm giác mệt'},
   image: {kind: 'image', headline: 'Hạt cà phê rang', caption: 'Một hạt cà phê chứa khoảng 1–2% caffeine.'},
+  photo: {kind: 'photo', headline: 'Đêm nhạc cháy vé sau 5 phút', highlight: 'cháy vé', caption: 'Hơn 40 nghìn khán giả phủ kín sân vận động.', image: {src: 'motion-preview/photo.jpg', credit: 'Shixart1985 · CC BY 2.0 · Wikimedia Commons'}},
   ending: {kind: 'ending', headline: 'Uống đúng lúc, tỉnh đúng cách', sub: 'Tránh cà phê 6 tiếng trước khi ngủ.', icon: 'Moon'},
   flow: {kind: 'flow', headline: 'Từ hạt cà phê đến ly cà phê', layout: 'line', items: [
     {label: 'Thu hoạch quả', icon: 'Leaf'}, {label: 'Phơi và rang', icon: 'Flame'}, {label: 'Xay hạt', icon: 'Settings'}, {label: 'Pha phin', icon: 'Coffee'},

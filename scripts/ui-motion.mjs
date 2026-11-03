@@ -6,13 +6,13 @@
 // must stay self-contained (no imports, no outer variables). The renderer-side
 // types live in src/spec-video/motion/types.ts; keep the two in sync.
 
-export const MOTION_TEMPLATES = ['motion/paper', 'motion/night', 'motion/lecture'];
-export const MOTION_KINDS = ['title', 'steps', 'icons', 'stat', 'quote', 'image', 'ending', 'chart', 'map', 'compare', 'timeline', 'flow', 'sort', 'trace', 'quiz', 'rank', 'myth', 'diagram', 'formula', 'rule'];
+export const MOTION_TEMPLATES = ['motion/paper', 'motion/night', 'motion/lecture', 'motion/pop'];
+export const MOTION_KINDS = ['title', 'steps', 'icons', 'stat', 'quote', 'image', 'photo', 'ending', 'chart', 'map', 'compare', 'timeline', 'flow', 'sort', 'trace', 'quiz', 'rank', 'myth', 'diagram', 'formula', 'rule'];
 /** Keep in sync with TRACE_ALGORITHMS in src/spec-video/motion/trace-steps.ts. */
 export const TRACE_ALGORITHMS = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence'];
 /** What the Director may pick for each family of templates (hook and ending scenes are fixed). */
 export const DIRECTOR_KINDS = {
-  motion: ['flow', 'diagram', 'formula', 'rule', 'sort', 'trace', 'quiz', 'rank', 'myth', 'steps', 'icons', 'stat', 'quote', 'image', 'chart', 'map', 'compare', 'timeline'],
+  motion: ['flow', 'diagram', 'formula', 'rule', 'sort', 'trace', 'quiz', 'rank', 'myth', 'steps', 'icons', 'stat', 'quote', 'image', 'photo', 'chart', 'map', 'compare', 'timeline'],
   news: ['text', 'stat', 'chart', 'compare', 'image'],
 };
 
@@ -37,7 +37,9 @@ export function buildScene(base, v, media, templateId, today) {
   const brace = (raw.match(/\{([^}]+)\}/) || [])[1];
   const text = str(v.text, 220);
   const cue = (x) => (str(x, 40) ? {cue: str(x, 40)} : {});
-  const image = media && media.src ? {src: media.src, credit: str(media.credit, 80) || 'Wikimedia Commons'} : null;
+  // A found portrait is cropped from the top, where the face is.
+  const image = media && media.src ? {src: media.src, credit: str(media.credit, 80) || 'Wikimedia Commons', ...(media.focus === 'top' ? {focus: 'top'} : {})} : null;
+  const person = str(v.person, 60);
   const value = num(v.value);
 
   if (templateId.startsWith('motion/')) {
@@ -51,7 +53,9 @@ export function buildScene(base, v, media, templateId, today) {
     const rank = num(v.rank);
     if (base.type === 'ending' && v.kind === 'rank' && rank !== null && rank >= 1 && rank <= 10) return {...base, motion: {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(num(v.total) || rank))), ...(text ? {detail: text} : {}), ...icon, ...pic}};
     if (base.type === 'ending') return {...base, motion: {kind: 'ending', headline: plain, ...(text ? {sub: text} : {}), ...icon, ...pic}};
-    if (base.type === 'hook') return {...base, motion: image && v.kind === 'image' ? {kind: 'image', headline: plain, caption: text, image} : title};
+    // A full-frame photo for a real person, place or event; without one the scene becomes a title card.
+    const photo = image ? {kind: 'photo', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {caption: text} : {}), ...(person ? {person} : {}), image} : null;
+    if (base.type === 'hook') return {...base, motion: image && v.kind === 'image' ? {kind: 'image', headline: plain, caption: text, image} : (v.kind === 'photo' && photo) || title};
     const items = list(v.items, 6).map((item) => ({...item, label: str(item && item.label, 60)})).filter((item) => item.label);
     let motion = null;
     switch (v.kind) {
@@ -61,6 +65,7 @@ export function buildScene(base, v, media, templateId, today) {
       case 'stat': if (value !== null) motion = {kind: 'stat', headline: plain, value, ...(affix(v.prefix, 6) ? {prefix: affix(v.prefix, 6)} : {}), ...(affix(v.suffix, 16) ? {suffix: affix(v.suffix, 16)} : {}), label: str(v.label, 80) || text, ...(str(v.context, 100) ? {context: str(v.context, 100)} : {}), ...pic}; break;
       case 'quote': if (str(v.quote, 220) || text) motion = {kind: 'quote', text: str(v.quote, 220) || text, ...(str(v.author, 60) ? {author: str(v.author, 60)} : {}), ...(str(v.highlight, 60) ? {highlight: str(v.highlight, 60)} : {}), ...pic}; break;
       case 'image': motion = image ? {kind: 'image', headline: plain, ...(text ? {caption: text} : {}), image} : null; break;
+      case 'photo': motion = photo; break;
       case 'chart': {
         const points = list(v.points, 8).map((p) => ({label: str(p && p.label, 30), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);
         if (points.length >= 2) motion = {kind: 'chart', headline: plain, chart: v.chart === 'line' ? 'line' : 'bar', ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {}), points};

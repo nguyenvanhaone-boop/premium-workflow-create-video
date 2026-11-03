@@ -543,6 +543,22 @@ export const TEMPLATE_REGISTRY: TemplateRegistryEntry[] = [
         geminiVoice: "Achird",
       },
     },
+  {
+      id: "motion/pop",
+      behavior: "fixed",
+      name: "Kinora Giải trí",
+      category: "motion",
+      description:
+        "Video giải trí kiểu short: nền tím rực có ánh đèn chuyển động, chữ đậm, phụ đề lớn giữa khung đổi màu theo từng từ, cắt cảnh nhanh. Ảnh thật tràn màn hình cho người nổi tiếng, sự kiện, địa danh (tự tìm ảnh, không vẽ người thật).",
+      aspectRatio: "9:16",
+      assetManifestPath: null,
+      defaultBgMusic: "assets/news/music/miromaxmusic-music-promotion.mp3",
+      specDocPath: "docs/templates/motion/kinora-motion.md",
+      voice: {
+        elevenLabsVoiceId: "K7ewtjKRNtwwt3lKQ6M0",
+        geminiVoice: "Achird",
+      },
+    },
 ];
 
 /** Look up a template entry by ID. Returns undefined if not found. */

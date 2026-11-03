@@ -181,7 +181,7 @@ export function ImageScene({v}: {v: ImageVisual}) {
     </div>
     <div style={{position: 'relative', width: w, height: h, transform: `rotate(${theme.sketchy ? -1.5 : 0}deg)`}}>
       <div style={{position: 'absolute', inset: 14 * u, overflow: 'hidden', borderRadius: theme.sketchy ? 6 * u : 22 * u, opacity: show}}>
-        <Img src={v.image.src.startsWith('http') ? v.image.src : staticFile(v.image.src)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${zoom})`}}/>
+        <Img src={v.image.src.startsWith('http') ? v.image.src : staticFile(v.image.src)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: v.image.focus === 'top' ? 'center 22%' : undefined, transform: `scale(${zoom})`}}/>
       </div>
       <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
         <SketchRect x={4} y={4} w={w - 8} h={h - 8} progress={frameDraw} color={theme.sketchy ? theme.ink : theme.accent} width={theme.sketchy ? 4 : 3} seed={21}/>

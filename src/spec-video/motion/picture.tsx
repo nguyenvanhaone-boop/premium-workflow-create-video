@@ -8,8 +8,9 @@
 import React from 'react';
 import {Img, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {MotionProvider, SketchRect, useDraw, useEnter, useMotion} from './primitives';
+import type {SceneImage} from './types';
 
-type Image = {src: string; credit: string};
+type Image = SceneImage;
 
 export function WithPicture({image, children}: {image?: Image; children: React.ReactNode}) {
   const motion = useMotion();
@@ -43,7 +44,7 @@ function PictureCard({image, width, height}: {image: Image; width: number; heigh
     <div style={{position: 'absolute', inset, overflow: 'hidden', borderRadius: theme.sketchy ? 8 * u : 28 * u,
       boxShadow: theme.sketchy ? 'none' : `0 ${24 * u}px ${70 * u}px rgba(0,0,0,.45), 0 0 0 ${2 * u}px ${theme.line}`}}>
       <Img src={image.src.startsWith('http') ? image.src : staticFile(image.src)}
-        style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${zoom}) translateX(${drift}%)`}}/>
+        style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: image.focus === 'top' ? 'center 22%' : undefined, transform: `scale(${zoom}) translateX(${drift}%)`}}/>
       {!theme.sketchy && <div style={{position: 'absolute', inset: 0, background: `linear-gradient(180deg, transparent 60%, ${theme.bg}66)`}}/>}
     </div>
     {theme.sketchy && <svg width={width} height={height} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>

@@ -62,7 +62,7 @@ const FLOW = {
   timing: {id: 'kinora08Timing', no: '08', title: 'Căn thời gian cảnh', owner: 'Lâm',
     description: 'Vào: data = {script, timeline}. Ánh xạ ranh giới cảnh lên mốc thời gian lời đọc. Ra: {scenes, totalFrames, duration}.'},
   media: {id: 'kinora09Media', no: '09', title: 'Ảnh minh hoạ', owner: 'Lâm',
-    description: 'Vào: data = {visuals}. Tìm ảnh thật (Wikimedia) hoặc vẽ minh hoạ cho các cảnh cần ảnh. Ra: {media} theo chỉ số cảnh; lỗi thì để trống.'},
+    description: 'Vào: data = {visuals}. Tìm ảnh thật (Wikimedia) hoặc vẽ minh hoạ cho các cảnh cần ảnh; ảnh người thật do Media Agent (Gemini gọi công cụ tìm ảnh) tự tìm, không bao giờ vẽ. Ra: {media} theo chỉ số cảnh; lỗi thì để trống.'},
   director: {id: 'kinora10Director', no: '10', title: 'Director', owner: 'Hảo',
     description: 'Vào: data = {scenes, format, demo}. Director Agent chọn dạng cảnh và viết dữ liệu hình cho từng cảnh, 6 cảnh một lượt. Ra: {visuals}.'},
   spec: {id: 'kinora11Spec', no: '11', title: 'Dựng spec', owner: 'Lâm',
@@ -135,11 +135,11 @@ const callFlow = (name, target, dataExpr, jobExpr, extra = {}) => node(name, 'n8
 const report = (name, stage, progress, message, status = null) => callFlow(name, FLOW.progress,
   `({stage: '${stage}', progress: ${progress}, message: ${message}${status ? `, status: '${status}'` : ''}})`, JOB, {onError: 'continueRegularOutput'});
 
-const desk = (name, action, jsonBody, extra = {}) => node(name, 'n8n-nodes-base.httpRequest', 4.2, {
+const desk = (name, action, jsonBody, {timeout = 60000, ...extra} = {}) => node(name, 'n8n-nodes-base.httpRequest', 4.2, {
   method: 'POST', url: `={{ ${JOB}.pipelineUrl }}/${action}`,
   sendHeaders: true, headerParameters: deskHeaders,
   sendBody: true, specifyBody: 'json', jsonBody,
-  options: {timeout: 60000},
+  options: {timeout},
 }, {...retry, ...extra});
 
 const parser = (name, schema, row) => node(name, '@n8n/n8n-nodes-langchain.outputParserStructured', 1.3,
@@ -475,6 +475,7 @@ const SHARED_RULES = [
   '- imageQuery: 2–5 từ TIẾNG ANH mô tả thứ nhìn thấy được (vd "roasted coffee beans"), khi kind là image hoặc imageSource là photo.',
   '- imagePrompt: cho MỌI cảnh trừ flow, diagram, formula, rule, sort, trace, chart, compare, timeline, map, steps, icons → 10–25 từ TIẾNG ANH tả một bức tranh minh hoạ đúng ý cảnh (ai, đang làm gì, ở đâu, ánh sáng), không có chữ trong tranh.',
   '- imageSource: "photo" khi cảnh nói về địa danh, nhân vật, sự vật có thật cụ thể (kèm imageQuery); còn lại "illustration".',
+  '- person: tên đầy đủ, đúng chính tả của MỘT người có thật mà cảnh nói tới (vd "Sơn Tùng M-TP", "Lionel Messi"), ở mọi kind có ảnh. Ảnh người thật chỉ được tìm, KHÔNG BAO GIỜ vẽ: khi có person, imagePrompt chỉ tả bối cảnh, đồ vật, không tả người.',
 ].join('\n');
 const MOTION_RULES = [
   'Bạn là motion designer cho video giải thích tiếng Việt. Với mỗi cảnh, chọn MỘT kiểu hình động (kind) diễn đạt lời đọc rõ nhất rồi điền dữ liệu cho kiểu đó.',
@@ -498,9 +499,10 @@ const MOTION_RULES = [
   '- map: nói về quốc gia, khu vực → countries [{name: tên quốc gia tiếng Anh, label ngắn}].',
   '- quote: một câu nói hoặc định nghĩa đáng nhớ → quote, author, highlight (cụm cần nhấn).',
   '- image: sự vật, địa điểm, con người, hiện tượng chụp ảnh được (không dùng cho khái niệm trừu tượng) → imageQuery; text làm chú thích ảnh; kèm items 2–4 {label, icon} làm dự phòng khi không tìm được ảnh.',
+  '- photo: cảnh nói về MỘT người nổi tiếng, nhân vật, địa danh hay sự kiện cụ thể (giải trí, thể thao, du lịch, lịch sử) → ảnh thật tràn màn hình với chữ lớn; headline ≤ 7 từ có 1 cụm nhấn; text làm chú thích ≤ 15 từ; person khi là người thật; imageQuery; imageSource "photo".',
   '- title: CHỈ cho cảnh hook (đầu) và ending (cuối).',
   'RIÊNG CHO MOTION:',
-  '- Cảnh hook và ending: kind "title" và điền icon minh hoạ chủ đề; riêng video đếm ngược mà cảnh ending kể mục thứ nhất thì dùng rank.',
+  '- Cảnh hook và ending: kind "title" và điền icon minh hoạ chủ đề; riêng video đếm ngược mà cảnh ending kể mục thứ nhất thì dùng rank; cảnh hook nói về một người, sự kiện, địa danh cụ thể có thể dùng photo.',
   '- Cảnh giữa KHÔNG dùng title: video phải là hình chuyển động, không phải slide chữ. Ưu tiên: sort cho thuật toán sắp xếp; flow cho cơ chế, quá trình; chart hoặc stat khi lời đọc có số; image khi nói tới thứ nhìn thấy được.',
   '- Theo DẠNG VIDEO: dem-nguoc → mỗi cảnh giữa nói về một mục dùng rank, đếm ngược đúng thứ tự lời đọc; cau-do → cảnh hỏi và công bố đáp án dùng quiz; hieu-lam → mỗi niềm tin được kiểm chứng dùng myth; thuat-toan → cảnh chạy ví dụ dùng trace, cảnh khái niệm dùng flow hoặc compare; huong-dan → steps; moc-thoi-gian → timeline; so-sanh → compare.',
   '- Video giải thích có từ 3 cảnh giữa trở lên: ít nhất 1 cảnh flow và, nếu chủ đề có thứ nhìn thấy được, 1 cảnh image.',
@@ -524,22 +526,29 @@ const NEWS_RULES = [
   '- tags: 0–3 hashtag ngắn không có dấu #.',
   '- illustration: "scanline" chỉ khi cảnh giải thích đồ hoạ raster (tô đa giác theo dòng quét, scanline, pixel, rasterization); mọi cảnh khác "none".',
 ].join('\n');
+// The entertainment look leans on full-frame photos of the people and moments the video is about.
+const POP_RULES = [
+  'RIÊNG CHO MẪU GIẢI TRÍ:',
+  '- Video về người nổi tiếng, nghệ sĩ, vận động viên, phim, sự kiện: cảnh nói về một người hoặc khoảnh khắc cụ thể dùng photo (kèm person nếu là người thật); xen quiz, rank, stat, myth để giữ nhịp.',
+  '- Hai cảnh photo liền nhau được phép khi nói về hai người hoặc hai khoảnh khắc khác nhau.',
+  '- headline ngắn, mạnh, giọng trẻ trung. Chỉ dùng điều có trong lời đọc, không thêm tin đồn.',
+].join('\n');
 // The health template shows stat and image cards; charts and comparisons only become text there.
 const HEALTH_RULES = [
   'RIÊNG CHO MẪU SỨC KHOẺ:',
   '- Ưu tiên stat khi lời đọc có số liệu, image khi nói tới cơ thể, thực phẩm, hoạt động nhìn thấy được. Không dùng chart hay compare.',
   '- Không viết lời khuyên tuyệt đối thay cho bác sĩ; cảnh cuối có thể nhắc hỏi ý kiến chuyên môn khi phù hợp.',
 ].join('\n');
-if ([SHARED_RULES, MOTION_RULES, NEWS_RULES, HEALTH_RULES].some((rules) => rules.includes('}}'))) throw new Error('Director rules must not contain "}}" (n8n expression delimiter).');
+if ([SHARED_RULES, MOTION_RULES, NEWS_RULES, POP_RULES, HEALTH_RULES].some((rules) => rules.includes('}}'))) throw new Error('Director rules must not contain "}}" (n8n expression delimiter).');
 const director = node('Director Agent', '@n8n/n8n-nodes-langchain.chainLlm', 1.7, {
   promptType: 'define', hasOutputParser: true,
-  text: `={{ ($('Start').first().json.job.templateId.startsWith('motion/') ? ${JSON.stringify(MOTION_RULES)} : ${JSON.stringify(NEWS_RULES)} + ($('Start').first().json.job.templateId === 'news/health-briefing-light' ? '\\n' + ${JSON.stringify(HEALTH_RULES)} : '')) + '\\n\\n' + ${JSON.stringify(SHARED_RULES)} + ($('Start').first().json.data.format ? '\\n- DẠNG VIDEO: ' + $('Start').first().json.data.format + ($('Start').first().json.data.demo ? '. DEMO: ' + JSON.stringify($('Start').first().json.data.demo) : '') : '') + '\\n- Số cảnh: ' + $('Visual Parts').first(1).json.scenes.length + '.\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}`,
+  text: `={{ ($('Start').first().json.job.templateId.startsWith('motion/') ? ${JSON.stringify(MOTION_RULES)} + ($('Start').first().json.job.templateId === 'motion/pop' ? '\\n' + ${JSON.stringify(POP_RULES)} : '') : ${JSON.stringify(NEWS_RULES)} + ($('Start').first().json.job.templateId === 'news/health-briefing-light' ? '\\n' + ${JSON.stringify(HEALTH_RULES)} : '')) + '\\n\\n' + ${JSON.stringify(SHARED_RULES)} + ($('Start').first().json.data.format ? '\\n- DẠNG VIDEO: ' + $('Start').first().json.data.format + ($('Start').first().json.data.demo ? '. DEMO: ' + JSON.stringify($('Start').first().json.data.demo) : '') : '') + '\\n- Số cảnh: ' + $('Visual Parts').first(1).json.scenes.length + '.\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}`,
 }, retry);
 const described = (description) => ({type: 'string', description});
 const directorParser = parser('Visual Schema', {
   type: 'object', required: ['scenes'],
   properties: {scenes: {type: 'array', items: {type: 'object', required: ['kind', 'headline', 'text'], properties: {
-    kind: {type: 'string', enum: ['title', 'text', 'flow', 'diagram', 'formula', 'rule', 'sort', 'trace', 'quiz', 'rank', 'myth', 'steps', 'icons', 'timeline', 'stat', 'chart', 'compare', 'map', 'quote', 'image']},
+    kind: {type: 'string', enum: ['title', 'text', 'flow', 'diagram', 'formula', 'rule', 'sort', 'trace', 'quiz', 'rank', 'myth', 'steps', 'icons', 'timeline', 'stat', 'chart', 'compare', 'map', 'quote', 'image', 'photo']},
     headline: {type: 'string'}, text: {type: 'string'},
     badge: {type: 'string', enum: ['breaking', 'event', 'analysis', 'exclusive', 'update', 'summary', 'ending']},
     tags: {type: 'array', items: {type: 'string'}, maxItems: 3},
@@ -579,6 +588,7 @@ const directorParser = parser('Visual Schema', {
     imageQuery: described('2–5 từ tiếng Anh để tìm ảnh thật'),
     imagePrompt: described('10–25 từ tiếng Anh tả tranh minh hoạ cho cảnh'),
     imageSource: {type: 'string', enum: ['photo', 'illustration'], description: 'photo: tìm ảnh thật trước; illustration: vẽ bằng AI trước'},
+    person: described('Tên đầy đủ của người có thật mà cảnh nói tới; ảnh người đó chỉ được tìm, không vẽ'),
     source: described('Nguồn của cảnh trong tài liệu đính kèm, vd "CG.3 – 2D Graphics · trang 12"; bỏ trống nếu không có'),
     kicker: described('Chỉ cảnh đầu: chủ đề 1–3 từ làm nhãn trên mọi cảnh'),
   }}}},
@@ -596,7 +606,9 @@ flow('media');
 start();
 // Images for "image" scenes; a failed search only leaves those scenes without a picture.
 // One picture per scene that shows words (diagram scenes draw their own); the first and last scenes always get one.
-const fetchMedia = desk('Fetch Media', 'media', "={{ JSON.stringify({queries: $('Start').first().json.data.visuals.map((v, i, all) => (i === 0 || i === all.length - 1 || ['image', 'rank', 'myth', 'quote', 'stat', 'quiz', 'title'].includes(v.kind)) && (v.imagePrompt || v.imageQuery) ? {scene: i, query: v.imageQuery || '', prompt: v.imagePrompt || '', source: v.imageSource || (v.kind === 'image' ? 'photo' : 'illustration')} : null).filter(Boolean)}) }}", {onError: 'continueRegularOutput'});
+// Scenes naming a real person ("person") go to the Media Agent, which searches for a real photo and never draws one;
+// it can take several Gemini calls per person, hence the longer timeout.
+const fetchMedia = desk('Fetch Media', 'media', "={{ JSON.stringify({queries: $('Start').first().json.data.visuals.map((v, i, all) => (i === 0 || i === all.length - 1 || ['image', 'photo', 'rank', 'myth', 'quote', 'stat', 'quiz', 'title'].includes(v.kind)) && (v.imagePrompt || v.imageQuery || v.person) ? {scene: i, query: v.imageQuery || '', prompt: v.imagePrompt || '', person: v.person || '', source: v.imageSource || (['image', 'photo'].includes(v.kind) ? 'photo' : 'illustration')} : null).filter(Boolean)}) }}", {onError: 'continueRegularOutput', timeout: 240000});
 // A failed search leaves media empty; those scenes then render without a picture.
 ret(`return [{json: {media: $json.media || {}}}];`);
 chain('Start', fetchMedia, 'Return');

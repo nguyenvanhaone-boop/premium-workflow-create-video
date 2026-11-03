@@ -57,6 +57,7 @@ export const TEMPLATE_LOOKS: Record<string, {bg: string; ink: string; accent: st
   'motion/paper': {bg: '#F4EFE4', ink: '#1F2430', accent: '#D94F30', accent2: '#2F6F9F', label: 'Hình động · giấy'},
   'motion/night': {bg: '#0E1117', ink: '#EDEFF5', accent: '#5EEAD4', accent2: '#A78BFA', label: 'Hình động · đêm'},
   'motion/lecture': {bg: '#101F2D', ink: '#EDF0E5', accent: '#FFC66A', accent2: '#8DD4DF', label: 'Bài giảng · slide'},
+  'motion/pop': {bg: '#1A0B3D', ink: '#FFFFFF', accent: '#FFE14D', accent2: '#FF4FA3', label: 'Giải trí · pop'},
 };
 
 export async function api<T>(url: string, init?: RequestInit): Promise<T> {

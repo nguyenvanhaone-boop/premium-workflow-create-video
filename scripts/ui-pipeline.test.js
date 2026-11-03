@@ -58,6 +58,36 @@ describe('lecture slides', () => {
   });
 });
 
+describe('entertainment and real people', () => {
+  const media = nodesOf('kinora09Media');
+  const queries = (visuals) => JSON.parse(new Function('$', `return ${media['Fetch Media'].parameters.jsonBody.slice(3, -2)}`)(() => ({first: () => ({json: {data: {visuals}}})}))).queries;
+
+  it('offers the photo kind and a person field, and adds the pop rules only for motion/pop', () => {
+    const items = JSON.parse(director['Visual Schema'].parameters.inputSchema).properties.scenes.items;
+    expect(items.properties.kind.enum).toContain('photo');
+    expect(items.properties).toHaveProperty('person');
+    const text = director['Director Agent'].parameters.text;
+    expect(text).toContain('- photo:');
+    expect(text).toContain('KHÔNG BAO GIỜ vẽ');
+    expect(text).toContain("templateId === 'motion/pop' ?");
+    expect(text).toContain('RIÊNG CHO MẪU GIẢI TRÍ');
+  });
+
+  it('sends each scene person to the media flow, with time for the agent', () => {
+    expect(queries([
+      {kind: 'title', imagePrompt: 'stage lights'},
+      {kind: 'photo', person: 'Sơn Tùng M-TP', imageQuery: 'Son Tung concert'},
+      {kind: 'flow', person: 'Bỏ qua'},
+      {kind: 'title', imagePrompt: 'confetti'},
+    ])).toEqual([
+      {scene: 0, query: '', prompt: 'stage lights', person: '', source: 'illustration'},
+      {scene: 1, query: 'Son Tung concert', prompt: '', person: 'Sơn Tùng M-TP', source: 'photo'},
+      {scene: 3, query: '', prompt: 'confetti', person: '', source: 'illustration'},
+    ]);
+    expect(media['Fetch Media'].parameters.options.timeout).toBeGreaterThanOrEqual(180000);
+  });
+});
+
 describe('scene illustrations', () => {
   it('copies the Director choice into the spec and defaults to none', () => {
     const output = {scenes: [visual({illustration: 'scanline'}), visual(), visual({illustration: 'confetti'})]};
