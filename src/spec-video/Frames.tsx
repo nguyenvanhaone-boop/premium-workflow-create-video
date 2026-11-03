@@ -147,15 +147,17 @@ function Scene({scene, index, total, c, date}: {scene: AutoScene; index: number;
 
 type Word = {word: string; start: number; end: number};
 /** Caption bar with word highlight; sits on its own backdrop so it reads on light and dark palettes. */
-export function Captions({slug, c}: {slug: string; c: Pick<Palette, 'accent'>}) {
+export function Captions({slug, c, words: given}: {slug: string; c: Pick<Palette, 'accent'>; words?: readonly Word[]}) {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const {wide, u} = useLayout();
-  const [words, setWords] = useState<Word[]>([]);
+  const [loaded, setWords] = useState<Word[]>([]);
+  const words = given ?? loaded;
   useEffect(() => {
+    if (given) return;
     const handle = delayRender('captions timeline');
     fetch(staticFile(`${slug}/timeline.json`)).then((r) => r.json()).then((t) => { setWords(t.words || []); continueRender(handle); }).catch((e) => cancelRender(e));
-  }, [slug]);
+  }, [slug, given]);
   const chunks = useMemo(() => {
     const out: Word[][] = []; let cur: Word[] = [];
     words.forEach((w, i) => { const gap = i > 0 ? w.start - words[i - 1].end : 0; if (cur.length && (cur.length >= (wide ? 9 : 6) || gap > 0.45)) { out.push(cur); cur = []; } cur.push(w); });

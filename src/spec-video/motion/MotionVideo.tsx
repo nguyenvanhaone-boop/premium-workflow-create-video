@@ -22,6 +22,7 @@ import {SortScene} from './sort';
 import {TraceScene} from './trace';
 import {MythScene, QuizScene, RankScene} from './lifestyle';
 import {motionTheme, type MotionTheme} from './theme';
+import {scriptWords} from './timing';
 import type {MotionScene, MotionVisual, Word} from './types';
 
 export type MotionSpec = {
@@ -192,7 +193,9 @@ function PopCaptions({words, theme}: {words: readonly Word[]; theme: MotionTheme
 export const MotionVideo: React.FC<{slug: string; spec: MotionSpec}> = ({slug, spec}) => {
   const theme = motionTheme(spec.templateId);
   const voice = spec.video.voice !== false;
-  const words = useWords(slug, voice);
+  const heard = useWords(slug, voice);
+  // Captions and cues read the script's spelling, timed by what Whisper heard.
+  const words = React.useMemo(() => scriptWords(spec.scenes, heard, spec.fps ?? 30), [spec.scenes, heard, spec.fps]);
   const sfx = spec.video.sfx !== false ? TRANSITION_SFX[theme.sketchy ? 'pageTurn' : theme.pop ? 'whip' : 'whoosh'] : null;
   return <AbsoluteFill style={{fontFamily: theme.font}}>
     <Background theme={theme}/>
@@ -205,6 +208,6 @@ export const MotionVideo: React.FC<{slug: string; spec: MotionSpec}> = ({slug, s
       </Series.Sequence>)}
     </Series>
     {theme.slide ? <SlideChrome spec={spec} theme={theme}/> : <Progress spec={spec} theme={theme}/>}
-    {voice && spec.video.captions !== false && (theme.pop ? <PopCaptions words={words} theme={theme}/> : <Captions slug={slug} c={{accent: theme.accent}}/>)}
+    {voice && spec.video.captions !== false && (theme.pop ? <PopCaptions words={words} theme={theme}/> : <Captions slug={slug} c={{accent: theme.accent}} words={words}/>)}
   </AbsoluteFill>;
 };

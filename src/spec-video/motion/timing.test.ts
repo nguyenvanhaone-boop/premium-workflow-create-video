@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {findCue, itemFrames} from './timing';
+import {findCue, itemFrames, scriptWords} from './timing';
 
 const words = [
   {word: 'Đầu', start: 1.0, end: 1.2}, {word: 'tiên,', start: 1.2, end: 1.5}, {word: 'adenosine', start: 1.6, end: 2.2},
@@ -44,3 +44,33 @@ describe('Kinora Motion cue timing', () => {
     expect(frames[2]).toBe(105);
   });
 });
+
+describe('script words for captions', () => {
+  const heard = (text: string, from = 0) => text.split(' ').map((word, i) => ({word, start: from + i * 0.5, end: from + i * 0.5 + 0.4}));
+  const scene = (text: string, start: number, seconds: number) => ({startFrame: start * 30, durationFrames: seconds * 30, audioSegment: {text}});
+
+  it('keeps the script spelling with the voice timing', () => {
+    // From a test video: Whisper heard "Riley" for Rayleigh.
+    const words = scriptWords([scene('Đó là tán xạ Rayleigh.', 0, 3)], heard('Đó là tán xạ Riley.'), 30);
+    expect(words.map((w) => w.word)).toEqual(['Đó', 'là', 'tán', 'xạ', 'Rayleigh.']);
+    expect(words[4].start).toBeGreaterThanOrEqual(words[3].end);
+    expect(words[4].end).toBe(2.4);
+  });
+
+  it('spreads words Whisper wrote as one number over its time', () => {
+    const words = scriptWords([scene('vô địch năm hai nghìn hai mươi hai rồi', 0, 5)], heard('vô địch năm 2022 rồi'), 30);
+    expect(words.map((w) => w.word)).toEqual(['vô', 'địch', 'năm', 'hai', 'nghìn', 'hai', 'mươi', 'hai', 'rồi']);
+    const spread = words.slice(3, 8);
+    expect(spread[0].start).toBeCloseTo(1.4);
+    expect(spread[4].end).toBeCloseTo(2);
+    expect(spread.every((w, i) => i === 0 || w.start >= spread[i - 1].start)).toBe(true);
+  });
+
+  it('times each scene from its own words and keeps what was heard when the script does not match', () => {
+    const said = [...heard('một hai ba', 0), ...heard('x y z w', 2)];
+    const words = scriptWords([scene('một hai ba', 0, 2), scene('bốn năm sáu bảy', 2, 2)], said, 30);
+    expect(words.slice(0, 3).map((w) => w.word)).toEqual(['một', 'hai', 'ba']);
+    expect(words.slice(3).map((w) => w.word)).toEqual(['x', 'y', 'z', 'w']);
+  });
+});
+

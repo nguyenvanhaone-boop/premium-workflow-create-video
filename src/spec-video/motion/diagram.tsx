@@ -7,7 +7,7 @@
 import React from 'react';
 import {interpolate, useCurrentFrame} from 'remotion';
 import {Headline, SketchCircle, SketchLine, SketchRect, useDraw, useEnter, useItemFrames, useMotion} from './primitives';
-import {LAYER, boxRect, diagramFrame, lineLabel, measureGeometry, toPx, type DiagramFrame} from './diagram-layout';
+import {LAYER, boxRect, diagramFrame, measureGeometry, placeLabels, toPx, type DiagramFrame, type LabelSpot} from './diagram-layout';
 import type {DiagramItem, DiagramTone, DiagramVisual} from './types';
 
 const DEFAULT_TONE: Record<DiagramItem['type'], DiagramTone> = {
@@ -27,6 +27,8 @@ export function DiagramScene({v}: {v: DiagramVisual}) {
   const paper = useDraw(0, 14);
   const note = useEnter(at[v.items.length]);
   const lines = v.grid.lines !== false;
+  // Every label gets a spot clear of the other labels, pixels and points.
+  const spots = placeLabels(v.items, f, u, labelSize(u, theme.sketchy));
 
   const headline = <Headline text={v.headline} size={wide ? 74 : 70}/>;
   const summary = v.note && <div style={{fontSize: (wide ? 46 : 44) * u, fontWeight: 600, color: theme.accent, opacity: note, transform: `translateY(${(1 - note) * 20}px)`}}>{v.note}</div>;
@@ -36,7 +38,7 @@ export function DiagramScene({v}: {v: DiagramVisual}) {
         {Array.from({length: f.h + 1}, (_, y) => <line key={`y${y}`} x1={f.ox} y1={f.oy + y * f.cell} x2={f.ox + f.w * f.cell} y2={f.oy + y * f.cell}/>)}
       </g>}
       {v.axes && <Axes f={f}/>}
-      {order.map(({item, i}) => <Item key={i} item={item} f={f} delay={at[i]} seed={i + 61}/>)}
+      {order.map(({item, i}) => <Item key={i} item={item} f={f} spot={spots[i]} delay={at[i]} seed={i + 61}/>)}
     </svg>;
 
   if (wide) return <div style={{display: 'flex', alignItems: 'center', gap: inner * 0.04, height: '100%'}}>
@@ -61,17 +63,20 @@ function Axes({f}: {f: DiagramFrame}) {
   </g>;
 }
 
-function Label({at, text, color, delay, anchor = 'middle'}: {at: [number, number]; text?: string; color: string; delay: number; anchor?: 'start' | 'middle'}) {
+const labelSize = (u: number, sketchy: boolean) => 38 * u * (sketchy ? 1.15 : 1);
+
+function Label({spot, text, color, delay}: {spot: LabelSpot | null; text?: string; color: string; delay: number}) {
   const {theme, u} = useMotion();
   const show = useEnter(delay);
-  if (!text) return null;
-  const size = 38 * u * (theme.sketchy ? 1.15 : 1);
+  if (!text || !spot) return null;
+  const {at, anchor} = spot;
+  const size = labelSize(u, theme.sketchy);
   // A stroke in the background colour keeps labels readable where they cross a line.
   return <text x={at[0]} y={at[1] + size * 0.35} textAnchor={anchor} fontSize={size} fontWeight={600} fontFamily={theme.font} fill={color} opacity={show}
     stroke={theme.bg} strokeWidth={8 * u} strokeLinejoin="round" style={{paintOrder: 'stroke'}}>{text}</text>;
 }
 
-function Item({item, f, delay, seed}: {item: DiagramItem; f: DiagramFrame; delay: number; seed: number}) {
+function Item({item, f, spot, delay, seed}: {item: DiagramItem; f: DiagramFrame; spot: LabelSpot | null; delay: number; seed: number}) {
   const {theme, u} = useMotion();
   const frame = useCurrentFrame();
   const pop = useEnter(delay, true);
@@ -94,39 +99,37 @@ function Item({item, f, delay, seed}: {item: DiagramItem; f: DiagramFrame; delay
         <g transform={`translate(${p[0]} ${p[1]}) scale(${pop}) translate(${-p[0]} ${-p[1]})`}>
           <SketchCircle cx={p[0]} cy={p[1]} d={r * 2} progress={1} color={color} fill={color} width={stroke} seed={seed}/>
         </g>
-        <Label at={[p[0] + r + 10 * u, p[1] - r - 16 * u]} text={item.label} color={color} delay={after} anchor="start"/>
+        <Label spot={spot} text={item.label} color={color} delay={after}/>
       </g>;
     }
     case 'cell': {
       const p = toPx(f, item.at);
       const s = f.cell * 0.56;
       const filled = item.style !== 'outline';
-      // Labels go above pixels in the upper half of the grid and below the rest, away from their neighbour.
-      const above = item.at[1] >= f.h / 2;
       return <g>
         {ring(p, s / 2)}
         <g opacity={pop} transform={`translate(${p[0]} ${p[1]}) scale(${0.6 + 0.4 * pop}) translate(${-p[0]} ${-p[1]})`}>
           <SketchRect x={p[0] - s / 2} y={p[1] - s / 2} w={s} h={s} r={8 * u} progress={filled ? 1 : draw} color={color} fill={filled ? color : undefined} width={stroke} seed={seed}/>
         </g>
-        <Label at={[p[0], above ? p[1] - s / 2 - 30 * u : p[1] + s / 2 + 30 * u]} text={item.label} color={color} delay={after}/>
+        <Label spot={spot} text={item.label} color={color} delay={after}/>
       </g>;
     }
     case 'text':
-      return <Label at={toPx(f, item.at)} text={item.label} color={color} delay={delay}/>;
+      return <Label spot={spot} text={item.label} color={color} delay={delay}/>;
     case 'line': {
       const [a, b] = [toPx(f, item.from), toPx(f, item.to)];
       return <g>
         {item.dashed
           ? <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={color} strokeWidth={stroke} strokeDasharray={`${14 * u} ${12 * u}`} strokeLinecap="round" opacity={draw}/>
           : <SketchLine x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} progress={draw} color={color} width={stroke} seed={seed}/>}
-        <Label at={lineLabel(f, item.from, item.to)} text={item.label} color={color} delay={after}/>
+        <Label spot={spot} text={item.label} color={color} delay={after}/>
       </g>;
     }
     case 'arrow': {
       const [a, b] = [toPx(f, item.from), toPx(f, item.to)];
       return <g>
         <SketchLine x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} arrow progress={draw} color={color} width={stroke} seed={seed}/>
-        <Label at={lineLabel(f, item.from, item.to)} text={item.label} color={color} delay={after}/>
+        <Label spot={spot} text={item.label} color={color} delay={after}/>
       </g>;
     }
     case 'measure': {
@@ -134,14 +137,14 @@ function Item({item, f, delay, seed}: {item: DiagramItem; f: DiagramFrame; delay
       return <g>
         <SketchLine x1={m.a[0]} y1={m.a[1]} x2={m.b[0]} y2={m.b[1]} progress={draw} color={color} width={3 * u} seed={seed}/>
         {m.ticks.map(([p, q], k) => <SketchLine key={k} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} progress={draw} color={color} width={3 * u} seed={seed + k + 1}/>)}
-        <Label at={m.label} text={item.label} color={color} delay={after}/>
+        <Label spot={spot} text={item.label} color={color} delay={after}/>
       </g>;
     }
     case 'box': {
       const r = boxRect(f, item.from, item.to);
       return <g>
         <SketchRect x={r.x} y={r.y} w={r.w} h={r.h} r={14 * u} progress={draw} color={color} width={3 * u} seed={seed}/>
-        <Label at={[r.x + 16 * u, r.y + 34 * u]} text={item.label} color={color} delay={after} anchor="start"/>
+        <Label spot={spot} text={item.label} color={color} delay={after}/>
       </g>;
     }
   }
