@@ -96,7 +96,8 @@ describe('Kinora Motion scene data', () => {
       {type: 'circle', at: [1, 1]},
       {type: 'arrow', from: [0, 0], to: ['x', 1]},
     ]});
-    expect(d).toEqual({kind: 'diagram', headline: 'Pixel nào gần hơn', grid: {w: 6, h: 12}, axes: true, note: 'd₁ > d₂ → chọn trên', cue: 'chọn điểm trên', items: [
+    // The 12-cell height asked for is fitted down to the drawing, which reaches y = 3.
+    expect(d).toEqual({kind: 'diagram', headline: 'Pixel nào gần hơn', grid: {w: 6, h: 4}, axes: true, note: 'd₁ > d₂ → chọn trên', cue: 'chọn điểm trên', items: [
       {type: 'line', from: [0, 0.5], to: [6, 2.9], label: 'đường lý tưởng', cue: 'đường lý tưởng'},
       {type: 'cell', at: [3, 1], style: 'outline', tone: 'muted'},
       {type: 'measure', from: [3, 1], to: [3, 1.7], label: 'd₁'},
@@ -148,6 +149,24 @@ describe('Kinora Motion scene data', () => {
     expect(stat('Cạnh', ' và 4')).not.toHaveProperty('suffix');
     expect(stat('US$', ' tỷ USD')).toMatchObject({prefix: 'US$', suffix: ' tỷ USD'});
     expect(stat('~', '/10')).toMatchObject({prefix: '~', suffix: '/10'});
+  });
+
+  it('repairs a Bresenham line to go right with a slope from 0 to 1', () => {
+    const line = (values) => motion({kind: 'trace', headline: 'B', algorithm: 'bresenham', values}).values;
+    expect(line([0, 0, 7, 3])).toEqual([0, 0, 7, 3]);
+    expect(line([7, 3, 0, 0])).toEqual([0, 0, 7, 3]);
+    expect(line([0, 0, 3, 9])).toEqual([0, 0, 3, 3]);
+    expect(line([1, 1, 20, 2])).toEqual([1, 1, 9, 2]);
+    expect(line([2])).toEqual([0, 0, 7, 3]);
+    expect(validateMotionVisual(motion({kind: 'trace', headline: 'B', algorithm: 'bresenham', values: [0, 0, 7, 3]}))).toEqual([]);
+  });
+
+  it('fits a diagram grid to what is drawn on it', () => {
+    const grid = (items, size = {w: 5, h: 5}) => motion({kind: 'diagram', headline: 'D', grid: size, axes: true, items}).grid;
+    // From a production video: three pixels near the origin on a 5×5 grid.
+    expect(grid([{type: 'cell', at: [2, 1]}, {type: 'cell', at: [3, 1]}, {type: 'cell', at: [3, 2]}])).toEqual({w: 4, h: 3});
+    expect(grid([{type: 'line', from: [0, 0.5], to: [6, 2.9]}, {type: 'cell', at: [3, 2]}], {w: 6, h: 4})).toEqual({w: 6, h: 4});
+    expect(grid([{type: 'point', at: [0, 0]}, {type: 'point', at: [0.5, 0.5]}])).toEqual({w: 2, h: 2});
   });
 
   it('falls back to a title card when the data is not usable', () => {

@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {TRACE_ALGORITHMS, TRACE_CODE, traceSteps, type TraceStep} from './trace-steps';
+import {TRACE_ALGORITHMS, TRACE_CODE, traceInputLabel, traceSteps, type TraceStep} from './trace-steps';
 import {SAMPLE_VISUALS} from './samples';
 
 const last = (steps: TraceStep[]) => steps[steps.length - 1];
@@ -43,3 +43,33 @@ describe('traceSteps', () => {
     expect(traceSteps(v.algorithm, v).length).toBeGreaterThan(3);
   });
 });
+
+describe('bresenham trace', () => {
+  const steps = traceSteps('bresenham', {values: [0, 0, 7, 3]});
+  const end = steps[steps.length - 1];
+
+  it('plots the textbook pixels with integer decisions', () => {
+    expect(end.raster!.pixels).toEqual([[0, 0], [1, 0], [2, 1], [3, 1], [4, 2], [5, 2], [6, 3], [7, 3]]);
+    expect(steps[1].vars).toBe('dx = 7, dy = 3, p = -1');
+    expect(end.note).toContain('8 pixel');
+  });
+
+  it('shows the two candidates of the next column and picks the one plotted next', () => {
+    const decisions = steps.filter((s) => s.raster?.candidates);
+    expect(decisions).toHaveLength(7);
+    for (const d of decisions) {
+      const [x, y] = d.raster!.current!;
+      expect(d.raster!.candidates).toEqual([[x + 1, y], [x + 1, y + 1]]);
+      // The chosen candidate is the pixel the run plots next.
+      const next = end.raster!.pixels.findIndex(([px]) => px === x + 1);
+      expect(d.raster!.chosen).toEqual(end.raster!.pixels[next]);
+    }
+    // Every decision line is one the code actually has.
+    expect(decisions.every((d) => TRACE_CODE.bresenham[d.line - 1].includes('p +='))).toBe(true);
+  });
+
+  it('labels the input as the two end points', () => {
+    expect(traceInputLabel('bresenham', {values: [1, 2, 6, 4]})).toBe('(1, 2) → (6, 4)');
+  });
+});
+

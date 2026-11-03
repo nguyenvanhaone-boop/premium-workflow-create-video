@@ -73,6 +73,15 @@ describe('entertainment and real people', () => {
     expect(text).toContain('RIÊNG CHO MẪU GIẢI TRÍ');
   });
 
+  it('adds the worked Bresenham example only for the lecture look', () => {
+    const text = director['Director Agent'].parameters.text;
+    expect(text).toContain("templateId === 'motion/lecture' ?");
+    expect(text).toContain('RIÊNG CHO MẪU BÀI GIẢNG');
+    expect(text).toContain('trace bresenham values [0, 0, 7, 3]');
+    expect(text).toContain('LUÔN có imagePrompt');
+    expect(JSON.parse(director['Visual Schema'].parameters.inputSchema).properties.scenes.items.properties.algorithm.enum).toContain('bresenham');
+  });
+
   it('sends each scene person to the media flow, with time for the agent', () => {
     expect(queries([
       {kind: 'title', imagePrompt: 'stage lights'},

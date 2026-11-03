@@ -9,7 +9,7 @@
 export const MOTION_TEMPLATES = ['motion/paper', 'motion/night', 'motion/lecture', 'motion/pop'];
 export const MOTION_KINDS = ['title', 'steps', 'icons', 'stat', 'quote', 'image', 'photo', 'ending', 'chart', 'map', 'compare', 'timeline', 'flow', 'sort', 'trace', 'quiz', 'rank', 'myth', 'diagram', 'formula', 'rule'];
 /** Keep in sync with TRACE_ALGORITHMS in src/spec-video/motion/trace-steps.ts. */
-export const TRACE_ALGORITHMS = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence'];
+export const TRACE_ALGORITHMS = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence', 'bresenham'];
 /** What the Director may pick for each family of templates (hook and ending scenes are fixed). */
 export const DIRECTOR_KINDS = {
   motion: ['flow', 'diagram', 'formula', 'rule', 'sort', 'trace', 'quiz', 'rank', 'myth', 'steps', 'icons', 'stat', 'quote', 'image', 'photo', 'chart', 'map', 'compare', 'timeline'],
@@ -130,7 +130,11 @@ export function buildScene(base, v, media, templateId, today) {
           }
           return null;
         }).filter(Boolean);
-        if (shapes.length >= 2) motion = {kind: 'diagram', headline: plain, grid: {w, h, ...(v.grid && v.grid.lines === false ? {lines: false} : {})}, ...(v.axes === true ? {axes: true} : {}),
+        // The Director often asks for more cells than it draws on, which leaves half the grid empty: fit it to the drawing.
+        const reach = (k) => Math.max(...shapes.flatMap((i) => [i.at, i.from, i.to].filter(Boolean).map((p) => p[k])));
+        const fitW = shapes.length ? Math.min(w, Math.max(2, Math.ceil(reach(0)) + 1)) : w;
+        const fitH = shapes.length ? Math.min(h, Math.max(2, Math.ceil(reach(1)) + 1)) : h;
+        if (shapes.length >= 2) motion = {kind: 'diagram', headline: plain, grid: {w: fitW, h: fitH, ...(v.grid && v.grid.lines === false ? {lines: false} : {})}, ...(v.axes === true ? {axes: true} : {}),
           items: shapes, ...(str(v.text, 90) ? {note: str(v.text, 90)} : {}), ...cue(v.cue)};
         break;
       }
@@ -149,8 +153,18 @@ export function buildScene(base, v, media, templateId, today) {
       }
       case 'trace': {
         // Example inputs (not facts) for a run the renderer computes itself; repaired so every algorithm has something to show.
-        const algorithm = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence'].includes(v.algorithm) ? v.algorithm : null;
+        const algorithm = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence', 'bresenham'].includes(v.algorithm) ? v.algorithm : null;
         const word = (x, max) => (typeof x === 'string' ? x.toLowerCase().replace(/[^a-z]/g, '').slice(0, max) : '');
+        if (algorithm === 'bresenham') {
+          // A line [x0, y0, x1, y1] going right with slope 0–1, at most 8 columns long, so the grid stays readable.
+          const ends = list(v.values, 4).map(num).filter((x) => x !== null).map(Math.round);
+          let [x0, y0, x1, y1] = ends.length === 4 ? ends : [0, 0, 7, 3];
+          if (x1 < x0) [x0, y0, x1, y1] = [x1, y1, x0, y0];
+          x0 = Math.min(4, Math.max(0, x0)); y0 = Math.min(4, Math.max(0, y0));
+          const dx = Math.min(8, Math.max(2, x1 - x0)), dy = Math.min(dx, Math.max(0, y1 - y0));
+          motion = {kind: 'trace', headline: plain, algorithm, values: [x0, y0, x0 + dx, y0 + dy]};
+          break;
+        }
         if (algorithm === 'is-subsequence') {
           const s = word(v.s, 5), t = word(v.t, 8);
           if (s.length >= 2 && t.length >= Math.max(4, s.length)) motion = {kind: 'trace', headline: plain, algorithm, s, t};

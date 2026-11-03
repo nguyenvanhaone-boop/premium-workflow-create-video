@@ -215,7 +215,7 @@ Nhiệm vụ: hiểu yêu cầu, tra cứu dữ kiện khi cần, rồi lập d�
 - Chọn format (dạng video) hợp với yêu cầu nhất:
 ${PLAN_FORMATS}
 - format "dem-nguoc": keyFacts liệt kê ĐỦ N mục (mỗi mục một dòng, có lý do), N từ 3 đến 5; video 45 giây trở xuống tối đa 5 mục.
-- format "thuat-toan": điền demo là MỘT ví dụ nhỏ dùng xuyên suốt video: algorithm (${TRACE_ALGORITHMS.join(' | ')}), values 5–8 số nguyên 1–99 (tăng dần cho binary-search và two-sum), target cho tìm kiếm và two-sum, hoặc s, t (chữ thường) cho is-subsequence. Thuật toán sắp xếp khác (selection, insertion) thì chọn gần nhất và ghi rõ trong goal.
+- format "thuat-toan": điền demo là MỘT ví dụ nhỏ dùng xuyên suốt video: algorithm (${TRACE_ALGORITHMS.join(' | ')}), values 5–8 số nguyên 1–99 (tăng dần cho binary-search và two-sum), target cho tìm kiếm và two-sum, hoặc s, t (chữ thường) cho is-subsequence, hoặc values [x0, y0, x1, y1] (0 ≤ y1 − y0 ≤ x1 − x0 ≤ 8, vd [0, 0, 7, 3]) cho bresenham. Thuật toán sắp xếp khác (selection, insertion) thì chọn gần nhất và ghi rõ trong goal.
 - Viết toàn bộ bằng tiếng Việt có dấu.`,
     maxIterations: 8,
   },
@@ -489,7 +489,7 @@ const SHARED_RULES = [
   '- Mọi con số phải có trong lời đọc của cảnh; KHÔNG bịa số liệu. Không có số thì không chọn stat hay chart.',
   '- Chỉ viết chữ tiếng Việt hoặc chữ Latin; không dùng chữ của ngôn ngữ khác, không emoji.',
   '- imageQuery: 2–5 từ TIẾNG ANH mô tả thứ nhìn thấy được (vd "roasted coffee beans"), khi kind là image hoặc imageSource là photo.',
-  '- imagePrompt: cho MỌI cảnh trừ flow, diagram, formula, rule, sort, trace, chart, compare, timeline, map, steps, icons → 10–25 từ TIẾNG ANH tả một bức tranh minh hoạ đúng ý cảnh (ai, đang làm gì, ở đâu, ánh sáng), không có chữ trong tranh.',
+  '- imagePrompt: cho MỌI cảnh trừ flow, diagram, formula, rule, sort, trace, chart, compare, timeline, map, steps, icons → 10–25 từ TIẾNG ANH tả một bức tranh minh hoạ đúng ý cảnh (ai, đang làm gì, ở đâu, ánh sáng), không có chữ trong tranh. Cảnh hook và ending LUÔN có imagePrompt.',
   '- imageSource: "photo" khi cảnh nói về địa danh, nhân vật, sự vật có thật cụ thể (kèm imageQuery); còn lại "illustration".',
   '- person: tên đầy đủ, đúng chính tả của MỘT người có thật mà cảnh nói tới (vd "Sơn Tùng M-TP", "Lionel Messi"), ở mọi kind có ảnh. Ảnh người thật chỉ được tìm, KHÔNG BAO GIỜ vẽ: khi có person, imagePrompt chỉ tả bối cảnh, đồ vật, không tả người.',
 ].join('\n');
@@ -497,11 +497,11 @@ const MOTION_RULES = [
   'Bạn là motion designer cho video giải thích tiếng Việt. Với mỗi cảnh, chọn MỘT kiểu hình động (kind) diễn đạt lời đọc rõ nhất rồi điền dữ liệu cho kiểu đó.',
   'KIỂU CẢNH:',
   '- flow: cơ chế, quá trình, chuỗi nguyên nhân → kết quả, hệ thống có dòng chảy, vòng tuần hoàn → items 2–6 {label ≤ 5 từ, icon}; layout "cycle" nếu quá trình lặp lại thành vòng, ngược lại "line".',
-  '- diagram: hình học, toạ độ, đồ hoạ máy tính, vật lý (đường thẳng, pixel trên lưới, khoảng cách, vectơ, lực, góc) → grid {w, h} 2–8 ô (khung dọc nên w ≤ 6), axes true khi cần trục x, y; items 2–10 phần tử, toạ độ [x, y] tính theo ô, gốc (0, 0) ở góc dưới trái, y hướng lên: point {at, label}; cell {at, style "outline" cho ứng viên hoặc "fill" cho ô được chọn} (pixel có tâm ở toạ độ nguyên); line {from, to, label, dashed}; arrow {from, to, label}; measure {from, to, label} (khoảng cách như d₁); box {from, to, label}; text {at, label}. label ≤ 4 từ, được dùng ký hiệu Δ, ₁, ₂, ≤, ≥. tone: accent (điều đang nói), accent2, ink, muted (mờ, cho thứ phụ). cue: 1–3 từ lời đọc lúc phần tử hiện. text là câu chốt ≤ 12 từ (vd "d₁ > d₂ → chọn pixel trên"). Toạ độ phải đúng hình học: điểm nằm trên đường thì tính đúng y.',
+  '- diagram: hình học, toạ độ, đồ hoạ máy tính, vật lý (đường thẳng, pixel trên lưới, khoảng cách, vectơ, lực, góc) → grid {w, h} 2–8 ô (khung dọc nên w ≤ 6), axes true khi cần trục x, y; items 2–10 phần tử, toạ độ [x, y] tính theo ô, gốc (0, 0) ở góc dưới trái, y hướng lên: point {at, label}; cell {at, style "outline" cho ứng viên hoặc "fill" cho ô được chọn} (pixel có tâm ở toạ độ nguyên); line {from, to, label, dashed}; arrow {from, to, label}; measure {from, to, label} (khoảng cách như d₁); box {from, to, label}; text {at, label}. label ≤ 4 từ, được dùng ký hiệu Δ, ₁, ₂, ≤, ≥. tone: accent (điều đang nói), accent2, ink, muted (mờ, cho thứ phụ). cue: 1–3 từ lời đọc lúc phần tử hiện. text là câu chốt ≤ 12 từ (vd "d₁ > d₂ → chọn pixel trên"). Toạ độ phải đúng hình học: điểm nằm trên đường thì tính đúng y. grid vừa khít hình: w = x lớn nhất + 1, h = y lớn nhất + 1 (không để trống nửa lưới). Hình vuông có cạnh bằng nhau (box [0, 0] → [3, 3]); tam giác vuông vẽ bằng 3 line. Mọi cảnh nói về hình (tam giác, hình vuông dựng trên cạnh, khoảng cách, pixel, đường thẳng) dùng diagram, KHÔNG dùng image, flow hay stat.',
   '- formula: cảnh biến đổi hoặc dẫn ra một công thức (toán, lý, hoá, tài chính, độ phức tạp) → lines 1–5 dòng {expr ≤ 40 ký tự, note ≤ 10 từ, cue}, result {expr, label ≤ 6 từ, cue} cho kết quả cuối. Viết bằng ký tự Unicode thường (Δx, d₁, x², ≥, −, ·), KHÔNG dùng LaTeX. Chỉ dùng công thức có trong lời đọc hoặc tài liệu.',
   '- rule: quy tắc rẽ nhánh "nếu… thì…" (điều kiện của thuật toán, luật chơi, cách chọn) → subject ≤ 12 từ nói điều đang xét, cases 2–3 nhánh {when ≤ 6 từ (vd "p < 0", "ngược lại"), then ≤ 6 từ, detail ≤ 10 từ, cue}.',
   '- sort: CHỈ khi cảnh nói về thuật toán sắp xếp → algorithm "bubble" | "selection" | "insertion", values 5–7 số nguyên 1–99 CHƯA được sắp xếp (số minh hoạ, được tự chọn, không cần có trong lời đọc).',
-  '- trace: cảnh đi qua từng bước của một thuật toán hoặc đoạn code (vòng lặp, con trỏ, so sánh) → algorithm ' + TRACE_ALGORITHMS.join(' | ') + '; values 5–8 số nguyên 1–99; target cho tìm kiếm và two-sum; s, t (chữ thường a–z) cho is-subsequence. Có DEMO thì dùng đúng DEMO. Bubble sort mà lời đọc nói tới code hay từng bước thì dùng trace "bubble-sort" thay cho sort.',
+  '- trace: cảnh đi qua từng bước của một thuật toán hoặc đoạn code (vòng lặp, con trỏ, so sánh) → algorithm ' + TRACE_ALGORITHMS.join(' | ') + '; values 5–8 số nguyên 1–99; target cho tìm kiếm và two-sum; s, t (chữ thường a–z) cho is-subsequence. Có DEMO thì dùng đúng DEMO. Bubble sort mà lời đọc nói tới code hay từng bước thì dùng trace "bubble-sort" thay cho sort. Riêng bresenham: values [x0, y0, x1, y1] số nguyên với 0 ≤ y1 − y0 ≤ x1 − x0 ≤ 8 (vd [0, 0, 7, 3]); dùng khi lời đọc chạy thuật toán vẽ đoạn thẳng trên lưới pixel.',
   '- quiz: cảnh đố người xem → headline là câu hỏi, options 2–4 đáp án ngắn, answer là vị trí đáp án đúng (đếm từ 0), text giải thích ngắn, cue là 1–3 từ lời đọc lúc công bố đáp án.',
   '- rank: một mục của danh sách đếm ngược ("5 lý do…") → rank (số thứ tự mục), total (tổng số mục), headline là tên mục ≤ 7 từ, text giải thích ≤ 15 từ, icon.',
   '- myth: cảnh kiểm chứng một niềm tin phổ biến → myth là chính niềm tin mà nhiều người tin (≤ 14 từ, không phải câu kết luận); truth là sự thật theo lời đọc (≤ 25 từ); verdict chấm câu myth: "false" khi lời đọc bác bỏ niềm tin đó (gặp "thực ra", "không đúng", "sự thật là"), "true" chỉ khi lời đọc xác nhận niềm tin đó đúng, "partly" khi đúng một phần; cue là 1–3 từ lời đọc lúc nói đúng hay sai.',
@@ -509,7 +509,7 @@ const MOTION_RULES = [
   '- steps: các bước làm theo thứ tự (hướng dẫn) → items 2–5 {label ≤ 6 từ, detail ≤ 12 từ, icon}.',
   '- icons: 2–6 ý ngang hàng → items {icon, label ≤ 5 từ}.',
   '- timeline: các mốc thời gian → items 2–6 {when (năm hoặc ngày, ngắn), label ≤ 8 từ}.',
-  '- stat: MỘT con số nổi bật → value (số), prefix, suffix (vd "%", " triệu"), label, context.',
+  '- stat: MỘT con số nổi bật → value (số), prefix chỉ là ký hiệu ("$", "~"), suffix là đơn vị ("%", " triệu", " mg"), label, context. Không ghi chữ hay số khác vào prefix, suffix; lời đọc có hai số ngang hàng (cạnh 3 và 4) thì dùng chart hoặc diagram.',
   '- chart: 2–8 số liệu so sánh được → chart "bar" hoặc "line", unit, points [{label, value}].',
   '- compare: so sánh hai đối tượng → left và right, mỗi bên {label, items 2–4 ý ngắn}.',
   '- map: nói về quốc gia, khu vực → countries [{name: tên quốc gia tiếng Anh, label ngắn}].',
@@ -522,7 +522,7 @@ const MOTION_RULES = [
   '- Cảnh giữa KHÔNG dùng title: video phải là hình chuyển động, không phải slide chữ. Ưu tiên: sort cho thuật toán sắp xếp; flow cho cơ chế, quá trình; chart hoặc stat khi lời đọc có số; image khi nói tới thứ nhìn thấy được.',
   '- Theo DẠNG VIDEO: dem-nguoc → mỗi cảnh giữa nói về một mục dùng rank, đếm ngược đúng thứ tự lời đọc; cau-do → cảnh hỏi và công bố đáp án dùng quiz; hieu-lam → mỗi niềm tin được kiểm chứng dùng myth; thuat-toan → cảnh chạy ví dụ dùng trace, cảnh khái niệm dùng flow hoặc compare; huong-dan → steps; moc-thoi-gian → timeline; so-sanh → compare.',
   '- Video giải thích có từ 3 cảnh giữa trở lên: ít nhất 1 cảnh flow và, nếu chủ đề có thứ nhìn thấy được, 1 cảnh image.',
-  '- Hai cảnh liền nhau không cùng kind (trừ rank, myth, quiz, trace trong đúng dạng video của chúng); cả video dùng ít nhất 3 kind khác nhau.',
+  '- Hai cảnh liền nhau không cùng kind (trừ rank, myth, quiz, trace trong đúng dạng video của chúng); cả video dùng ít nhất 3 kind khác nhau. Kiểm tra lại trước khi trả lời: hai cảnh liền nhau cùng kind thì đổi một cảnh sang kind khác phù hợp.',
   '- cue (tuỳ chọn) cho mỗi item: 1–3 từ lấy NGUYÊN VĂN từ lời đọc của cảnh, đúng chỗ ý đó được nói, để hình hiện đúng lúc.',
   '- icon chỉ chọn trong danh sách: ' + MOTION_ICONS.join(', ') + '.',
   '- source: CHỈ khi ý của cảnh lấy từ tài liệu đính kèm có đánh dấu "Trang N" hoặc "Slide N" → "<tên ngắn của tài liệu> · trang N" (nhiều trang: "trang 13–14"; slide: "slide N"), tối đa 60 ký tự. Không lấy từ tài liệu thì bỏ trống. KHÔNG bịa số trang.',
@@ -542,6 +542,13 @@ const NEWS_RULES = [
   '- tags: 0–3 hashtag ngắn không có dấu #.',
   '- illustration: "scanline" chỉ khi cảnh giải thích đồ hoạ raster (tô đa giác theo dòng quét, scanline, pixel, rasterization); mọi cảnh khác "none".',
 ].join('\n');
+// Lectures: the hand-made Bresenham video (videos/2026-10-31-bresenham-theo-slide) as the worked example.
+const LECTURE_RULES = [
+  'RIÊNG CHO MẪU BÀI GIẢNG:',
+  '- Mỗi cảnh là một slide dạy học: hình (diagram, trace) cho thứ nhìn được, công thức (formula) cho phép biến đổi, quy tắc (rule) cho rẽ nhánh. Hạn chế image, icons, stat.',
+  '- VÍ DỤ MẪU, bài "Thuật toán Bresenham" 7 cảnh: (1) hook title, kicker "Bresenham"; (2) diagram "Đường thẳng phải thành pixel": grid 7×4, line [0, 0.5] → [6, 2.9] nhãn "đường lý tưởng", vài cell fill dọc theo đường; (3) diagram "Pixel nào gần đường hơn?": line như trên, cell outline [3, 1] nhãn "dưới" và [3, 2] nhãn "trên", point [3, 1.7], measure [3, 1] → [3, 1.7] nhãn "d₁", measure [3, 1.7] → [3, 2] nhãn "d₂", text "d₁ > d₂ → chọn pixel trên"; (4) formula "Giữ dấu, bỏ số thực": lines "d₁ − d₂ = 2m(x + 1) − 2y + 2b − 1", "pᵢ = Δx(d₁ − d₂)", result "p₁ = 2Δy − Δx" nhãn "Điểm bắt đầu"; (5) rule "Sai số dẫn đường": subject "Xét dấu pᵢ", cases p < 0 → "đi ngang", p ≥ 0 → "đi chéo"; (6) trace bresenham values [0, 0, 7, 3]; (7) ending.',
+  '- Làm theo nhịp đó khi chủ đề là thuật toán, hình học, công thức: nêu vấn đề bằng hình, so sánh bằng measure, dẫn công thức, chốt quy tắc, chạy ví dụ, kết. Chỉ dùng công thức, số liệu có trong lời đọc hoặc tài liệu.',
+].join('\n');
 // The entertainment look leans on full-frame photos of the people and moments the video is about.
 const POP_RULES = [
   'RIÊNG CHO MẪU GIẢI TRÍ:',
@@ -555,10 +562,10 @@ const HEALTH_RULES = [
   '- Ưu tiên stat khi lời đọc có số liệu, image khi nói tới cơ thể, thực phẩm, hoạt động nhìn thấy được. Không dùng chart hay compare.',
   '- Không viết lời khuyên tuyệt đối thay cho bác sĩ; cảnh cuối có thể nhắc hỏi ý kiến chuyên môn khi phù hợp.',
 ].join('\n');
-if ([SHARED_RULES, MOTION_RULES, NEWS_RULES, POP_RULES, HEALTH_RULES].some((rules) => rules.includes('}}'))) throw new Error('Director rules must not contain "}}" (n8n expression delimiter).');
+if ([SHARED_RULES, MOTION_RULES, NEWS_RULES, LECTURE_RULES, POP_RULES, HEALTH_RULES].some((rules) => rules.includes('}}'))) throw new Error('Director rules must not contain "}}" (n8n expression delimiter).');
 const director = node('Director Agent', '@n8n/n8n-nodes-langchain.chainLlm', 1.7, {
   promptType: 'define', hasOutputParser: true,
-  text: `={{ ($('Start').first().json.job.templateId.startsWith('motion/') ? ${JSON.stringify(MOTION_RULES)} + ($('Start').first().json.job.templateId === 'motion/pop' ? '\\n' + ${JSON.stringify(POP_RULES)} : '') : ${JSON.stringify(NEWS_RULES)} + ($('Start').first().json.job.templateId === 'news/health-briefing-light' ? '\\n' + ${JSON.stringify(HEALTH_RULES)} : '')) + '\\n\\n' + ${JSON.stringify(SHARED_RULES)} + ($('Start').first().json.data.format ? '\\n- DẠNG VIDEO: ' + $('Start').first().json.data.format + ($('Start').first().json.data.demo ? '. DEMO: ' + JSON.stringify($('Start').first().json.data.demo) : '') : '') + '\\n- Số cảnh: ' + $('Visual Parts').first(1).json.scenes.length + '.\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}`,
+  text: `={{ ($('Start').first().json.job.templateId.startsWith('motion/') ? ${JSON.stringify(MOTION_RULES)} + ($('Start').first().json.job.templateId === 'motion/pop' ? '\\n' + ${JSON.stringify(POP_RULES)} : '') + ($('Start').first().json.job.templateId === 'motion/lecture' ? '\\n' + ${JSON.stringify(LECTURE_RULES)} : '') : ${JSON.stringify(NEWS_RULES)} + ($('Start').first().json.job.templateId === 'news/health-briefing-light' ? '\\n' + ${JSON.stringify(HEALTH_RULES)} : '')) + '\\n\\n' + ${JSON.stringify(SHARED_RULES)} + ($('Start').first().json.data.format ? '\\n- DẠNG VIDEO: ' + $('Start').first().json.data.format + ($('Start').first().json.data.demo ? '. DEMO: ' + JSON.stringify($('Start').first().json.data.demo) : '') : '') + '\\n- Số cảnh: ' + $('Visual Parts').first(1).json.scenes.length + '.\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}`,
 }, retry);
 const described = (description) => ({type: 'string', description});
 const directorParser = parser('Visual Schema', {

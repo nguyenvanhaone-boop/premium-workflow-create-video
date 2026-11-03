@@ -14,6 +14,7 @@ Bốn giao diện dùng chung một bộ cảnh:
 
 - `video.kicker`: chủ đề 1–3 từ, Director ghi ở cảnh đầu (trường `kicker`). Không có thì dùng tiêu đề video.
 - `scene.source`: nguồn của cảnh trong tài liệu đính kèm, ví dụ `CG.3 – 2D Graphics · trang 12`. Director chỉ ghi khi ý của cảnh lấy từ tài liệu có đánh dấu trang. PDF đính kèm được đọc theo từng trang (`Trang N:`), PPTX theo từng slide (`Slide N:`).
+- Director nhận thêm luật riêng cho bài giảng (`LECTURE_RULES` trong `n8n/build-motion-agent.mjs`) với ví dụ mẫu 7 cảnh lấy từ video Bresenham làm tay: hook → diagram đường thẳng thành pixel → diagram so sánh d₁, d₂ → formula → rule → trace bresenham → ending.
 - Các template khác bỏ qua `source` và `kicker`.
 
 ### Giải trí (`motion/pop`) và ảnh người thật
@@ -48,11 +49,11 @@ Mỗi cảnh: `{type, startFrame, durationFrames, audioSegment, source?, motion}
 | `ending` | headline, sub, icon | nhóm trưởng |
 | `flow` | layout line/cycle, 2–6 khối {label, icon, cue}: khối hiện theo lời đọc, mũi tên tự vẽ, chấm sáng chạy dọc mũi tên | nhóm trưởng |
 | `sort` | algorithm bubble/selection/insertion, 4–8 số: các cột so sánh, đổi chỗ thật; bước do `sort-steps.ts` tính, không do AI | nhóm trưởng |
-| `trace` | algorithm (7 bài: tìm tuyến tính, nhị phân, max, two-sum, đảo mảng, bubble sort, is-subsequence), values/target hoặc s/t: ô mảng có con trỏ trượt, code sáng dòng đang chạy, biến và chú thích; bước do `trace-steps.ts` tính | nhóm trưởng |
+| `trace` | algorithm (8 bài: tìm tuyến tính, nhị phân, max, two-sum, đảo mảng, bubble sort, is-subsequence, bresenham), values/target hoặc s/t (bresenham: values [x0, y0, x1, y1], 0 ≤ Δy ≤ Δx ≤ 8, vẽ trên lưới pixel: đường lý tưởng nét đứt, pixel tô dần, hai ô ứng viên và giá trị p ở mỗi bước quyết định): ô mảng có con trỏ trượt, code sáng dòng đang chạy, biến và chú thích; bước do `trace-steps.ts` tính | nhóm trưởng |
 | `quiz` | headline (câu hỏi), 2–4 options, answer, explain, cue: đếm ngược 3 giây rồi lộ đáp án đúng lúc lời đọc nói | nhóm trưởng |
 | `rank` | rank, total, headline, detail, icon: một mục của danh sách đếm ngược, số lớn đập vào, chấm tiến độ | nhóm trưởng |
 | `myth` | myth, truth, verdict false/true/partly, cue: đóng dấu SAI/ĐÚNG, gạch câu sai, hiện sự thật | nhóm trưởng |
-| `diagram` | grid {w, h} 1–12 ô (y hướng lên), axes, 2–12 phần tử `point`/`cell`/`text` {at} hoặc `line`/`arrow`/`measure`/`box` {from, to}, mỗi phần tử có label, tone, cue; note chốt ý. Vẽ hình học từ dữ liệu: đường tự vẽ, pixel tô, đoạn đo khoảng cách | nhóm trưởng |
+| `diagram` | grid {w, h} 1–12 ô (y hướng lên), axes, 2–12 phần tử `point`/`cell`/`text` {at} hoặc `line`/`arrow`/`measure`/`box` {from, to}, mỗi phần tử có label, tone, cue; note chốt ý. Vẽ hình học từ dữ liệu: đường tự vẽ, pixel tô, đoạn đo khoảng cách | nhóm trưởng Server thu lưới vừa khít hình (w = x lớn nhất + 1, h = y lớn nhất + 1); nhãn tự né nhau, né ô, điểm và thanh đo. |
 | `formula` | 1–6 dòng {expr, note, cue}, result {expr, label, cue}: biến đổi công thức từng dòng (dòng đang đọc sáng, dòng sắp tới mờ), kết quả đóng khung. Ký tự Unicode thường (Δx, d₁, ≥), không LaTeX | nhóm trưởng |
 | `rule` | subject, 2–3 nhánh {when, then, detail, cue}: quy tắc "nếu… thì…", nhánh đang đọc sáng lên, nhánh khác mờ | nhóm trưởng |
 | `chart` | chart bar/line, unit, 2–8 points | nhóm trưởng ([brief](../../motion/chart.md)) |
