@@ -2,7 +2,7 @@
 import React from 'react';
 import {spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Headline, SketchCircle, SketchLine, SketchRect, useDraw, useMotion} from './primitives';
-import {compareLayout, compareTiming} from './compare-layout';
+import {GLYPH, compareLayout, compareTiming} from './compare-layout';
 import type {CompareVisual} from './types';
 
 type Layout = ReturnType<typeof compareLayout>;
@@ -21,7 +21,7 @@ export function CompareScene({v}: {v: CompareVisual}) {
   const {theme, u, wide, inner, innerHeight, scene} = useMotion();
   const {width, height, fps} = useVideoConfig();
   const portrait = height / width >= 1.2;
-  const layout = compareLayout(v, inner / u, innerHeight / u, portrait);
+  const layout = compareLayout(v, inner / u, innerHeight / u, portrait, theme.sketchy ? GLYPH.hand : GLYPH.sans);
   const timing = compareTiming(scene.durationFrames, fps, layout.pairs.length);
   const divider = useDraw(timing.vs, timing.enter);
   const {stacked, leftPanelHeight, panelWidth, boardHeight, gap} = layout;
@@ -64,7 +64,8 @@ function Panel({side, label, layout, timing}: {side: -1 | 1; label: string; layo
     <div style={{position: 'relative', padding: pad * u}}>
       <div data-compare-text="label" style={{height: headerHeight * u, fontFamily: theme.display, fontSize: layout.labelFont * u,
         fontWeight: theme.headlineWeight, color, lineHeight: 1.2, overflowWrap: 'anywhere'}}>{label}</div>
-      <div style={{display: 'grid', gridTemplateRows: rowHeights.map((row) => `${row * u}px`).join(' '), rowGap: layout.rowGap * u}}>
+      {/* Rows may grow past the estimate, so a line the estimate missed pushes the next point down instead of under it. */}
+      <div style={{display: 'grid', gridTemplateRows: rowHeights.map((row) => `minmax(${row * u}px, auto)`).join(' '), rowGap: layout.rowGap * u}}>
         {layout.pairs.slice(0, rowHeights.length).map((pair, i) => <Point key={i} text={side < 0 ? pair.left : pair.right} index={i} side={side} font={layout.font} delay={timing.pairs[i]} duration={timing.enter}/>)}
       </div>
     </div>
