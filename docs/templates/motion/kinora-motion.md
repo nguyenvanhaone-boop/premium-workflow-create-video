@@ -1,24 +1,31 @@
-# Kinora Motion (`motion/paper`, `motion/night`, `motion/lecture`)
+# Kinora Motion (`motion/paper`, `motion/night`, `motion/lecture`, `motion/pop`)
 
 Video giải thích bằng hình động, dựng từ dữ liệu (không sinh code cho từng video).
-Ba giao diện dùng chung một bộ cảnh:
+Bốn giao diện dùng chung một bộ cảnh:
 
 | Template | Giao diện |
 |---|---|
 | `motion/paper` | Nền giấy chấm, chữ viết tay (Patrick Hand), nét vẽ tay bằng rough.js |
 | `motion/night` | Nền tối, chữ Be Vietnam Pro, nét vector sạch, điểm nhấn xanh ngọc |
 | `motion/lecture` | Bài giảng dạng slide: nền bảng xanh đậm, nhấn vàng ấm và xanh lơ, nhãn `CHỦ ĐỀ / 03` trên mỗi cảnh, dòng `Theo <tài liệu> · trang N` dưới cảnh |
+| `motion/pop` | Giải trí kiểu short: nền tím rực có hai đốm đèn chạy và sọc chéo, nhấn vàng và hồng, phụ đề lớn giữa khung (2–4 từ, từ đang đọc vàng và nảy lên), cắt cảnh nhanh có cú zoom nhẹ |
 
 ### Bài giảng (`motion/lecture`)
 
 - `video.kicker`: chủ đề 1–3 từ, Director ghi ở cảnh đầu (trường `kicker`). Không có thì dùng tiêu đề video.
 - `scene.source`: nguồn của cảnh trong tài liệu đính kèm, ví dụ `CG.3 – 2D Graphics · trang 12`. Director chỉ ghi khi ý của cảnh lấy từ tài liệu có đánh dấu trang. PDF đính kèm được đọc theo từng trang (`Trang N:`), PPTX theo từng slide (`Slide N:`).
-- Hai template còn lại bỏ qua `source` và `kicker`.
+- Các template khác bỏ qua `source` và `kicker`.
+
+### Giải trí (`motion/pop`) và ảnh người thật
+
+- Cảnh `photo`: ảnh tràn màn hình, zoom và lia chậm suốt cảnh (Ken Burns, cảnh chẵn zoom vào, cảnh lẻ zoom ra), chữ lớn trên dải tối ở đáy. Dùng được ở mọi template, Director được dặn ưu tiên ở `motion/pop`.
+- `person`: Director ghi tên đầy đủ của người thật mà cảnh nói tới. Ảnh của người đó **chỉ lấy từ ảnh có sẵn** (Wikipedia, Wikimedia Commons, Openverse, trang web tìm qua Google Search), **không bao giờ vẽ bằng AI**. Ảnh chỉ được nhận khi tiêu đề trang, chú thích hoặc tên file có tên người đó (không nhận diện khuôn mặt). Không tìm được thì vẽ minh hoạ không có người.
+- Ảnh chân dung tìm được có `image.focus: "top"` để khi cắt khung vẫn giữ phần mặt.
 
 ## Pipeline n8n
 
 1. Visual Director chọn một `kind` cho mỗi cảnh và điền dữ liệu (luật trong `n8n/build-motion-agent.mjs`, `MOTION_RULES`).
-2. Node **Fetch Media** tìm ảnh cho các cảnh `image` (Wikimedia Commons, rồi Pexels nếu có `PEXELS_API_KEY`), lưu vào `public/<slug>/media/`.
+2. Node **Fetch Media** tìm ảnh cho các cảnh `image` (Wikimedia Commons, rồi Pexels nếu có `PEXELS_API_KEY`), lưu vào `public/<slug>/media/`. Cảnh có `person` do **Media Agent** (`scripts/media-agent.mjs`) tự tìm: Gemini gọi các công cụ tìm ảnh, server kiểm tên người trước khi tải.
 3. Node **Assemble & Validate Spec** gọi `buildScene` (`scripts/ui-motion.mjs`) để chuyển câu trả lời thành `scene.motion`. Thiếu dữ liệu thì cảnh lùi về `title` thay vì làm hỏng lượt chạy.
 4. Server kiểm tra lại bằng `validateMotionVisual` trước khi render (`scripts/ui-pipeline.mjs`).
 5. `src/spec-video/SpecVideo.tsx` giao spec `motion/*` cho `MotionVideo`.
@@ -36,6 +43,7 @@ Mỗi cảnh: `{type, startFrame, durationFrames, audioSegment, source?, motion}
 | `stat` | value, prefix, suffix, label, context | nhóm trưởng |
 | `quote` | text, author, highlight | nhóm trưởng |
 | `image` | headline, caption, image {src, credit} | nhóm trưởng |
+| `photo` | headline, highlight, caption, person, image {src, credit, focus}: ảnh tràn màn hình, zoom và lia chậm, chữ lớn ở đáy; không có ảnh thì thành thẻ tiêu đề | nhóm trưởng |
 | `ending` | headline, sub, icon | nhóm trưởng |
 | `flow` | layout line/cycle, 2–6 khối {label, icon, cue}: khối hiện theo lời đọc, mũi tên tự vẽ, chấm sáng chạy dọc mũi tên | nhóm trưởng |
 | `sort` | algorithm bubble/selection/insertion, 4–8 số: các cột so sánh, đổi chỗ thật; bước do `sort-steps.ts` tính, không do AI | nhóm trưởng |

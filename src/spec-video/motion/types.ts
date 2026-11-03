@@ -1,5 +1,5 @@
 /**
- * Data contract for the Kinora Motion templates (motion/paper, motion/night, motion/lecture).
+ * Data contract for the Kinora Motion templates (motion/paper, motion/night, motion/lecture, motion/pop).
  *
  * The n8n Motion Director picks one `kind` per scene and fills its data; the
  * renderer in this folder draws it. No code is generated per video. The same
@@ -9,7 +9,7 @@
 
 import type {TraceAlgorithm} from './trace-steps';
 
-export const MOTION_TEMPLATES = ['motion/paper', 'motion/night', 'motion/lecture'] as const;
+export const MOTION_TEMPLATES = ['motion/paper', 'motion/night', 'motion/lecture', 'motion/pop'] as const;
 export type MotionTemplateId = (typeof MOTION_TEMPLATES)[number];
 
 /**
@@ -18,10 +18,13 @@ export type MotionTemplateId = (typeof MOTION_TEMPLATES)[number];
  */
 type Cue = {cue?: string};
 /**
- * Optional picture shown beside the scene's words (a photo or an AI drawing
- * fetched by the pipeline). `src` is a path under public/ or an http URL.
+ * A photo or an AI drawing fetched by the pipeline. `src` is a path under
+ * public/ or an http URL. `focus: 'top'` keeps the upper part in frame when the
+ * picture is cropped, where a portrait has the face.
  */
-type Picture = {image?: {src: string; credit: string}};
+export type SceneImage = {src: string; credit: string; focus?: 'top'};
+/** Optional picture shown beside the scene's words. */
+type Picture = {image?: SceneImage};
 
 /** `icon` (optional) is drawn large above the headline so opening and closing cards are not text only. */
 export type TitleVisual = {kind: 'title'; headline: string; sub?: string; highlight?: string; icon?: string} & Picture;
@@ -30,7 +33,13 @@ export type IconsVisual = {kind: 'icons'; headline: string; items: ({icon: strin
 export type StatVisual = {kind: 'stat'; headline: string; value: number; prefix?: string; suffix?: string; label: string; context?: string} & Picture;
 export type QuoteVisual = {kind: 'quote'; text: string; author?: string; highlight?: string} & Picture;
 /** `image.src` is a path under public/ (fetched by the pipeline) or an http URL. */
-export type ImageVisual = {kind: 'image'; headline: string; caption?: string; image?: {src: string; credit: string}};
+export type ImageVisual = {kind: 'image'; headline: string; caption?: string; image?: SceneImage};
+/**
+ * A photo filling the whole frame, slowly zooming and panning (Ken Burns), with
+ * big words over it: for real people, places and events. `person` is who the
+ * photo shows when it is a real person (the pipeline only uses found photos for them).
+ */
+export type PhotoVisual = {kind: 'photo'; headline: string; highlight?: string; caption?: string; person?: string; image?: SceneImage};
 export type EndingVisual = {kind: 'ending'; headline: string; sub?: string; icon?: string} & Picture;
 /**
  * A process: boxes joined by arrows that draw themselves, then a token keeps
@@ -104,7 +113,7 @@ export type CompareVisual = {kind: 'compare'; headline: string; highlight?: stri
 export type TimelineVisual = {kind: 'timeline'; headline: string; items: ({when: string; label: string} & Cue)[]};
 
 export type MotionVisual =
-  | TitleVisual | StepsVisual | IconsVisual | StatVisual | QuoteVisual | ImageVisual | EndingVisual | FlowVisual | SortVisual
+  | TitleVisual | StepsVisual | IconsVisual | StatVisual | QuoteVisual | ImageVisual | PhotoVisual | EndingVisual | FlowVisual | SortVisual
   | TraceVisual | QuizVisual | RankVisual | MythVisual | DiagramVisual | FormulaVisual | RuleVisual
   | ChartVisual | MapVisual | CompareVisual | TimelineVisual;
 export type MotionKind = MotionVisual['kind'];

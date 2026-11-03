@@ -4,8 +4,12 @@
 // feelings, ideas) is drawn by Cloudflare Workers AI (Flux) in the template's
 // look, which also covers photos nobody has uploaded. Files are only
 // downloaded from those services' image hosts; drawn images come back inline.
+// A scene about a named real person ("person") gets a found photo from the
+// Media Agent (media-agent.mjs) and is never drawn: without a photo it gets a
+// drawing with no people in it.
 import {mkdir, writeFile} from 'node:fs/promises';
 import path from 'node:path';
+import {downloadImage, findPersonPhoto} from './media-agent.mjs';
 
 const USER_AGENT = 'KinoraStudio/1.0 (student project; scene images)';
 const MAX_QUERIES = 10;
@@ -38,6 +42,7 @@ const STYLES = {
   'motion/paper': 'hand-drawn ink and watercolor illustration on cream paper, soft muted colors, simple shapes, gentle light',
   'motion/night': 'flat vector illustration, deep navy background, teal and violet accents, soft glow, clean shapes',
   'motion/lecture': 'clean flat diagram illustration, deep blue-grey background, warm gold and soft cyan accents, minimal shapes, textbook style',
+  'motion/pop': 'bold pop-art illustration, saturated hot pink, yellow and violet, strong shapes, high contrast, playful',
   news: 'editorial illustration, realistic lighting, calm colors, magazine style',
 };
 const FLUX = '@cf/black-forest-labs/flux-1-schnell';
@@ -79,15 +84,16 @@ async function download(url, file, fetchImpl) {
 }
 
 /**
- * queries: [{scene, query?, prompt?, source?}] from the Director: `query` is an English search
+ * queries: [{scene, query?, prompt?, source?, person?}] from the Director: `query` is an English search
  * phrase, `prompt` an English description of a picture, `source` "photo" (search first) or
- * "illustration" (draw first). Returns {media: {[scene]: {src, credit}}, misses: [...]} where src
- * is a path under public/.
+ * "illustration" (draw first), `person` the full name of a real person the scene is about.
+ * Returns {media: {[scene]: {src, credit, focus?}}, misses: [...], notes: [...]} where src is a
+ * path under public/ and `notes` says how each person's photo was found.
  */
-export async function fetchSceneMedia(root, slug, queries, {aspect = '9:16', templateId = '', env = process.env, fetchImpl = fetch} = {}) {
+export async function fetchSceneMedia(root, slug, queries, {aspect = '9:16', templateId = '', env = process.env, fetchImpl = fetch, lookup} = {}) {
   const text = (x) => (typeof x === 'string' ? x.trim().slice(0, 300) : '');
   const wanted = (Array.isArray(queries) ? queries : [])
-    .filter((q) => Number.isInteger(q?.scene) && q.scene >= 0 && (text(q.query) || text(q.prompt)))
+    .filter((q) => Number.isInteger(q?.scene) && q.scene >= 0 && (text(q.query) || text(q.prompt) || text(q.person)))
     .slice(0, MAX_QUERIES);
   const account = env.CLOUDFLARE_ACCOUNT_ID?.trim(), token = env.CLOUDFLARE_API_TOKEN?.trim();
   const style = STYLES[templateId] || (templateId.startsWith('news/') ? STYLES.news : STYLES['motion/night']);
@@ -95,13 +101,15 @@ export async function fetchSceneMedia(root, slug, queries, {aspect = '9:16', tem
   await mkdir(dir, {recursive: true});
   const pexels = env.PEXELS_API_KEY?.trim();
   const orientation = aspect === '16:9' ? 'landscape' : aspect === '1:1' ? 'square' : 'portrait';
-  const media = {}, misses = [];
-  await Promise.all(wanted.map(async (want) => {
-    const q = text(want.query).slice(0, 100), prompt = text(want.prompt);
+  const media = {}, misses = [], notes = [];
+  const fetchOne = async (want) => {
+    const q = text(want.query).slice(0, 100), prompt = text(want.prompt), person = text(want.person).slice(0, 60);
     const name = `scene-${want.scene}`;
     const draw = async () => {
       if (!prompt || !account || !token) return false;
-      await writeFile(path.join(dir, `${name}.jpg`), await drawImage(prompt, style, {account, token}, fetchImpl));
+      // A real person is never drawn: the drawing for their scene must not show anyone.
+      const ask = person ? `${prompt}. Only objects, places and scenery: no people, no faces, no human figures` : prompt;
+      await writeFile(path.join(dir, `${name}.jpg`), await drawImage(ask, style, {account, token}, fetchImpl));
       media[want.scene] = {src: `${slug}/media/${name}.jpg`, credit: 'Ảnh minh hoạ tạo bằng AI'};
       return true;
     };
@@ -114,13 +122,28 @@ export async function fetchSceneMedia(root, slug, queries, {aspect = '9:16', tem
       media[want.scene] = {src: `${slug}/media/${name}${ext}`, credit: found.credit};
       return true;
     };
-    // A real subject is searched first; anything else is drawn first. Each falls back to the other.
-    const order = want.source === 'photo' || !prompt ? [search, draw] : [draw, search];
+    const findPerson = async () => {
+      const found = await findPersonPhoto(person, {context: q, env, fetchImpl, lookup});
+      if (!found.url) { notes.push(`${person}: không có ảnh đúng người (${found.steps.join(' → ')})`); return false; }
+      const {bytes, ext} = await downloadImage(found.url, {fetchImpl, lookup});
+      await writeFile(path.join(dir, name + ext), bytes);
+      notes.push(`${person}: ${found.credit} (${found.steps.join(' → ')})`);
+      media[want.scene] = {src: `${slug}/media/${name}${ext}`, credit: found.credit, focus: 'top'};
+      return true;
+    };
+    // A person is only ever a found photo. Another real subject is searched first; anything else is drawn first.
+    const order = person ? [findPerson, draw] : want.source === 'photo' || !prompt ? [search, draw] : [draw, search];
     const errors = [];
     for (const step of order) {
       try { if (await step()) return; } catch (error) { errors.push(error.message); }
     }
-    misses.push(`${want.scene}: ${errors.join('; ') || `không tìm thấy ảnh cho "${q || prompt.slice(0, 40)}"`}`);
-  }));
-  return {media, misses};
+    misses.push(`${want.scene}: ${errors.join('; ') || `không tìm thấy ảnh cho "${person || q || prompt.slice(0, 40)}"`}`);
+  };
+  // People one at a time (each search is several Gemini calls, which share a per-minute quota); everything else at once.
+  const people = wanted.filter((want) => text(want.person));
+  await Promise.all([
+    ...wanted.filter((want) => !text(want.person)).map(fetchOne),
+    (async () => { for (const want of people) await fetchOne(want); })(),
+  ]);
+  return {media, misses, notes};
 }

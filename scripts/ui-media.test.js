@@ -82,4 +82,29 @@ describe('scene images', () => {
     await fetchSceneMedia(dir, 'clip', [{scene: -1, query: 'a'}, {scene: 1, query: ' '}, {query: 'b'}, ...Array.from({length: 12}, (_, i) => ({scene: i, query: 'q'}))], {env: {}, fetchImpl});
     expect(searches).toBe(10);
   });
+
+  it('finds a real photo for a named person, never draws them, and crops it from the top', async () => {
+    const dir = await root();
+    const drawn = [];
+    const env = {CLOUDFLARE_ACCOUNT_ID: 'acc', CLOUDFLARE_API_TOKEN: 'tok'};
+    const lookup = async () => [{address: '93.184.216.34', family: 4}];
+    const fetchImpl = async (url, init) => {
+      if (url.includes('/ai/run/')) { drawn.push(JSON.parse(init.body).prompt); return ok({result: {image: Buffer.from('drawn').toString('base64')}}); }
+      if (url.includes('vi.wikipedia.org') && url.includes('Ho%C3%A0ng+Th%C3%B9y+Linh')) return ok({query: {pages: {1: {index: 1, title: 'Hoàng Thùy Linh', thumbnail: {source: 'https://upload.wikimedia.org/htl.jpg', width: 1280}}}}});
+      if (url.includes('wikipedia.org') || url.includes('commons.wikimedia.org')) return ok({query: {pages: {}}});
+      if (url.includes('openverse')) return ok({results: []});
+      return image();
+    };
+    const {media, misses, notes} = await fetchSceneMedia(dir, 'clip', [
+      {scene: 1, person: 'Hoàng Thùy Linh', query: 'singer', prompt: 'a singer on stage'},
+      {scene: 2, person: 'Không Ai Cả', prompt: 'a singer on stage'},
+    ], {templateId: 'motion/pop', env, fetchImpl, lookup});
+    expect(misses).toEqual([]);
+    expect(media[1]).toEqual({src: 'clip/media/scene-1.jpg', credit: 'Wikipedia (vi) · Hoàng Thùy Linh', focus: 'top'});
+    expect(notes[0]).toMatch(/^Hoàng Thùy Linh: Wikipedia \(vi\)/);
+    // Nobody named: a drawing of the setting only, never of a person.
+    expect(media[2]).toEqual({src: 'clip/media/scene-2.jpg', credit: 'Ảnh minh hoạ tạo bằng AI'});
+    expect(drawn).toHaveLength(1);
+    expect(drawn[0]).toContain('no people, no faces');
+  });
 });

@@ -1,11 +1,11 @@
 {
   "id": "kinora09Media",
   "name": "Kinora · 09 Ảnh minh hoạ",
-  "description": "Vào: data = {visuals}. Tìm ảnh thật (Wikimedia) hoặc vẽ minh hoạ cho các cảnh cần ảnh. Ra: {media} theo chỉ số cảnh; lỗi thì để trống.",
+  "description": "Vào: data = {visuals}. Tìm ảnh thật (Wikimedia) hoặc vẽ minh hoạ cho các cảnh cần ảnh; ảnh người thật do Media Agent (Gemini gọi công cụ tìm ảnh) tự tìm, không bao giờ vẽ. Ra: {media} theo chỉ số cảnh; lỗi thì để trống.",
   "active": false,
   "nodes": [
     {
-      "id": "d4b95e39-cc18-44fe-a6da-b017a7485532",
+      "id": "dd133ab5-c5d8-497e-b53a-edbc56213e6b",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -17,11 +17,11 @@
         "width": 900,
         "height": 260,
         "color": 5,
-        "content": "## Kinora · 09 Ảnh minh hoạ\n**Phụ trách:** Lâm\n\nVào: data = {visuals}. Tìm ảnh thật (Wikimedia) hoặc vẽ minh hoạ cho các cảnh cần ảnh. Ra: {media} theo chỉ số cảnh; lỗi thì để trống."
+        "content": "## Kinora · 09 Ảnh minh hoạ\n**Phụ trách:** Lâm\n\nVào: data = {visuals}. Tìm ảnh thật (Wikimedia) hoặc vẽ minh hoạ cho các cảnh cần ảnh; ảnh người thật do Media Agent (Gemini gọi công cụ tìm ảnh) tự tìm, không bao giờ vẽ. Ra: {media} theo chỉ số cảnh; lỗi thì để trống."
       }
     },
     {
-      "id": "24f1ed3e-0472-4330-8102-e7781290a858",
+      "id": "72c49885-8b56-4e33-a7ba-922dc031a937",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "8763f5a1-891d-4c9b-bcf1-b065489bf98d",
+      "id": "a29ffeea-2c37-4d4d-85ce-9a6f6e3e7bee",
       "name": "Fetch Media",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -71,9 +71,9 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({queries: $('Start').first().json.data.visuals.map((v, i, all) => (i === 0 || i === all.length - 1 || ['image', 'rank', 'myth', 'quote', 'stat', 'quiz', 'title'].includes(v.kind)) && (v.imagePrompt || v.imageQuery) ? {scene: i, query: v.imageQuery || '', prompt: v.imagePrompt || '', source: v.imageSource || (v.kind === 'image' ? 'photo' : 'illustration')} : null).filter(Boolean)}) }}",
+        "jsonBody": "={{ JSON.stringify({queries: $('Start').first().json.data.visuals.map((v, i, all) => (i === 0 || i === all.length - 1 || ['image', 'photo', 'rank', 'myth', 'quote', 'stat', 'quiz', 'title'].includes(v.kind)) && (v.imagePrompt || v.imageQuery || v.person) ? {scene: i, query: v.imageQuery || '', prompt: v.imagePrompt || '', person: v.person || '', source: v.imageSource || (['image', 'photo'].includes(v.kind) ? 'photo' : 'illustration')} : null).filter(Boolean)}) }}",
         "options": {
-          "timeout": 60000
+          "timeout": 240000
         }
       },
       "retryOnFail": true,
@@ -82,7 +82,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "d19b0792-f7f3-4200-86c6-9d0c846ee7b3",
+      "id": "daf218f2-24ea-44db-86a9-bbcba68628ea",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,

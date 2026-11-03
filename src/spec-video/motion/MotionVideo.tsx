@@ -4,12 +4,13 @@
  * voice, transition sounds, progress bar, captions, safe areas).
  */
 import React, {useEffect, useState} from 'react';
-import {AbsoluteFill, Audio, Sequence, Series, cancelRender, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Sequence, Series, cancelRender, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {BackgroundMusic} from '../../components/BackgroundMusic';
 import {TRANSITION_SFX} from '../../templates/creative/free-style-sfx';
 import {Captions} from '../Frames';
 import {MotionProvider} from './primitives';
 import {WithPicture} from './picture';
+import {PhotoScene} from './photo';
 import {EndingScene, IconsScene, ImageScene, QuoteScene, StatScene, StepsScene, TitleScene} from './scenes';
 import {ChartScene} from './chart';
 import {DiagramScene} from './diagram';
@@ -45,6 +46,8 @@ export function Visual({v}: {v: MotionVisual}) {
     case 'stat': return <StatScene v={v}/>;
     case 'quote': return <QuoteScene v={v}/>;
     case 'image': return <ImageScene v={v}/>;
+    // SceneFrame draws photos full-frame; anywhere else one is a framed image.
+    case 'photo': return <ImageScene v={{...v, kind: 'image'}}/>;
     case 'ending': return <EndingScene v={v}/>;
     case 'chart': return <ChartScene v={v}/>;
     case 'map': return <MapScene v={v}/>;
@@ -81,6 +84,12 @@ function Background({theme}: {theme: MotionTheme}) {
   if (theme.sketchy) {
     return <AbsoluteFill style={{background: theme.bg, backgroundImage: `radial-gradient(${theme.line} 1.6px, transparent 1.6px)`, backgroundSize: '44px 44px'}}/>;
   }
+  if (theme.pop) {
+    // Two bright lights circling the stage over slow diagonal stripes.
+    const a = frame / 40;
+    return <AbsoluteFill style={{background: `radial-gradient(1100px 900px at ${50 + Math.cos(a) * 30}% ${30 + Math.sin(a) * 18}%, ${theme.accent2}55, transparent 60%), radial-gradient(1000px 800px at ${50 - Math.cos(a) * 30}% ${75 - Math.sin(a) * 15}%, ${theme.accent}30, transparent 60%), repeating-linear-gradient(135deg, transparent 0 70px, rgba(255,255,255,.035) 70px 140px), ${theme.bg}`,
+      backgroundPosition: `0 0, 0 0, ${frame * 1.2}px 0, 0 0`}}/>;
+  }
   // A still board: one soft light in the top corner, so long reading holds feel calm.
   if (theme.slide) return <AbsoluteFill style={{background: `radial-gradient(1500px 1200px at 82% 14%, ${theme.accent2}2E, transparent 62%), ${theme.bg}`}}/>;
   const drift = Math.sin(frame / 90) * 6;
@@ -94,14 +103,20 @@ function SceneFrame({scene, index, theme, words}: {scene: MotionScene; index: nu
   // Square frames have the short side's width but far less height than 9:16, so everything is drawn smaller.
   const square = !wide && height / width < 1.2;
   const u = (Math.min(width, height) / 1080) * (square ? 0.7 : 1);
-  const exit = interpolate(frame, [scene.durationFrames - 8, scene.durationFrames], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  // Pop cuts faster and lands each scene with a small zoom punch.
+  const out = theme.pop ? 5 : 8;
+  const exit = interpolate(frame, [scene.durationFrames - out, scene.durationFrames], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const punch = theme.pop ? 1.06 - 0.06 * spring({frame, fps: 30, config: {damping: 14, stiffness: 160}}) : 1;
   const pad = wide ? 140 * u : 84 * u;
-  const [top, bottom] = (square ? [190, 260] : wide ? [150, 200] : [190, 300]).map((x) => x * u);
+  // Pop captions sit higher and bigger, so scenes leave them more room at the bottom.
+  const [top, bottom] = (square ? [190, 260] : wide ? [150, theme.pop ? 230 : 200] : [190, theme.pop ? 380 : 300]).map((x) => x * u);
+  const m = scene.motion;
   return <MotionProvider value={{theme, scene, index, words, u, wide, inner: width - 2 * pad, innerHeight: height - top - bottom}}>
-    <AbsoluteFill style={{opacity: exit, padding: `${top}px ${pad}px ${bottom}px`, fontFamily: theme.font, color: theme.ink}}>
-      {/* The image kind lays out its own photo; every other kind gets its picture beside it. */}
-      <WithPicture image={scene.motion.kind !== 'image' && 'image' in scene.motion ? scene.motion.image : undefined}><Visual v={scene.motion}/></WithPicture>
-    </AbsoluteFill>
+    {m.kind === 'photo' ? <AbsoluteFill style={{opacity: exit, transform: `scale(${punch})`, fontFamily: theme.font, color: theme.ink}}><PhotoScene v={m} pad={pad} top={top} bottom={bottom}/></AbsoluteFill>
+      : <AbsoluteFill style={{opacity: exit, transform: `scale(${punch})`, padding: `${top}px ${pad}px ${bottom}px`, fontFamily: theme.font, color: theme.ink}}>
+        {/* The image kind lays out its own photo; every other kind gets its picture beside it. */}
+        <WithPicture image={m.kind !== 'image' && 'image' in m ? m.image : undefined}><Visual v={m}/></WithPicture>
+      </AbsoluteFill>}
   </MotionProvider>;
 }
 
@@ -144,11 +159,41 @@ function SlideChrome({spec, theme}: {spec: MotionSpec; theme: MotionTheme}) {
   </>;
 }
 
+/**
+ * Pop captions: two to four words at a time, large and centred, white with a
+ * dark outline; the word being said turns yellow and bounces.
+ */
+function PopCaptions({words, theme}: {words: readonly Word[]; theme: MotionTheme}) {
+  const frame = useCurrentFrame();
+  const {fps, width, height} = useVideoConfig();
+  const wide = width / height > 1.2;
+  const u = Math.min(width, height) / 1080;
+  const chunks = React.useMemo(() => {
+    const out: Word[][] = []; let cur: Word[] = [];
+    words.forEach((w, i) => { const gap = i > 0 ? w.start - words[i - 1].end : 0; if (cur.length && (cur.length >= (wide ? 5 : 3) || gap > 0.35)) { out.push(cur); cur = []; } cur.push(w); });
+    if (cur.length) out.push(cur);
+    return out;
+  }, [words, wide]);
+  const t = frame / fps;
+  const chunk = [...chunks].reverse().find((ch) => ch[0].start <= t);
+  if (!chunk || t > chunk[chunk.length - 1].end + 0.4) return null;
+  const stroke = `${5 * u}px`;
+  return <div style={{position: 'absolute', left: 60 * u, right: 60 * u, bottom: (wide ? 80 : 150) * u, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: `${4 * u}px ${20 * u}px`, zIndex: 20,
+    fontFamily: theme.display, fontWeight: 800, fontSize: (wide ? 70 : 84) * u, lineHeight: 1.15, textTransform: 'uppercase'}}>
+    {chunk.map((w, i) => {
+      const on = w.start <= t && t < w.end + 0.08;
+      const pop = on ? 1 + 0.12 * Math.max(0, 1 - (t - w.start) / 0.18) : 1;
+      return <span key={i} style={{color: on ? theme.accent : '#FFFFFF', transform: `scale(${pop})`, display: 'inline-block',
+        WebkitTextStroke: `${stroke} #000`, paintOrder: 'stroke fill', textShadow: `0 ${6 * u}px 0 rgba(0,0,0,.45)`}}>{w.word}</span>;
+    })}
+  </div>;
+}
+
 export const MotionVideo: React.FC<{slug: string; spec: MotionSpec}> = ({slug, spec}) => {
   const theme = motionTheme(spec.templateId);
   const voice = spec.video.voice !== false;
   const words = useWords(slug, voice);
-  const sfx = spec.video.sfx !== false ? TRANSITION_SFX[theme.sketchy ? 'pageTurn' : 'whoosh'] : null;
+  const sfx = spec.video.sfx !== false ? TRANSITION_SFX[theme.sketchy ? 'pageTurn' : theme.pop ? 'whip' : 'whoosh'] : null;
   return <AbsoluteFill style={{fontFamily: theme.font}}>
     <Background theme={theme}/>
     <BackgroundMusic src={spec.video.bgMusic ?? null}/>
@@ -160,6 +205,6 @@ export const MotionVideo: React.FC<{slug: string; spec: MotionSpec}> = ({slug, s
       </Series.Sequence>)}
     </Series>
     {theme.slide ? <SlideChrome spec={spec} theme={theme}/> : <Progress spec={spec} theme={theme}/>}
-    {voice && spec.video.captions !== false && <Captions slug={slug} c={{accent: theme.accent}}/>}
+    {voice && spec.video.captions !== false && (theme.pop ? <PopCaptions words={words} theme={theme}/> : <Captions slug={slug} c={{accent: theme.accent}}/>)}
   </AbsoluteFill>;
 };

@@ -121,6 +121,18 @@ describe('Kinora Motion scene data', () => {
     expect(validateMotionVisual({kind: 'rule', headline: 'X', cases: [{when: 'a', then: 'b'}]})).toEqual(['rule cần 2–3 nhánh có when và then']);
   });
 
+  it('puts a found photo full-frame, keeping the person and cropping portraits from the top', () => {
+    const found = {src: 'clip/media/scene-1.jpg', credit: 'Wikipedia (vi) · Sơn Tùng M-TP', focus: 'top'};
+    expect(motion({kind: 'photo', headline: 'Kỷ lục {mới}', text: 'Đêm nhạc cháy vé', person: '  Sơn Tùng M-TP '}, found))
+      .toEqual({kind: 'photo', headline: 'Kỷ lục mới', highlight: 'mới', caption: 'Đêm nhạc cháy vé', person: 'Sơn Tùng M-TP', image: found});
+    expect(motion({kind: 'photo', headline: 'Vịnh Hạ Long'}, {src: 'a.jpg', credit: 'Commons'}).image).toEqual({src: 'a.jpg', credit: 'Commons'});
+    expect(motion({kind: 'photo', headline: 'Không có ảnh', person: 'Ai đó'})).toMatchObject({kind: 'title', headline: 'Không có ảnh'});
+    // The opening scene may be a photo too.
+    const hook = {type: 'hook', startFrame: 0, durationFrames: 90};
+    expect(buildScene(hook, {kind: 'photo', headline: 'Mở màn'}, found, 'motion/pop', '').motion.kind).toBe('photo');
+    expect(buildScene(hook, {kind: 'photo', headline: 'Mở màn'}, null, 'motion/pop', '').motion.kind).toBe('title');
+  });
+
   it('falls back to a title card when the data is not usable', () => {
     expect(motion({kind: 'steps', headline: 'Chỉ một', items: [{label: 'Một'}]})).toMatchObject({kind: 'title', headline: 'Chỉ một'});
     expect(motion({kind: 'stat', headline: 'Không số', value: null})).toMatchObject({kind: 'title'});
