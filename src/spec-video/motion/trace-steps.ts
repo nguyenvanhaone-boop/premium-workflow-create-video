@@ -5,7 +5,7 @@
  * the code, the pointers and the numbers on screen always agree.
  */
 
-export const TRACE_ALGORITHMS = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence'] as const;
+export const TRACE_ALGORITHMS = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence', 'bresenham'] as const;
 export type TraceAlgorithm = (typeof TRACE_ALGORITHMS)[number];
 
 /** A cell keeps its id when it moves (swaps), so the renderer can slide it. */
@@ -24,6 +24,11 @@ export type TraceStep = {
   vars: string;
   /** What the step does, in plain Vietnamese. */
   note: string;
+  /**
+   * Bresenham only: the pixels plotted so far, the one just plotted, and the
+   * two pixels the next column chooses between (its decision step).
+   */
+  raster?: {pixels: [number, number][]; current?: [number, number]; candidates?: [number, number][]; chosen?: [number, number]};
 };
 
 export type TraceInput = {values?: number[]; target?: number; s?: string; t?: string};
@@ -36,9 +41,29 @@ export const TRACE_META: Record<TraceAlgorithm, {name: string; time: string; spa
   'reverse': {name: 'Đảo ngược mảng', time: 'O(n)', space: 'O(1)'},
   'bubble-sort': {name: 'Bubble sort', time: 'O(n²)', space: 'O(1)'},
   'is-subsequence': {name: 'Kiểm tra dãy con', time: 'O(n)', space: 'O(1)'},
+  'bresenham': {name: 'Bresenham vẽ đoạn thẳng', time: 'O(Δx)', space: 'O(1)'},
 };
 
+/** A line for Bresenham from `values` = [x0, y0, x1, y1], with 0 ≤ Δy ≤ Δx (the server repairs anything else). */
+export function bresenhamLine(values: number[] = []): [number, number, number, number] {
+  const [x0 = 0, y0 = 0, x1 = 7, y1 = 3] = values;
+  return [x0, y0, x1, y1];
+}
+
 export const TRACE_CODE: Record<TraceAlgorithm, string[]> = {
+  'bresenham': [
+    'def bresenham(x0, y0, x1, y1):',
+    '    dx, dy = x1 - x0, y1 - y0',
+    '    p = 2*dy - dx',
+    '    y = y0',
+    '    for x in range(x0, x1 + 1):',
+    '        plot(x, y)',
+    '        if p >= 0:',
+    '            y += 1',
+    '            p += 2*dy - 2*dx',
+    '        else:',
+    '            p += 2*dy',
+  ],
   'linear-search': [
     'def linear_search(a, x):',
     '    for i in range(len(a)):',
@@ -116,6 +141,7 @@ export const TRACE_CODE: Record<TraceAlgorithm, string[]> = {
 export function traceInputLabel(algorithm: TraceAlgorithm, input: TraceInput) {
   const a = `a = [${(input.values ?? []).join(', ')}]`;
   if (algorithm === 'is-subsequence') return `s = "${input.s}", t = "${input.t}"`;
+  if (algorithm === 'bresenham') { const [x0, y0, x1, y1] = bresenhamLine(input.values); return `(${x0}, ${y0}) → (${x1}, ${y1})`; }
   if (algorithm === 'linear-search' || algorithm === 'binary-search') return `${a}, x = ${input.target}`;
   if (algorithm === 'two-sum') return `${a}, target = ${input.target}`;
   return a;
@@ -126,6 +152,7 @@ export const traceRowNames = (algorithm: TraceAlgorithm) => (algorithm === 'is-s
 
 export function traceSteps(algorithm: TraceAlgorithm, input: TraceInput): TraceStep[] {
   const steps: TraceStep[] = [];
+  if (algorithm === 'bresenham') return bresenhamSteps(input);
   const rows: TraceCell[][] = algorithm === 'is-subsequence'
     ? [[...(input.s ?? '')].map((c, i) => ({id: i, text: c})), [...(input.t ?? '')].map((c, i) => ({id: 100 + i, text: c}))]
     : [(input.values ?? []).map((v, i) => ({id: i, text: String(v)}))];
@@ -264,3 +291,34 @@ export function traceSteps(algorithm: TraceAlgorithm, input: TraceInput): TraceS
     }
   }
 }
+
+/** Bresenham for 0 ≤ slope ≤ 1: one step per plotted pixel and one per decision, with the sign of p deciding. */
+function bresenhamSteps(input: TraceInput): TraceStep[] {
+  const [x0, y0, x1, y1] = bresenhamLine(input.values);
+  const dx = x1 - x0, dy = y1 - y0;
+  const steps: TraceStep[] = [];
+  const pixels: [number, number][] = [];
+  const push = (line: number, vars: string, note: string, raster: Omit<NonNullable<TraceStep['raster']>, 'pixels'> = {}) =>
+    steps.push({line, rows: [[]], pointers: [], tones: {}, vars, note, raster: {pixels: pixels.map((q) => [...q] as [number, number]), ...raster}});
+  push(2, `dx = ${dx}, dy = ${dy}`, `Δx = ${dx}, Δy = ${dy}`);
+  let p = 2 * dy - dx, y = y0;
+  push(3, `dx = ${dx}, dy = ${dy}, p = ${p}`, `p₀ = 2Δy − Δx = ${p}`);
+  for (let x = x0; x <= x1; x++) {
+    pixels.push([x, y]);
+    push(6, `x = ${x}, y = ${y}, p = ${p}`, `Tô pixel (${x}, ${y})`, {current: [x, y]});
+    if (x === x1) break;
+    const candidates: [number, number][] = [[x + 1, y], [x + 1, y + 1]];
+    if (p >= 0) {
+      const was = p;
+      y += 1; p += 2 * dy - 2 * dx;
+      push(9, `x = ${x}, y = ${y}, p = ${p}`, `p = ${was} ≥ 0 → đi chéo lên y = ${y}`, {current: [x, y - 1], candidates, chosen: [x + 1, y]});
+    } else {
+      const was = p;
+      p += 2 * dy;
+      push(11, `x = ${x}, y = ${y}, p = ${p}`, `p = ${was} < 0 → đi ngang, giữ y = ${y}`, {current: [x, y], candidates, chosen: [x + 1, y]});
+    }
+  }
+  push(6, `${pixels.length} pixel`, `Xong: ${pixels.length} pixel, chỉ dùng cộng số nguyên`);
+  return steps;
+}
+

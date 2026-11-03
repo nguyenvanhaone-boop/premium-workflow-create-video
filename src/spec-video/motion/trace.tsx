@@ -8,7 +8,7 @@
 import React, {useMemo} from 'react';
 import {Easing, interpolate, useCurrentFrame} from 'remotion';
 import {Headline, SketchLine, SketchRect, useEnter, useMotion} from './primitives';
-import {TRACE_CODE, TRACE_META, traceInputLabel, traceRowNames, traceSteps, type TraceStep, type TraceTone} from './trace-steps';
+import {TRACE_CODE, TRACE_META, bresenhamLine, traceInputLabel, traceRowNames, traceSteps, type TraceStep, type TraceTone} from './trace-steps';
 import type {TraceVisual} from './types';
 
 /** Frame the first step starts at, after the title, array and code have come in. */
@@ -44,12 +44,19 @@ export function TraceScene({v}: {v: TraceVisual}) {
   const label = rows > 1 ? 64 * u : 0;
   const gap = 14 * u;
   const c = Math.min((wide ? 104 : 116) * u, (columnW - label - gap * (n - 1)) / n);
-  const tagZone = 62 * u;
-  const rowGap = 120 * u;
-  const boardH = rows > 1 ? tagZone + 2 * c + rowGap + tagZone : tagZone + c + tagZone;
   const headSize = wide ? 60 : 64;
   const headLines = Math.ceil((v.headline.length * 0.52 * headSize * u * (wide ? 1.1 : 1)) / inner) || 1;
   const headH = headLines * headSize * u * 1.1 * (wide ? 1.1 : 1) * (theme.sketchy ? 1.12 : 1);
+  const tagZone = 62 * u;
+  const rowGap = 120 * u;
+  // Bresenham draws on a pixel grid instead of an array: columns x0..x1, rows y0..y1 plus one for the upper candidate.
+  const line = v.algorithm === 'bresenham' ? bresenhamLine(v.values) : null;
+  // The grid gets the height left under the headline and the status lines, and on tall or square frames
+  // above a readable code panel (about 22 px a line).
+  const codeRoom = wide ? 0 : TRACE_CODE.bresenham.length * 1.5 * 22 * u + 44 * u;
+  const px = line ? Math.min((wide ? 84 : 96) * u, columnW / (line[2] - line[0] + 1.8),
+    (innerHeight - headH - 50 * u - 46 * u - 46 * u - 56 * u - 6 * G - 50 * u - codeRoom) / (line[3] - line[1] + 2)) : 0;
+  const boardH = line ? (line[3] - line[1] + 2) * px + 50 * u : rows > 1 ? tagZone + 2 * c + rowGap + tagZone : tagZone + c + tagZone;
   const infoH = 50 * u + 46 * u + boardH + 46 * u + 56 * u + 4 * G;
   const codeAvail = wide ? innerHeight - headH - G : innerHeight - headH - infoH - 2 * G;
   const longest = Math.max(...code.map((line) => line.length)) + 3;
@@ -70,7 +77,9 @@ export function TraceScene({v}: {v: TraceVisual}) {
     <div style={{...PLAIN, fontFamily: theme.mono, fontSize: 28 * u, color: theme.ink, padding: `${6 * u}px ${18 * u}px`, borderRadius: 999, border: `${2 * u}px solid ${theme.line}`, opacity: enter, maxWidth: columnW, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>
       {traceInputLabel(v.algorithm, v)}
     </div>
-    <Board step={step} prev={prev} live={live} t={t} c={c} gap={gap} label={label} width={columnW} height={boardH} tagZone={tagZone} rowGap={rowGap} sideOf={sideOf} names={traceRowNames(v.algorithm)} algorithm={v.algorithm}/>
+    {line
+      ? <Raster line={line} step={step} live={live} t={t} cell={px} width={columnW} height={boardH}/>
+      : <Board step={step} prev={prev} live={live} t={t} c={c} gap={gap} label={label} width={columnW} height={boardH} tagZone={tagZone} rowGap={rowGap} sideOf={sideOf} names={traceRowNames(v.algorithm)} algorithm={v.algorithm}/>}
     <div style={{...PLAIN, fontFamily: theme.mono, fontSize: 30 * u, color: theme.accent, minHeight: 46 * u, opacity: live ? 1 : 0}}>{step.vars}</div>
     <div style={{fontSize: 40 * u * (theme.sketchy ? 1.12 : 1), fontWeight: theme.sketchy ? 400 : 700, color: k === steps.length - 1 ? theme.accent2 : theme.ink, minHeight: 56 * u,
       textAlign: wide ? 'left' : 'center', opacity: live ? interpolate(t, [0, 0.5], [0.3, 1]) : 0}}>{step.note}</div>
@@ -84,6 +93,40 @@ export function TraceScene({v}: {v: TraceVisual}) {
       ? <div style={{display: 'flex', gap: 60 * u, alignItems: 'center'}}>{info}{panel}</div>
       : <div style={{display: 'grid', gap: G, justifyItems: 'center'}}>{info}{panel}</div>}
   </div>;
+}
+
+/**
+ * Bresenham's pixel grid: the ideal line dashed across it, the pixels plotted
+ * so far, the one just plotted lit, and on a decision step the two candidates
+ * of the next column with the chosen one filling in.
+ */
+function Raster({line: [x0, y0, x1, y1], step, live, t, cell, width, height}: {line: [number, number, number, number]; step: TraceStep; live: boolean; t: number; cell: number; width: number; height: number}) {
+  const {theme, u} = useMotion();
+  const draw = useEnter(8);
+  const cols = x1 - x0 + 1, rows = y1 - y0 + 2;
+  const left = (width - cols * cell) / 2, top = 0;
+  // Pixel (x, y) is the cell centred on that grid point; y points up.
+  const cx = (x: number) => left + (x - x0 + 0.5) * cell;
+  const cy = (y: number) => top + (rows - (y - y0) - 0.5) * cell;
+  const r = live ? step.raster : undefined;
+  const s = cell * 0.82;
+  const square = (x: number, y: number) => ({x: cx(x) - s / 2, y: cy(y) - s / 2, width: s, height: s, rx: 6 * u});
+  const same = (a?: [number, number], b?: [number, number]) => Boolean(a && b && a[0] === b[0] && a[1] === b[1]);
+  return <svg width={width} height={height} style={{overflow: 'visible', opacity: draw}}>
+    <g stroke={theme.line} strokeWidth={1.5 * u}>
+      {Array.from({length: cols + 1}, (_, i) => <line key={`c${i}`} x1={left + i * cell} y1={top} x2={left + i * cell} y2={top + rows * cell}/>)}
+      {Array.from({length: rows + 1}, (_, i) => <line key={`r${i}`} x1={left} y1={top + i * cell} x2={left + cols * cell} y2={top + i * cell}/>)}
+    </g>
+    <g fill={theme.muted} fontSize={22 * u} fontFamily={theme.mono} textAnchor="middle">
+      {Array.from({length: cols}, (_, i) => <text key={`x${i}`} x={cx(x0 + i)} y={top + rows * cell + 32 * u}>{x0 + i}</text>)}
+      {Array.from({length: rows}, (_, i) => <text key={`y${i}`} x={left - 22 * u} y={cy(y0 + i) + 8 * u}>{y0 + i}</text>)}
+    </g>
+    {(r?.pixels ?? []).map(([x, y]) => <rect key={`${x}:${y}`} {...square(x, y)} fill={same([x, y], r?.current) ? theme.accent : theme.accent2}
+      opacity={same([x, y], r?.current) ? 0.55 + 0.45 * t : 0.85}/>)}
+    {(r?.candidates ?? []).map(([x, y]) => <rect key={`k${x}:${y}`} {...square(x, y)} fill={same([x, y], r?.chosen) ? theme.marker : 'none'}
+      stroke={same([x, y], r?.chosen) ? theme.accent : theme.muted} strokeWidth={3 * u} strokeDasharray={same([x, y], r?.chosen) ? undefined : `${8 * u} ${6 * u}`} opacity={t}/>)}
+    <line x1={cx(x0)} y1={cy(y0)} x2={cx(x1)} y2={cy(y1)} stroke={theme.ink} strokeWidth={3 * u} strokeDasharray={`${12 * u} ${9 * u}`} strokeLinecap="round" opacity={0.75}/>
+  </svg>;
 }
 
 function Badge({label, value}: {label: string; value: string}) {
