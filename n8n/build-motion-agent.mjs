@@ -28,7 +28,7 @@ const CRED = {
  */
 const FORMATS = {
   'giai-thich': 'Giải thích một hiện tượng hay khái niệm: câu hỏi gây tò mò → cơ chế từng bước → ví dụ đời thường → điều người xem nên nhớ.',
-  'dem-nguoc': 'Danh sách đếm ngược "N lý do/thói quen/mẹo" (N = 3–5): hook ngắn nêu rõ N; sau đó ĐỦ N cảnh, mỗi cảnh một mục, mở đầu bằng số thứ tự ("Thứ năm…", "Thứ tư…") đếm từ N về 1; mục mạnh nhất là thứ nhất ở cảnh cuối, câu chốt nằm cuối cảnh đó. Số mục đã hứa phải đúng bằng số mục được kể.',
+  'dem-nguoc': 'Danh sách đếm ngược "N lý do/thói quen/mẹo" (N = 3–5): hook ngắn nêu rõ N; sau đó ĐỦ N cảnh, mỗi cảnh một mục, mở đầu bằng số thứ tự ("Thứ năm…", "Thứ tư…") đếm từ N về 1; mục mạnh nhất là thứ nhất ở cảnh cuối, câu chốt nằm cuối cảnh đó. Số mục đã hứa phải đúng bằng số mục được kể. Khi xếp hạng theo con số (doanh thu, chiều cao, lượt xem…), số phải tăng dần từ mục thứ N tới mục thứ nhất.',
   'hieu-lam': 'Hiểu lầm hay sự thật: mỗi cảnh mở bằng "Nhiều người tin rằng…", nói rõ đúng hay sai ("Thực ra…"), rồi giải thích bằng dữ kiện; 2–3 niềm tin; kết bằng điều nên làm.',
   'cau-do': 'Câu đố: hỏi thẳng ở cảnh đầu, đọc các lựa chọn, mời người xem chọn ("Bạn chọn đáp án nào?") rồi mới công bố đáp án và giải thích; có thể 2–3 câu đố liên tiếp.',
   'thuat-toan': 'Thuật toán qua ví dụ: hook nêu bài toán; một cảnh nói ý tưởng; các cảnh sau chạy DEMO từng bước, đọc đúng giá trị đang so sánh hay đổi chỗ trong demo; kết bằng độ phức tạp và khi nào nên dùng.',
@@ -296,7 +296,7 @@ const draft = node('Draft For Review', 'n8n-nodes-base.code', 2, {jsCode: `const
 return [{json: {output: d.script, wordCount: d.wordCount, lengthWarning: d.lengthWarning}}];`});
 const critic = node('Critic Agent', '@n8n/n8n-nodes-langchain.chainLlm', 1.7, {
   promptType: 'define', hasOutputParser: true,
-  text: `={{ 'Bạn là biên tập viên kiểm duyệt khó tính. Chấm kịch bản video dưới đây theo thang 0–10 dựa trên: độ chính xác so với dữ kiện, sức hút của hook, mạch lạc, độ dài phù hợp (' + $('Start').first().json.job.options.minWords + '–' + $('Start').first().json.job.options.maxWords + ' từ), tiếng Việt tự nhiên.\\nĐặt sensitive=true nếu có nội dung chính trị nhạy cảm, y tế/tài chính có thể gây hại, xúc phạm, hoặc thông tin không kiểm chứng.\\n\\nDỮ KIỆN ĐÃ KIỂM CHỨNG:\\n' + JSON.stringify($('Start').first().json.data.plan.keyFacts) + '\\n\\nKỊCH BẢN:\\n' + JSON.stringify($json.output) }}`,
+  text: `={{ 'Bạn là biên tập viên kiểm duyệt khó tính. Chấm kịch bản video dưới đây theo thang 0–10 dựa trên: độ chính xác so với dữ kiện, sức hút của hook, mạch lạc, độ dài phù hợp (' + $('Start').first().json.job.options.minWords + '–' + $('Start').first().json.job.options.maxWords + ' từ), tiếng Việt tự nhiên. Với danh sách đếm ngược xếp theo con số, kiểm tra số tăng dần từ mục thứ N tới mục thứ nhất; sai thứ tự là lỗi chính xác, ghi vào issues và chấm dưới 7.\\nĐặt sensitive=true nếu có nội dung chính trị nhạy cảm, y tế/tài chính có thể gây hại, xúc phạm, hoặc thông tin không kiểm chứng.\\n\\nDỮ KIỆN ĐÃ KIỂM CHỨNG:\\n' + JSON.stringify($('Start').first().json.data.plan.keyFacts) + '\\n\\nKỊCH BẢN:\\n' + JSON.stringify($json.output) }}`,
 }, retry);
 current.nodes.find(n => n.name === critic).parameters.text += `\nSố từ do chương trình đếm bằng khoảng trắng: {{ $json.wordCount }}. Đây là số chính xác để kiểm tra độ dài; không tự ước lượng lại số từ. Cảnh báo định lượng: {{ $json.lengthWarning || 'Trong khoảng dung sai cho phép; không yêu cầu kéo dài/rút ngắn chỉ vì độ dài.' }}`;
 const criticParser = parser('Critique Schema', {

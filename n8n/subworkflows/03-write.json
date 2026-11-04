@@ -5,7 +5,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "50927600-87c2-4f78-b81d-3942c0666e48",
+      "id": "02878476-f991-4d9e-a1f0-47eda3735f3b",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "a0d94a3e-6e20-49d2-8b49-6012079a1861",
+      "id": "c2169bea-4310-4dda-b288-8e186ac58527",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "2a970c03-86ba-4ff4-bb31-f9baf5e44923",
+      "id": "d8c223cf-a29f-40b6-8b63-4ea9c5abe540",
       "name": "Report: Writer",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -97,7 +97,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "0e039f23-aa6c-42b8-889f-bf6ba8774eeb",
+      "id": "169cd0be-dd11-4e4c-89a8-025b58670da8",
       "name": "Split Writing Plan",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -110,7 +110,7 @@
       }
     },
     {
-      "id": "06ab043b-0945-4c24-9a7d-4fa917485b36",
+      "id": "cf401bae-6149-4178-b7d0-6d575011c657",
       "name": "Writer Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -126,7 +126,7 @@
       }
     },
     {
-      "id": "0fa7556b-32fb-457e-a226-ab393cb16a94",
+      "id": "ebccf83f-bc8f-4c2b-ae01-0010429946a4",
       "name": "Collect Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -139,7 +139,7 @@
       }
     },
     {
-      "id": "1cba37d6-fbb9-41a1-aafa-95c87102c563",
+      "id": "f15070e7-15b2-4ee4-9bd7-c40004487bc7",
       "name": "Script Writer",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -150,7 +150,7 @@
       "parameters": {
         "promptType": "define",
         "hasOutputParser": true,
-        "text": "={{ 'Viết phần ' + ($('Writer Parts').first(1).json.index + 1) + '/' + $('Writer Parts').first(1).json.count + ' của video tiếng Việt. Đây là một phần trong video liền mạch, không tự giới thiệu hoặc kêu gọi theo dõi ở mỗi phần. Chỉ phần đầu có hook, phần cuối có kết luận. Các cảnh khác type body. Trả về 6–8 cảnh ngắn (mỗi cảnh 1–2 câu, khoảng 12–20 từ, để hình đổi mỗi 4–7 giây) với lời đọc tự nhiên, tổng ' + $('Writer Parts').first(1).json.minWords + '–' + $('Writer Parts').first(1).json.maxWords + ' từ cho phần này. title tối đa 8 từ. Dàn ý toàn bài: ' + JSON.stringify($('Start').first().json.data.plan) + '\\nPhần cần viết: ' + JSON.stringify($('Writer Parts').first(1).json.goal) + '\\nKhung của dạng video (theo plan.format): ' + ({\"giai-thich\":\"Giải thích một hiện tượng hay khái niệm: câu hỏi gây tò mò → cơ chế từng bước → ví dụ đời thường → điều người xem nên nhớ.\",\"dem-nguoc\":\"Danh sách đếm ngược \\\"N lý do/thói quen/mẹo\\\" (N = 3–5): hook ngắn nêu rõ N; sau đó ĐỦ N cảnh, mỗi cảnh một mục, mở đầu bằng số thứ tự (\\\"Thứ năm…\\\", \\\"Thứ tư…\\\") đếm từ N về 1; mục mạnh nhất là thứ nhất ở cảnh cuối, câu chốt nằm cuối cảnh đó. Số mục đã hứa phải đúng bằng số mục được kể.\",\"hieu-lam\":\"Hiểu lầm hay sự thật: mỗi cảnh mở bằng \\\"Nhiều người tin rằng…\\\", nói rõ đúng hay sai (\\\"Thực ra…\\\"), rồi giải thích bằng dữ kiện; 2–3 niềm tin; kết bằng điều nên làm.\",\"cau-do\":\"Câu đố: hỏi thẳng ở cảnh đầu, đọc các lựa chọn, mời người xem chọn (\\\"Bạn chọn đáp án nào?\\\") rồi mới công bố đáp án và giải thích; có thể 2–3 câu đố liên tiếp.\",\"thuat-toan\":\"Thuật toán qua ví dụ: hook nêu bài toán; một cảnh nói ý tưởng; các cảnh sau chạy DEMO từng bước, đọc đúng giá trị đang so sánh hay đổi chỗ trong demo; kết bằng độ phức tạp và khi nào nên dùng.\",\"huong-dan\":\"Hướng dẫn làm: chuẩn bị gì → các bước ngắn theo thứ tự, mỗi bước một động từ → mẹo tránh lỗi thường gặp.\",\"moc-thoi-gian\":\"Theo mốc thời gian (lịch sử, cơ thể sau X phút/ngày): mỗi cảnh một mốc, đọc mốc trước rồi điều xảy ra; kết bằng ý nghĩa.\",\"so-sanh\":\"So sánh A với B: tiêu chí từng cặp, công bằng cả hai bên; kết bằng khi nào chọn bên nào.\"}[$('Start').first().json.data.plan.format] || \"Giải thích một hiện tượng hay khái niệm: câu hỏi gây tò mò → cơ chế từng bước → ví dụ đời thường → điều người xem nên nhớ.\") + '\\nGóp ý: ' + $('Start').first().json.data.feedback }}\nMỗi từ được tính bằng cách tách khoảng trắng. Ngân sách cho phần hiện tại vẫn là {{ $('Writer Parts').first(1).json.minWords }}–{{ $('Writer Parts').first(1).json.maxWords }} từ, kể cả khi góp ý toàn bài yêu cầu bổ sung. Không áp dụng ngân sách toàn bài cho riêng phần này.",
+        "text": "={{ 'Viết phần ' + ($('Writer Parts').first(1).json.index + 1) + '/' + $('Writer Parts').first(1).json.count + ' của video tiếng Việt. Đây là một phần trong video liền mạch, không tự giới thiệu hoặc kêu gọi theo dõi ở mỗi phần. Chỉ phần đầu có hook, phần cuối có kết luận. Các cảnh khác type body. Trả về 6–8 cảnh ngắn (mỗi cảnh 1–2 câu, khoảng 12–20 từ, để hình đổi mỗi 4–7 giây) với lời đọc tự nhiên, tổng ' + $('Writer Parts').first(1).json.minWords + '–' + $('Writer Parts').first(1).json.maxWords + ' từ cho phần này. title tối đa 8 từ. Dàn ý toàn bài: ' + JSON.stringify($('Start').first().json.data.plan) + '\\nPhần cần viết: ' + JSON.stringify($('Writer Parts').first(1).json.goal) + '\\nKhung của dạng video (theo plan.format): ' + ({\"giai-thich\":\"Giải thích một hiện tượng hay khái niệm: câu hỏi gây tò mò → cơ chế từng bước → ví dụ đời thường → điều người xem nên nhớ.\",\"dem-nguoc\":\"Danh sách đếm ngược \\\"N lý do/thói quen/mẹo\\\" (N = 3–5): hook ngắn nêu rõ N; sau đó ĐỦ N cảnh, mỗi cảnh một mục, mở đầu bằng số thứ tự (\\\"Thứ năm…\\\", \\\"Thứ tư…\\\") đếm từ N về 1; mục mạnh nhất là thứ nhất ở cảnh cuối, câu chốt nằm cuối cảnh đó. Số mục đã hứa phải đúng bằng số mục được kể. Khi xếp hạng theo con số (doanh thu, chiều cao, lượt xem…), số phải tăng dần từ mục thứ N tới mục thứ nhất.\",\"hieu-lam\":\"Hiểu lầm hay sự thật: mỗi cảnh mở bằng \\\"Nhiều người tin rằng…\\\", nói rõ đúng hay sai (\\\"Thực ra…\\\"), rồi giải thích bằng dữ kiện; 2–3 niềm tin; kết bằng điều nên làm.\",\"cau-do\":\"Câu đố: hỏi thẳng ở cảnh đầu, đọc các lựa chọn, mời người xem chọn (\\\"Bạn chọn đáp án nào?\\\") rồi mới công bố đáp án và giải thích; có thể 2–3 câu đố liên tiếp.\",\"thuat-toan\":\"Thuật toán qua ví dụ: hook nêu bài toán; một cảnh nói ý tưởng; các cảnh sau chạy DEMO từng bước, đọc đúng giá trị đang so sánh hay đổi chỗ trong demo; kết bằng độ phức tạp và khi nào nên dùng.\",\"huong-dan\":\"Hướng dẫn làm: chuẩn bị gì → các bước ngắn theo thứ tự, mỗi bước một động từ → mẹo tránh lỗi thường gặp.\",\"moc-thoi-gian\":\"Theo mốc thời gian (lịch sử, cơ thể sau X phút/ngày): mỗi cảnh một mốc, đọc mốc trước rồi điều xảy ra; kết bằng ý nghĩa.\",\"so-sanh\":\"So sánh A với B: tiêu chí từng cặp, công bằng cả hai bên; kết bằng khi nào chọn bên nào.\"}[$('Start').first().json.data.plan.format] || \"Giải thích một hiện tượng hay khái niệm: câu hỏi gây tò mò → cơ chế từng bước → ví dụ đời thường → điều người xem nên nhớ.\") + '\\nGóp ý: ' + $('Start').first().json.data.feedback }}\nMỗi từ được tính bằng cách tách khoảng trắng. Ngân sách cho phần hiện tại vẫn là {{ $('Writer Parts').first(1).json.minWords }}–{{ $('Writer Parts').first(1).json.maxWords }} từ, kể cả khi góp ý toàn bài yêu cầu bổ sung. Không áp dụng ngân sách toàn bài cho riêng phần này.",
         "needsFallback": true
       },
       "retryOnFail": true,
@@ -158,7 +158,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "3f67aa3f-adce-4d8e-80f6-007594b60e9d",
+      "id": "936760af-6a8b-4654-944e-5b968f317382",
       "name": "Script Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -173,7 +173,7 @@
       }
     },
     {
-      "id": "0c45085d-c9dd-4ba4-9093-86ee838f2943",
+      "id": "3f7f2d01-d368-4744-aa40-57d1abb5a7d5",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -186,7 +186,7 @@
       }
     },
     {
-      "id": "7ebdf71a-e3fc-46fd-aa24-b1e4d0ccdf57",
+      "id": "a284c494-a5e9-46eb-93c4-ae708ca72bbc",
       "name": "Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -208,7 +208,7 @@
       }
     },
     {
-      "id": "998b2563-f04d-4e3f-8673-7b7e22c0cc8d",
+      "id": "d4b197ba-c694-43c4-85ae-b70ad3827487",
       "name": "Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -230,7 +230,7 @@
       }
     },
     {
-      "id": "81922d17-91ba-457c-bea9-6632f0afb4aa",
+      "id": "0ae84e30-fd6b-48d5-ab86-65e8e976a8b3",
       "name": "Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
