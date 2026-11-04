@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {boxRect, diagramFrame, lineLabel, measureGeometry, placeLabels, toPx} from './diagram-layout';
+import {boxRect, centroid, diagramFrame, lineLabel, measureGeometry, placeLabels, toPx} from './diagram-layout';
 import type {DiagramItem} from './types';
 
 describe('diagram layout', () => {
@@ -31,6 +31,12 @@ describe('diagram layout', () => {
     const on = toPx(f, [4.5, 0.5 + 2.4 * 0.75]);
     expect(x).toBeLessThan(on[0] + f.cell);
     expect(y).toBeLessThan(on[1]);
+  });
+
+  it('names a shape at its centre', () => {
+    expect(centroid([[0, 0], [4, 0], [4, 4], [0, 4]])).toEqual([2, 2]);
+    const spots = placeLabels([{type: 'polygon', points: [[0, 0], [4, 0], [4, 3]], label: 'tam giác'}], f, 1, 38);
+    expect(spots[0]!.at).toEqual(toPx(f, [8 / 3, 1]));
   });
 
   it('turns any two opposite corners into one box', () => {

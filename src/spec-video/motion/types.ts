@@ -73,7 +73,9 @@ export type DiagramTone = 'ink' | 'accent' | 'accent2' | 'muted';
 /**
  * One element of a diagram. `cell` is a pixel centred on a grid point (`outline`
  * for a candidate, `fill` for a chosen one); `measure` is a dimension bracket
- * beside a segment (a distance such as d₁); `text` writes `label` at a spot.
+ * beside a segment (a distance such as d₁); `text` writes `label` at a spot;
+ * `polygon` is a closed shape through 3–6 corners. The Director may also ask
+ * for a square on an edge, which the server turns into a polygon.
  */
 export type DiagramItem = (
   | {type: 'point'; at: DiagramAt; label?: string}
@@ -81,6 +83,7 @@ export type DiagramItem = (
   | {type: 'text'; at: DiagramAt; label: string}
   | {type: 'line'; from: DiagramAt; to: DiagramAt; label?: string; dashed?: boolean}
   | {type: 'arrow' | 'measure' | 'box'; from: DiagramAt; to: DiagramAt; label?: string}
+  | {type: 'polygon'; points: DiagramAt[]; label?: string}
 ) & {tone?: DiagramTone} & Cue;
 /**
  * Geometry drawn from data on a w×h grid: points, lines that draw themselves,

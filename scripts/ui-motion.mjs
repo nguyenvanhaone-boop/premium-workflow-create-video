@@ -109,31 +109,64 @@ export function buildScene(base, v, media, templateId, today) {
         break;
       }
       case 'diagram': {
-        // Geometry on a w×h grid with y pointing up. Points are kept just past the grid; broken elements are dropped.
+        // Geometry on a w×h grid with y pointing up. Broken elements are dropped.
         const size = (x, fallback) => Math.min(12, Math.max(1, Math.round(num(x) || fallback)));
         const w = size(v.grid && v.grid.w, 6), h = size(v.grid && v.grid.h, 4);
-        const spot = (p) => (Array.isArray(p) && p.length === 2 && num(p[0]) !== null && num(p[1]) !== null
-          ? [Math.min(w + 0.5, Math.max(-0.5, Math.round(p[0] * 100) / 100)), Math.min(h + 0.5, Math.max(-0.5, Math.round(p[1] * 100) / 100))] : null);
-        const shapes = list(v.items, 12).map((i) => {
+        const raw = (p) => (Array.isArray(p) && p.length === 2 && num(p[0]) !== null && num(p[1]) !== null
+          ? [Math.min(50, Math.max(-50, Math.round(p[0] * 100) / 100)), Math.min(50, Math.max(-50, Math.round(p[1] * 100) / 100))] : null);
+        const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+        const area = (pts) => Math.abs(pts.reduce((sum, p, k) => { const q = pts[(k + 1) % pts.length]; return sum + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+        let shapes = list(v.items, 12).map((i) => {
           if (!i || typeof i !== 'object') return null;
           const label = expr(i.label, 24);
           const extra = {...(label ? {label} : {}), ...(['ink', 'accent', 'accent2', 'muted'].includes(i.tone) ? {tone: i.tone} : {}), ...cue(i.cue)};
           if (['point', 'cell', 'text'].includes(i.type)) {
-            const at = spot(i.at);
+            const at = raw(i.at);
             if (!at || (i.type === 'text' && !label)) return null;
             return {type: i.type, at, ...(i.type === 'cell' && ['fill', 'outline'].includes(i.style) ? {style: i.style} : {}), ...extra};
           }
-          if (['line', 'arrow', 'measure', 'box'].includes(i.type)) {
-            const from = spot(i.from), to = spot(i.to);
-            if (!from || !to || (from[0] === to[0] && from[1] === to[1]) || (i.type === 'box' && (from[0] === to[0] || from[1] === to[1]))) return null;
+          if (['line', 'arrow', 'measure', 'box', 'square'].includes(i.type)) {
+            const from = raw(i.from), to = raw(i.to);
+            if (!from || !to || same(from, to) || (i.type === 'box' && (from[0] === to[0] || from[1] === to[1]))) return null;
             return {type: i.type, from, to, ...(i.type === 'line' && i.dashed === true ? {dashed: true} : {}), ...extra};
+          }
+          if (i.type === 'polygon') {
+            const points = list(i.points, 6).map(raw).filter(Boolean);
+            return points.length >= 3 && area(points) > 0.01 ? {type: 'polygon', points, ...extra} : null;
           }
           return null;
         }).filter(Boolean);
-        // The Director often asks for more cells than it draws on, which leaves half the grid empty: fit it to the drawing.
-        const reach = (k) => Math.max(...shapes.flatMap((i) => [i.at, i.from, i.to].filter(Boolean).map((p) => p[k])));
-        const fitW = shapes.length ? Math.min(w, Math.max(2, Math.ceil(reach(0)) + 1)) : w;
-        const fitH = shapes.length ? Math.min(h, Math.max(2, Math.ceil(reach(1)) + 1)) : h;
+        // A square is asked for by one edge: the server works out its corners, on the side away from the
+        // other shapes (the triangle whose sides carry squares), so the model never computes rotated corners.
+        const corners = shapes.filter((i) => i.type === 'polygon').flatMap((i) => i.points);
+        const inside = corners.length ? [corners.reduce((a, p) => a + p[0], 0) / corners.length, corners.reduce((a, p) => a + p[1], 0) / corners.length] : null;
+        shapes = shapes.map((i) => {
+          if (i.type !== 'square') return i;
+          const {from: a, to: b, type, ...rest} = i;
+          let n = [a[1] - b[1], b[0] - a[0]];
+          if (inside && (inside[0] - (a[0] + b[0]) / 2) * n[0] + (inside[1] - (a[1] + b[1]) / 2) * n[1] > 0) n = [-n[0], -n[1]];
+          return {type: 'polygon', points: [a, b, [b[0] + n[0], b[1] + n[1]], [a[0] + n[0], a[1] + n[1]]], ...rest};
+        });
+        const coords = (i) => (i.points || [i.at, i.from, i.to].filter(Boolean));
+        const move = (f) => shapes.map((i) => i.points ? {...i, points: i.points.map(f)} : {...i, ...(i.at ? {at: f(i.at)} : {}), ...(i.from ? {from: f(i.from), to: f(i.to)} : {})});
+        const round = (p) => [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100];
+        if (shapes.some((i) => i.type === 'polygon')) {
+          // Shapes may reach below zero (a square under a triangle): shift everything onto the grid, shrinking it to 12 cells if needed.
+          const all = shapes.flatMap(coords);
+          const dx = Math.max(0, -Math.floor(Math.min(...all.map((p) => p[0])))), dy = Math.max(0, -Math.floor(Math.min(...all.map((p) => p[1]))));
+          const span = Math.max(...all.map((p) => Math.max(p[0] + dx, p[1] + dy)));
+          const k = span > 12 ? 12 / span : 1;
+          shapes = move((p) => round([(p[0] + dx) * k, (p[1] + dy) * k]));
+        }
+        // The Director often asks for more cells than it draws on, which leaves half the grid empty: fit it to the drawing,
+        // and grow it when the shapes reach past it.
+        const reach = (k) => Math.max(...shapes.flatMap((i) => coords(i).map((p) => p[k])));
+        // Only shapes grow it; a stray point far off is clamped to the edge as before.
+        const grows = shapes.some((i) => i.type === 'polygon');
+        const fit = (k, given) => (!shapes.length ? given : grows && reach(k) > given ? Math.min(12, Math.ceil(reach(k))) : Math.min(given, Math.max(2, Math.ceil(reach(k)) + 1)));
+        const fitW = fit(0, w), fitH = fit(1, h);
+        // Anything still off the grid is kept just past its edge.
+        shapes = move((p) => [Math.min(fitW + 0.5, Math.max(-0.5, p[0])), Math.min(fitH + 0.5, Math.max(-0.5, p[1]))]);
         if (shapes.length >= 2) motion = {kind: 'diagram', headline: plain, grid: {w: fitW, h: fitH, ...(v.grid && v.grid.lines === false ? {lines: false} : {})}, ...(v.axes === true ? {axes: true} : {}),
           items: shapes, ...(str(v.text, 90) ? {note: str(v.text, 90)} : {}), ...cue(v.cue)};
         break;
@@ -261,7 +294,8 @@ export function validateMotionVisual(m) {
     const spot = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
     const size = (x) => Number.isInteger(x) && x >= 1 && x <= 12;
     const shape = (i) => (['point', 'cell'].includes(i.type) && spot(i.at)) || (i.type === 'text' && spot(i.at) && text(i.label))
-      || (['line', 'arrow', 'measure', 'box'].includes(i.type) && spot(i.from) && spot(i.to));
+      || (['line', 'arrow', 'measure', 'box'].includes(i.type) && spot(i.from) && spot(i.to))
+      || (i.type === 'polygon' && Array.isArray(i.points) && i.points.length >= 3 && i.points.length <= 6 && i.points.every(spot));
     if (!(m.grid && size(m.grid.w) && size(m.grid.h) && items(1, 12) && m.items.every(shape))) errors.push('diagram cần grid w, h 1–12 và 1–12 phần tử có toạ độ hợp lệ');
   }
   return errors;

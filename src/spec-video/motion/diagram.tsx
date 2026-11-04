@@ -6,12 +6,12 @@
  */
 import React from 'react';
 import {interpolate, useCurrentFrame} from 'remotion';
-import {Headline, SketchCircle, SketchLine, SketchRect, useDraw, useEnter, useItemFrames, useMotion} from './primitives';
+import {Headline, SketchCircle, SketchLine, SketchPath, SketchRect, useDraw, useEnter, useItemFrames, useMotion} from './primitives';
 import {LAYER, boxRect, diagramFrame, measureGeometry, placeLabels, toPx, type DiagramFrame, type LabelSpot} from './diagram-layout';
 import type {DiagramItem, DiagramTone, DiagramVisual} from './types';
 
 const DEFAULT_TONE: Record<DiagramItem['type'], DiagramTone> = {
-  point: 'accent', cell: 'accent', text: 'ink', line: 'accent2', arrow: 'ink', measure: 'accent', box: 'accent2',
+  point: 'accent', cell: 'accent', text: 'ink', line: 'accent2', arrow: 'ink', measure: 'accent', box: 'accent2', polygon: 'accent2',
 };
 
 export function DiagramScene({v}: {v: DiagramVisual}) {
@@ -137,6 +137,15 @@ function Item({item, f, spot, delay, seed}: {item: DiagramItem; f: DiagramFrame;
       return <g>
         <SketchLine x1={m.a[0]} y1={m.a[1]} x2={m.b[0]} y2={m.b[1]} progress={draw} color={color} width={3 * u} seed={seed}/>
         {m.ticks.map(([p, q], k) => <SketchLine key={k} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} progress={draw} color={color} width={3 * u} seed={seed + k + 1}/>)}
+        <Label spot={spot} text={item.label} color={color} delay={after}/>
+      </g>;
+    }
+    case 'polygon': {
+      // The outline draws itself round the shape, then a light fill comes in.
+      const corners = item.points.map((p) => toPx(f, p));
+      return <g>
+        <polygon points={corners.map((p) => p.join(',')).join(' ')} fill={color} opacity={0.16 * draw}/>
+        <SketchPath points={[...corners, corners[0]]} progress={draw} color={color} width={3.5 * u} seed={seed}/>
         <Label spot={spot} text={item.label} color={color} delay={after}/>
       </g>;
     }

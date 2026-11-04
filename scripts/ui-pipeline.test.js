@@ -45,7 +45,7 @@ describe('lecture slides', () => {
     expect(items.required).not.toContain('source');
     // Diagrams: the kind, the element types and the grid are on offer, and the rules explain them.
     expect(items.properties.kind.enum).toContain('diagram');
-    expect(items.properties.items.items.properties.type.enum).toEqual(['point', 'cell', 'text', 'line', 'arrow', 'measure', 'box']);
+    expect(items.properties.items.items.properties.type.enum).toEqual(['point', 'cell', 'text', 'line', 'arrow', 'measure', 'box', 'polygon', 'square']);
     expect(items.properties).toHaveProperty('grid');
     expect(director['Director Agent'].parameters.text).toContain('- diagram:');
     // Formulas and rules, with their own fields.
@@ -78,6 +78,8 @@ describe('entertainment and real people', () => {
     expect(text).toContain("templateId === 'motion/lecture' ?");
     expect(text).toContain('RIÊNG CHO MẪU BÀI GIẢNG');
     expect(text).toContain('trace bresenham values [0, 0, 7, 3]');
+    expect(text).toContain('VÍ DỤ HÌNH HỌC');
+    expect(JSON.parse(director['Visual Schema'].parameters.inputSchema).properties.scenes.items.properties.items.items.properties.type.enum).toEqual(expect.arrayContaining(['polygon', 'square']));
     expect(text).toContain('LUÔN có imagePrompt');
     expect(JSON.parse(director['Visual Schema'].parameters.inputSchema).properties.scenes.items.properties.algorithm.enum).toContain('bresenham');
   });
