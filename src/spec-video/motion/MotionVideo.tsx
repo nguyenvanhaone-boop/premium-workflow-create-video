@@ -110,7 +110,7 @@ function SceneFrame({scene, index, theme, words}: {scene: MotionScene; index: nu
   const punch = theme.pop ? 1.06 - 0.06 * spring({frame, fps: 30, config: {damping: 14, stiffness: 160}}) : 1;
   const pad = wide ? 140 * u : 84 * u;
   // Pop captions sit higher and bigger, so scenes leave them more room at the bottom.
-  const [top, bottom] = (square ? [190, 260] : wide ? [150, theme.pop ? 230 : 200] : [190, theme.pop ? 380 : 300]).map((x) => x * u);
+  const [top, bottom] = (square ? [190, theme.pop ? 360 : 260] : wide ? [150, theme.pop ? 230 : 200] : [190, theme.pop ? 380 : 300]).map((x) => x * u);
   const m = scene.motion;
   return <MotionProvider value={{theme, scene, index, words, u, wide, inner: width - 2 * pad, innerHeight: height - top - bottom}}>
     {m.kind === 'photo' ? <AbsoluteFill style={{opacity: exit, transform: `scale(${punch})`, fontFamily: theme.font, color: theme.ink}}><PhotoScene v={m} pad={pad} top={top} bottom={bottom}/></AbsoluteFill>
@@ -168,7 +168,9 @@ function PopCaptions({words, theme}: {words: readonly Word[]; theme: MotionTheme
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const wide = width / height > 1.2;
-  const u = Math.min(width, height) / 1080;
+  // Square frames draw everything smaller (see SceneFrame), captions included.
+  const square = !wide && height / width < 1.2;
+  const u = (Math.min(width, height) / 1080) * (square ? 0.7 : 1);
   const chunks = React.useMemo(() => {
     const out: Word[][] = []; let cur: Word[] = [];
     words.forEach((w, i) => { const gap = i > 0 ? w.start - words[i - 1].end : 0; if (cur.length && (cur.length >= (wide ? 5 : 3) || gap > 0.35)) { out.push(cur); cur = []; } cur.push(w); });

@@ -53,7 +53,10 @@ export function buildScene(base, v, media, templateId, today) {
   const text = str(v.text, 220);
   const cue = (x) => (str(x, 40) ? {cue: str(x, 40)} : {});
   // A found portrait is cropped from the top, where the face is.
-  const image = media && media.src ? {src: media.src, credit: str(media.credit, 80) || 'Wikimedia Commons', ...(media.focus === 'top' ? {focus: 'top'} : {})} : null;
+  // Credits are filtered like any text, so an author written in another script ("TV10 (티비텐)") leaves empty brackets
+  // and dangling separators behind; tidy them up.
+  const credit = str(media && media.credit, 80).replace(/\(\s*\)/g, '').replace(/(\s*·\s*)+/g, ' · ').replace(/^\s*·\s*|\s*·\s*$/g, '').trim();
+  const image = media && media.src ? {src: media.src, credit: credit || 'Wikimedia Commons', ...(media.focus === 'top' ? {focus: 'top'} : {})} : null;
   const person = str(v.person, 60);
   const value = num(v.value);
 
