@@ -169,6 +169,38 @@ describe('Kinora Motion scene data', () => {
     expect(grid([{type: 'point', at: [0, 0]}, {type: 'point', at: [0.5, 0.5]}])).toEqual({w: 2, h: 2});
   });
 
+  it('builds squares on the sides of a triangle, facing out, and moves the drawing onto the grid', () => {
+    const d = motion({kind: 'diagram', headline: 'Pythagoras', grid: {w: 6, h: 6}, items: [
+      {type: 'polygon', points: [[0, 0], [4, 0], [4, 3]], label: 'tam giác'},
+      {type: 'square', from: [0, 0], to: [4, 0], label: 'b² = 16'},
+      {type: 'square', from: [4, 0], to: [4, 3], label: 'a² = 9'},
+      {type: 'square', from: [0, 0], to: [4, 3], label: 'c² = 25'},
+    ]});
+    const side = (pts) => Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]);
+    const area = (pts) => Math.abs(pts.reduce((s, p, k) => s + p[0] * pts[(k + 1) % pts.length][1] - pts[(k + 1) % pts.length][0] * p[1], 0)) / 2;
+    expect(d.items.map((i) => i.type)).toEqual(['polygon', 'polygon', 'polygon', 'polygon']);
+    expect(d.items.slice(1).map((i) => area(i.points))).toEqual([16, 9, 25]);
+    expect(d.items.slice(1).map((i) => side(i.points))).toEqual([4, 3, 5]);
+    // Every corner is on the grid, and no square overlaps the triangle (each lies outside it).
+    const all = d.items.flatMap((i) => i.points);
+    expect(all.every(([x, y]) => x >= 0 && y >= 0 && x <= d.grid.w && y <= d.grid.h)).toBe(true);
+    expect(d.grid).toEqual({w: 10, h: 11});
+    const [tri] = d.items;
+    const c = [(tri.points[0][0] + tri.points[1][0] + tri.points[2][0]) / 3, (tri.points[0][1] + tri.points[1][1] + tri.points[2][1]) / 3];
+    for (const sq of d.items.slice(1)) {
+      const m = [sq.points.reduce((s, p) => s + p[0], 0) / 4, sq.points.reduce((s, p) => s + p[1], 0) / 4];
+      expect(Math.hypot(m[0] - c[0], m[1] - c[1])).toBeGreaterThan(side(sq.points) / 2);
+    }
+    expect(validateMotionVisual(d)).toEqual([]);
+  });
+
+  it('drops flat or broken polygons and shrinks drawings too big for 12 cells', () => {
+    expect(motion({kind: 'diagram', headline: 'D', items: [{type: 'polygon', points: [[0, 0], [1, 1], [2, 2]]}, {type: 'point', at: [1, 1]}]})).toMatchObject({kind: 'title'});
+    const big = motion({kind: 'diagram', headline: 'D', items: [{type: 'polygon', points: [[0, 0], [20, 0], [20, 10]]}, {type: 'square', from: [0, 0], to: [20, 0]}]});
+    expect(Math.max(...big.items.flatMap((i) => i.points.flat()))).toBeLessThanOrEqual(12);
+    expect(big.grid.w).toBeLessThanOrEqual(12);
+  });
+
   it('falls back to a title card when the data is not usable', () => {
     expect(motion({kind: 'steps', headline: 'Chỉ một', items: [{label: 'Một'}]})).toMatchObject({kind: 'title', headline: 'Chỉ một'});
     expect(motion({kind: 'stat', headline: 'Không số', value: null})).toMatchObject({kind: 'title'});

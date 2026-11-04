@@ -46,7 +46,7 @@ export function lineLabel(f: DiagramFrame, from: DiagramAt, to: DiagramAt): Px {
 }
 
 /** Drawing order: areas and pixels first, then strokes, then points and words on top. */
-export const LAYER = {box: 0, cell: 0, line: 1, arrow: 1, measure: 1, point: 2, text: 2} as const;
+export const LAYER = {box: 0, polygon: 0, cell: 0, line: 1, arrow: 1, measure: 1, point: 2, text: 2} as const;
 
 /**
  * A dimension bracket for a distance: the segment moved sideways off the
@@ -64,6 +64,10 @@ export function measureGeometry(f: DiagramFrame, from: DiagramAt, to: DiagramAt)
     label: shift(mid(a, b), n, 0.38 * f.cell),
   };
 }
+
+/** The average of a shape's corners, where its name is written. */
+export const centroid = (points: readonly DiagramAt[]): DiagramAt =>
+  [points.reduce((s, p) => s + p[0], 0) / points.length, points.reduce((s, p) => s + p[1], 0) / points.length];
 
 /** Corners of a box given two opposite grid corners, as screen x, y, width, height. */
 export function boxRect(f: DiagramFrame, from: DiagramAt, to: DiagramAt) {
@@ -104,6 +108,7 @@ function candidates(item: DiagramItem, f: DiagramFrame, u: number, size: number)
     case 'text': return nudge({at: toPx(f, item.at), anchor: 'middle'});
     case 'line': case 'arrow': return nudge({at: lineLabel(f, item.from, item.to), anchor: 'middle'});
     case 'measure': return nudge({at: measureGeometry(f, item.from, item.to).label, anchor: 'middle'});
+    case 'polygon': return nudge({at: toPx(f, centroid(item.points)), anchor: 'middle'});
     case 'box': {
       const r = boxRect(f, item.from, item.to);
       return [{at: [r.x + 16 * u, r.y + 34 * u], anchor: 'start'}, {at: [r.x + 16 * u, r.y + r.h - 34 * u], anchor: 'start'}];
@@ -119,7 +124,7 @@ const labelRect = ({at, anchor}: LabelSpot, text: string, size: number): Rect =>
 const overlap = (a: Rect, b: Rect) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
 
 /** Labels with the fewest places to go are placed first: words and measurements before points and pixels. */
-const FLEXIBILITY = {text: 0, measure: 0, line: 1, arrow: 1, box: 1, point: 2, cell: 2} as const;
+const FLEXIBILITY = {text: 0, measure: 0, line: 1, arrow: 1, box: 1, polygon: 1, point: 2, cell: 2} as const;
 
 /**
  * A spot for every label so that none covers another label, a pixel, a point
