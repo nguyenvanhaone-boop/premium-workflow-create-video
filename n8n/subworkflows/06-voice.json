@@ -1,11 +1,11 @@
 {
   "id": "kinora06Voice",
   "name": "Kinora · 06 Giọng đọc",
-  "description": "Vào: data = {script, doneParts}. Chia lời đọc thành phần ≤ 180 từ, Gemini TTS (có model dự phòng), lưu voice từng phần, bỏ qua phần đã xong. Ra: {parts}.",
+  "description": "Vào: data = {script, doneParts}. Chia lời đọc thành phần ≤ 180 từ, Gemini TTS (có model dự phòng) chỉ nhận lời đọc, không kèm câu hướng dẫn (để TTS không đọc to hướng dẫn), lưu voice từng phần, bỏ qua phần đã xong. Ra: {parts}.",
   "active": false,
   "nodes": [
     {
-      "id": "dbfec1ad-51c5-4c72-8bf1-86da9bc20f85",
+      "id": "046fad13-7ba9-4da9-b24e-b58426e21f57",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -17,11 +17,11 @@
         "width": 2940,
         "height": 260,
         "color": 5,
-        "content": "## Kinora · 06 Giọng đọc\n**Phụ trách:** Duy\n\nVào: data = {script, doneParts}. Chia lời đọc thành phần ≤ 180 từ, Gemini TTS (có model dự phòng), lưu voice từng phần, bỏ qua phần đã xong. Ra: {parts}."
+        "content": "## Kinora · 06 Giọng đọc\n**Phụ trách:** Duy\n\nVào: data = {script, doneParts}. Chia lời đọc thành phần ≤ 180 từ, Gemini TTS (có model dự phòng) chỉ nhận lời đọc, không kèm câu hướng dẫn (để TTS không đọc to hướng dẫn), lưu voice từng phần, bỏ qua phần đã xong. Ra: {parts}."
       }
     },
     {
-      "id": "7d32bc49-a57c-45e0-9631-7aec0d480c08",
+      "id": "f5ad2e0c-84cc-4883-9dc4-5a69eed0c124",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "6761e862-6964-45ac-afe7-4532fced28e4",
+      "id": "4622a3c8-f07e-4ed5-8adf-0c8667bc4eff",
       "name": "Report: Audio",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -97,7 +97,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "665837f8-0fe3-4e93-84a0-a14adf9fac33",
+      "id": "14abc991-c78a-46d4-8e75-d4d4fc0a40d2",
       "name": "Split Audio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -110,7 +110,7 @@
       }
     },
     {
-      "id": "6e0524db-e6c9-46d5-9f16-9a9045286d94",
+      "id": "2af7788b-fd6d-44e7-b7e0-c763e20de404",
       "name": "Audio Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -124,7 +124,7 @@
       }
     },
     {
-      "id": "732ea221-7792-4efc-901f-fc6fa8f2db68",
+      "id": "85d685c5-3f32-4eb8-8c38-9e5fbe8937cc",
       "name": "Part Already Saved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -142,7 +142,7 @@
           },
           "conditions": [
             {
-              "id": "be9967b5-31c2-46bf-ab22-a9677e09fb8c",
+              "id": "af164545-a1fa-482c-b675-340213b034a1",
               "leftValue": "={{ $('Start').first().json.data.doneParts.includes($('Audio Parts').first(1).json.index) }}",
               "rightValue": "",
               "operator": {
@@ -158,7 +158,7 @@
       }
     },
     {
-      "id": "9cf5688b-f49c-41b8-9443-78c5830b20a4",
+      "id": "a3ebc56e-8714-4276-938c-22d2bdb57315",
       "name": "Build TTS Request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -171,7 +171,7 @@
       }
     },
     {
-      "id": "725cf515-cc11-40e0-93b6-838835b3f7bd",
+      "id": "b6bd8d3c-fc34-49da-9c87-d6dfc9ebf8b8",
       "name": "Gemini TTS",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -203,7 +203,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "f1343d73-5c3e-4521-b9b1-a89b06184c3f",
+      "id": "a40968a4-7755-4695-a516-4cc78bb9ffd5",
       "name": "Has Audio?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -221,7 +221,7 @@
           },
           "conditions": [
             {
-              "id": "36a4da74-6fd4-41bf-bcbf-58d5d7448d20",
+              "id": "889d8d67-654b-496f-8948-441ed18d9827",
               "leftValue": "={{ Boolean($json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data) }}",
               "rightValue": "",
               "operator": {
@@ -237,7 +237,7 @@
       }
     },
     {
-      "id": "248d255a-e6c4-4f50-b9bd-c0a22f0869a8",
+      "id": "3385ca78-5627-4a0d-ae01-12b2356364f8",
       "name": "Gemini TTS (fallback)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -268,7 +268,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "862f22d2-b55e-4268-83f0-7c7cc982587f",
+      "id": "261bed21-2927-4444-bddb-a9bf9d0d1293",
       "name": "Save Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -304,7 +304,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "afc454d3-2e71-468d-bfe8-3efd63e41b00",
+      "id": "7722a8e6-3129-4a61-92d7-88ab392606c1",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,

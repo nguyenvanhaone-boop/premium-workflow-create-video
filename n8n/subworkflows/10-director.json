@@ -1,11 +1,11 @@
 {
   "id": "kinora10Director",
   "name": "Kinora · 10 Director",
-  "description": "Vào: data = {scenes, format, demo}. Director Agent chọn dạng cảnh và viết dữ liệu hình cho từng cảnh, 6 cảnh một lượt. Ra: {visuals}.",
+  "description": "Vào: data = {scenes, format, demo}. Director Agent chọn dạng cảnh và viết dữ liệu hình cho từng cảnh, 6 cảnh một lượt, theo luật riêng từng phong cách (bài giảng có ví dụ mẫu Bresenham và Pythagoras, giải trí ưu tiên ảnh thật). Hình học chỉ mô tả (đa giác, hình vuông trên cạnh), code tính toạ độ. Ra: {visuals}.",
   "active": false,
   "nodes": [
     {
-      "id": "dd5b8b9a-94fd-4fd1-a169-17573aba9afc",
+      "id": "51f97e60-536e-4781-b0bd-6a760051c938",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -17,11 +17,11 @@
         "width": 1900,
         "height": 260,
         "color": 5,
-        "content": "## Kinora · 10 Director\n**Phụ trách:** Hảo\n\nVào: data = {scenes, format, demo}. Director Agent chọn dạng cảnh và viết dữ liệu hình cho từng cảnh, 6 cảnh một lượt. Ra: {visuals}."
+        "content": "## Kinora · 10 Director\n**Phụ trách:** Hảo\n\nVào: data = {scenes, format, demo}. Director Agent chọn dạng cảnh và viết dữ liệu hình cho từng cảnh, 6 cảnh một lượt, theo luật riêng từng phong cách (bài giảng có ví dụ mẫu Bresenham và Pythagoras, giải trí ưu tiên ảnh thật). Hình học chỉ mô tả (đa giác, hình vuông trên cạnh), code tính toạ độ. Ra: {visuals}."
       }
     },
     {
-      "id": "9c805b59-54b0-4918-8945-c97fa5c3955f",
+      "id": "7e7cd264-aa5c-48e3-903c-248d886f5e01",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "2e7700a2-f720-432c-ad82-b7132b553bba",
+      "id": "722d3b4b-eceb-4550-9631-8c09dcf7b2a0",
       "name": "Report: Director",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -97,7 +97,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "a98b295e-d1ea-4e50-be9a-6b6d82b33dbf",
+      "id": "8caac560-d9ee-416f-a335-69f05e47b792",
       "name": "Split Visual Scenes",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -110,7 +110,7 @@
       }
     },
     {
-      "id": "202df09c-0952-4c8a-8bd6-39b1fece086b",
+      "id": "7f84afdb-9c34-475d-a3d2-c7c627a86bcc",
       "name": "Visual Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -124,7 +124,7 @@
       }
     },
     {
-      "id": "189239ac-6bdb-4412-960a-bf1d634c1c10",
+      "id": "2b135763-9420-4ec5-a9a0-7c557b501962",
       "name": "Collect Visuals",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -137,7 +137,7 @@
       }
     },
     {
-      "id": "e90fc189-8b0a-4c56-8ec2-9a90e3cd4767",
+      "id": "c2af8710-3e31-497d-b15f-6570972c6e9c",
       "name": "Director Agent",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -156,7 +156,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "a07ceddc-d715-4310-bc7c-5486778757c1",
+      "id": "b380a198-c90b-4d0f-938b-002a04900dfa",
       "name": "Visual Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -171,7 +171,7 @@
       }
     },
     {
-      "id": "205ba22f-85e8-4b70-b44a-fbfdf15fe07e",
+      "id": "d6a596d9-3b50-4b16-b905-b778926e1107",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -184,7 +184,7 @@
       }
     },
     {
-      "id": "ec84856c-b491-4306-ada8-6198895e978f",
+      "id": "ae936341-882a-4841-ae8c-994c382375d7",
       "name": "Gemini 3.6 Flash (Director)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -206,7 +206,7 @@
       }
     },
     {
-      "id": "7a921b53-6748-42a3-a861-5c9fbb9f2d82",
+      "id": "3b161dc8-80de-4c26-be03-d0edd375ac76",
       "name": "Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -228,7 +228,7 @@
       }
     },
     {
-      "id": "9ffaa697-c1b9-4cf4-8a1a-5994c9dafdda",
+      "id": "f9cac585-951d-4d2f-bad0-4e285b75ad4e",
       "name": "Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
