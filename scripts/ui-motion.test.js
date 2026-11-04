@@ -201,6 +201,13 @@ describe('Kinora Motion scene data', () => {
     expect(big.grid.w).toBeLessThanOrEqual(12);
   });
 
+  it('tidies a credit whose author was written in another script', () => {
+    const credit = (c) => motion({kind: 'image', headline: 'x'}, {src: 'a.jpg', credit: c}).image.credit;
+    expect(credit('TV10 (티비텐) · CC BY 3.0 · Wikimedia Commons')).toBe('TV10 · CC BY 3.0 · Wikimedia Commons');
+    expect(credit('はうはいなん · CC BY-SA 4.0 · Wikimedia Commons')).toBe('CC BY-SA 4.0 · Wikimedia Commons');
+    expect(credit('한국')).toBe('Wikimedia Commons');
+  });
+
   it('falls back to a title card when the data is not usable', () => {
     expect(motion({kind: 'steps', headline: 'Chỉ một', items: [{label: 'Một'}]})).toMatchObject({kind: 'title', headline: 'Chỉ một'});
     expect(motion({kind: 'stat', headline: 'Không số', value: null})).toMatchObject({kind: 'title'});

@@ -94,11 +94,15 @@ async function wikipediaImage({name, lang}, {fetchImpl}) {
   }));
 }
 
+/**
+ * Photos of people on Commons are JPEGs; PNGs there are mostly diagrams, logos and screenshots that merely
+ * mention the name in their file name (a test video got a Japanese chart titled "BLACKPINK"), so only JPEGs are offered.
+ */
 async function commonsSearch({query}, {fetchImpl}) {
   const params = new URLSearchParams({action: 'query', format: 'json', origin: '*', generator: 'search', gsrsearch: `${query || ''} filetype:bitmap`, gsrnamespace: '6', gsrlimit: '6',
     prop: 'imageinfo', iiprop: 'url|mime|size|extmetadata', iiurlwidth: '1280'});
   const pages = Object.values((await getJson(`https://commons.wikimedia.org/w/api.php?${params}`, fetchImpl)).query?.pages || {}).sort((a, b) => a.index - b.index);
-  return pages.map((page) => ({page, info: page.imageinfo?.[0]})).filter(({info}) => info && IMAGE_TYPES[info.mime] && info.width >= 400).map(({page, info}) => {
+  return pages.map((page) => ({page, info: page.imageinfo?.[0]})).filter(({info}) => info && info.mime === 'image/jpeg' && info.width >= 400).map(({page, info}) => {
     const meta = info.extmetadata || {};
     const author = plain(meta.Artist?.value).replace(/\(\s*more from this user\s*\)/i, '').trim().slice(0, 40);
     return {title: page.title.replace(/^File:/, ''), caption: plain(meta.ImageDescription?.value).slice(0, 200), url: info.thumburl || info.url,

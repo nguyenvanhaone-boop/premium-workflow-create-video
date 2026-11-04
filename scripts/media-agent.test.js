@@ -103,6 +103,15 @@ describe('Media Agent', () => {
     expect((await findPersonPhoto('Lionel Messi', {env, fetchImpl: quitting, lookup: publicDns})).url).toBe('https://upload.wikimedia.org/messi.jpg');
   });
 
+  it('only takes JPEG photos from Commons, not charts or logos that carry the name', async () => {
+    // From a test video: a PNG chart titled after the group was picked as a photo of it.
+    const fetchImpl = async (url) => url.includes('commons.wikimedia.org') ? ok({query: {pages: {
+      1: {index: 1, title: 'File:BLACKPINK 固定概念.png', imageinfo: [{mime: 'image/png', width: 1600, thumburl: 'https://upload.wikimedia.org/chart.png', extmetadata: {}}]},
+      2: {index: 2, title: 'File:BLACKPINK 2019.jpg', imageinfo: [{mime: 'image/jpeg', width: 1600, thumburl: 'https://upload.wikimedia.org/photo.jpg', extmetadata: {}}]},
+    }}}) : empty;
+    expect((await findPersonPhoto('BLACKPINK', {env: {}, fetchImpl, lookup: publicDns})).url).toBe('https://upload.wikimedia.org/photo.jpg');
+  });
+
   it('returns only the steps when nothing names the person', async () => {
     const fetchImpl = async (url) => url.includes('openverse') ? ok({results: [{title: 'Concert crowd', url: 'https://live.staticflickr.com/1.jpg', license: 'by'}]}) : empty;
     const result = await findPersonPhoto('Người Không Có Thật', {env: {}, fetchImpl, lookup: publicDns});

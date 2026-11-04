@@ -99,6 +99,15 @@ describe('entertainment and real people', () => {
   });
 });
 
+describe('countdown order', () => {
+  it('asks the writer and the critic to keep ranked figures in order', () => {
+    // From a test video: a box-office countdown put 1.92 billion at fifth and 1.40 billion at third.
+    const critic = Object.values(nodesOf('kinora04Review')).map((n) => n.parameters.text || '').join('\n');
+    expect(critic).toContain('số tăng dần từ mục thứ N tới mục thứ nhất');
+    expect(JSON.stringify(allNodes.map((n) => n.parameters))).toContain('số phải tăng dần từ mục thứ N tới mục thứ nhất');
+  });
+});
+
 describe('scene timing', () => {
   const node = nodesOf('kinora08Timing')['Compute Scene Timing'];
   const time = (narrations, heard) => {
