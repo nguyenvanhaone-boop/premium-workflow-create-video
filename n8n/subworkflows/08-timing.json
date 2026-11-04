@@ -1,11 +1,11 @@
 {
   "id": "kinora08Timing",
   "name": "Kinora · 08 Căn thời gian cảnh",
-  "description": "Vào: data = {script, timeline}. Ánh xạ ranh giới cảnh lên mốc thời gian lời đọc. Ra: {scenes, totalFrames, duration}.",
+  "description": "Vào: data = {script, timeline}. Mỗi cảnh bắt đầu ở chỗ 4 từ đầu của nó được đọc trong timeline Whisper (bỏ dấu, khớp 2/4 từ là đủ); không tìm thấy thì chia theo tỉ lệ số từ. Ra: {scenes, totalFrames, duration}.",
   "active": false,
   "nodes": [
     {
-      "id": "6a4422df-5601-485f-82eb-26d9d4ced513",
+      "id": "cc5503fc-1deb-41d0-a8cc-528fb263c28a",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -17,11 +17,11 @@
         "width": 900,
         "height": 260,
         "color": 5,
-        "content": "## Kinora · 08 Căn thời gian cảnh\n**Phụ trách:** Lâm\n\nVào: data = {script, timeline}. Ánh xạ ranh giới cảnh lên mốc thời gian lời đọc. Ra: {scenes, totalFrames, duration}."
+        "content": "## Kinora · 08 Căn thời gian cảnh\n**Phụ trách:** Lâm\n\nVào: data = {script, timeline}. Mỗi cảnh bắt đầu ở chỗ 4 từ đầu của nó được đọc trong timeline Whisper (bỏ dấu, khớp 2/4 từ là đủ); không tìm thấy thì chia theo tỉ lệ số từ. Ra: {scenes, totalFrames, duration}."
       }
     },
     {
-      "id": "a9b71592-3ab9-41d7-b013-43fb8dcfe490",
+      "id": "1d87323f-1637-41e0-a0b2-bd4145bee077",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "1657b45f-8715-4dbe-84dc-fcab5b5aba3a",
+      "id": "615d045c-f0ac-45d3-abe9-0c19fb56d684",
       "name": "Compute Scene Timing",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -58,7 +58,7 @@
       }
     },
     {
-      "id": "d9b0507d-0376-4c5e-b61d-16dc00912245",
+      "id": "f0f78d55-64a5-4dca-93fd-2d6662141ed1",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,

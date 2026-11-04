@@ -1,11 +1,11 @@
 {
   "id": "kinora11Spec",
   "name": "Kinora · 11 Dựng spec",
-  "description": "Vào: data = {timing, visuals, media, title}. buildScene ghép dữ liệu thành spec.json hợp lệ và lưu. Ra: {slug}.",
+  "description": "Vào: data = {timing, visuals, media, title}. buildScene ghép dữ liệu thành spec.json hợp lệ và lưu: tính đỉnh hình vuông trên cạnh, thu lưới sơ đồ vừa hình, đổi công thức kiểu LaTeX sang Unicode, sửa dữ liệu hỏng hoặc lùi về thẻ tiêu đề. Ra: {slug}.",
   "active": false,
   "nodes": [
     {
-      "id": "63f92195-8905-459a-86cb-fe34887ff582",
+      "id": "06ed555a-cf18-4fc3-bd5a-f51733ea9cbc",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -17,11 +17,11 @@
         "width": 1120,
         "height": 260,
         "color": 5,
-        "content": "## Kinora · 11 Dựng spec\n**Phụ trách:** Lâm\n\nVào: data = {timing, visuals, media, title}. buildScene ghép dữ liệu thành spec.json hợp lệ và lưu. Ra: {slug}."
+        "content": "## Kinora · 11 Dựng spec\n**Phụ trách:** Lâm\n\nVào: data = {timing, visuals, media, title}. buildScene ghép dữ liệu thành spec.json hợp lệ và lưu: tính đỉnh hình vuông trên cạnh, thu lưới sơ đồ vừa hình, đổi công thức kiểu LaTeX sang Unicode, sửa dữ liệu hỏng hoặc lùi về thẻ tiêu đề. Ra: {slug}."
       }
     },
     {
-      "id": "efc88299-8bec-41d4-91eb-977cda1f0080",
+      "id": "672b8f90-ca62-4e90-81fa-19f0b03003d0",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "16c5ea60-6234-4879-ae9a-188b4e72aff1",
+      "id": "68a4a977-0b76-4e3a-a47c-0b5ce362aeda",
       "name": "Assemble & Validate Spec",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -58,7 +58,7 @@
       }
     },
     {
-      "id": "c6b84c01-ea64-4f78-a0e9-bf8f644917d0",
+      "id": "be2dcd9e-cf25-4ebb-affc-9a06c56f91d3",
       "name": "Save Spec",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -94,7 +94,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "44c9f971-d462-485f-babe-0693b1c83ebc",
+      "id": "8e36fdec-539f-4ce8-97fa-64d69cb393ac",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
