@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {ArrowRight, Check, CircleAlert, Clapperboard, Download, ExternalLink, FileText, LoaderCircle, Mic, MicOff, Paperclip, Pause, Play, RotateCcw, ScrollText, Sparkles, Volume2, VolumeX, X} from 'lucide-react';
+import {ArrowRight, Check, ChevronLeft, ChevronRight, CircleAlert, Clapperboard, Download, ExternalLink, FileText, LoaderCircle, Mic, MicOff, Paperclip, Pause, Play, RotateCcw, ScrollText, Sparkles, Volume2, VolumeX, X} from 'lucide-react';
 import {api, ASPECTS, DEFAULT_OPTIONS, DURATIONS, MAX_BRIEF, durationLabel, STAGES, TEMPLATE_LOOKS, LOOK_GROUPS, VOICES, elapsed, explainFailure, jobTitle, lookSlug, postJson, type Aspect, type Job, type Services, type Template, type VideoOptions} from './api';
 
 const EXAMPLES = [
@@ -48,6 +48,13 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
   const pending = running?.approval?.status === 'pending' ? running : null;
   const [tab, setTab] = useState<Tab>('preview');
   const [group, setGroup] = useState('');
+  const lookStrip = useRef<HTMLDivElement>(null);
+  const slideLooks = (direction: number) => lookStrip.current?.scrollBy({left: direction * lookStrip.current.clientWidth * 0.9, behavior: 'smooth'});
+  // Bring the chosen look into view when the page opens or the field filter changes.
+  useEffect(() => {
+    const chosen = lookStrip.current?.querySelector<HTMLElement>('.look.selected');
+    if (chosen && lookStrip.current) lookStrip.current.scrollLeft = chosen.offsetLeft - lookStrip.current.offsetLeft - 8;
+  }, [group]);
   // A run that finishes while you watch flips the stage to its result.
   const lastStatus = useRef(latest?.status);
   useEffect(() => { if (lastStatus.current === 'running' && latest?.status && latest.status !== 'running') setTab('result'); lastStatus.current = latest?.status; }, [latest?.status]);
@@ -211,13 +218,18 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
       {running && !pending ? <LiveCard job={running}/> : null}
       <fieldset className="setting" disabled={Boolean(running)}>
         <legend>Phong cách</legend>
-        <label className="look-filter">Lĩnh vực
-          <select value={group} onChange={(e) => setGroup(e.target.value)}>
-            <option value="">Tất cả ({templates.filter((t) => TEMPLATE_LOOKS[t.id]).length})</option>
-            {LOOK_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
-          </select>
-        </label>
-        <div className="look-grid">
+        <div className="look-filter">
+          <label>Lĩnh vực
+            <select value={group} onChange={(e) => setGroup(e.target.value)}>
+              <option value="">Tất cả ({templates.filter((t) => TEMPLATE_LOOKS[t.id]).length})</option>
+              {LOOK_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
+            </select>
+          </label>
+          <button type="button" className="btn-line sm icon" aria-label="Phong cách trước" onClick={() => slideLooks(-1)}><ChevronLeft size={16}/></button>
+          <button type="button" className="btn-line sm icon" aria-label="Phong cách sau" onClick={() => slideLooks(1)}><ChevronRight size={16}/></button>
+        </div>
+        {/* Two rows that scroll sideways, so 27 looks do not push the other settings off the panel. */}
+        <div className="look-grid" ref={lookStrip}>
           {/* The chosen look stays visible whatever field is filtered. */}
           {templates.filter((t) => TEMPLATE_LOOKS[t.id] && (!group || TEMPLATE_LOOKS[t.id].group === group || t.id === templateId)).map((t) => <label key={t.id} className={`look ${templateId === t.id ? 'selected' : ''}`}>
             <input type="radio" name="template" checked={templateId === t.id} onChange={() => { setSettings((s) => ({...s, templateId: t.id})); setTab('preview'); }}/>
