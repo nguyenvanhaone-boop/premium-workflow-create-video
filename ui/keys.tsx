@@ -8,7 +8,7 @@ type KeyRow = {
   id: string; label: string; hint: string; account?: string; disabled: boolean; unreadable?: boolean; env?: boolean; addedAt?: string; addedBy?: string;
   lastOkAt?: string; lastError?: {at: string; status?: number; kind?: string; scope?: string; message?: string}; uses: number; resting: {scope: string; until: string}[];
 };
-type Provider = {id: string; label: string; use: string; get: string; needsAccount: boolean; keys: KeyRow[]};
+type Provider = {id: string; label: string; use: string; links: {label: string; url: string}[]; steps: string; needsAccount: boolean; keys: KeyRow[]};
 type Test = {ok: boolean; kind?: string; message?: string};
 
 const message = (reason: unknown) => reason instanceof Error ? reason.message : String(reason);
@@ -62,7 +62,6 @@ export function Keys() {
           <header>
             <h2><KeyRound size={18}/> {p.label}</h2>
             <small className="muted">{p.use}</small>
-            <a className="btn-line sm" href={p.get} target="_blank" rel="noreferrer noopener">Lấy khoá <ExternalLink size={13}/></a>
           </header>
           {!p.keys.length && <p className="muted key-empty">Chưa có khoá nào. Các bước dùng {p.label} sẽ báo lỗi cho tới khi bạn thêm khoá.</p>}
           <div className="key-list">
@@ -95,12 +94,18 @@ export function Keys() {
               </div>;
             })}
           </div>
-          <form className="key-add" onSubmit={(event) => add(event, p)}>
-            <input aria-label={`Tên khoá ${p.label}`} placeholder="Tên (vd: khoá của Thái)" maxLength={40} value={draft(p.id).label} onChange={(e) => setDrafts((d) => ({...d, [p.id]: {...draft(p.id), label: e.target.value}}))}/>
-            {p.needsAccount && <input aria-label="Cloudflare Account ID" placeholder="Account ID (32 ký tự)" className="mono" required pattern="[a-fA-F0-9]{32}" spellCheck={false} autoComplete="off" value={draft(p.id).account} onChange={(e) => setDrafts((d) => ({...d, [p.id]: {...draft(p.id), account: e.target.value.trim()}}))}/>}
-            <input aria-label={`Khoá ${p.label}`} type="password" placeholder={p.needsAccount ? 'API token' : 'Dán khoá API'} className="mono" required minLength={10} autoComplete="off" spellCheck={false} value={draft(p.id).key} onChange={(e) => setDrafts((d) => ({...d, [p.id]: {...draft(p.id), key: e.target.value.trim()}}))}/>
+          <form className="key-add" autoComplete="off" onSubmit={(event) => add(event, p)}>
+            <input aria-label={`Tên khoá ${p.label}`} name={`kinora-key-label-${p.id}`} autoComplete="off" data-1p-ignore data-lpignore="true" placeholder="Tên (vd: khoá của Thái)" maxLength={40} value={draft(p.id).label} onChange={(e) => setDrafts((d) => ({...d, [p.id]: {...draft(p.id), label: e.target.value}}))}/>
+            {p.needsAccount && <input aria-label="Cloudflare Account ID" name="kinora-cloudflare-account" data-1p-ignore data-lpignore="true" placeholder="Account ID (32 ký tự)" className="mono" required pattern="[a-fA-F0-9]{32}" spellCheck={false} autoComplete="off" value={draft(p.id).account} onChange={(e) => setDrafts((d) => ({...d, [p.id]: {...draft(p.id), account: e.target.value.trim()}}))}/>}
+            {/* A text field masked with CSS, not type="password": a password field makes the browser treat this as a
+                sign-in form and fill in the Kinora login, which would then be sent to the provider as a "key". */}
+            <input aria-label={`Khoá ${p.label}`} name={`kinora-key-${p.id}`} data-1p-ignore data-lpignore="true" placeholder={p.needsAccount ? 'API token' : 'Dán khoá API'} className="mono key-secret" required minLength={10} autoComplete="off" spellCheck={false} value={draft(p.id).key} onChange={(e) => setDrafts((d) => ({...d, [p.id]: {...draft(p.id), key: e.target.value.trim()}}))}/>
             <button className="btn-gold" disabled={Boolean(busy)}>{busy === `add-${p.id}` ? <LoaderCircle className="spin" size={16}/> : <Plus size={16}/>} Thêm và kiểm tra</button>
           </form>
+          <p className="key-help">
+            {p.links.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noreferrer noopener">{link.label} <ExternalLink size={12}/></a>)}
+            <span>{p.steps}</span>
+          </p>
         </section>;
       })}
   </div>;

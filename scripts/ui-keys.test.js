@@ -3,11 +3,11 @@ import {mkdtemp, readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {Readable} from 'node:stream';
-import {POOL_PLACEHOLDER, classifyFailure, createAiProxy, createKeyedFetch, createKeysApi, nextMidnight, openKeyStore, syncEnv} from './ui-keys.mjs';
+import {POOL_PLACEHOLDER, classifyFailure, keyShapeError, createAiProxy, createKeyedFetch, createKeysApi, nextMidnight, openKeyStore, syncEnv} from './ui-keys.mjs';
 import {requiredRole} from './ui-auth.mjs';
 
-const KEY_A = 'AIzaSyA-first-key-000000000001';
-const KEY_B = 'AIzaSyB-second-key-00000000002';
+const KEY_A = 'AIzaSyA-first-key-00000000000000000001'; // 39 characters, like a real key
+const KEY_B = 'AIzaSyB-second-key-0000000000000000002';
 const ENV_KEY = 'AIzaSyE-env-key-0000000000003';
 const store = async () => openKeyStore(path.join(await mkdtemp(path.join(tmpdir(), 'kinora-keys-')), 'keys.json'), {secret: 'test-secret'});
 const answer = (status, data = {}, headers = {}) => new Response(JSON.stringify(data), {status, headers: {'content-type': 'application/json', ...headers}});
@@ -128,6 +128,21 @@ describe('Khoá API', () => {
     expect(status).toBe(200);
     expect(JSON.parse(sent)).toEqual({text: 'xin chào'});
     expect(seen).toEqual([{url: 'https://api.groq.com/openai/v1/audio/transcriptions', auth: 'Bearer gsk_pool_key_0000000001', body: 'audio-bytes'}]);
+  });
+
+  it('refuses a paste that is not shaped like a key without sending it anywhere', async () => {
+    expect(keyShapeError('gemini', KEY_A)).toBeNull();
+    expect(keyShapeError('gemini', 'my-password-123')).toContain('AIza');
+    expect(keyShapeError('groq', 'gsk_' + 'a'.repeat(40))).toBeNull();
+    expect(keyShapeError('groq', 'haonguyen0510')).toContain('gsk_');
+    const keys = await store();
+    let called = false;
+    const api = createKeysApi({store: keys, env: {}, fetchImpl: async () => { called = true; return answer(200); }});
+    const req = Object.assign(Readable.from([Buffer.from(JSON.stringify({label: 'haonguyen0510', key: 'MatKhau@2026'}))]), {method: 'POST'});
+    let status;
+    await api(req, {writeHead: (s) => { status = s; }, end: () => {}}, new URL('http://x/api/keys/gemini'), {username: 'hao'});
+    expect(status).toBe(400);
+    expect(called).toBe(false);
   });
 
   it('only keeps a new key the provider accepts, and is admin only', async () => {

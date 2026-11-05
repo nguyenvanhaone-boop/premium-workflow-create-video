@@ -16,10 +16,18 @@ import path from 'node:path';
 export const POOL_PLACEHOLDER = 'kinora-key-pool';
 
 export const PROVIDERS = {
-  gemini: {label: 'Google Gemini', use: 'Viết kịch bản, chấm điểm, Director, đọc lời (TTS), tìm ảnh người thật, gợi ý', env: ['GEMINI_API_KEY'], origin: 'https://generativelanguage.googleapis.com', get: 'https://aistudio.google.com/app/apikey'},
-  groq: {label: 'Groq', use: 'Nghe lại giọng đọc để căn thời gian (Whisper), nhập giọng nói, gợi ý', env: ['GROQ_API_KEY'], origin: 'https://api.groq.com', get: 'https://console.groq.com/keys'},
-  cloudflare: {label: 'Cloudflare Workers AI', use: 'Vẽ ảnh minh hoạ, đọc ảnh đính kèm', env: ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'], origin: 'https://api.cloudflare.com', get: 'https://dash.cloudflare.com/profile/api-tokens'},
-  pexels: {label: 'Pexels', use: 'Ảnh chụp có sẵn cho cảnh minh hoạ', env: ['PEXELS_API_KEY'], origin: 'https://api.pexels.com', get: 'https://www.pexels.com/api/'},
+  gemini: {label: 'Google Gemini', use: 'Viết kịch bản, chấm điểm, Director, đọc lời (TTS), tìm ảnh người thật, gợi ý', env: ['GEMINI_API_KEY'], origin: 'https://generativelanguage.googleapis.com',
+    links: [{label: 'Tạo khoá Gemini (Google AI Studio)', url: 'https://aistudio.google.com/app/apikey'}],
+    steps: 'Đăng nhập Google → Create API key → chọn hoặc tạo project → chép khoá (bắt đầu bằng AIza). Nên dùng project không gắn thẻ thanh toán để không bị trừ tiền.'},
+  groq: {label: 'Groq', use: 'Nghe lại giọng đọc để căn thời gian (Whisper), nhập giọng nói, gợi ý', env: ['GROQ_API_KEY'], origin: 'https://api.groq.com',
+    links: [{label: 'Tạo khoá Groq (GroqCloud)', url: 'https://console.groq.com/keys'}],
+    steps: 'Đăng nhập → Create API Key → đặt tên → chép khoá (bắt đầu bằng gsk_, chỉ hiện một lần).'},
+  cloudflare: {label: 'Cloudflare Workers AI', use: 'Vẽ ảnh minh hoạ, đọc ảnh đính kèm', env: ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'], origin: 'https://api.cloudflare.com',
+    links: [{label: 'Tạo API token', url: 'https://dash.cloudflare.com/profile/api-tokens'}, {label: 'Xem Account ID (trang Workers AI)', url: 'https://dash.cloudflare.com/?to=/:account/ai/workers-ai'}],
+    steps: 'Create Token → chọn mẫu "Workers AI" → Continue to summary → Create Token → chép token. Account ID (32 ký tự) hiện ở trang Workers AI.'},
+  pexels: {label: 'Pexels', use: 'Ảnh chụp có sẵn cho cảnh minh hoạ', env: ['PEXELS_API_KEY'], origin: 'https://api.pexels.com',
+    links: [{label: 'Lấy khoá Pexels', url: 'https://www.pexels.com/api/'}],
+    steps: 'Đăng nhập Pexels → Your API Key → điền mục đích (vd: dự án học tập) → chép khoá.'},
 };
 
 const MINUTE = 60_000;
@@ -170,7 +178,7 @@ export async function openKeyStore(file, {secret}) {
       return Object.entries(PROVIDERS).map(([id, p]) => {
         const envKey = env[p.env[0]]?.trim();
         const fromEnv = envKey && envKey !== POOL_PLACEHOLDER ? {...row({...statusOf(id, 'env'), label: 'Từ file .env', hint: mask(envKey)}, 'env'), env: true} : null;
-        return {id, label: p.label, use: p.use, get: p.get, needsAccount: id === 'cloudflare',
+        return {id, label: p.label, use: p.use, links: p.links, steps: p.steps, needsAccount: id === 'cloudflare',
           keys: [...data.keys.filter((k) => k.provider === id).map((k) => row(k, k.id)), ...(fromEnv ? [fromEnv] : [])]};
       });
     },
@@ -235,6 +243,18 @@ export function createAiProxy(keyedFetch) {
   };
 }
 
+/**
+ * Rough shape of each provider's keys. Checked before anything is sent out, so a
+ * wrong paste (or a password the browser filled in) never leaves Kinora.
+ */
+const KEY_SHAPES = {
+  gemini: [/^AIza[0-9A-Za-z_-]{30,}$/, 'Khoá Gemini bắt đầu bằng AIza.'],
+  groq: [/^gsk_[0-9A-Za-z]{20,}$/, 'Khoá Groq bắt đầu bằng gsk_.'],
+  cloudflare: [/^[0-9A-Za-z_-]{30,}$/, 'API token Cloudflare gồm chữ, số, - và _, dài từ 30 ký tự.'],
+  pexels: [/^[0-9A-Za-z]{40,}$/, 'Khoá Pexels gồm chữ và số, dài từ 40 ký tự.'],
+};
+export const keyShapeError = (provider, key) => (KEY_SHAPES[provider] && !KEY_SHAPES[provider][0].test(String(key || '').trim()) ? KEY_SHAPES[provider][1] : null);
+
 /** A cheap call that tells whether a key works (and whether it is out of quota right now). */
 export async function testKey(provider, {key, account}, fetchImpl = globalThis.fetch) {
   const call = {
@@ -264,6 +284,8 @@ export function createKeysApi({store, env = process.env, fetchImpl = globalThis.
     if (!PROVIDERS[provider]) return send(res, 404, {error: 'Nhà cung cấp không hợp lệ.'});
     if (!id && req.method === 'POST') {
       const input = await read(req);
+      const shape = keyShapeError(provider, input.key);
+      if (shape) return send(res, 400, {error: `Khoá không đúng định dạng: ${shape} Khoá chưa được gửi đi đâu.`});
       const result = await testKey(provider, {key: String(input.key || '').trim(), account: String(input.account || '').trim()}, fetchImpl);
       // A key out of quota today is still worth keeping; a refused key is not.
       if (!result.ok && result.kind !== 'quota') return send(res, 400, {error: `Khoá chưa dùng được: ${result.message}`});
