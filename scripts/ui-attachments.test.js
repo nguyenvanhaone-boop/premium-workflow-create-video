@@ -1,6 +1,10 @@
 import {describe, expect, it} from 'vitest';
 import {crc32, deflateRawSync} from 'node:zlib';
 import {CONTENT_BUDGET, MAX_UNZIPPED_BYTES, composeContent, extractAttachment, readZipEntries} from './ui-attachments.mjs';
+import {mkdtemp, readFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {attachSlides, citedPages, encodePng, holdImages, imageSize, readSlides} from './ui-slide-images.mjs';
 
 /** Minimal zip, enough for DOCX/PPTX fixtures: stored, or deflated with `{deflate: true}`. */
 function zip(files, {deflate = false} = {}) {
@@ -41,7 +45,35 @@ const ok = (data) => ({ok: true, status: 200, json: async () => data});
 describe('composer attachments', () => {
   it('reads paragraphs from a Word document', async () => {
     const docx = zip({'[Content_Types].xml': '<Types/>', 'word/document.xml': '<w:document><w:body><w:p><w:r><w:t>Cà phê &amp; trà</w:t></w:r><w:r><w:t xml:space="preserve"> đều có caffeine.</w:t></w:r></w:p><w:p><w:r><w:t>Dòng hai</w:t></w:r></w:p></w:body></w:document>'});
-    expect(await extractAttachment('bao-cao.docx', docx)).toEqual({name: 'bao-cao.docx', kind: 'document', text: 'Cà phê & trà đều có caffeine.\nDòng hai', truncated: false});
+    expect(await extractAttachment('bao-cao.docx', docx)).toEqual({name: 'bao-cao.docx', kind: 'document', text: 'Cà phê & trà đều có caffeine.\nDòng hai', truncated: false, images: []});
+  });
+
+  it('keeps the pictures of a deck by slide, and drops logos repeated on every slide', async () => {
+    const png = (w, h, shade) => encodePng({data: new Uint8Array(w * h * 3).fill(shade), width: w, height: h, channels: 3});
+    expect(imageSize(png(320, 200, 9))).toEqual({width: 320, height: 200, ext: '.png'});
+    const slide = (text) => `<p:sld><a:p><a:r><a:t>${text}</a:t></a:r></a:p></p:sld>`;
+    const rels = (...targets) => `<Relationships>${targets.map((t, i) => `<Relationship Id="rId${i}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/${t}"/>`).join('')}<Relationship Id="rLayout" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/></Relationships>`;
+    const deck = zip({
+      'ppt/slides/slide1.xml': slide('Mở đầu'), 'ppt/slides/slide2.xml': slide('Lưới pixel'), 'ppt/slides/slide3.xml': slide('Kết'),
+      'ppt/slides/_rels/slide1.xml.rels': rels('logo.png'),
+      'ppt/slides/_rels/slide2.xml.rels': rels('logo.png', 'grid.png', 'icon.png'),
+      'ppt/slides/_rels/slide3.xml.rels': rels('logo.png'),
+      'ppt/media/logo.png': png(400, 300, 1), 'ppt/media/grid.png': png(800, 450, 200), 'ppt/media/icon.png': png(64, 64, 50),
+    });
+    const result = await extractAttachment('bresenham.pptx', deck);
+    // The logo is on every slide and the icon is tiny: only the grid is a picture worth showing.
+    expect(result.images.map((image) => image.page)).toEqual([2]);
+    expect(result.text).toBe('Slide 1:\nMở đầu\n\nSlide 2:\nLưới pixel\n[Có hình minh hoạ]\n\nSlide 3:\nKết');
+    // Held until a video uses it, then moved into that video's public folder by page.
+    const root = await mkdtemp(path.join(tmpdir(), 'kinora-slides-'));
+    const id = await holdImages(root, 'bresenham.pptx', result.images);
+    expect(await attachSlides(root, 'clip', [id, '../../etc'])).toBe(1);
+    const [doc] = await readSlides(root, 'clip');
+    expect(doc).toEqual({name: 'bresenham.pptx', pages: {2: [expect.stringMatching(/^clip\/slides\/0-page-2-\d+\.png$/)]}});
+    expect((await readFile(path.join(root, 'public', doc.pages[2][0]))).equals(result.images[0].data)).toBe(true);
+    expect(citedPages('CG.3 – 2D Graphics · trang 12–13')).toEqual([12, 13]);
+    expect(citedPages('slide 4')).toEqual([4]);
+    expect(citedPages('')).toEqual([]);
   });
 
   it('reads PowerPoint slides in slide order', async () => {

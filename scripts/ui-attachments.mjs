@@ -5,6 +5,7 @@ import path from 'node:path';
 import yauzl from 'yauzl';
 import {extractText, getDocumentProxy} from 'unpdf';
 import {MAX_CONTENT_CHARS} from '../shared/brief-limit.mjs';
+import {pdfImages, pptxImages} from './ui-slide-images.mjs';
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const MAX_ATTACHMENTS = 5;
@@ -61,7 +62,7 @@ export function readZipEntries(buffer, pattern, limit = MAX_UNZIPPED_BYTES) {
             if (total > limit) { stream.destroy(); return tooBig(); }
             parts.push(part);
           });
-          stream.on('end', () => { found.push({name: entry.fileName, xml: Buffer.concat(parts).toString('utf8')}); zip.readEntry(); });
+          stream.on('end', () => { const data = Buffer.concat(parts); found.push({name: entry.fileName, xml: data.toString('utf8'), data}); zip.readEntry(); });
         });
       });
       zip.readEntry();
@@ -80,20 +81,30 @@ async function docxText(buffer) {
   return ooxmlText(doc.xml, 'w:t', 'w:p');
 }
 
-async function pptxText(buffer) {
-  const slides = await readZipEntries(buffer, /^ppt\/slides\/slide\d+\.xml$/);
+/** Tells the agents which pages have a picture the video can show. */
+const PICTURE = '[Có hình minh hoạ]';
+const withPictures = (images) => { const pages = new Set(images.map((image) => image.page)); return (page) => (pages.has(page) ? `\n${PICTURE}` : ''); };
+
+async function pptxContent(buffer) {
+  const entries = await readZipEntries(buffer, /^ppt\/(slides\/slide\d+\.xml|slides\/_rels\/slide\d+\.xml\.rels|media\/[^/]+)$/);
+  const images = await pptxImages(entries).catch(() => []);
+  const mark = withPictures(images);
   const number = (name) => Number(name.match(/(\d+)\.xml$/)[1]);
-  return slides.sort((a, b) => number(a.name) - number(b.name))
-    .map((slide) => `Slide ${number(slide.name)}:\n${ooxmlText(slide.xml, 'a:t', 'a:p')}`).join('\n\n');
+  const text = entries.filter((e) => /^ppt\/slides\/slide\d+\.xml$/.test(e.name)).sort((a, b) => number(a.name) - number(b.name))
+    .map((slide) => `Slide ${number(slide.name)}:\n${ooxmlText(slide.xml, 'a:t', 'a:p').trimEnd()}${mark(number(slide.name))}`).join('\n\n');
+  return {text, images};
 }
 
 /** Text page by page, each under "Trang N:" (like "Slide N:" for decks), so scenes can cite the page. */
-async function pdfText(buffer) {
+async function pdfContent(buffer) {
   let pages;
   try {
     ({text: pages} = await extractText(await getDocumentProxy(new Uint8Array(buffer)), {mergePages: false}));
   } catch { throw failure('Không đọc được file PDF (có thể bị mã hoá hoặc hỏng).'); }
-  return pages.map((text, i) => [i + 1, text.trim()]).filter(([, text]) => text).map(([page, text]) => `Trang ${page}:\n${text}`).join('\n\n');
+  const images = await pdfImages(buffer).catch(() => []);
+  const mark = withPictures(images);
+  const text = pages.map((text, i) => [i + 1, text.trim()]).filter(([page, text]) => text || mark(page)).map(([page, text]) => `Trang ${page}:\n${text}${mark(page)}`).join('\n\n');
+  return {text, images};
 }
 
 // ─── Images ──────────────────────────────────────────────────────────────────
@@ -137,22 +148,23 @@ async function imageText(buffer, mime, {env, fetchImpl}) {
 
 // ─── Entry points ────────────────────────────────────────────────────────────
 
-/** Extracts readable text from one uploaded file. Returns {name, kind, text, truncated}. */
+/** Extracts readable text from one uploaded file. Returns {name, kind, text, truncated, images}. */
 export async function extractAttachment(name, buffer, {env = process.env, fetchImpl = fetch} = {}) {
   const safeName = path.basename(String(name || 'file')).slice(0, 120);
   const ext = path.extname(safeName).toLowerCase();
   if (!buffer?.length) throw failure('File rỗng.');
   if (buffer.length > MAX_FILE_BYTES) throw failure('File quá lớn (tối đa 10 MB).', 413);
-  let kind, text;
-  if (ext === '.pdf') [kind, text] = ['document', await pdfText(buffer)];
+  let kind, text, images = [];
+  if (ext === '.pdf') [kind, {text, images}] = ['document', await pdfContent(buffer)];
   else if (ext === '.docx') [kind, text] = ['document', await docxText(buffer)];
-  else if (ext === '.pptx') [kind, text] = ['document', await pptxText(buffer)];
+  else if (ext === '.pptx') [kind, {text, images}] = ['document', await pptxContent(buffer)];
   else if (TEXT_TYPES.has(ext)) [kind, text] = ['document', buffer.toString('utf8').replace(/^﻿/, '')];
   else if (IMAGE_TYPES[ext]) [kind, text] = ['image', await imageText(buffer, IMAGE_TYPES[ext], {env, fetchImpl})];
   else throw failure(`Chưa hỗ trợ loại file ${ext || 'này'}. Dùng: PDF, DOCX, PPTX, TXT, MD, CSV, JSON, SRT hoặc ảnh PNG/JPG/WEBP.`, 415);
   text = tidy(ext === '.html' || ext === '.htm' ? decodeXml(text.replace(/<(script|style)[\s\S]*?<\/\1>/gi, '').replace(/<[^>]+>/g, ' ')) : text);
   if (!text) throw failure(kind === 'document' && ext === '.pdf' ? 'PDF không có lớp chữ (có thể là bản scan). Hãy chụp trang thành ảnh rồi đính kèm.' : 'Không tìm thấy chữ trong file.');
-  return {name: safeName, kind, text: text.slice(0, MAX_TEXT), truncated: text.length > MAX_TEXT};
+  // `images` (pictures by page) stay on the server; see ui-slide-images.mjs.
+  return {name: safeName, kind, text: text.slice(0, MAX_TEXT), truncated: text.length > MAX_TEXT, images};
 }
 
 /** Normalises the attachments sent with a generation or suggestion request. */

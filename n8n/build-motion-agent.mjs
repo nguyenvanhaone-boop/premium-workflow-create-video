@@ -489,7 +489,7 @@ const SHARED_RULES = [
   '- text: 1 câu tóm tắt ≤ 20 từ, KHÔNG chép nguyên lời đọc.',
   '- Mọi con số phải có trong lời đọc của cảnh; KHÔNG bịa số liệu. Không có số thì không chọn stat hay chart.',
   '- Chỉ viết chữ tiếng Việt hoặc chữ Latin; không dùng chữ của ngôn ngữ khác, không emoji.',
-  '- imageQuery: 2–5 từ TIẾNG ANH mô tả thứ nhìn thấy được (vd "roasted coffee beans"), khi kind là image hoặc imageSource là photo.',
+  '- imageQuery: 2–5 từ TIẾNG ANH mô tả thứ nhìn thấy được (vd "roasted coffee beans") cho MỌI cảnh có ảnh mà chủ đề chụp được (vật, nơi, người, hiện tượng): Kinora tìm ảnh thật trước, chỉ vẽ theo imagePrompt khi không tìm được. Bỏ trống khi chủ đề là khái niệm trừu tượng.',
   '- imagePrompt: cho MỌI cảnh trừ flow, diagram, formula, rule, sort, trace, chart, compare, timeline, map, steps, icons → 10–25 từ TIẾNG ANH tả một bức tranh minh hoạ đúng ý cảnh (ai, đang làm gì, ở đâu, ánh sáng), không có chữ trong tranh. Cảnh hook và ending LUÔN có imagePrompt.',
   '- imageSource: "photo" khi cảnh nói về địa danh, nhân vật, sự vật có thật cụ thể (kèm imageQuery); còn lại "illustration".',
   '- person: tên đầy đủ, đúng chính tả của MỘT người có thật mà cảnh nói tới (vd "Sơn Tùng M-TP", "Lionel Messi"), ở mọi kind có ảnh. Ảnh người thật chỉ được tìm, KHÔNG BAO GIỜ vẽ: khi có person, imagePrompt chỉ tả bối cảnh, đồ vật, không tả người.',
@@ -527,6 +527,7 @@ const MOTION_RULES = [
   '- cue (tuỳ chọn) cho mỗi item: 1–3 từ lấy NGUYÊN VĂN từ lời đọc của cảnh, đúng chỗ ý đó được nói, để hình hiện đúng lúc.',
   '- icon chỉ chọn trong danh sách: ' + MOTION_ICONS.join(', ') + '.',
   '- source: CHỈ khi ý của cảnh lấy từ tài liệu đính kèm có đánh dấu "Trang N" hoặc "Slide N" → "<tên ngắn của tài liệu> · trang N" (nhiều trang: "trang 13–14"; slide: "slide N"), tối đa 60 ký tự. Không lấy từ tài liệu thì bỏ trống. KHÔNG bịa số trang.',
+  '- Trang hoặc slide có dòng "[Có hình minh hoạ]" có sẵn hình của người dùng: cảnh nói về hình đó dùng kind image (hoặc title, quote có ảnh) và ghi đúng source trang đó, Kinora sẽ hiện chính hình trong tài liệu thay vì vẽ.',
   '- kicker: CHỈ ở cảnh đầu tiên → chủ đề 1–3 từ (vd "Bresenham", "Cà phê"), in làm nhãn trên mọi cảnh.',
 ].join('\n');
 const NEWS_RULES = [
@@ -697,7 +698,7 @@ start();
 // One picture per scene that shows words (diagram scenes draw their own); the first and last scenes always get one.
 // Scenes naming a real person ("person") go to the Media Agent, which searches for a real photo and never draws one;
 // it can take several Gemini calls per person, hence the longer timeout.
-const fetchMedia = desk('Fetch Media', 'media', "={{ JSON.stringify({queries: $('Start').first().json.data.visuals.map((v, i, all) => (i === 0 || i === all.length - 1 || ['image', 'photo', 'rank', 'myth', 'quote', 'stat', 'quiz', 'title'].includes(v.kind)) && (v.imagePrompt || v.imageQuery || v.person) ? {scene: i, query: v.imageQuery || '', prompt: v.imagePrompt || '', person: v.person || '', source: v.imageSource || (['image', 'photo'].includes(v.kind) ? 'photo' : 'illustration')} : null).filter(Boolean)}) }}", {onError: 'continueRegularOutput', timeout: 240000});
+const fetchMedia = desk('Fetch Media', 'media', "={{ JSON.stringify({queries: $('Start').first().json.data.visuals.map((v, i, all) => (i === 0 || i === all.length - 1 || ['image', 'photo', 'rank', 'myth', 'quote', 'stat', 'quiz', 'title'].includes(v.kind)) && (v.imagePrompt || v.imageQuery || v.person || v.source) ? {scene: i, query: v.imageQuery || '', prompt: v.imagePrompt || '', person: v.person || '', page: v.source || ''} : null).filter(Boolean)}) }}", {onError: 'continueRegularOutput', timeout: 240000});
 // A failed search leaves media empty; those scenes then render without a picture.
 ret(`return [{json: {media: $json.media || {}}}];`);
 chain('Start', fetchMedia, 'Return');

@@ -8,6 +8,7 @@ import {createGeneration} from './ui-generation-jobs.mjs';
 import {createRateLimit, suggestBriefs} from './ui-suggest.mjs';
 import {composeContent, extractAttachment, readBuffer} from './ui-attachments.mjs';
 import {transcribeRequest} from './ui-transcribe.mjs';
+import {attachSlides, holdImages} from './ui-slide-images.mjs';
 import {n8nEditorUrl} from './ui-n8n.mjs';
 
 export const PERSIST_DELAY_MS = 500;
@@ -69,7 +70,10 @@ export function createApi({root, templates, validators, generationStore, getPort
     if (url.pathname === '/api/attachments' && req.method === 'POST') {
       // Raw file body; the name comes in the query string. Returns the text the agents will read.
       if (!attachAllowed(req.user?.username || 'local')) return json(res, 429, {error: 'Bạn tải file hơi nhanh, đợi một phút rồi thử lại.'});
-      return json(res, 200, await extractAttachment(url.searchParams.get('name'), await readBuffer(req)));
+      const {images, ...file} = await extractAttachment(url.searchParams.get('name'), await readBuffer(req));
+      // Pictures of a slide deck or PDF wait on the server; the composer sends `id` back with the video.
+      if (!images.length) return json(res, 200, file);
+      return json(res, 200, {...file, id: await holdImages(root, file.name, images), pictures: images.length});
     }
     if (url.pathname === '/api/transcribe' && req.method === 'POST') {
       if (!transcribeAllowed(req.user?.username || 'local')) return json(res, 429, {error: 'Bạn ghi âm hơi nhanh, đợi một phút rồi thử lại.'});
@@ -80,8 +84,12 @@ export function createApi({root, templates, validators, generationStore, getPort
       // Signed-in (public) callers cannot point the job at another webhook.
       if (req.user) delete input.n8nWebhook;
       input.content = composeContent(String(input.content || ''), input.attachments);
+      const held = (Array.isArray(input.attachments) ? input.attachments : []).map((item) => item?.id).filter(Boolean);
       delete input.attachments;
-      return json(res, 202, {job: await generation.startGeneration(input, req.user?.name)});
+      const job = await generation.startGeneration(input, req.user?.name);
+      // The media step runs minutes later, long after the pictures are in place.
+      if (held.length) await attachSlides(root, job.slug, held).catch((error) => console.error('Cannot attach slide pictures:', error.message));
+      return json(res, 202, {job});
     }
     if (url.pathname === '/api/generation' && req.method === 'GET') {
       return json(res, 200, {jobs: await generation.generationHistory()});
