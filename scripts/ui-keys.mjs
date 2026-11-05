@@ -16,18 +16,10 @@ import path from 'node:path';
 export const POOL_PLACEHOLDER = 'kinora-key-pool';
 
 export const PROVIDERS = {
-  gemini: {label: 'Google Gemini', use: 'Viết kịch bản, chấm điểm, Director, đọc lời (TTS), tìm ảnh người thật, gợi ý', env: ['GEMINI_API_KEY'], origin: 'https://generativelanguage.googleapis.com',
-    links: [{label: 'Tạo khoá Gemini (Google AI Studio)', url: 'https://aistudio.google.com/app/apikey'}],
-    steps: 'Đăng nhập Google → Create API key → chọn hoặc tạo project → chép khoá (bắt đầu bằng AIza). Nên dùng project không gắn thẻ thanh toán để không bị trừ tiền.'},
-  groq: {label: 'Groq', use: 'Nghe lại giọng đọc để căn thời gian (Whisper), nhập giọng nói, gợi ý', env: ['GROQ_API_KEY'], origin: 'https://api.groq.com',
-    links: [{label: 'Tạo khoá Groq (GroqCloud)', url: 'https://console.groq.com/keys'}],
-    steps: 'Đăng nhập → Create API Key → đặt tên → chép khoá (bắt đầu bằng gsk_, chỉ hiện một lần).'},
-  cloudflare: {label: 'Cloudflare Workers AI', use: 'Vẽ ảnh minh hoạ, đọc ảnh đính kèm', env: ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'], origin: 'https://api.cloudflare.com',
-    links: [{label: 'Tạo API token', url: 'https://dash.cloudflare.com/profile/api-tokens'}, {label: 'Xem Account ID (trang Workers AI)', url: 'https://dash.cloudflare.com/?to=/:account/ai/workers-ai'}],
-    steps: 'Create Token → chọn mẫu "Workers AI" → Continue to summary → Create Token → chép token. Account ID (32 ký tự) hiện ở trang Workers AI.'},
-  pexels: {label: 'Pexels', use: 'Ảnh chụp có sẵn cho cảnh minh hoạ', env: ['PEXELS_API_KEY'], origin: 'https://api.pexels.com',
-    links: [{label: 'Lấy khoá Pexels', url: 'https://www.pexels.com/api/'}],
-    steps: 'Đăng nhập Pexels → Your API Key → điền mục đích (vd: dự án học tập) → chép khoá.'},
+  gemini: {label: 'Google Gemini', use: 'Viết kịch bản, chấm điểm, Director, đọc lời (TTS), tìm ảnh người thật, gợi ý', env: ['GEMINI_API_KEY'], origin: 'https://generativelanguage.googleapis.com', get: 'https://aistudio.google.com/app/apikey'},
+  groq: {label: 'Groq', use: 'Nghe lại giọng đọc để căn thời gian (Whisper), nhập giọng nói, gợi ý', env: ['GROQ_API_KEY'], origin: 'https://api.groq.com', get: 'https://console.groq.com/keys'},
+  cloudflare: {label: 'Cloudflare Workers AI', use: 'Vẽ ảnh minh hoạ, đọc ảnh đính kèm', env: ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'], origin: 'https://api.cloudflare.com', get: 'https://dash.cloudflare.com/profile/api-tokens'},
+  pexels: {label: 'Pexels', use: 'Ảnh chụp có sẵn cho cảnh minh hoạ', env: ['PEXELS_API_KEY'], origin: 'https://api.pexels.com', get: 'https://www.pexels.com/api/'},
 };
 
 const MINUTE = 60_000;
@@ -178,7 +170,7 @@ export async function openKeyStore(file, {secret}) {
       return Object.entries(PROVIDERS).map(([id, p]) => {
         const envKey = env[p.env[0]]?.trim();
         const fromEnv = envKey && envKey !== POOL_PLACEHOLDER ? {...row({...statusOf(id, 'env'), label: 'Từ file .env', hint: mask(envKey)}, 'env'), env: true} : null;
-        return {id, label: p.label, use: p.use, links: p.links, steps: p.steps, needsAccount: id === 'cloudflare',
+        return {id, label: p.label, use: p.use, get: p.get, needsAccount: id === 'cloudflare',
           keys: [...data.keys.filter((k) => k.provider === id).map((k) => row(k, k.id)), ...(fromEnv ? [fromEnv] : [])]};
       });
     },
