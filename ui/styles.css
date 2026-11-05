@@ -185,6 +185,8 @@ em { font-style: normal; color: var(--gold); }
 .frame-stage.a-1x1 video { height: 400px; aspect-ratio: 1; }
 .frame-controls { display: grid; gap: 22px; }
 .pick { display: grid; gap: 4px; }
+/* 27 looks: the list scrolls instead of pushing the frame controls off screen. */
+.pick-looks { max-height: 440px; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
 .pick button { display: grid; grid-template-columns: 22px 1fr; column-gap: 10px; align-items: center; padding: 9px 10px; border: 1px solid transparent; border-radius: 10px; background: transparent; text-align: left; color: var(--ink-2); font-size: 14.5px; transition: background .2s var(--ease), color .2s var(--ease); }
 .pick button:hover { color: var(--paper); background: var(--ground-2); }
 .pick button[aria-pressed='true'] { color: var(--paper); border-color: var(--gold); background: var(--gold-soft); }
@@ -307,6 +309,9 @@ em { font-style: normal; color: var(--gold); }
 .setting:disabled { opacity: .5; }
 .setting legend { padding: 0; margin-bottom: 10px; color: var(--ink-2); font-size: 13px; font-weight: 600; }
 .setting input[type='radio'], .switch input { position: absolute; opacity: 0; pointer-events: none; }
+.look-filter { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--ink-3); font-size: 13px; }
+.look-filter select { flex: 1; min-width: 0; min-height: 38px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--ground-2); color: var(--paper); }
+.look-filter select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .look-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .look { position: relative; display: grid; gap: 7px; cursor: pointer; }
 .look-thumb { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 9px; overflow: hidden; outline: 1px solid var(--line-2); transition: outline-color .2s var(--ease); }

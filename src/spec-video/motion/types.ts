@@ -1,5 +1,5 @@
 /**
- * Data contract for the Kinora Motion templates (motion/paper, motion/night, motion/lecture, motion/pop).
+ * Data contract for the Kinora Motion templates (motion/*, listed in MOTION_TEMPLATES; looks in theme.ts).
  *
  * The n8n Motion Director picks one `kind` per scene and fills its data; the
  * renderer in this folder draws it. No code is generated per video. The same
@@ -9,7 +9,12 @@
 
 import type {TraceAlgorithm} from './trace-steps';
 
-export const MOTION_TEMPLATES = ['motion/paper', 'motion/night', 'motion/lecture', 'motion/pop'] as const;
+export const MOTION_TEMPLATES = [
+  'motion/paper', 'motion/night', 'motion/lecture', 'motion/lecture-light', 'motion/pop', 'motion/magazine',
+  'motion/cinema', 'motion/cinema-light', 'motion/calm', 'motion/podcast', 'motion/finance', 'motion/finance-dark',
+  'motion/sports', 'motion/travel', 'motion/auto', 'motion/estate', 'motion/beauty', 'motion/product',
+  'motion/whiteboard', 'motion/atlas', 'motion/versus', 'motion/space',
+] as const;
 export type MotionTemplateId = (typeof MOTION_TEMPLATES)[number];
 
 /**

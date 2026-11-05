@@ -62,6 +62,13 @@ describe('entertainment and real people', () => {
   const media = nodesOf('kinora09Media');
   const queries = (visuals) => JSON.parse(new Function('$', `return ${media['Fetch Media'].parameters.jsonBody.slice(3, -2)}`)(() => ({first: () => ({json: {data: {visuals}}})}))).queries;
 
+  /** The Director prompt n8n would build for a template, from the node's expression. */
+  const directorPrompt = (templateId) => {
+    const expression = director['Director Agent'].parameters.text.replace(/^=\{\{/, '').replace(/\}\}$/, '');
+    const $ = (name) => ({first: () => ({json: name === 'Start' ? {job: {templateId}, data: {}} : {scenes: [{type: 'hook', narration: 'x'}]}})});
+    return new Function('$', `return ${expression}`)($);
+  };
+
   it('offers the photo kind and a person field, and adds the pop rules only for motion/pop', () => {
     const items = JSON.parse(director['Visual Schema'].parameters.inputSchema).properties.scenes.items;
     expect(items.properties.kind.enum).toContain('photo');
@@ -69,14 +76,24 @@ describe('entertainment and real people', () => {
     const text = director['Director Agent'].parameters.text;
     expect(text).toContain('- photo:');
     expect(text).toContain('KHÔNG BAO GIỜ vẽ');
-    expect(text).toContain("templateId === 'motion/pop' ?");
-    expect(text).toContain('RIÊNG CHO MẪU GIẢI TRÍ');
+    expect(directorPrompt('motion/pop')).toContain('RIÊNG CHO MẪU GIẢI TRÍ');
+    expect(directorPrompt('motion/magazine')).toContain('RIÊNG CHO MẪU GIẢI TRÍ');
+    expect(directorPrompt('motion/night')).not.toContain('RIÊNG CHO MẪU GIẢI TRÍ');
+  });
+
+  it('gives each genre look its own rules and none to the others', () => {
+    expect(directorPrompt('motion/finance')).toContain('RIÊNG CHO MẪU TÀI CHÍNH');
+    expect(directorPrompt('motion/product')).toContain('KHÔNG bịa giá');
+    expect(directorPrompt('motion/versus')).toContain('compare là cảnh chính');
+    expect(directorPrompt('motion/night')).not.toContain('RIÊNG CHO MẪU');
+    expect(directorPrompt('news/tech-dark')).toContain('bản tin video');
   });
 
   it('adds the worked Bresenham example only for the lecture look', () => {
     const text = director['Director Agent'].parameters.text;
-    expect(text).toContain("templateId === 'motion/lecture' ?");
-    expect(text).toContain('RIÊNG CHO MẪU BÀI GIẢNG');
+    expect(directorPrompt('motion/lecture')).toContain('RIÊNG CHO MẪU BÀI GIẢNG');
+    expect(directorPrompt('motion/lecture-light')).toContain('RIÊNG CHO MẪU BÀI GIẢNG');
+    expect(directorPrompt('motion/pop')).not.toContain('RIÊNG CHO MẪU BÀI GIẢNG');
     expect(text).toContain('trace bresenham values [0, 0, 7, 3]');
     expect(text).toContain('VÍ DỤ HÌNH HỌC');
     expect(JSON.parse(director['Visual Schema'].parameters.inputSchema).properties.scenes.items.properties.items.items.properties.type.enum).toEqual(expect.arrayContaining(['polygon', 'square']));

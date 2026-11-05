@@ -47,18 +47,39 @@ export const STAGES: {id: StageId; label: string; agent: string}[] = [
   {id: 'render', label: 'Xuất phim', agent: 'Remotion'},
 ];
 
-/** Swatches mirror each template's real tokens (src/templates/news/<id>/tokens.ts, src/spec-video/motion/theme.ts). */
-export const TEMPLATE_LOOKS: Record<string, {bg: string; ink: string; accent: string; accent2: string; label: string}> = {
-  'news/tech-dark': {bg: '#0B0C10', ink: '#EEF0F8', accent: '#00D4FF', accent2: '#4F7FFF', label: 'Tech · tối'},
-  'news/tech-light': {bg: '#F5F4F2', ink: '#1A1A2E', accent: '#CC1B1B', accent2: '#1A2744', label: 'Tech · sáng'},
-  'news/current-affairs-dark': {bg: '#08111C', ink: '#F3F0E8', accent: '#F0B429', accent2: '#38BDF8', label: 'Thời sự · tối'},
-  'news/current-affairs-light': {bg: '#F7F2E8', ink: '#171C26', accent: '#B3261E', accent2: '#183A59', label: 'Thời sự · sáng'},
-  'news/health-briefing-light': {bg: '#F8FCFA', ink: '#17302D', accent: '#0E8F83', accent2: '#E85D75', label: 'Sức khoẻ · sáng'},  // Kinora Motion (src/spec-video/motion/theme.ts).
-  'motion/paper': {bg: '#F4EFE4', ink: '#1F2430', accent: '#D94F30', accent2: '#2F6F9F', label: 'Hình động · giấy'},
-  'motion/night': {bg: '#0E1117', ink: '#EDEFF5', accent: '#5EEAD4', accent2: '#A78BFA', label: 'Hình động · đêm'},
-  'motion/lecture': {bg: '#101F2D', ink: '#EDF0E5', accent: '#FFC66A', accent2: '#8DD4DF', label: 'Bài giảng · slide'},
-  'motion/pop': {bg: '#1A0B3D', ink: '#FFFFFF', accent: '#FFE14D', accent2: '#FF4FA3', label: 'Giải trí · pop'},
+/** Swatches mirror each template's real tokens (src/templates/news/<id>/tokens.ts, src/spec-video/motion/theme.ts). `group` is the field the look is made for (the Studio filter). */
+export const TEMPLATE_LOOKS: Record<string, {bg: string; ink: string; accent: string; accent2: string; label: string; group: string}> = {
+  'news/tech-dark': {bg: '#0B0C10', ink: '#EEF0F8', accent: '#00D4FF', accent2: '#4F7FFF', label: 'Tech · tối', group: 'Công nghệ'},
+  'news/tech-light': {bg: '#F5F4F2', ink: '#1A1A2E', accent: '#CC1B1B', accent2: '#1A2744', label: 'Tech · sáng', group: 'Công nghệ'},
+  'news/current-affairs-dark': {bg: '#08111C', ink: '#F3F0E8', accent: '#F0B429', accent2: '#38BDF8', label: 'Thời sự · tối', group: 'Thời sự'},
+  'news/current-affairs-light': {bg: '#F7F2E8', ink: '#171C26', accent: '#B3261E', accent2: '#183A59', label: 'Thời sự · sáng', group: 'Thời sự'},
+  'news/health-briefing-light': {bg: '#F8FCFA', ink: '#17302D', accent: '#0E8F83', accent2: '#E85D75', label: 'Sức khoẻ · sáng', group: 'Sức khoẻ · làm đẹp'},
+  // Kinora Motion (src/spec-video/motion/theme.ts).
+  'motion/paper': {bg: '#F4EFE4', ink: '#1F2430', accent: '#D94F30', accent2: '#2F6F9F', label: 'Hình động · giấy', group: 'Đa năng'},
+  'motion/night': {bg: '#0E1117', ink: '#EDEFF5', accent: '#5EEAD4', accent2: '#A78BFA', label: 'Hình động · đêm', group: 'Đa năng'},
+  'motion/space': {bg: '#05060F', ink: '#EEF1FF', accent: '#7CF5FF', accent2: '#B57CFF', label: 'Không gian · bay', group: 'Đa năng'},
+  'motion/lecture': {bg: '#101F2D', ink: '#EDF0E5', accent: '#FFC66A', accent2: '#8DD4DF', label: 'Bài giảng · slide', group: 'Giáo dục'},
+  'motion/lecture-light': {bg: '#F5F3EC', ink: '#1E2A36', accent: '#C2410C', accent2: '#0F7490', label: 'Bài giảng · sáng', group: 'Giáo dục'},
+  'motion/whiteboard': {bg: '#FBFBF8', ink: '#1B1F2A', accent: '#D7263D', accent2: '#1F5FBF', label: 'Bảng trắng · vẽ tay', group: 'Giáo dục'},
+  'motion/pop': {bg: '#1A0B3D', ink: '#FFFFFF', accent: '#FFE14D', accent2: '#FF4FA3', label: 'Giải trí · pop', group: 'Giải trí'},
+  'motion/magazine': {bg: '#FFF6EE', ink: '#17151A', accent: '#FF2E63', accent2: '#1BB5B0', label: 'Giải trí · tạp chí', group: 'Giải trí'},
+  'motion/cinema': {bg: '#0F0D0B', ink: '#F2EBDD', accent: '#E0B36A', accent2: '#8FA9B8', label: 'Nhân sinh · tối', group: 'Nhân sinh'},
+  'motion/cinema-light': {bg: '#F3ECE0', ink: '#2A2119', accent: '#B5643C', accent2: '#5F7F6A', label: 'Nhân sinh · sáng', group: 'Nhân sinh'},
+  'motion/podcast': {bg: '#141414', ink: '#F4F1EA', accent: '#FF7A45', accent2: '#FFD166', label: 'Podcast · kể chuyện', group: 'Nhân sinh'},
+  'motion/calm': {bg: '#EEF0E6', ink: '#2F3A2F', accent: '#6F8F5C', accent2: '#C29A5B', label: 'An nhiên · chữa lành', group: 'An nhiên'},
+  'motion/beauty': {bg: '#2A1620', ink: '#F7EDE6', accent: '#E2C08D', accent2: '#E8A0B4', label: 'Làm đẹp · luxury', group: 'Sức khoẻ · làm đẹp'},
+  'motion/finance': {bg: '#F4F1E8', ink: '#10213F', accent: '#1F4FD8', accent2: '#0E9F6E', label: 'Tài chính · sổ cái', group: 'Tài chính'},
+  'motion/finance-dark': {bg: '#07110F', ink: '#E8F3EF', accent: '#19E68C', accent2: '#FF4D6D', label: 'Chứng khoán · tối', group: 'Tài chính'},
+  'motion/sports': {bg: '#0A0F0D', ink: '#F5F7F2', accent: '#C6FF3D', accent2: '#FF3B3B', label: 'Thể thao · sân đêm', group: 'Thể thao'},
+  'motion/travel': {bg: '#F6EFE2', ink: '#23343B', accent: '#E2674A', accent2: '#2A8C8C', label: 'Du lịch · bưu thiếp', group: 'Du lịch'},
+  'motion/auto': {bg: '#0D0E10', ink: '#F1F1EE', accent: '#D9B779', accent2: '#6FA8DC', label: 'Xe cộ · showroom', group: 'Xe cộ'},
+  'motion/estate': {bg: '#F2EEE8', ink: '#1E1E1C', accent: '#A2763F', accent2: '#4F6D7A', label: 'Bất động sản · kiến trúc', group: 'Bất động sản'},
+  'motion/product': {bg: '#F3E9DC', ink: '#2B1D14', accent: '#D2552B', accent2: '#2E6B5E', label: 'Bán hàng · studio', group: 'Bán hàng'},
+  'motion/atlas': {bg: '#0C1A26', ink: '#EDE6D3', accent: '#E3A857', accent2: '#5FB3B3', label: 'Địa lý · chính trị', group: 'Địa lý'},
+  'motion/versus': {bg: '#121420', ink: '#F4F4F8', accent: '#3DA5FF', accent2: '#FF7A3D', label: 'So sánh · đối đầu', group: 'So sánh'},
 };
+/** Fields in the order the Studio filter lists them. */
+export const LOOK_GROUPS = [...new Set(Object.values(TEMPLATE_LOOKS).map((look) => look.group))];
 
 export async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);

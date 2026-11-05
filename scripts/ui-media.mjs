@@ -38,11 +38,29 @@ async function searchCommons(query, fetchImpl) {
 }
 
 /** How drawn pictures look in each template family, so they match the scene around them. */
-const STYLES = {
+export const IMAGE_STYLES = {
   'motion/paper': 'hand-drawn ink and watercolor illustration on cream paper, soft muted colors, simple shapes, gentle light',
   'motion/night': 'flat vector illustration, deep navy background, teal and violet accents, soft glow, clean shapes',
   'motion/lecture': 'clean flat diagram illustration, deep blue-grey background, warm gold and soft cyan accents, minimal shapes, textbook style',
   'motion/pop': 'bold pop-art illustration, saturated hot pink, yellow and violet, strong shapes, high contrast, playful',
+  'motion/lecture-light': 'clean flat textbook diagram illustration on a white page, rust red and petrol blue accents, minimal shapes',
+  'motion/magazine': 'glossy magazine editorial illustration, bright cream background, hot pink and turquoise accents, bold graphic shapes',
+  'motion/cinema': 'cinematic film still, dark moody scene, warm amber light, shallow depth of field, film grain, quiet atmosphere',
+  'motion/cinema-light': 'cinematic film still, soft warm daylight, cream and terracotta tones, gentle haze, film grain, calm atmosphere',
+  'motion/calm': 'serene nature scene, soft morning mist, sage green and sand tones, gentle light, peaceful and minimal',
+  'motion/podcast': 'moody studio illustration, dark charcoal background, warm orange light, soft shadows, intimate atmosphere',
+  'motion/finance': 'clean financial editorial illustration, cream paper background, cobalt blue and green accents, charts and coins, minimal',
+  'motion/finance-dark': 'dark trading screen style illustration, deep green-black background, neon green and red accents, data lines',
+  'motion/sports': 'dynamic sports illustration, night stadium under floodlights, lime green and red accents, motion and energy',
+  'motion/travel': 'vintage travel postcard illustration, warm cream paper, coral and teal colors, sunny landscape, inviting',
+  'motion/auto': 'car showroom photography style, dark studio, single spotlight, polished floor reflections, champagne highlights',
+  'motion/estate': 'architectural photography style, modern house interior with natural light, warm stone and bronze tones, clean lines',
+  'motion/beauty': 'luxury beauty product still life, plum and espresso background, champagne gold highlights, silk fabric, soft glow',
+  'motion/product': 'product photography on a sunlit studio shelf, warm beige walls, window light shadows, terracotta accents',
+  'motion/whiteboard': 'simple black marker line drawing on a white background, a few red and blue marker accents, hand-drawn',
+  'motion/atlas': 'vintage nautical chart illustration, navy blue sea, parchment land, gold compass details, cartographic style',
+  'motion/versus': 'bold split-screen illustration, blue on the left and orange on the right, dark background, strong contrast',
+  'motion/space': 'deep space illustration, dark starfield, cyan and violet nebula glow, futuristic and clean',
   news: 'editorial illustration, realistic lighting, calm colors, magazine style',
 };
 const FLUX = '@cf/black-forest-labs/flux-1-schnell';
@@ -96,7 +114,7 @@ export async function fetchSceneMedia(root, slug, queries, {aspect = '9:16', tem
     .filter((q) => Number.isInteger(q?.scene) && q.scene >= 0 && (text(q.query) || text(q.prompt) || text(q.person)))
     .slice(0, MAX_QUERIES);
   const account = env.CLOUDFLARE_ACCOUNT_ID?.trim(), token = env.CLOUDFLARE_API_TOKEN?.trim();
-  const style = STYLES[templateId] || (templateId.startsWith('news/') ? STYLES.news : STYLES['motion/night']);
+  const style = IMAGE_STYLES[templateId] || (templateId.startsWith('news/') ? IMAGE_STYLES.news : IMAGE_STYLES['motion/night']);
   const dir = path.join(root, 'public', slug, 'media');
   await mkdir(dir, {recursive: true});
   const pexels = env.PEXELS_API_KEY?.trim();

@@ -563,10 +563,73 @@ const HEALTH_RULES = [
   '- Ưu tiên stat khi lời đọc có số liệu, image khi nói tới cơ thể, thực phẩm, hoạt động nhìn thấy được. Không dùng chart hay compare.',
   '- Không viết lời khuyên tuyệt đối thay cho bác sĩ; cảnh cuối có thể nhắc hỏi ý kiến chuyên môn khi phù hợp.',
 ].join('\n');
-if ([SHARED_RULES, MOTION_RULES, NEWS_RULES, LECTURE_RULES, POP_RULES, HEALTH_RULES].some((rules) => rules.includes('}}'))) throw new Error('Director rules must not contain "}}" (n8n expression delimiter).');
+// Each genre look leans on the scene kinds its field needs (src/spec-video/motion/theme.ts lists the looks).
+const genre = (name, lines) => ['RIÊNG CHO MẪU ' + name + ':', ...lines.map((line) => '- ' + line)].join('\n');
+const CINEMA_RULES = genre('NHÂN SINH', [
+  'Video kể chuyện, triết lý sống: quote cho câu chốt, image cho cảnh gợi không khí (imagePrompt kiểu khung hình phim, không vẽ người thật), steps hoặc myth cho bài học. Hạn chế chart, stat, quiz.',
+  'headline ngắn như một câu thoại, giọng trầm, không hô hào.',
+]);
+const LOOK_RULES = {
+  'motion/pop': POP_RULES,
+  'motion/magazine': POP_RULES + '\n' + genre('TẠP CHÍ', ['quote cho phát ngôn có trong lời đọc, rank cho bảng xếp hạng, timeline cho chặng đường sự nghiệp.']),
+  'motion/lecture': LECTURE_RULES,
+  'motion/lecture-light': LECTURE_RULES,
+  'motion/cinema': CINEMA_RULES,
+  'motion/cinema-light': CINEMA_RULES,
+  'motion/calm': genre('AN NHIÊN', [
+    'Video chữa lành, thiền, sống chậm: quote cho câu chiêm nghiệm, image cho thiên nhiên (imagePrompt phong cảnh yên tĩnh), steps cho bài thực hành (thở, thiền), icons cho những điều nhỏ. Không dùng chart, stat, quiz, rank.',
+    'headline nhẹ nhàng, không ra lệnh, không hứa chữa bệnh.',
+  ]),
+  'motion/podcast': genre('PODCAST', [
+    'Video kể chuyện như một tập podcast: quote cho câu nói của nhân vật hoặc người kể, timeline khi câu chuyện đi theo mốc, steps cho điều rút ra, myth cho niềm tin sai. Ít image.',
+    'Cảnh đầu giới thiệu chủ đề tập như tên tập; cảnh cuối hẹn tập sau hoặc mời người nghe chia sẻ.',
+  ]),
+  'motion/finance': genre('TÀI CHÍNH', [
+    'chart khi lời đọc có từ 2 số so sánh được (theo năm, theo kênh), stat cho một con số then chốt, compare cho hai lựa chọn, myth cho hiểu lầm về tiền; flow cho cơ chế (lãi kép, dòng tiền).',
+    'Chỉ dùng số có trong lời đọc. Không khuyên mua, bán một mã cụ thể; cảnh cuối có thể nhắc đây không phải lời khuyên đầu tư.',
+  ]),
+  'motion/sports': genre('THỂ THAO', [
+    'photo (kèm person) khi nói về cầu thủ, vận động viên, đội bóng thật; stat cho tỉ số, thành tích; timeline cho diễn biến trận hoặc mùa giải; rank cho bảng xếp hạng; compare cho hai đội, hai cầu thủ.',
+    'headline ngắn, mạnh như dòng tít thể thao. Chỉ dùng tỉ số, số liệu có trong lời đọc.',
+  ]),
+  'motion/travel': genre('DU LỊCH', [
+    'photo cho địa danh, món ăn, khung cảnh có thật (không có person); steps cho lịch trình theo ngày; icons cho đồ cần mang, checklist; stat cho chi phí, khoảng cách; map khi nói vị trí quốc gia.',
+    'Giọng gần gũi như một người bạn đã đi; chi phí chỉ lấy từ lời đọc.',
+  ]),
+  'motion/auto': genre('XE CỘ', [
+    'photo hoặc image cho mẫu xe, nội thất; compare cho hai mẫu xe hoặc xe điện với xe xăng; stat cho thông số (công suất, quãng đường, giá) có trong lời đọc; steps cho lời khuyên khi mua, lái.',
+  ]),
+  'motion/estate': genre('BẤT ĐỘNG SẢN', [
+    'image cho không gian, kiến trúc, nội thất; steps cho nguyên tắc thiết kế hoặc thủ tục; stat cho diện tích, giá, tiến độ; timeline cho dự án, quy hoạch; compare cho hai phương án.',
+    'Không hứa lợi nhuận đầu tư; giá và quy hoạch chỉ lấy từ lời đọc.',
+  ]),
+  'motion/beauty': genre('LÀM ĐẸP', [
+    'steps cho quy trình chăm sóc, myth cho hiểu lầm phổ biến, icons cho thành phần, image cho kết cấu sản phẩm, chất liệu. Hạn chế chart.',
+    'Không khẳng định tác dụng như thuốc; cảnh cuối có thể nhắc hỏi bác sĩ da liễu khi phù hợp.',
+  ]),
+  'motion/product': genre('BÁN HÀNG', [
+    'Cảnh đầu nêu vấn đề của người mua hoặc lộ diện sản phẩm (image); icons cho tính năng nổi bật; steps cho cách dùng; stat cho thông số; compare cho trước và sau, hoặc với cách cũ.',
+    'Cảnh cuối là lời kêu gọi hành động ngắn (vd "Đặt ngay hôm nay"). KHÔNG bịa giá, khuyến mãi, đánh giá của khách; chỉ dùng điều có trong lời đọc.',
+  ]),
+  'motion/whiteboard': genre('BẢNG TRẮNG', [
+    'Mọi thứ như vẽ tay trên bảng: flow cho quá trình, steps, diagram khi có hình học hay sơ đồ, quiz để hỏi lại người xem, icons. Hạn chế photo và image.',
+  ]),
+  'motion/atlas': genre('ĐỊA LÝ · CHÍNH TRỊ', [
+    'map khi nói về quốc gia, vùng, tuyến đường; timeline cho lịch sử, chuỗi sự kiện; chart cho số liệu so sánh giữa các nước; flow cho chuỗi nguyên nhân và hệ quả; quote cho phát ngôn có trong lời đọc.',
+    'Giữ giọng trung lập, trình bày các bên, không phán xét.',
+  ]),
+  'motion/versus': genre('SO SÁNH', [
+    'compare là cảnh chính (ít nhất 1, tốt nhất 2 với hai góc khác nhau); stat cho số liệu đối đầu; quiz hỏi người xem chọn bên nào; myth cho định kiến về một bên.',
+    'Cảnh cuối kết luận theo nhu cầu người xem, không tuyên bố một bên thắng tuyệt đối.',
+  ]),
+  'motion/space': genre('KHÔNG GIAN', [
+    'Video như chuyến bay qua từng chặng: flow cho hành trình nhiều bước, steps cho mỗi chặng, icons, stat. Mỗi cảnh một bước rõ ràng.',
+  ]),
+};
+if ([SHARED_RULES, MOTION_RULES, NEWS_RULES, HEALTH_RULES, JSON.stringify(LOOK_RULES)].some((rules) => rules.includes('}}'))) throw new Error('Director rules must not contain "}}" (n8n expression delimiter).');
 const director = node('Director Agent', '@n8n/n8n-nodes-langchain.chainLlm', 1.7, {
   promptType: 'define', hasOutputParser: true,
-  text: `={{ ($('Start').first().json.job.templateId.startsWith('motion/') ? ${JSON.stringify(MOTION_RULES)} + ($('Start').first().json.job.templateId === 'motion/pop' ? '\\n' + ${JSON.stringify(POP_RULES)} : '') + ($('Start').first().json.job.templateId === 'motion/lecture' ? '\\n' + ${JSON.stringify(LECTURE_RULES)} : '') : ${JSON.stringify(NEWS_RULES)} + ($('Start').first().json.job.templateId === 'news/health-briefing-light' ? '\\n' + ${JSON.stringify(HEALTH_RULES)} : '')) + '\\n\\n' + ${JSON.stringify(SHARED_RULES)} + ($('Start').first().json.data.format ? '\\n- DẠNG VIDEO: ' + $('Start').first().json.data.format + ($('Start').first().json.data.demo ? '. DEMO: ' + JSON.stringify($('Start').first().json.data.demo) : '') : '') + '\\n- Số cảnh: ' + $('Visual Parts').first(1).json.scenes.length + '.\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}`,
+  text: `={{ ($('Start').first().json.job.templateId.startsWith('motion/') ? ${JSON.stringify(MOTION_RULES)} + '\\n' + ((${JSON.stringify(LOOK_RULES)})[$('Start').first().json.job.templateId] || '') : ${JSON.stringify(NEWS_RULES)} + ($('Start').first().json.job.templateId === 'news/health-briefing-light' ? '\\n' + ${JSON.stringify(HEALTH_RULES)} : '')) + '\\n\\n' + ${JSON.stringify(SHARED_RULES)} + ($('Start').first().json.data.format ? '\\n- DẠNG VIDEO: ' + $('Start').first().json.data.format + ($('Start').first().json.data.demo ? '. DEMO: ' + JSON.stringify($('Start').first().json.data.demo) : '') : '') + '\\n- Số cảnh: ' + $('Visual Parts').first(1).json.scenes.length + '.\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}`,
 }, retry);
 const described = (description) => ({type: 'string', description});
 const directorParser = parser('Visual Schema', {

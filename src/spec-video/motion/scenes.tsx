@@ -134,14 +134,17 @@ export function StatScene({v}: {v: StatVisual}) {
   const label = useEnter(30);
   const shown = Number.isInteger(v.value) ? Math.round(v.value * count).toLocaleString('vi-VN') : (v.value * count).toLocaleString('vi-VN', {maximumFractionDigits: 1});
   const d = (wide ? 640 : 760) * u;
+  // Long numbers ("15.000 km") shrink to stay inside the ring: about 0.62 em per character, the suffix at half size.
+  const final = `${v.prefix ?? ''}${Number.isInteger(v.value) ? v.value.toLocaleString('vi-VN') : v.value.toLocaleString('vi-VN', {maximumFractionDigits: 1})}`;
+  const size = Math.min(200 * u, (d * 270 / 400 * 0.92) / (0.62 * (final.length + 0.46 * (v.suffix ?? '').length)));
   return <div style={{display: 'grid', gap: 40 * u, alignContent: 'center', justifyItems: wide ? 'start' : 'center', height: '100%', textAlign: wide ? 'left' : 'center'}}>
     <Headline text={v.headline} size={wide ? 80 : 72}/>
     <div style={{position: 'relative', width: d, height: d * 0.72, display: 'grid', placeItems: 'center'}}>
       <svg viewBox="0 0 400 290" width={d} height={d * 0.72} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
         <SketchCircle cx={200} cy={145} d={270} progress={ring} color={theme.accent} width={theme.sketchy ? 5 : 4} seed={11}/>
       </svg>
-      <div style={{fontFamily: theme.display, fontSize: 200 * u, fontWeight: 800, lineHeight: 1, color: theme.ink, whiteSpace: 'nowrap'}}>
-        {v.prefix}{shown}<span style={{fontSize: 92 * u, color: theme.accent}}>{v.suffix}</span>
+      <div style={{fontFamily: theme.display, fontSize: size, fontWeight: 800, lineHeight: 1, color: theme.ink, whiteSpace: 'nowrap'}}>
+        {v.prefix}{shown}<span style={{fontSize: size * 0.46, color: theme.accent}}>{v.suffix}</span>
       </div>
     </div>
     <div style={{opacity: label, transform: `translateY(${(1 - label) * 20}px)`, display: 'grid', gap: 10 * u, maxWidth: 900 * u}}>
