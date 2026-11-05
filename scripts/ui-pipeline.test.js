@@ -107,10 +107,13 @@ describe('entertainment and real people', () => {
       {kind: 'photo', person: 'Sơn Tùng M-TP', imageQuery: 'Son Tung concert'},
       {kind: 'flow', person: 'Bỏ qua'},
       {kind: 'title', imagePrompt: 'confetti'},
+      {kind: 'image', source: 'Bresenham · trang 12'},
     ])).toEqual([
-      {scene: 0, query: '', prompt: 'stage lights', person: '', source: 'illustration'},
-      {scene: 1, query: 'Son Tung concert', prompt: '', person: 'Sơn Tùng M-TP', source: 'photo'},
-      {scene: 3, query: '', prompt: 'confetti', person: '', source: 'illustration'},
+      {scene: 0, query: '', prompt: 'stage lights', person: '', page: ''},
+      {scene: 1, query: 'Son Tung concert', prompt: '', person: 'Sơn Tùng M-TP', page: ''},
+      {scene: 3, query: '', prompt: 'confetti', person: '', page: ''},
+      // A scene citing a page of the attached deck asks for that page's picture.
+      {scene: 4, query: '', prompt: '', person: '', page: 'Bresenham · trang 12'},
     ]);
     expect(media['Fetch Media'].parameters.options.timeout).toBeGreaterThanOrEqual(180000);
   });

@@ -20,6 +20,7 @@ export const PROVIDERS = {
   groq: {label: 'Groq', use: 'Nghe lại giọng đọc để căn thời gian (Whisper), nhập giọng nói, gợi ý', env: ['GROQ_API_KEY'], origin: 'https://api.groq.com', get: 'https://console.groq.com/keys'},
   cloudflare: {label: 'Cloudflare Workers AI', use: 'Vẽ ảnh minh hoạ, đọc ảnh đính kèm', env: ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'], origin: 'https://api.cloudflare.com', get: 'https://dash.cloudflare.com/profile/api-tokens'},
   pexels: {label: 'Pexels', use: 'Ảnh chụp có sẵn cho cảnh minh hoạ', env: ['PEXELS_API_KEY'], origin: 'https://api.pexels.com', get: 'https://www.pexels.com/api/'},
+  openai: {label: 'OpenAI (tạo ảnh, trả phí)', use: 'Vẽ ảnh minh hoạ khi slide không có hình và không tìm được ảnh thật. Cần khoá OpenAI API có nạp tiền; gói ChatGPT Plus không dùng được', env: ['OPENAI_API_KEY'], origin: 'https://api.openai.com', get: 'https://platform.openai.com/api-keys'},
 };
 
 const MINUTE = 60_000;
@@ -41,6 +42,8 @@ export function classifyFailure(provider, status, text, headers, now = new Date(
   const body = String(text || '');
   if (status === 401 || /API_KEY_INVALID|API key not valid|invalid api key|Invalid API Key|Authentication error/i.test(body)) return {kind: 'invalid', until: new Date(now.getTime() + 30 * MINUTE)};
   if (status === 403 && provider !== 'cloudflare') return {kind: 'invalid', until: new Date(now.getTime() + 30 * MINUTE)};
+  // OpenAI out of credit: nothing comes back until someone tops up, so rest the key for hours.
+  if (/insufficient_quota|billing_hard_limit/i.test(body)) return {kind: 'quota', until: new Date(now.getTime() + 6 * 60 * MINUTE)};
   const daily = /per ?day|PerDay|daily|allocation|requests per day|RPD|TPD/i.test(body);
   if (status === 429 || (provider === 'cloudflare' && /allocation|exceeded/i.test(body))) {
     if (daily) return {kind: 'quota', until: nextMidnight(now, provider === 'gemini' ? 'America/Los_Angeles' : 'UTC'), daily: true};
@@ -244,6 +247,7 @@ const KEY_SHAPES = {
   groq: [/^gsk_[0-9A-Za-z]{20,}$/, 'Khoá Groq bắt đầu bằng gsk_.'],
   cloudflare: [/^[0-9A-Za-z_-]{30,}$/, 'API token Cloudflare gồm chữ, số, - và _, dài từ 30 ký tự.'],
   pexels: [/^[0-9A-Za-z]{40,}$/, 'Khoá Pexels gồm chữ và số, dài từ 40 ký tự.'],
+  openai: [/^sk-[0-9A-Za-z_-]{20,}$/, 'Khoá OpenAI bắt đầu bằng sk-.'],
 };
 export const keyShapeError = (provider, key) => (KEY_SHAPES[provider] && !KEY_SHAPES[provider][0].test(String(key || '').trim()) ? KEY_SHAPES[provider][1] : null);
 
@@ -254,6 +258,7 @@ export async function testKey(provider, {key, account}, fetchImpl = globalThis.f
     groq: ['https://api.groq.com/openai/v1/models', {authorization: `Bearer ${key}`}],
     cloudflare: [`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account || '')}/ai/models/search?per_page=1`, {authorization: `Bearer ${key}`}],
     pexels: ['https://api.pexels.com/v1/search?query=coffee&per_page=1', {authorization: key}],
+    openai: ['https://api.openai.com/v1/models', {authorization: `Bearer ${key}`}],
   }[provider];
   try {
     const response = await fetchImpl(call[0], {headers: call[1], signal: AbortSignal.timeout(15000)});

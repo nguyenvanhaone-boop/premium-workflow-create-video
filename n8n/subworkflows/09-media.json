@@ -5,7 +5,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "dd133ab5-c5d8-497e-b53a-edbc56213e6b",
+      "id": "45d541e6-ac69-4154-9e83-6964ad722793",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "72c49885-8b56-4e33-a7ba-922dc031a937",
+      "id": "91831176-0bec-4c2f-8daa-bb1fb068b014",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "a29ffeea-2c37-4d4d-85ce-9a6f6e3e7bee",
+      "id": "4c47f229-3341-40a0-900f-7c9b65b5b4da",
       "name": "Fetch Media",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -71,7 +71,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({queries: $('Start').first().json.data.visuals.map((v, i, all) => (i === 0 || i === all.length - 1 || ['image', 'photo', 'rank', 'myth', 'quote', 'stat', 'quiz', 'title'].includes(v.kind)) && (v.imagePrompt || v.imageQuery || v.person) ? {scene: i, query: v.imageQuery || '', prompt: v.imagePrompt || '', person: v.person || '', source: v.imageSource || (['image', 'photo'].includes(v.kind) ? 'photo' : 'illustration')} : null).filter(Boolean)}) }}",
+        "jsonBody": "={{ JSON.stringify({queries: $('Start').first().json.data.visuals.map((v, i, all) => (i === 0 || i === all.length - 1 || ['image', 'photo', 'rank', 'myth', 'quote', 'stat', 'quiz', 'title'].includes(v.kind)) && (v.imagePrompt || v.imageQuery || v.person || v.source) ? {scene: i, query: v.imageQuery || '', prompt: v.imagePrompt || '', person: v.person || '', page: v.source || ''} : null).filter(Boolean)}) }}",
         "options": {
           "timeout": 240000
         }
@@ -82,7 +82,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "daf218f2-24ea-44db-86a9-bbcba68628ea",
+      "id": "c11bdc60-1c30-4877-9103-37272efa873d",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,

@@ -15,7 +15,8 @@ const readSettings = (): {templateId: string; options: VideoOptions} => {
 /** Sample clip rendered by Kinora for a look and frame (ui/looks, see README there). */
 export const sampleClip = (templateId: string, aspect: Aspect) => `/looks/${lookSlug(templateId)}${aspect === '9:16' ? '' : `-${aspect.replace(':', 'x')}`}.mp4`;
 
-type Attachment = {id: string; name: string; kind: 'document' | 'image'; status: 'reading' | 'ready' | 'error'; text: string; error?: string; preview?: string};
+/** `held` is the server's id for the pictures found inside a deck or PDF (`pictures` of them). */
+type Attachment = {id: string; name: string; kind: 'document' | 'image'; status: 'reading' | 'ready' | 'error'; text: string; error?: string; preview?: string; held?: string; pictures?: number};
 const MAX_FILES = 5;
 const MAX_FILE_MB = 10;
 const ACCEPT = '.pdf,.docx,.pptx,.txt,.md,.csv,.tsv,.json,.srt,.vtt,.html,.png,.jpg,.jpeg,.webp,.gif';
@@ -70,12 +71,12 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
       const kind = file.type.startsWith('image/') ? 'image' : 'document';
       setFiles((list) => [...list, {id, name: file.name, kind, status: 'reading', text: '', preview: kind === 'image' ? URL.createObjectURL(file) : undefined}]);
       if (file.size > MAX_FILE_MB * 1024 * 1024) { updateFile(id, {status: 'error', error: `Quá ${MAX_FILE_MB} MB`}); continue; }
-      api<{text: string}>(`/api/attachments?name=${encodeURIComponent(file.name)}`, {method: 'POST', headers: {'content-type': file.type || 'application/octet-stream'}, body: file})
-        .then(({text}) => updateFile(id, {status: 'ready', text}))
+      api<{text: string; id?: string; pictures?: number}>(`/api/attachments?name=${encodeURIComponent(file.name)}`, {method: 'POST', headers: {'content-type': file.type || 'application/octet-stream'}, body: file})
+        .then(({text, id: held, pictures}) => updateFile(id, {status: 'ready', text, held, pictures}))
         .catch((reason) => updateFile(id, {status: 'error', error: reason instanceof Error ? reason.message : String(reason)}));
     }
   };
-  const attachments = () => ready.map(({name, text}) => ({name, text}));
+  const attachments = () => ready.map(({name, text, held}) => ({name, text, id: held}));
   // AI rewrites of the user's own idea; picking one replaces the brief.
   const [suggestions, setSuggestions] = useState<SuggestResult | null>(null);
   const [suggesting, setSuggesting] = useState(false);
@@ -161,7 +162,7 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
         {files.length > 0 && <ul className="attachments" aria-label="File đính kèm">{files.map((file) => <li key={file.id} className={`attachment ${file.status}`}>
           {file.preview ? <img src={file.preview} alt=""/> : <span className="attachment-icon">{file.status === 'reading' ? <LoaderCircle className="spin" size={16}/> : <FileText size={16}/>}</span>}
           <span className="attachment-name"><strong title={file.name}>{file.name}</strong>
-            <small>{file.status === 'reading' ? (file.kind === 'image' ? 'AI đang đọc ảnh…' : 'Đang đọc…') : file.status === 'error' ? file.error : `${file.text.length.toLocaleString('vi-VN')} ký tự`}</small></span>
+            <small>{file.status === 'reading' ? (file.kind === 'image' ? 'AI đang đọc ảnh…' : 'Đang đọc…') : file.status === 'error' ? file.error : `${file.text.length.toLocaleString('vi-VN')} ký tự${file.pictures ? ` · ${file.pictures} hình dùng được trong video` : ''}`}</small></span>
           <button type="button" aria-label={`Bỏ ${file.name}`} onClick={() => removeFile(file.id)}><X size={14}/></button>
         </li>)}</ul>}
         <textarea id="brief" value={brief} maxLength={MAX_BRIEF} rows={2} onChange={(event) => { briefRevisionRef.current += 1; setBrief(event.target.value); }}

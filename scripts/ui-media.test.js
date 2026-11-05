@@ -2,7 +2,8 @@ import {afterAll, describe, expect, it} from 'vitest';
 import {mkdtemp, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {fetchSceneMedia} from './ui-media.mjs';
+import {mkdir, writeFile} from 'node:fs/promises';
+import {fetchSceneMedia, matches} from './ui-media.mjs';
 
 const dirs = [];
 const root = async () => { const dir = await mkdtemp(path.join(tmpdir(), 'kinora-media-')); dirs.push(dir); return dir; };
@@ -10,7 +11,8 @@ afterAll(() => Promise.all(dirs.map((dir) => rm(dir, {recursive: true, force: tr
 
 const ok = (data) => ({ok: true, status: 200, json: async () => data});
 const image = (type = 'image/jpeg') => ({ok: true, status: 200, headers: new Headers({'content-type': type}), arrayBuffer: async () => new TextEncoder().encode('jpeg-bytes').buffer});
-const commons = (url, width = 1280) => ok({query: {pages: {7: {index: 1, imageinfo: [{mime: 'image/jpeg', width, thumburl: url, extmetadata: {Artist: {value: '<a href="#">Jane</a> (<a href="#">more from this user</a>)'}, LicenseShortName: {value: 'CC BY-SA 4.0'}}}]}}}});
+/** A Commons answer; its title has to name what was searched for. */
+const commons = (url, width = 1280, title = 'File:Coffee beans and the Eiffel Tower at night.jpg') => ok({query: {pages: {7: {index: 1, title, imageinfo: [{mime: 'image/jpeg', width, thumburl: url, extmetadata: {Artist: {value: '<a href="#">Jane</a> (<a href="#">more from this user</a>)'}, LicenseShortName: {value: 'CC BY-SA 4.0'}}}]}}}});
 
 describe('scene images', () => {
   it('saves a Commons image under public/<slug>/media with its credit', async () => {
@@ -38,11 +40,11 @@ describe('scene images', () => {
   it('never downloads from other hosts or non-image responses', async () => {
     const dir = await root();
     const evil = async (url) => url.startsWith('https://commons') ? commons('https://169.254.169.254/latest/meta-data') : image();
-    const result = await fetchSceneMedia(dir, 'clip', [{scene: 0, query: 'x'}], {env: {}, fetchImpl: evil});
+    const result = await fetchSceneMedia(dir, 'clip', [{scene: 0, query: 'coffee'}], {env: {}, fetchImpl: evil});
     expect(result.media).toEqual({});
     expect(result.misses[0]).toContain('169.254.169.254');
     const html = async (url) => url.startsWith('https://commons') ? commons('https://upload.wikimedia.org/a.jpg') : image('text/html');
-    expect((await fetchSceneMedia(dir, 'clip', [{scene: 0, query: 'x'}], {env: {}, fetchImpl: html})).misses[0]).toContain('Không phải ảnh');
+    expect((await fetchSceneMedia(dir, 'clip', [{scene: 0, query: 'coffee'}], {env: {}, fetchImpl: html})).misses[0]).toContain('Không phải ảnh');
   });
 
   it('draws illustrations with Workers AI in the template look, and searches real subjects first', async () => {
@@ -64,7 +66,7 @@ describe('scene images', () => {
     expect(media[1].credit).toContain('Wikimedia Commons');
   });
 
-  it('falls back from a failed drawing to a search, and reports when both fail', async () => {
+  it('looks for a real photo before drawing, and reports when both fail', async () => {
     const dir = await root();
     const env = {CLOUDFLARE_ACCOUNT_ID: 'acc', CLOUDFLARE_API_TOKEN: 'tok'};
     const down = async (url) => url.includes('/ai/run/') ? {ok: false, status: 429} : url.startsWith('https://commons') ? commons('https://upload.wikimedia.org/a.jpg') : image();
@@ -73,6 +75,56 @@ describe('scene images', () => {
     const result = await fetchSceneMedia(dir, 'clip', [{scene: 0, query: 'coffee', prompt: 'coffee cup'}], {env, fetchImpl: none});
     expect(result.media).toEqual({});
     expect(result.misses[0]).toContain('Workers AI 429');
+  });
+
+  it('skips Commons pictures that are not about the search words', async () => {
+    expect(matches('roasted coffee beans', 'File:Roasted coffee bean close-up.jpg')).toBe(true);
+    expect(matches('optimal solution lightbulb', 'File:Stadium lights at night.jpg')).toBe(false);
+    expect(matches('Eiffel Tower', 'File:Tour Eiffel - Paris.jpg')).toBe(false);
+    expect(matches('Eiffel Tower', 'File:Eiffel tower at dusk.jpg')).toBe(true);
+    const dir = await root();
+    const env = {CLOUDFLARE_ACCOUNT_ID: 'acc', CLOUDFLARE_API_TOKEN: 'tok'};
+    const fetchImpl = async (url) => url.includes('/ai/run/') ? ok({result: {image: Buffer.from('drawn').toString('base64')}})
+      : url.startsWith('https://commons') ? commons('https://upload.wikimedia.org/a.jpg', 1280, 'File:Football stadium.jpg') : image();
+    const {media, tally} = await fetchSceneMedia(dir, 'clip', [{scene: 0, query: 'integer arithmetic algorithm', prompt: 'a pixel grid'}], {env, fetchImpl});
+    expect(media[0].credit).toBe('Ảnh minh hoạ tạo bằng AI');
+    expect(tally).toEqual({slide: 0, photo: 0, drawn: 1});
+  });
+
+  it("shows the picture from the user's own slide on the page a scene cites, before anything else", async () => {
+    const dir = await root();
+    await mkdir(path.join(dir, 'public/clip/slides'), {recursive: true});
+    await writeFile(path.join(dir, 'public/clip/slides/index.json'), JSON.stringify({docs: [{name: 'CG.3 Bresenham.pdf', pages: {12: ['clip/slides/0-page-12-0.png', 'clip/slides/0-page-12-1.png']}}]}));
+    const calls = [];
+    const fetchImpl = async (url) => { calls.push(url); return url.startsWith('https://commons') ? commons('https://upload.wikimedia.org/a.jpg') : image(); };
+    const {media, tally} = await fetchSceneMedia(dir, 'clip', [
+      {scene: 1, query: 'coffee beans', page: 'CG.3 · trang 12'},
+      {scene: 2, page: 'CG.3 · trang 12'},
+      {scene: 3, query: 'coffee beans', page: 'CG.3 · trang 40'},
+    ], {env: {}, fetchImpl});
+    expect(media[1]).toEqual({src: 'clip/slides/0-page-12-0.png', credit: 'Hình trong CG.3 Bresenham.pdf · trang 12'});
+    // A second scene on the same page gets the page's other picture.
+    expect(media[2].src).toBe('clip/slides/0-page-12-1.png');
+    // A page without pictures falls back to a real photo.
+    expect(media[3].credit).toContain('Wikimedia Commons');
+    expect(tally).toEqual({slide: 2, photo: 1, drawn: 0});
+    expect(calls.filter((url) => url.startsWith('https://commons'))).toHaveLength(1);
+  });
+
+  it('draws with OpenAI when a key is set, and with Workers AI when OpenAI fails', async () => {
+    const dir = await root();
+    const sent = [];
+    const fetchImpl = async (url, init) => {
+      if (url === 'https://api.openai.com/v1/images/generations') { sent.push(JSON.parse(init.body)); return ok({data: [{b64_json: Buffer.from('png').toString('base64')}]}); }
+      if (url.includes('/ai/run/')) return ok({result: {image: Buffer.from('flux').toString('base64')}});
+      return ok({query: {pages: {}}});
+    };
+    const env = {OPENAI_API_KEY: 'sk-test', CLOUDFLARE_ACCOUNT_ID: 'acc', CLOUDFLARE_API_TOKEN: 'tok'};
+    const {media} = await fetchSceneMedia(dir, 'clip', [{scene: 0, prompt: 'a pixel grid on a whiteboard'}], {aspect: '16:9', env, fetchImpl});
+    expect(media[0]).toEqual({src: 'clip/media/scene-0.png', credit: 'Ảnh minh hoạ tạo bằng AI (OpenAI)'});
+    expect(sent[0]).toMatchObject({model: 'gpt-image-1', size: '1536x1024', quality: 'medium'});
+    const broke = async (url, init) => url.startsWith('https://api.openai.com') ? {ok: false, status: 429} : fetchImpl(url, init);
+    expect((await fetchSceneMedia(dir, 'clip', [{scene: 0, prompt: 'a pixel grid'}], {env, fetchImpl: broke})).media[0].credit).toBe('Ảnh minh hoạ tạo bằng AI');
   });
 
   it('ignores malformed queries and caps how many are fetched', async () => {

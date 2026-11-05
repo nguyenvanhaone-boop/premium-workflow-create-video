@@ -139,9 +139,10 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
     if (req.method !== 'POST') return json(res, 405, {error: 'Method not allowed'});
     const input = await body(req, action === 'voice' ? 40_000_000 : 2_000_000);
     if (action === 'media') {
-      const {media, misses, notes} = await fetchSceneMedia(root, job.slug, input.queries, {aspect: job.options?.aspect, templateId: job.templateId});
+      const {media, misses, notes, tally} = await fetchSceneMedia(root, job.slug, input.queries, {aspect: job.options?.aspect, templateId: job.templateId});
       for (const note of notes) pipelineLog(job, `ảnh người thật · ${note}`);
-      pipelineLog(job, `ảnh minh hoạ: ${Object.keys(media).length} cảnh${misses.length ? ` (bỏ qua ${misses.length})` : ''}`);
+      const from = [tally.slide && `${tally.slide} từ slide`, tally.photo && `${tally.photo} ảnh thật`, tally.drawn && `${tally.drawn} vẽ bằng AI`].filter(Boolean).join(', ');
+      pipelineLog(job, `ảnh minh hoạ: ${Object.keys(media).length} cảnh${from ? ` (${from})` : ''}${misses.length ? ` · bỏ qua ${misses.length}: ${misses.join('; ').slice(0, 300)}` : ''}`);
       return json(res, 200, {media, misses});
     }
     if (action === 'artifact') {

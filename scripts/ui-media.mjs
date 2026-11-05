@@ -1,15 +1,18 @@
-// Finds or draws one picture per scene for the n8n pipeline.
-// Real places, people and objects ("photo") come from Wikimedia Commons, then
-// Pexels when PEXELS_API_KEY is set. Everything else ("illustration": habits,
-// feelings, ideas) is drawn by Cloudflare Workers AI (Flux) in the template's
-// look, which also covers photos nobody has uploaded. Files are only
-// downloaded from those services' image hosts; drawn images come back inline.
+// Finds or draws one picture per scene for the n8n pipeline, in this order:
+// 1. a picture from the user's own slides or PDF, on the page the scene cites
+//    ("Bresenham · trang 12"; see ui-slide-images.mjs);
+// 2. a real photo: Wikimedia Commons (only when its title or description
+//    matches the search words), then Pexels when PEXELS_API_KEY is set;
+// 3. a drawing in the template's look: OpenAI when OPENAI_API_KEY is set (a paid
+//    API key, not a ChatGPT subscription), otherwise Cloudflare Workers AI (Flux).
+// Files are only downloaded from those services' image hosts; drawn images come back inline.
 // A scene about a named real person ("person") gets a found photo from the
 // Media Agent (media-agent.mjs) and is never drawn: without a photo it gets a
 // drawing with no people in it.
 import {mkdir, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {downloadImage, findPersonPhoto} from './media-agent.mjs';
+import {citedPages, readSlides} from './ui-slide-images.mjs';
 
 const USER_AGENT = 'KinoraStudio/1.0 (student project; scene images)';
 const MAX_QUERIES = 10;
@@ -20,6 +23,16 @@ const EXT = {'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp'};
 
 const plain = (html) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
+const STOP = new Set(['the', 'and', 'with', 'for', 'from', 'into', 'over', 'under', 'near', 'of', 'in', 'on', 'at', 'by', 'to', 'a', 'an', 'photo', 'image', 'picture', 'view']);
+const words = (text) => String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !STOP.has(w));
+/** True when enough search words (by their first five letters, so plurals count) appear in the text. */
+export function matches(query, text) {
+  const want = [...new Set(words(query))];
+  if (!want.length) return false;
+  const have = new Set(words(text).map((w) => w.slice(0, 5)));
+  return want.filter((w) => have.has(w.slice(0, 5))).length >= Math.min(2, want.length);
+}
+
 async function searchCommons(query, fetchImpl) {
   const params = new URLSearchParams({action: 'query', format: 'json', origin: '*', generator: 'search', gsrsearch: `${query} filetype:bitmap`, gsrnamespace: '6', gsrlimit: '6', prop: 'imageinfo', iiprop: 'url|mime|size|extmetadata', iiurlwidth: '1280'});
   const response = await fetchImpl(`https://commons.wikimedia.org/w/api.php?${params}`, {headers: {'user-agent': USER_AGENT}, signal: AbortSignal.timeout(10000)});
@@ -29,6 +42,8 @@ async function searchCommons(query, fetchImpl) {
     const info = page.imageinfo?.[0];
     if (!info || !EXT[info.mime] || info.width < 640) continue;
     const meta = info.extmetadata || {};
+    // Commons search also matches categories and other files' links; only keep a picture that is about the words.
+    if (!matches(query, `${page.title} ${plain(meta.ImageDescription?.value)} ${plain(meta.ObjectName?.value)}`)) continue;
     // Commons appends a "(more from this user)" link to many author names.
     const author = plain(meta.Artist?.value).replace(/\(\s*more from this user\s*\)/i, '').trim().slice(0, 50);
     const license = plain(meta.LicenseShortName?.value);
@@ -65,11 +80,30 @@ export const IMAGE_STYLES = {
 };
 const FLUX = '@cf/black-forest-labs/flux-1-schnell';
 
+const OPENAI_SIZES = {'9:16': '1024x1536', '16:9': '1536x1024', '1:1': '1024x1024'};
+
+/** OpenAI image API (paid per image). The model and quality can be changed in .env. */
+async function drawWithOpenAI(prompt, style, {key, aspect, env}, fetchImpl) {
+  const response = await fetchImpl('https://api.openai.com/v1/images/generations', {
+    method: 'POST',
+    headers: {authorization: `Bearer ${key}`, 'content-type': 'application/json'},
+    body: JSON.stringify({model: env.OPENAI_IMAGE_MODEL || 'gpt-image-1', prompt: `${style}. ${prompt}. No text, no letters, no watermark.`, size: OPENAI_SIZES[aspect] || OPENAI_SIZES['9:16'], quality: env.OPENAI_IMAGE_QUALITY || 'medium', n: 1}),
+    signal: AbortSignal.timeout(150000),
+  });
+  if (!response.ok) throw new Error(`OpenAI ${response.status}`);
+  const image = (await response.json()).data?.[0]?.b64_json;
+  if (typeof image !== 'string' || !image) throw new Error('OpenAI không trả ảnh');
+  const bytes = Buffer.from(image, 'base64');
+  if (bytes.length > MAX_BYTES) throw new Error('Ảnh quá lớn');
+  return bytes;
+}
+
 async function drawImage(prompt, style, {account, token}, fetchImpl) {
   const response = await fetchImpl(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${FLUX}`, {
     method: 'POST',
     headers: {authorization: `Bearer ${token}`, 'content-type': 'application/json'},
-    body: JSON.stringify({prompt: `${style}. ${prompt}. No text, no letters, no watermark.`, steps: 4}),
+    // 8 steps (the model's maximum) instead of 4: slower, but far fewer smudged, fake-looking pictures.
+    body: JSON.stringify({prompt: `${style}. ${prompt}. Detailed, natural light, sharp focus. No text, no letters, no watermark.`, steps: 8}),
     signal: AbortSignal.timeout(45000),
   });
   if (!response.ok) throw new Error(`Workers AI ${response.status}`);
@@ -102,16 +136,17 @@ async function download(url, file, fetchImpl) {
 }
 
 /**
- * queries: [{scene, query?, prompt?, source?, person?}] from the Director: `query` is an English search
- * phrase, `prompt` an English description of a picture, `source` "photo" (search first) or
- * "illustration" (draw first), `person` the full name of a real person the scene is about.
- * Returns {media: {[scene]: {src, credit, focus?}}, misses: [...], notes: [...]} where src is a
- * path under public/ and `notes` says how each person's photo was found.
+ * queries: [{scene, query?, prompt?, person?, page?}] from the Director: `query` is an English search
+ * phrase, `prompt` an English description of a picture, `person` the full name of a real person the
+ * scene is about, `page` the scene's source in the attached document ("Bresenham · trang 12").
+ * Returns {media: {[scene]: {src, credit, focus?}}, misses: [...], notes: [...], tally} where src is a
+ * path under public/, `notes` says how each person's photo was found and `tally` counts pictures
+ * from slides, real photos and drawings.
  */
 export async function fetchSceneMedia(root, slug, queries, {aspect = '9:16', templateId = '', env = process.env, fetchImpl = fetch, lookup} = {}) {
   const text = (x) => (typeof x === 'string' ? x.trim().slice(0, 300) : '');
   const wanted = (Array.isArray(queries) ? queries : [])
-    .filter((q) => Number.isInteger(q?.scene) && q.scene >= 0 && (text(q.query) || text(q.prompt) || text(q.person)))
+    .filter((q) => Number.isInteger(q?.scene) && q.scene >= 0 && (text(q.query) || text(q.prompt) || text(q.person) || citedPages(q.page).length))
     .slice(0, MAX_QUERIES);
   const account = env.CLOUDFLARE_ACCOUNT_ID?.trim(), token = env.CLOUDFLARE_API_TOKEN?.trim();
   const style = IMAGE_STYLES[templateId] || (templateId.startsWith('news/') ? IMAGE_STYLES.news : IMAGE_STYLES['motion/night']);
@@ -119,18 +154,43 @@ export async function fetchSceneMedia(root, slug, queries, {aspect = '9:16', tem
   await mkdir(dir, {recursive: true});
   const pexels = env.PEXELS_API_KEY?.trim();
   const orientation = aspect === '16:9' ? 'landscape' : aspect === '1:1' ? 'square' : 'portrait';
+  const openai = env.OPENAI_API_KEY?.trim();
+  const slides = await readSlides(root, slug);
   const media = {}, misses = [], notes = [];
+  /** Where each picture came from, for the job log. */
+  const tally = {slide: 0, photo: 0, drawn: 0};
   // Photos already used per person, so a person shown in several scenes gets a different photo each time.
   const shown = new Map();
+  // Slide pictures already shown, so two scenes citing the same page get its different pictures when it has several.
+  const usedSlides = new Set();
   const fetchOne = async (want) => {
     const q = text(want.query).slice(0, 100), prompt = text(want.prompt), person = text(want.person).slice(0, 60);
     const name = `scene-${want.scene}`;
+    const fromSlides = async () => {
+      for (const page of citedPages(want.page)) {
+        for (const doc of slides) {
+          const files = doc.pages[page] || [];
+          const pick = files.find((file) => !usedSlides.has(file)) || files[0];
+          if (!pick) continue;
+          usedSlides.add(pick);
+          media[want.scene] = {src: pick, credit: `Hình trong ${doc.name} · trang ${page}`.slice(0, 80)};
+          tally.slide++;
+          return true;
+        }
+      }
+      return false;
+    };
     const draw = async () => {
-      if (!prompt || !account || !token) return false;
+      if (!prompt || (!openai && !(account && token))) return false;
       // A real person is never drawn: the drawing for their scene must not show anyone.
       const ask = person ? `${prompt}. Only objects, places and scenery: no people, no faces, no human figures` : prompt;
-      await writeFile(path.join(dir, `${name}.jpg`), await drawImage(ask, style, {account, token}, fetchImpl));
-      media[want.scene] = {src: `${slug}/media/${name}.jpg`, credit: 'Ảnh minh hoạ tạo bằng AI'};
+      let bytes = null, by = 'AI';
+      if (openai) bytes = await drawWithOpenAI(ask, style, {key: openai, aspect, env}, fetchImpl).then((b) => { by = 'OpenAI'; return b; }).catch((error) => { if (!(account && token)) throw error; return null; });
+      if (!bytes) bytes = await drawImage(ask, style, {account, token}, fetchImpl);
+      const file = `${name}${by === 'OpenAI' ? '.png' : '.jpg'}`;
+      await writeFile(path.join(dir, file), bytes);
+      media[want.scene] = {src: `${slug}/media/${file}`, credit: `Ảnh minh hoạ tạo bằng AI${by === 'OpenAI' ? ' (OpenAI)' : ''}`};
+      tally.drawn++;
       return true;
     };
     const search = async () => {
@@ -140,6 +200,7 @@ export async function fetchSceneMedia(root, slug, queries, {aspect = '9:16', tem
       if (!found) return false;
       const ext = await download(found.url, path.join(dir, name), fetchImpl);
       media[want.scene] = {src: `${slug}/media/${name}${ext}`, credit: found.credit};
+      tally.photo++;
       return true;
     };
     const key = person.toLowerCase();
@@ -151,6 +212,7 @@ export async function fetchSceneMedia(root, slug, queries, {aspect = '9:16', tem
       await writeFile(path.join(dir, name + ext), bytes);
       notes.push(`${person}: ${found.credit} (${found.steps.join(' → ')})`);
       media[want.scene] = {src: `${slug}/media/${name}${ext}`, credit: found.credit, focus: 'top'};
+      tally.photo++;
       shown.set(key, [...used, {url: found.url, media: media[want.scene]}]);
       return true;
     };
@@ -161,8 +223,8 @@ export async function fetchSceneMedia(root, slug, queries, {aspect = '9:16', tem
       media[want.scene] = first.media;
       return true;
     };
-    // A person is only ever a found photo. Another real subject is searched first; anything else is drawn first.
-    const order = person ? [findPerson, draw, reuse] : want.source === 'photo' || !prompt ? [search, draw] : [draw, search];
+    // The user's own slide first, then a real photo, and only then a drawing. A person is never drawn.
+    const order = person ? [fromSlides, findPerson, draw, reuse] : [fromSlides, search, draw];
     const errors = [];
     for (const step of order) {
       try { if (await step()) return; } catch (error) { errors.push(error.message); }
@@ -175,5 +237,5 @@ export async function fetchSceneMedia(root, slug, queries, {aspect = '9:16', tem
     ...wanted.filter((want) => !text(want.person)).map(fetchOne),
     (async () => { for (const want of people) await fetchOne(want); })(),
   ]);
-  return {media, misses, notes};
+  return {media, misses, notes, tally};
 }
