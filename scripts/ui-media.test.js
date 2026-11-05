@@ -135,6 +135,32 @@ describe('scene images', () => {
     expect((await fetchSceneMedia(dir, 'clip', [{scene: 0, prompt: 'a pixel grid'}], {env, fetchImpl: broke})).media[0].credit).toBe('Ảnh minh hoạ tạo bằng AI');
   });
 
+  it('takes a matching Unsplash photo before Commons, credits it and reports the download', async () => {
+    const dir = await root();
+    const calls = [];
+    const unsplash = (alt) => ok({results: [{alt_description: alt, urls: {regular: 'https://images.unsplash.com/photo-1?w=1080'}, user: {name: 'Mai Anh'}, links: {download_location: 'https://api.unsplash.com/photos/1/download'}}]});
+    let alt = 'roasted coffee beans in a bowl';
+    const fetchImpl = async (url, init) => {
+      calls.push([url, new Headers(init?.headers).get('authorization')]);
+      if (url.startsWith('https://api.unsplash.com/search/photos')) return unsplash(alt);
+      if (url.startsWith('https://api.unsplash.com/photos/1/download')) return ok({});
+      if (url.startsWith('https://commons')) return commons('https://upload.wikimedia.org/a.jpg');
+      return image();
+    };
+    const env = {UNSPLASH_ACCESS_KEY: 'unsplash-access-key-0000000000000'};
+    const {media, tally} = await fetchSceneMedia(dir, 'clip', [{scene: 0, query: 'coffee beans'}], {aspect: '16:9', env, fetchImpl});
+    expect(media[0]).toEqual({src: 'clip/media/scene-0.jpg', credit: 'Mai Anh · Unsplash'});
+    expect(tally.photo).toBe(1);
+    expect(calls[0][0]).toContain('orientation=landscape');
+    expect(calls[0][1]).toBe('Client-ID unsplash-access-key-0000000000000');
+    expect(calls.map(([url]) => url)).toContain('https://images.unsplash.com/photo-1?w=1080&fm=jpg');
+    expect(calls.map(([url]) => url)).toContain('https://api.unsplash.com/photos/1/download');
+    expect(calls.some(([url]) => url.startsWith('https://commons'))).toBe(false);
+    // An Unsplash photo about something else is skipped for a matching Commons one.
+    alt = 'a person walking on the beach';
+    expect((await fetchSceneMedia(dir, 'clip', [{scene: 0, query: 'coffee beans'}], {env, fetchImpl})).media[0].credit).toContain('Wikimedia Commons');
+  });
+
   it('ignores malformed queries and caps how many are fetched', async () => {
     const dir = await root();
     let searches = 0;

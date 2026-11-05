@@ -54,7 +54,8 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
   useEffect(() => {
     const chosen = lookStrip.current?.querySelector<HTMLElement>('.look.selected');
     if (chosen && lookStrip.current) lookStrip.current.scrollLeft = chosen.offsetLeft - lookStrip.current.offsetLeft - 8;
-  }, [group]);
+  // `templates` arrive after the first render, so scroll again once they are there.
+  }, [group, templates.length]);
   // A run that finishes while you watch flips the stage to its result.
   const lastStatus = useRef(latest?.status);
   useEffect(() => { if (lastStatus.current === 'running' && latest?.status && latest.status !== 'running') setTab('result'); lastStatus.current = latest?.status; }, [latest?.status]);
