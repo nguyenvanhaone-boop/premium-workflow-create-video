@@ -83,7 +83,7 @@ describe('Khoá API', () => {
     await keyed(GEMINI.replace('3.5-flash-lite', '3.1-flash-lite'), {method: 'POST', headers: {'x-goog-api-key': ENV_KEY}, body: '{}'});
     expect(used[0]).toBe(KEY_A);
     // Each model rests on its own: the first model's rest is recorded with its reset time.
-    expect(keys.view({})[0].keys[0].resting).toContainEqual({scope: 'gemini-3.5-flash-lite', until: '2026-11-05T08:00:00.000Z'});
+    expect(keys.view({}, Date.parse('2026-11-05T03:00:00Z'))[0].keys[0].resting).toContainEqual({scope: 'gemini-3.5-flash-lite', until: '2026-11-05T08:00:00.000Z'});
   });
 
   it('falls back to the caller key last, and returns errors that another key cannot fix', async () => {
