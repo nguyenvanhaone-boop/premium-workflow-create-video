@@ -106,11 +106,17 @@ export async function openKeyStore(file, {secret}) {
     return envStatus.get(provider);
   };
 
+  // A key sealed with another KINORA_WEBHOOK_SECRET cannot be opened: it is skipped (and shown as such)
+  // so the other keys and the .env key keep working.
+  const readable = (k) => { try { return open(k.secret); } catch { return null; } };
+
   return {
     /** Studio keys for a provider in the order they are tried, decrypted, skipping those resting for this scope. */
     candidates(provider, scope = '*', now = Date.now()) {
-      return data.keys.filter((k) => k.provider === provider && !k.disabled)
-        .map((k) => ({id: k.id, key: open(k.secret), account: k.account, resting: Math.max(k.rest?.[scope] || 0, k.rest?.['*'] || 0) > now}));
+      return data.keys.filter((k) => k.provider === provider && !k.disabled).flatMap((k) => {
+        const key = readable(k);
+        return key ? [{id: k.id, key, account: k.account, resting: Math.max(k.rest?.[scope] || 0, k.rest?.['*'] || 0) > now}] : [];
+      });
     },
     /** Records what a key's call returned. */
     report(provider, id, scope, outcome, now = new Date()) {
@@ -125,7 +131,7 @@ export async function openKeyStore(file, {secret}) {
       if (id !== 'env') persist(true);
     },
     resting(provider, id, scope = '*', now = Date.now()) { const k = statusOf(provider, id); return Math.max(k?.rest?.[scope] || 0, k?.rest?.['*'] || 0) > now; },
-    has(provider) { return data.keys.some((k) => k.provider === provider && !k.disabled); },
+    has(provider) { return data.keys.some((k) => k.provider === provider && !k.disabled && readable(k)); },
     async add(provider, {label, key, account}, by) {
       if (!PROVIDERS[provider]) throw Object.assign(new Error('Nhà cung cấp không hợp lệ.'), {status: 400});
       const value = String(key || '').trim();
@@ -159,7 +165,7 @@ export async function openKeyStore(file, {secret}) {
     },
     /** What the admin page shows: never the key, only its first and last characters. */
     view(env = process.env, now = Date.now()) {
-      const row = (k, id) => ({id, label: k.label, hint: k.hint, account: k.account ? mask(k.account) : undefined, disabled: Boolean(k.disabled), addedAt: k.addedAt, addedBy: k.addedBy,
+      const row = (k, id) => ({id, label: k.label, hint: k.hint, account: k.account ? mask(k.account) : undefined, disabled: Boolean(k.disabled), unreadable: id !== 'env' && !readable(k), addedAt: k.addedAt, addedBy: k.addedBy,
         lastOkAt: k.lastOkAt, lastError: k.lastError, uses: k.uses || 0, resting: Object.entries(k.rest || {}).filter(([, until]) => until > now).map(([scope, until]) => ({scope, until: new Date(until).toISOString()}))});
       return Object.entries(PROVIDERS).map(([id, p]) => {
         const envKey = env[p.env[0]]?.trim();
@@ -268,6 +274,7 @@ export function createKeysApi({store, env = process.env, fetchImpl = globalThis.
     if (id && req.method === 'DELETE') { await store.remove(provider, id); onChange(); return send(res, 200, {providers: store.view(env)}); }
     if (id && action === 'test' && req.method === 'POST') {
       const k = id === 'env' ? {key: env[PROVIDERS[provider].env[0]], account: env.CLOUDFLARE_ACCOUNT_ID} : store.candidates(provider).find((c) => c.id === id);
+      if (!k?.key && store.view(env).find((p) => p.id === provider)?.keys.some((row) => row.id === id && row.unreadable)) return send(res, 409, {error: 'Khoá này không giải mã được (KINORA_WEBHOOK_SECRET đã đổi). Xoá rồi thêm lại khoá.'});
       if (!k?.key) return send(res, 404, {error: 'Không tìm thấy khoá.'});
       const result = await testKey(provider, k, fetchImpl);
       store.report(provider, id, '*', result.ok ? {ok: true} : {status: result.status, kind: result.kind, until: result.until, message: result.message});
