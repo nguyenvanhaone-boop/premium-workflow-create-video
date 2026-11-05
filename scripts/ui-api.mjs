@@ -17,7 +17,7 @@ export const PERSIST_DELAY_MS = 500;
  * Builds the /api/* handler. Kept free of Vite and of the HTTP listener so it
  * can be exercised directly in tests.
  */
-export function createApi({root, templates, validators, generationStore, getPort, n8nPort = 5689, n8nInternalUrl, defaultWebhook, webhookSecret}) {
+export function createApi({root, templates, validators, generationStore, getPort, n8nPort = 5689, n8nInternalUrl, defaultWebhook, webhookSecret, aiNote}) {
   // Where this server reaches n8n; differs from the browser-facing editor URL under Docker.
   const n8nBase = (n8nInternalUrl || `http://127.0.0.1:${n8nPort}`).replace(/\/$/, '');
   // Batch history writes: at most one write per PERSIST_DELAY_MS while jobs log,
@@ -40,7 +40,7 @@ export function createApi({root, templates, validators, generationStore, getPort
     },
   };
   const projects = createProjects({root, state, validators});
-  const generation = createGeneration({root, state, templates, getPort, n8nPort, defaultWebhook, webhookSecret});
+  const generation = createGeneration({root, state, templates, getPort, n8nPort, defaultWebhook, webhookSecret, aiNote});
   const suggestAllowed = createRateLimit();
   const attachAllowed = createRateLimit({limit: 20});
   const transcribeAllowed = createRateLimit({limit: 10});

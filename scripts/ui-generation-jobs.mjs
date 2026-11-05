@@ -12,7 +12,8 @@ import {n8nEditorUrl} from './ui-n8n.mjs';
 const generationView = publicJob;
 
 /** Generation jobs driven by the n8n workflow: start, progress events, pipeline API and approval. */
-export function createGeneration({root, state, templates, getPort, n8nPort, defaultWebhook, webhookSecret}) {
+/** `aiNote()` says which models write the script (Khoá API settings), for the job log. */
+export function createGeneration({root, state, templates, getPort, n8nPort, defaultWebhook, webhookSecret, aiNote = () => ''}) {
   async function refreshGeneration(job) {
     Object.assign(job, await generationEvidence(root, job));
     // Remember which status the evidence was read for, so a finished run is read from disk only once.
@@ -72,6 +73,7 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
       const response = await fetch(webhook, {method: 'POST', signal: AbortSignal.timeout(15000), headers: {'content-type': 'application/json', 'x-kinora-webhook-secret': webhookSecret}, body: JSON.stringify({jobId: job.id, slug: job.slug, templateId: job.templateId, audioMode: job.audioMode, options: job.options, callbackUrl, runnerToken: job.runnerToken, pipelineUrl: `${base}/api/pipeline/${job.id}`, statusUrl: `${base}/api/generation/${job.id}`, ...payload})});
       if (!response.ok) throw new Error(`n8n webhook trả về HTTP ${response.status}`);
       appendGenerationLog(job, 'n8n đã nhận generation job');
+      if (aiNote()) appendGenerationLog(job, aiNote());
       job.startupTimer = setTimeout(() => {
         if (job.status === 'running' && !job.runnerStarted) {
           job.status = 'failed'; job.finishedAt = new Date().toISOString();

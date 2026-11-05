@@ -177,6 +177,22 @@ export async function openKeyStore(file, {secret}) {
           keys: [...data.keys.filter((k) => k.provider === id).map((k) => row(k, k.id)), ...(fromEnv ? [fromEnv] : [])]};
       });
     },
+    /** Studio-wide AI choices: `chat` is 'gemini' (default) or 'openai' for the script agents, `chatModel` the OpenAI model. */
+    settings: () => ({chat: 'gemini', ...(data.settings || {})}),
+    async setSettings(patch) {
+      const next = {...(data.settings || {})};
+      if (patch.chat !== undefined) {
+        if (!['gemini', 'openai'].includes(patch.chat)) throw Object.assign(new Error('Chỉ chọn được Gemini hoặc OpenAI.'), {status: 400});
+        next.chat = patch.chat;
+      }
+      if (patch.chatModel !== undefined) {
+        const model = String(patch.chatModel).trim();
+        if (model && !/^[a-z0-9][a-z0-9._:-]{1,60}$/i.test(model)) throw Object.assign(new Error('Tên model không hợp lệ.'), {status: 400});
+        next.chatModel = model || undefined;
+      }
+      data.settings = next;
+      await persist();
+    },
     flush: () => persist(),
   };
 }
@@ -222,7 +238,7 @@ export function createKeyedFetch(store, fetchImpl = globalThis.fetch, {now = () 
  * /api/ai/<provider>/<path>: n8n's Gemini and Groq calls come here (local
  * network only) and are sent on with the Studio keys.
  */
-export function createAiProxy(keyedFetch) {
+export function createAiProxy(keyedFetch, {bridge} = {}) {
   return async function proxy(req, res, url) {
     const [, , , provider, ...rest] = url.pathname.split('/');
     if (!['gemini', 'groq'].includes(provider) || !rest.length) { res.writeHead(404, {'content-type': 'application/json'}); return res.end(JSON.stringify({error: 'Không có nhà cung cấp này.'})); }
@@ -230,6 +246,11 @@ export function createAiProxy(keyedFetch) {
     for await (const chunk of req) { size += chunk.length; if (size > 40_000_000) { res.writeHead(413); return res.end(); } chunks.push(chunk); }
     const headers = new Headers();
     for (const name of ['content-type', 'accept', 'x-goog-api-key', 'authorization', 'x-goog-api-client']) if (req.headers[name]) headers.set(name, String(req.headers[name]));
+    // Plain text Gemini requests may be answered by OpenAI instead (ui-chat-bridge.mjs).
+    if (provider === 'gemini' && bridge && req.method === 'POST') {
+      const answered = await bridge(`/${rest.join('/')}`, url.search, Buffer.concat(chunks));
+      if (answered) { res.writeHead(answered.status, {'content-type': answered.contentType, 'cache-control': 'no-store'}); return res.end(answered.body); }
+    }
     const target = `${PROVIDERS[provider].origin}/${rest.join('/')}${url.search}`;
     const response = await keyedFetch(target, {method: req.method, headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks), signal: AbortSignal.timeout(300_000)});
     const out = Buffer.from(await response.arrayBuffer());
@@ -276,8 +297,19 @@ export function createKeysApi({store, env = process.env, fetchImpl = globalThis.
   const send = (res, status, data) => { res.writeHead(status, {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'}); res.end(JSON.stringify(data)); };
   const read = async (req) => { let text = ''; for await (const chunk of req) { text += chunk; if (text.length > 8000) throw Object.assign(new Error('Payload quá lớn.'), {status: 413}); } return JSON.parse(text || '{}'); };
   return async function keysApi(req, res, url, user) {
+    try { return await handle(req, res, url, user); }
+    catch (error) { if (!error.status) throw error; return send(res, error.status, {error: error.message}); }
+  };
+  async function handle(req, res, url, user) {
     const [, , , provider, id, action] = url.pathname.split('/');
-    if (!provider && req.method === 'GET') return send(res, 200, {providers: store.view(env)});
+    const all = () => ({providers: store.view(env), settings: store.settings()});
+    if (!provider && req.method === 'GET') return send(res, 200, all());
+    if (provider === 'settings' && !id && req.method === 'PATCH') {
+      const patch = await read(req);
+      if (patch.chat === 'openai' && !store.has('openai') && !env.OPENAI_API_KEY?.trim()) return send(res, 400, {error: 'Thêm khoá OpenAI trước khi dùng OpenAI cho viết kịch bản.'});
+      await store.setSettings(patch);
+      return send(res, 200, all());
+    }
     if (!PROVIDERS[provider]) return send(res, 404, {error: 'Nhà cung cấp không hợp lệ.'});
     if (!id && req.method === 'POST') {
       const input = await read(req);
@@ -288,9 +320,9 @@ export function createKeysApi({store, env = process.env, fetchImpl = globalThis.
       if (!result.ok && result.kind !== 'quota') return send(res, 400, {error: `Khoá chưa dùng được: ${result.message}`});
       const entry = await store.add(provider, input, user?.username || 'local');
       onChange();
-      return send(res, 201, {id: entry.id, test: result, providers: store.view(env)});
+      return send(res, 201, {id: entry.id, test: result, ...all()});
     }
-    if (id && req.method === 'DELETE') { await store.remove(provider, id); onChange(); return send(res, 200, {providers: store.view(env)}); }
+    if (id && req.method === 'DELETE') { await store.remove(provider, id); onChange(); return send(res, 200, all()); }
     if (id && action === 'test' && req.method === 'POST') {
       const k = id === 'env' ? {key: env[PROVIDERS[provider].env[0]], account: env.CLOUDFLARE_ACCOUNT_ID} : store.candidates(provider).find((c) => c.id === id);
       if (!k?.key && store.view(env).find((p) => p.id === provider)?.keys.some((row) => row.id === id && row.unreadable)) return send(res, 409, {error: 'Khoá này không giải mã được (KINORA_WEBHOOK_SECRET đã đổi). Xoá rồi thêm lại khoá.'});
@@ -299,11 +331,11 @@ export function createKeysApi({store, env = process.env, fetchImpl = globalThis.
       store.report(provider, id, '*', result.ok ? {ok: true} : {status: result.status, kind: result.kind, until: result.until, message: result.message});
       delete result.until;
       if (result.ok && id !== 'env') await store.update(provider, id, {clear: true});
-      return send(res, 200, {test: result, providers: store.view(env)});
+      return send(res, 200, {test: result, ...all()});
     }
-    if (id && req.method === 'PATCH') { await store.update(provider, id, await read(req)); onChange(); return send(res, 200, {providers: store.view(env)}); }
+    if (id && req.method === 'PATCH') { await store.update(provider, id, await read(req)); onChange(); return send(res, 200, all()); }
     return send(res, 405, {error: 'Method not allowed'});
-  };
+  }
 }
 
 /**
