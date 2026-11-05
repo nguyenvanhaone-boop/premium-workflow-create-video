@@ -590,6 +590,12 @@ button.run-row:hover, .run.open > .run-row { background: var(--ground-2); }
 .key-add input { min-height: 40px; min-width: 0; }
 .key-add .btn-gold { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; white-space: nowrap; }
 .key-secret { -webkit-text-security: disc; }
+.key-settings header { display: grid; grid-template-columns: 1fr; gap: 4px; }
+.key-settings header small { grid-column: auto; }
+.key-choice { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; font-size: 14px; }
+.key-choice label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.key-choice input[type=radio] { accent-color: var(--gold); }
+.key-choice input.mono { min-height: 36px; width: 180px; }
 @media (max-width: 900px) {
   .key-row { grid-template-columns: 26px minmax(0, 1fr); }
   .key-row .key-status, .key-row .member-actions { grid-column: 2; justify-self: start; justify-content: flex-start; }

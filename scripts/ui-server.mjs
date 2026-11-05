@@ -12,6 +12,7 @@ import {createApi} from './ui-api.mjs';
 import {createAuth, openUserStore} from './ui-auth.mjs';
 import {createStatic} from './ui-static.mjs';
 import {createAiProxy, createKeyedFetch, createKeysApi, openKeyStore, syncEnv} from './ui-keys.mjs';
+import {DEFAULT_CHAT_MODEL, createChatBridge} from './ui-chat-bridge.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 let port = Number(process.env.UI_PORT || 4174);
@@ -32,7 +33,7 @@ const keyStore = await openKeyStore(path.join(root, 'n8n', 'data', 'kinora-keys.
 const envKeys = syncEnv(keyStore);
 const directFetch = globalThis.fetch;
 globalThis.fetch = createKeyedFetch(keyStore, directFetch);
-const aiProxy = createAiProxy(globalThis.fetch);
+const aiProxy = createAiProxy(globalThis.fetch, {bridge: createChatBridge({store: keyStore, keyedFetch: globalThis.fetch, log: (line) => console.log(`[chat] ${line}`)})});
 const keysApi = createKeysApi({store: keyStore, env: process.env, fetchImpl: directFetch, onChange: () => syncEnv(keyStore, process.env, envKeys)});
 const {api, shutdown} = createApi({
   root,
@@ -44,6 +45,10 @@ const {api, shutdown} = createApi({
   n8nInternalUrl: process.env.N8N_INTERNAL_URL,
   defaultWebhook,
   webhookSecret,
+  aiNote: () => {
+    const {chat, chatModel} = keyStore.settings();
+    return chat === 'openai' && (keyStore.has('openai') || process.env.OPENAI_API_KEY?.trim()) ? `Agent viết kịch bản: OpenAI ${chatModel || DEFAULT_CHAT_MODEL} (lỗi thì dùng Gemini)` : '';
+  },
 });
 const uiRoot=path.join(root,'ui');
 // UI_PREBUILT=1 (Docker) serves ui-dist/ from scripts/ui-build.mjs: one gzipped bundle instead of

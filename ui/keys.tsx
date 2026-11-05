@@ -10,6 +10,8 @@ type KeyRow = {
 };
 type Provider = {id: string; label: string; use: string; get: string; needsAccount: boolean; keys: KeyRow[]};
 type Test = {ok: boolean; kind?: string; message?: string};
+type Settings = {chat: 'gemini' | 'openai'; chatModel?: string};
+const DEFAULT_CHAT_MODEL = 'gpt-5-mini';
 
 const message = (reason: unknown) => reason instanceof Error ? reason.message : String(reason);
 const clock = (iso: string) => new Date(iso).toLocaleString('vi-VN', {hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'});
@@ -26,17 +28,19 @@ function status(key: KeyRow, first: boolean) {
 
 export function Keys() {
   const [providers, setProviders] = useState<Provider[] | null>(null);
+  const [settings, setSettings] = useState<Settings>({chat: 'gemini'});
+  const [model, setModel] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState('');
   const [drafts, setDrafts] = useState<Record<string, {label: string; key: string; account: string}>>({});
   const [confirm, setConfirm] = useState('');
-  const load = useCallback(() => api<{providers: Provider[]}>('/api/keys').then((d) => setProviders(d.providers)).catch((reason) => setError(message(reason))), []);
+  const load = useCallback(() => api<{providers: Provider[]; settings: Settings}>('/api/keys').then((d) => { setProviders(d.providers); setSettings(d.settings); setModel(d.settings.chatModel || ''); }).catch((reason) => setError(message(reason))), []);
   useEffect(() => { void load(); }, [load]);
 
-  async function run(tag: string, action: () => Promise<{providers?: Provider[]; test?: Test}>, done?: (result: {test?: Test}) => void) {
+  async function run(tag: string, action: () => Promise<{providers?: Provider[]; settings?: Settings; test?: Test}>, done?: (result: {test?: Test}) => void) {
     setBusy(tag); setError(''); setNotice('');
-    try { const result = await action(); if (result.providers) setProviders(result.providers); done?.(result); }
+    try { const result = await action(); if (result.providers) setProviders(result.providers); if (result.settings) setSettings(result.settings); done?.(result); }
     catch (reason) { setError(message(reason)); }
     finally { setBusy(''); }
   }
@@ -53,6 +57,21 @@ export function Keys() {
   return <div className="keys">
     <p className="keys-lead">Kinora dùng khoá trên cùng trước. Khoá nào hết lượt sẽ tự nghỉ đến giờ reset (Gemini: 15:00 giờ Việt Nam) và video đang làm chuyển ngay sang khoá kế tiếp, không cần khởi động lại. Khoá trong file <span className="mono">.env</span> luôn được thử sau cùng. Khoá được mã hoá trên máy chủ và không bao giờ hiện lại đầy đủ.</p>
     {error && <p className="alert" role="alert"><CircleAlert size={16}/><span>{error}</span></p>}
+    {providers && (() => {
+      const hasOpenAI = providers.find((p) => p.id === 'openai')?.keys.some((k) => !k.disabled && !k.unreadable);
+      const choose = (chat: Settings['chat']) => void run('settings', () => postJson('/api/keys/settings', {chat, chatModel: model}, 'PATCH'),
+        () => setNotice(chat === 'openai' ? `Từ video tiếp theo, agent viết kịch bản dùng OpenAI ${model || DEFAULT_CHAT_MODEL}; lỗi thì tự quay về Gemini.` : 'Agent viết kịch bản dùng Gemini.'));
+      return <section className="key-provider key-settings" aria-label="Model viết kịch bản">
+        <header><h2>Model viết kịch bản</h2><small className="muted">Research, Writer, Critic và Director. Đọc lời (TTS) và tìm ảnh người thật luôn dùng Gemini.</small></header>
+        <div className="key-choice" role="radiogroup" aria-label="Nhà cung cấp">
+          <label><input type="radio" name="chat" checked={settings.chat !== 'openai'} disabled={Boolean(busy)} onChange={() => choose('gemini')}/> Gemini (miễn phí)</label>
+          <label title={hasOpenAI ? '' : 'Thêm khoá OpenAI ở mục bên dưới trước'}><input type="radio" name="chat" checked={settings.chat === 'openai'} disabled={Boolean(busy) || !hasOpenAI} onChange={() => choose('openai')}/> OpenAI (trả phí, lỗi thì dùng Gemini)</label>
+          <input aria-label="Model OpenAI" className="mono" placeholder={DEFAULT_CHAT_MODEL} spellCheck={false} autoComplete="off" value={model} onChange={(e) => setModel(e.target.value.trim())}
+            onBlur={() => { if (settings.chat === 'openai' && model !== (settings.chatModel || '')) choose('openai'); }}/>
+        </div>
+        {!hasOpenAI && <small className="muted">Cần một khoá OpenAI đang bật ở mục "OpenAI (tạo ảnh, trả phí)" bên dưới; cùng khoá dùng cho cả ảnh và viết kịch bản.</small>}
+      </section>;
+    })()}
     {notice && <p className="hint" role="status"><CircleCheck size={16}/><span>{notice}</span></p>}
     {!providers ? <div className="skeleton-rows" aria-busy="true">{Array.from({length: 4}, (_, i) => <span key={i}/>)}</div>
       : providers.map((p) => {
