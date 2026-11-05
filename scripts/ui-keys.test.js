@@ -107,6 +107,14 @@ describe('Khoá API', () => {
     expect(other).toEqual([null]);
   });
 
+  it('signs Unsplash calls with Client-ID', async () => {
+    const keys = await store();
+    await keys.add('unsplash', {key: 'unsplash-pool-key-00000000000000000'});
+    const seen = [];
+    await createKeyedFetch(keys, async (url, init) => { seen.push(new Headers(init.headers).get('authorization')); return answer(200); })('https://api.unsplash.com/search/photos?query=x', {headers: {authorization: 'Client-ID env-key'}});
+    expect(seen).toEqual(['Client-ID unsplash-pool-key-00000000000000000']);
+  });
+
   it('signs Cloudflare calls with the stored account and token', async () => {
     const keys = await store();
     await keys.add('cloudflare', {key: 'cf-token-000000000000', account: 'a'.repeat(32)});

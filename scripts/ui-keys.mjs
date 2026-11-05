@@ -19,6 +19,7 @@ export const PROVIDERS = {
   gemini: {label: 'Google Gemini', use: 'Viết kịch bản, chấm điểm, Director, đọc lời (TTS), tìm ảnh người thật, gợi ý', env: ['GEMINI_API_KEY'], origin: 'https://generativelanguage.googleapis.com', get: 'https://aistudio.google.com/app/apikey'},
   groq: {label: 'Groq', use: 'Nghe lại giọng đọc để căn thời gian (Whisper), nhập giọng nói, gợi ý', env: ['GROQ_API_KEY'], origin: 'https://api.groq.com', get: 'https://console.groq.com/keys'},
   cloudflare: {label: 'Cloudflare Workers AI', use: 'Vẽ ảnh minh hoạ, đọc ảnh đính kèm', env: ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'], origin: 'https://api.cloudflare.com', get: 'https://dash.cloudflare.com/profile/api-tokens'},
+  unsplash: {label: 'Unsplash', use: 'Ảnh chụp đẹp có sẵn cho cảnh minh hoạ (tìm trước Wikimedia Commons). Dùng Access Key của một app trên Unsplash Developers; bản demo được 50 lượt mỗi giờ', env: ['UNSPLASH_ACCESS_KEY'], origin: 'https://api.unsplash.com', get: 'https://unsplash.com/oauth/applications'},
   pexels: {label: 'Pexels', use: 'Ảnh chụp có sẵn cho cảnh minh hoạ', env: ['PEXELS_API_KEY'], origin: 'https://api.pexels.com', get: 'https://www.pexels.com/api/'},
   openai: {label: 'OpenAI (tạo ảnh, trả phí)', use: 'Vẽ ảnh minh hoạ khi slide không có hình và không tìm được ảnh thật. Cần khoá OpenAI API có nạp tiền; gói ChatGPT Plus không dùng được', env: ['OPENAI_API_KEY'], origin: 'https://api.openai.com', get: 'https://platform.openai.com/api-keys'},
 };
@@ -68,7 +69,8 @@ export function callerKey(provider, url, headers) {
   const u = new URL(String(url));
   const bearer = headers.get('authorization')?.replace(/^Bearer\s+/i, '').trim();
   const key = provider === 'gemini' ? headers.get('x-goog-api-key') || u.searchParams.get('key')
-    : provider === 'pexels' ? headers.get('authorization') : bearer;
+    : provider === 'pexels' ? headers.get('authorization')
+    : provider === 'unsplash' ? headers.get('authorization')?.replace(/^Client-ID\s+/i, '').trim() : bearer;
   if (!key || key === POOL_PLACEHOLDER) return null;
   return {id: 'env', key, account: provider === 'cloudflare' ? u.pathname.match(/\/accounts\/([^/]+)\//)?.[1] : undefined};
 }
@@ -79,6 +81,7 @@ export function signWith(provider, url, headers, {key, account}) {
   const out = new Headers(headers);
   if (provider === 'gemini') { u.searchParams.delete('key'); out.set('x-goog-api-key', key); }
   else if (provider === 'pexels') out.set('authorization', key);
+  else if (provider === 'unsplash') out.set('authorization', `Client-ID ${key}`);
   else out.set('authorization', `Bearer ${key}`);
   if (provider === 'cloudflare' && account) u.pathname = u.pathname.replace(/\/accounts\/[^/]+\//, `/accounts/${encodeURIComponent(account)}/`);
   return {url: u.href, headers: out};
@@ -268,6 +271,7 @@ const KEY_SHAPES = {
   groq: [/^gsk_[0-9A-Za-z]{20,}$/, 'Khoá Groq bắt đầu bằng gsk_.'],
   cloudflare: [/^[0-9A-Za-z_-]{30,}$/, 'API token Cloudflare gồm chữ, số, - và _, dài từ 30 ký tự.'],
   pexels: [/^[0-9A-Za-z]{40,}$/, 'Khoá Pexels gồm chữ và số, dài từ 40 ký tự.'],
+  unsplash: [/^[0-9A-Za-z_-]{30,}$/, 'Dán Access Key của app Unsplash (không phải Secret key).'],
   openai: [/^sk-[0-9A-Za-z_-]{20,}$/, 'Khoá OpenAI bắt đầu bằng sk-.'],
 };
 export const keyShapeError = (provider, key) => (KEY_SHAPES[provider] && !KEY_SHAPES[provider][0].test(String(key || '').trim()) ? KEY_SHAPES[provider][1] : null);
@@ -279,6 +283,7 @@ export async function testKey(provider, {key, account}, fetchImpl = globalThis.f
     groq: ['https://api.groq.com/openai/v1/models', {authorization: `Bearer ${key}`}],
     cloudflare: [`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account || '')}/ai/models/search?per_page=1`, {authorization: `Bearer ${key}`}],
     pexels: ['https://api.pexels.com/v1/search?query=coffee&per_page=1', {authorization: key}],
+    unsplash: ['https://api.unsplash.com/photos?per_page=1', {authorization: `Client-ID ${key}`}],
     openai: ['https://api.openai.com/v1/models', {authorization: `Bearer ${key}`}],
   }[provider];
   try {

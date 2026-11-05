@@ -1,8 +1,9 @@
 // Finds or draws one picture per scene for the n8n pipeline, in this order:
 // 1. a picture from the user's own slides or PDF, on the page the scene cites
 //    ("Bresenham · trang 12"; see ui-slide-images.mjs);
-// 2. a real photo: Wikimedia Commons (only when its title or description
-//    matches the search words), then Pexels when PEXELS_API_KEY is set;
+// 2. a real photo: Unsplash when UNSPLASH_ACCESS_KEY is set, then Wikimedia Commons
+//    (both only when the picture's description matches the search words), then
+//    Pexels when PEXELS_API_KEY is set;
 // 3. a drawing in the template's look: OpenAI when OPENAI_API_KEY is set (a paid
 //    API key, not a ChatGPT subscription), otherwise Cloudflare Workers AI (Flux).
 // Files are only downloaded from those services' image hosts; drawn images come back inline.
@@ -18,7 +19,7 @@ const USER_AGENT = 'KinoraStudio/1.0 (student project; scene images)';
 const MAX_QUERIES = 10;
 const MAX_BYTES = 8 * 1024 * 1024;
 // Commons serves resized images from thumb.wikimedia.org and originals from upload.wikimedia.org.
-const IMAGE_HOSTS = new Set(['upload.wikimedia.org', 'thumb.wikimedia.org', 'images.pexels.com']);
+const IMAGE_HOSTS = new Set(['upload.wikimedia.org', 'thumb.wikimedia.org', 'images.pexels.com', 'images.unsplash.com']);
 const EXT = {'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp'};
 
 const plain = (html) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -116,6 +117,24 @@ async function drawImage(prompt, style, {account, token}, fetchImpl) {
   return bytes;
 }
 
+const UNSPLASH_ORIENTATION = {'16:9': 'landscape', '1:1': 'squarish', '9:16': 'portrait'};
+
+/**
+ * Unsplash search, as its API guidelines ask: the photo is credited to its
+ * photographer on Unsplash, and its download is reported when it is used.
+ */
+async function searchUnsplash(query, key, aspect, fetchImpl) {
+  const params = new URLSearchParams({query, per_page: '5', orientation: UNSPLASH_ORIENTATION[aspect] || 'portrait', content_filter: 'high'});
+  const response = await fetchImpl(`https://api.unsplash.com/search/photos?${params}`, {headers: {authorization: `Client-ID ${key}`, 'accept-version': 'v1'}, signal: AbortSignal.timeout(10000)});
+  if (!response.ok) throw new Error(`Unsplash ${response.status}`);
+  const photo = ((await response.json()).results || []).find((p) => p?.urls?.regular && matches(query, `${p.alt_description || ''} ${p.description || ''} ${(p.tags || []).map((t) => t.title).join(' ')}`));
+  if (!photo) return null;
+  const url = new URL(photo.urls.regular);
+  url.searchParams.set('fm', 'jpg');
+  return {url: url.href, credit: `${String(photo.user?.name || 'Unsplash').slice(0, 50)} · Unsplash`,
+    used: () => photo.links?.download_location && fetchImpl(photo.links.download_location, {headers: {authorization: `Client-ID ${key}`}, signal: AbortSignal.timeout(10000)}).catch(() => {})};
+}
+
 async function searchPexels(query, key, orientation, fetchImpl) {
   const params = new URLSearchParams({query, per_page: '3', orientation});
   const response = await fetchImpl(`https://api.pexels.com/v1/search?${params}`, {headers: {authorization: key}, signal: AbortSignal.timeout(10000)});
@@ -154,7 +173,7 @@ export async function fetchSceneMedia(root, slug, queries, {aspect = '9:16', tem
   const style = IMAGE_STYLES[templateId] || (templateId.startsWith('news/') ? IMAGE_STYLES.news : IMAGE_STYLES['motion/night']);
   const dir = path.join(root, 'public', slug, 'media');
   await mkdir(dir, {recursive: true});
-  const pexels = env.PEXELS_API_KEY?.trim();
+  const pexels = env.PEXELS_API_KEY?.trim(), unsplash = env.UNSPLASH_ACCESS_KEY?.trim();
   const orientation = aspect === '16:9' ? 'landscape' : aspect === '1:1' ? 'square' : 'portrait';
   const openai = env.OPENAI_API_KEY?.trim();
   const slides = await readSlides(root, slug);
@@ -197,10 +216,12 @@ export async function fetchSceneMedia(root, slug, queries, {aspect = '9:16', tem
     };
     const search = async () => {
       if (!q) return false;
-      let found = await searchCommons(q, fetchImpl).catch(() => null);
+      let found = unsplash ? await searchUnsplash(q, unsplash, aspect, fetchImpl).catch(() => null) : null;
+      if (!found) found = await searchCommons(q, fetchImpl).catch(() => null);
       if (!found && pexels) found = await searchPexels(q, pexels, orientation, fetchImpl).catch(() => null);
       if (!found) return false;
       const ext = await download(found.url, path.join(dir, name), fetchImpl);
+      await found.used?.();
       media[want.scene] = {src: `${slug}/media/${name}${ext}`, credit: found.credit};
       tally.photo++;
       return true;
