@@ -84,7 +84,9 @@ const OPENAI_SIZES = {'9:16': '1024x1536', '16:9': '1536x1024', '1:1': '1024x102
 
 /** OpenAI image API (paid per image). The model and quality can be changed in .env. */
 async function drawWithOpenAI(prompt, style, {key, aspect, env}, fetchImpl) {
-  const response = await fetchImpl('https://api.openai.com/v1/images/generations', {
+  // OPENAI_BASE_URL points this at any OpenAI-compatible gateway; the default is OpenAI itself.
+  const base = String(env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
+  const response = await fetchImpl(`${base}/images/generations`, {
     method: 'POST',
     headers: {authorization: `Bearer ${key}`, 'content-type': 'application/json'},
     body: JSON.stringify({model: env.OPENAI_IMAGE_MODEL || 'gpt-image-1', prompt: `${style}. ${prompt}. No text, no letters, no watermark.`, size: OPENAI_SIZES[aspect] || OPENAI_SIZES['9:16'], quality: env.OPENAI_IMAGE_QUALITY || 'medium', n: 1}),

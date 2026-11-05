@@ -111,6 +111,14 @@ describe('scene images', () => {
     expect(calls.filter((url) => url.startsWith('https://commons'))).toHaveLength(1);
   });
 
+  it('sends OpenAI image requests to OPENAI_BASE_URL when set', async () => {
+    const dir = await root();
+    const urls = [];
+    const fetchImpl = async (url) => { urls.push(url); return ok({data: [{b64_json: Buffer.from('png').toString('base64')}]}); };
+    await fetchSceneMedia(dir, 'clip', [{scene: 0, prompt: 'a pixel grid'}], {env: {OPENAI_API_KEY: 'sk-test', OPENAI_BASE_URL: 'https://gateway.example.com/v1/'}, fetchImpl});
+    expect(urls).toEqual(['https://gateway.example.com/v1/images/generations']);
+  });
+
   it('draws with OpenAI when a key is set, and with Workers AI when OpenAI fails', async () => {
     const dir = await root();
     const sent = [];
