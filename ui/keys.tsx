@@ -95,10 +95,12 @@ export function Keys() {
               </div>;
             })}
           </div>
-          <form className="key-add" onSubmit={(event) => add(event, p)}>
-            <input aria-label={`Tên khoá ${p.label}`} placeholder="Tên (vd: khoá của Thái)" maxLength={40} value={draft(p.id).label} onChange={(e) => setDrafts((d) => ({...d, [p.id]: {...draft(p.id), label: e.target.value}}))}/>
-            {p.needsAccount && <input aria-label="Cloudflare Account ID" placeholder="Account ID (32 ký tự)" className="mono" required pattern="[a-fA-F0-9]{32}" spellCheck={false} autoComplete="off" value={draft(p.id).account} onChange={(e) => setDrafts((d) => ({...d, [p.id]: {...draft(p.id), account: e.target.value.trim()}}))}/>}
-            <input aria-label={`Khoá ${p.label}`} type="password" placeholder={p.needsAccount ? 'API token' : 'Dán khoá API'} className="mono" required minLength={10} autoComplete="off" spellCheck={false} value={draft(p.id).key} onChange={(e) => setDrafts((d) => ({...d, [p.id]: {...draft(p.id), key: e.target.value.trim()}}))}/>
+          <form className="key-add" autoComplete="off" onSubmit={(event) => add(event, p)}>
+            <input aria-label={`Tên khoá ${p.label}`} name={`kinora-key-label-${p.id}`} autoComplete="off" data-1p-ignore data-lpignore="true" placeholder="Tên (vd: khoá của Thái)" maxLength={40} value={draft(p.id).label} onChange={(e) => setDrafts((d) => ({...d, [p.id]: {...draft(p.id), label: e.target.value}}))}/>
+            {p.needsAccount && <input aria-label="Cloudflare Account ID" name="kinora-cloudflare-account" data-1p-ignore data-lpignore="true" placeholder="Account ID (32 ký tự)" className="mono" required pattern="[a-fA-F0-9]{32}" spellCheck={false} autoComplete="off" value={draft(p.id).account} onChange={(e) => setDrafts((d) => ({...d, [p.id]: {...draft(p.id), account: e.target.value.trim()}}))}/>}
+            {/* A text field masked with CSS, not type="password": a password field makes the browser treat this as a
+                sign-in form and fill in the Kinora login, which would then be sent to the provider as a "key". */}
+            <input aria-label={`Khoá ${p.label}`} name={`kinora-key-${p.id}`} data-1p-ignore data-lpignore="true" placeholder={p.needsAccount ? 'API token' : 'Dán khoá API'} className="mono key-secret" required minLength={10} autoComplete="off" spellCheck={false} value={draft(p.id).key} onChange={(e) => setDrafts((d) => ({...d, [p.id]: {...draft(p.id), key: e.target.value.trim()}}))}/>
             <button className="btn-gold" disabled={Boolean(busy)}>{busy === `add-${p.id}` ? <LoaderCircle className="spin" size={16}/> : <Plus size={16}/>} Thêm và kiểm tra</button>
           </form>
         </section>;

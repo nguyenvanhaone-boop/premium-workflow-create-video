@@ -235,6 +235,18 @@ export function createAiProxy(keyedFetch) {
   };
 }
 
+/**
+ * Rough shape of each provider's keys. Checked before anything is sent out, so a
+ * wrong paste (or a password the browser filled in) never leaves Kinora.
+ */
+const KEY_SHAPES = {
+  gemini: [/^AIza[0-9A-Za-z_-]{30,}$/, 'Khoá Gemini bắt đầu bằng AIza.'],
+  groq: [/^gsk_[0-9A-Za-z]{20,}$/, 'Khoá Groq bắt đầu bằng gsk_.'],
+  cloudflare: [/^[0-9A-Za-z_-]{30,}$/, 'API token Cloudflare gồm chữ, số, - và _, dài từ 30 ký tự.'],
+  pexels: [/^[0-9A-Za-z]{40,}$/, 'Khoá Pexels gồm chữ và số, dài từ 40 ký tự.'],
+};
+export const keyShapeError = (provider, key) => (KEY_SHAPES[provider] && !KEY_SHAPES[provider][0].test(String(key || '').trim()) ? KEY_SHAPES[provider][1] : null);
+
 /** A cheap call that tells whether a key works (and whether it is out of quota right now). */
 export async function testKey(provider, {key, account}, fetchImpl = globalThis.fetch) {
   const call = {
@@ -264,6 +276,8 @@ export function createKeysApi({store, env = process.env, fetchImpl = globalThis.
     if (!PROVIDERS[provider]) return send(res, 404, {error: 'Nhà cung cấp không hợp lệ.'});
     if (!id && req.method === 'POST') {
       const input = await read(req);
+      const shape = keyShapeError(provider, input.key);
+      if (shape) return send(res, 400, {error: `Khoá không đúng định dạng: ${shape} Khoá chưa được gửi đi đâu.`});
       const result = await testKey(provider, {key: String(input.key || '').trim(), account: String(input.account || '').trim()}, fetchImpl);
       // A key out of quota today is still worth keeping; a refused key is not.
       if (!result.ok && result.kind !== 'quota') return send(res, 400, {error: `Khoá chưa dùng được: ${result.message}`});
