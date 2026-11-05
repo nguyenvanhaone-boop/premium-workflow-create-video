@@ -109,7 +109,7 @@ export type FormulaVisual = {kind: 'formula'; headline: string; lines: ({expr: s
 export type RuleVisual = {kind: 'rule'; headline: string; subject?: string; cases: ({when: string; then: string; detail?: string} & Cue)[]};
 
 // ─── Scene kinds owned by team members (see docs/motion/) ────────────────────
-// Each has a placeholder renderer in placeholders.tsx until its owner ships it.
+// Renderers: chart.tsx, map.tsx, compare.tsx, timeline.tsx.
 
 /** Thái: animated bar or line chart. */
 export type ChartVisual = {kind: 'chart'; headline: string; chart: 'bar' | 'line'; unit?: string; points: {label: string; value: number}[]};

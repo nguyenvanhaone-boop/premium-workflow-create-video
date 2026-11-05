@@ -5,12 +5,12 @@ Tài liệu cho các loại cảnh giao cho thành viên. Mỗi cảnh một fil
 | Bạn | Cảnh | Brief | File | Trạng thái |
 |---|---|---|---|---|
 | Thái | Biểu đồ | [chart.md](chart.md) | `chart.tsx` | Đã làm (nhóm trưởng) |
-| Lâm | Bản đồ | [map.md](map.md) | `MapScene` trong `placeholders.tsx` | Đang chờ |
+| Lâm | Bản đồ | [map.md](map.md) | `map.tsx`, `map-geo.ts` | Đã làm (nhóm trưởng) |
 | Duy | So sánh | [compare.md](compare.md) | `compare.tsx` | Đã làm (nhóm trưởng) |
-| Khang | Timeline | [timeline.md](timeline.md) | `TimelineScene` trong `placeholders.tsx` | Đang chờ |
+| Khang | Timeline | [timeline.md](timeline.md) | `timeline.tsx` | Đã làm (nhóm trưởng) |
 
-Cảnh nào còn "Đang chờ" là **bản tạm** trong `src/spec-video/motion/placeholders.tsx`
-(chỉ hiện dữ liệu dạng danh sách). Việc của bạn: thay bản tạm bằng cảnh hình động thật.
+Cả bốn cảnh đã có bản hình động thật (bản tạm `placeholders.tsx` đã bỏ, ngày 05/11/2026).
+Bản đồ dùng `d3-geo` + `topojson-client` (ISC) và dữ liệu `world-atlas` 1:50m (Natural Earth, public domain), nằm sẵn trong bundle, không tải gì lúc render.
 `chart.tsx` và `compare.tsx` là ví dụ hoàn chỉnh để tham khảo cách tách file, dùng clip mask, tính bố cục theo khung.
 
 ## Kiến trúc trong 1 phút
