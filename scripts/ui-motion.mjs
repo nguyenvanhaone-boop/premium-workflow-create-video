@@ -6,7 +6,12 @@
 // must stay self-contained (no imports, no outer variables). The renderer-side
 // types live in src/spec-video/motion/types.ts; keep the two in sync.
 
-export const MOTION_TEMPLATES = ['motion/paper', 'motion/night', 'motion/lecture', 'motion/pop'];
+export const MOTION_TEMPLATES = [
+  'motion/paper', 'motion/night', 'motion/lecture', 'motion/lecture-light', 'motion/pop', 'motion/magazine',
+  'motion/cinema', 'motion/cinema-light', 'motion/calm', 'motion/podcast', 'motion/finance', 'motion/finance-dark',
+  'motion/sports', 'motion/travel', 'motion/auto', 'motion/estate', 'motion/beauty', 'motion/product',
+  'motion/whiteboard', 'motion/atlas', 'motion/versus', 'motion/space',
+];
 export const MOTION_KINDS = ['title', 'steps', 'icons', 'stat', 'quote', 'image', 'photo', 'ending', 'chart', 'map', 'compare', 'timeline', 'flow', 'sort', 'trace', 'quiz', 'rank', 'myth', 'diagram', 'formula', 'rule'];
 /** Keep in sync with TRACE_ALGORITHMS in src/spec-video/motion/trace-steps.ts. */
 export const TRACE_ALGORITHMS = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence', 'bresenham'];

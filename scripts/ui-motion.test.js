@@ -4,6 +4,11 @@ import {validateAutoSpec} from './ui-pipeline.mjs';
 import {MOTION_TEMPLATES as RENDER_TEMPLATES} from '../src/spec-video/motion/types';
 import {SAMPLE_VISUALS, sampleSpec} from '../src/spec-video/motion/samples';
 import {TRACE_ALGORITHMS as RENDER_TRACE} from '../src/spec-video/motion/trace-steps';
+import {LOOK_SHOWCASE} from '../src/spec-video/motion/look-samples';
+import {TEMPLATE_REGISTRY} from '../src/templates/registry';
+import {TEMPLATE_LOOKS} from '../ui/api';
+import {IMAGE_STYLES} from './ui-media.mjs';
+import {existsSync} from 'node:fs';
 
 const body = {type: 'body', startFrame: 0, durationFrames: 90};
 const motion = (v, media = null) => buildScene(body, v, media, 'motion/night', '29/10/2026').motion;
@@ -16,6 +21,17 @@ describe('Kinora Motion scene data', () => {
     for (const id of MOTION_TEMPLATES) {
       const spec = sampleSpec(id);
       expect(validateAutoSpec({...spec, slug: 'x'}, 'x')).toEqual([]);
+    }
+  });
+
+  it('gives every look a registry entry, a Studio swatch, a drawing style, sample clips and valid sample scenes', () => {
+    for (const id of MOTION_TEMPLATES) {
+      expect(TEMPLATE_REGISTRY.find((t) => t.id === id), id).toBeTruthy();
+      expect(TEMPLATE_LOOKS[id]?.group, id).toBeTruthy();
+      expect(IMAGE_STYLES[id], id).toBeTruthy();
+      const slug = id.split('/')[1];
+      for (const file of [`${slug}.webp`, `${slug}.mp4`, `${slug}-16x9.mp4`, `${slug}-1x1.mp4`]) expect(existsSync(new URL(`../ui/looks/${file}`, import.meta.url)), file).toBe(true);
+      for (const v of LOOK_SHOWCASE[id] ?? []) expect(validateMotionVisual(v), `${id} ${v.kind}`).toEqual([]);
     }
   });
 

@@ -6,15 +6,18 @@ import {Composition, Folder, registerRoot} from 'remotion';
 import {MotionVideo, type MotionSpec} from './MotionVideo';
 import {SAMPLE_VISUALS, sampleSpec} from './samples';
 import {COMPARE_SAMPLES} from './compare-samples';
+import {LOOK_SHOWCASE} from './look-samples';
 import {MOTION_TEMPLATES, type MotionVisual} from './types';
 
 const SIZES = {'9x16': [1080, 1920], '16x9': [1920, 1080], '1x1': [1080, 1080]} as const;
 const ASPECT = {'9x16': '9:16', '16x9': '16:9', '1x1': '1:1'} as const;
 const Preview = MotionVideo as unknown as React.FC<Record<string, unknown>>;
 /** The Studio's sample clip for a look (ui/looks): the core scene kinds in order. */
-const showcase = (templateId: (typeof MOTION_TEMPLATES)[number], size: keyof typeof SIZES) => sampleSpec(templateId,
-  templateId === 'motion/lecture' ? ['title', 'steps', 'trace', 'flow', 'ending']
-    : templateId === 'motion/pop' ? ['title', 'photo', 'quiz', 'stat', 'ending'] : ['title', 'steps', 'icons', 'stat', 'quote', 'ending'], ASPECT[size]);
+const showcase = (templateId: (typeof MOTION_TEMPLATES)[number], size: keyof typeof SIZES): MotionSpec => {
+  const visuals = LOOK_SHOWCASE[templateId] ?? LOOK_SHOWCASE['motion/night']!;
+  const base = sampleSpec(templateId, visuals.map((v) => v.kind), ASPECT[size]);
+  return {...base, scenes: base.scenes.map((scene, i) => ({...scene, motion: visuals[i]}))};
+};
 
 const PreviewRoot: React.FC = () => <>
   {MOTION_TEMPLATES.map((templateId) => <Folder key={templateId} name={templateId.replace('/', '-')}>

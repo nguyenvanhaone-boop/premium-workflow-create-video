@@ -194,7 +194,7 @@ function FrameLab() {
       <video key={src} src={src} muted autoPlay loop playsInline/>
     </div>
     <div className="frame-controls">
-      <div className="pick" role="group" aria-label="Phong cách">
+      <div className="pick pick-looks" role="group" aria-label="Phong cách">
         {looks.map((id) => <button key={id} aria-pressed={look === id} onClick={() => setLook(id)}>
           <i style={{background: TEMPLATE_LOOKS[id].bg, boxShadow: `inset 0 -5px 0 ${TEMPLATE_LOOKS[id].accent}`}}/>{TEMPLATE_LOOKS[id].label}
         </button>)}

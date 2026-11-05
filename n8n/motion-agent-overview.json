@@ -5,7 +5,7 @@
   "description": "Bản đồ chỉ để xem: mọi bước của 14 luồng trên một canvas, chia 5 khung theo thứ tự chạy. Không chạy workflow này; pipeline thật bắt đầu ở 00 Điều phối.",
   "nodes": [
     {
-      "id": "b35ff161-40e1-4b13-8816-cf909c92a48d",
+      "id": "823b0108-1721-46d2-8ee4-73b85fa02129",
       "name": "Box 5",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "9b5b037a-5a6d-42f5-92b6-a2398ded0fcf",
+      "id": "4b5db503-afa0-4291-8b8d-747db78b10bf",
       "name": "Box 4",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "id": "26c6f403-fc5c-40cc-a122-e31659777791",
+      "id": "5a9b9837-2c72-4d39-907f-1a71e495cd31",
       "name": "Box 3",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -53,7 +53,7 @@
       }
     },
     {
-      "id": "d13da4fa-1bcb-4b59-8f6c-5b74484cb5a8",
+      "id": "2c24a3f3-bedc-4886-b64a-1e3e056cb56d",
       "name": "Box 2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -69,7 +69,7 @@
       }
     },
     {
-      "id": "aacf02f6-1498-4a63-8fc9-cbe9c8ef7eb5",
+      "id": "fc8572c9-20b0-4d96-bb0c-d9fc365978a8",
       "name": "Box 1",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -85,7 +85,7 @@
       }
     },
     {
-      "id": "8e4db6ef-ac88-49ed-85fc-6bb43edd0d2a",
+      "id": "9e7f575b-d667-44d5-ad57-e282735af408",
       "name": "Flow 01",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -101,7 +101,7 @@
       }
     },
     {
-      "id": "2c4087a3-f013-4878-a569-c39ca9206900",
+      "id": "ca3b751e-19c2-4664-a3a3-f341aeb98c47",
       "name": "Flow 02",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -117,7 +117,7 @@
       }
     },
     {
-      "id": "16db19b2-ea2e-4d73-99c3-3cc5fc8d5c64",
+      "id": "fb65cee5-6b7c-42cb-98fe-23be38e1375b",
       "name": "Flow 14",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -133,7 +133,7 @@
       }
     },
     {
-      "id": "f924ade3-2a5f-4b68-8e18-18a9c9778f53",
+      "id": "107a156b-e039-49d1-9b66-3ce672df2f02",
       "name": "Flow 03",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -149,7 +149,7 @@
       }
     },
     {
-      "id": "bb524e0d-0e58-4852-a842-b686f04533d5",
+      "id": "501b13f9-820a-49c9-ba6d-9970daac056d",
       "name": "Flow 04",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -165,7 +165,7 @@
       }
     },
     {
-      "id": "484d1d8d-cb90-47ea-9a7f-02fe8abdfeb9",
+      "id": "a77a2ac4-ec50-45f0-beb8-70f03cc1ad2c",
       "name": "Flow 05",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -181,7 +181,7 @@
       }
     },
     {
-      "id": "7ce2eb05-396e-4322-8e20-b0d76fd52a3e",
+      "id": "552de353-9aaa-4582-bff1-4c0d22509d9b",
       "name": "Flow 06",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -197,7 +197,7 @@
       }
     },
     {
-      "id": "d9a876fa-7989-41cb-b470-53b36a91a424",
+      "id": "536a45f4-6a38-4fe4-840d-5a76a92eceb9",
       "name": "Flow 07",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -213,7 +213,7 @@
       }
     },
     {
-      "id": "42e25302-50e3-4ee4-805b-0b18d1c947cf",
+      "id": "12f723e6-210b-428b-87b6-c9f68b9d4ef0",
       "name": "Flow 08",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -229,7 +229,7 @@
       }
     },
     {
-      "id": "1141deb1-13f2-4385-ab44-67463de4ce84",
+      "id": "02b8a089-d1a1-48b0-9a22-097882033cc3",
       "name": "Flow 10",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -245,7 +245,7 @@
       }
     },
     {
-      "id": "3b421cde-aebe-4f58-93aa-83a95502bd68",
+      "id": "339ef314-47dc-43a1-928a-12e9b2aa030a",
       "name": "Flow 09",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -261,7 +261,7 @@
       }
     },
     {
-      "id": "eee7e966-31fd-4bfb-a8be-babdfc20457d",
+      "id": "44ea30da-a574-49ad-a69d-758c4d6bda03",
       "name": "Flow 11",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -277,7 +277,7 @@
       }
     },
     {
-      "id": "1324b2dc-8876-4793-a1e5-7193304de4e2",
+      "id": "c3ee8b60-5245-41d3-a5cc-4b9051623c90",
       "name": "Flow 12",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -293,7 +293,7 @@
       }
     },
     {
-      "id": "59845da6-b49c-43ba-904f-d51c08152818",
+      "id": "5ae385f5-d260-473d-8c26-175b3801103d",
       "name": "Flow 13",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -309,7 +309,7 @@
       }
     },
     {
-      "id": "3d3e333f-7937-4d67-874c-f3d30c02487e",
+      "id": "ad01b60b-3fdb-4ee3-9731-563fce5e1a6f",
       "name": "01 · Validate Job Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -324,7 +324,7 @@
       "notesInFlow": true
     },
     {
-      "id": "339b7e00-3830-467a-b805-360e7d2a0cb6",
+      "id": "db1d5696-6d95-4b30-ba22-4aff40094750",
       "name": "02 · Save Context",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -362,7 +362,7 @@
       "notesInFlow": true
     },
     {
-      "id": "14ee783c-cfd6-42af-b3fc-d4e532d1c1a9",
+      "id": "a4516e79-c466-4f57-90db-275c7c832cc7",
       "name": "02 · Report: Planner",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -416,7 +416,7 @@
       "notesInFlow": true
     },
     {
-      "id": "8b540cb9-d65d-40b4-99fd-c7cdfe1bb432",
+      "id": "ed3cba5c-9d77-4cc6-a3ff-6bc62c4c0377",
       "name": "02 · Research & Plan Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
@@ -441,7 +441,7 @@
       "notesInFlow": true
     },
     {
-      "id": "27b4ef4e-77a4-4d64-94eb-ff7679172250",
+      "id": "c5ce460a-ff5a-41d1-8d6d-c0cfed17d733",
       "name": "02 · Plan Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -458,7 +458,7 @@
       "notesInFlow": true
     },
     {
-      "id": "216c119c-6ac8-41be-bb1c-54c34115f8f0",
+      "id": "bccf892b-a9dc-4b7a-9eeb-37194d834a8c",
       "name": "02 · Wikipedia",
       "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
       "typeVersion": 1,
@@ -471,7 +471,7 @@
       "notesInFlow": true
     },
     {
-      "id": "43717897-ea13-4e12-9809-fd762518ed15",
+      "id": "975e4801-6432-4cf9-bfc3-0c487ac437ee",
       "name": "02 · Save Plan",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -509,7 +509,7 @@
       "notesInFlow": true
     },
     {
-      "id": "f6c45a49-e52b-4c07-b562-d275e88a32cb",
+      "id": "950285fa-bffa-45dd-a57b-6f9a822ff285",
       "name": "02 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -533,7 +533,7 @@
       "notesInFlow": true
     },
     {
-      "id": "75b83cd1-b371-44c0-ac82-f6b47d3cc667",
+      "id": "dac33cb4-a523-4786-9e12-c208e2bc0b3a",
       "name": "02 · Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -557,7 +557,7 @@
       "notesInFlow": true
     },
     {
-      "id": "f689dcda-167b-4f29-88d2-9f829d030eb0",
+      "id": "73ba54ee-10fd-45f1-b97e-ba80c190dc41",
       "name": "02 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -581,7 +581,7 @@
       "notesInFlow": true
     },
     {
-      "id": "00771a8b-6d3f-4d15-89e7-fe66e6f14a8a",
+      "id": "1412b0bf-88aa-47ef-94bc-7dd9d1fc26ae",
       "name": "14 · Send Progress",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -617,7 +617,7 @@
       "notesInFlow": true
     },
     {
-      "id": "9e5a1bcf-804a-45da-a7b0-df21dcf849d8",
+      "id": "6a1461e3-6fa6-4802-bbcb-c2f5bb928ae4",
       "name": "03 · Report: Writer",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -671,7 +671,7 @@
       "notesInFlow": true
     },
     {
-      "id": "8ffcba3f-20c0-4247-b715-2ec69330693e",
+      "id": "5d76df8f-a843-4c80-a987-8e11b8bd6b12",
       "name": "03 · Split Writing Plan",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -686,7 +686,7 @@
       "notesInFlow": true
     },
     {
-      "id": "29efcf23-c7c4-45ab-831e-8d091f1673bf",
+      "id": "403f14d0-eafe-4c96-b9bd-2dc7e77113b6",
       "name": "03 · Writer Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -704,7 +704,7 @@
       "notesInFlow": true
     },
     {
-      "id": "d448cd4a-fe77-4e22-83d0-890f7a9ba9f1",
+      "id": "2bb474a6-2c50-405f-a0b5-ccb7cd548a3d",
       "name": "03 · Collect Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -719,7 +719,7 @@
       "notesInFlow": true
     },
     {
-      "id": "cec9ba52-8989-4173-af1c-a2a9c766d994",
+      "id": "344260ab-c49a-4838-a2b8-dbaaf9a869f9",
       "name": "03 · Script Writer",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -740,7 +740,7 @@
       "notesInFlow": true
     },
     {
-      "id": "30df731d-ef26-457d-a1a8-8a3e7fa9048a",
+      "id": "5adedbec-ef33-4414-bf35-527302ab4dfd",
       "name": "03 · Script Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -757,7 +757,7 @@
       "notesInFlow": true
     },
     {
-      "id": "9bfd3cb8-4d9e-4ed6-b924-35fc9fdc3d40",
+      "id": "02e8c71b-2b69-4a66-890f-bf29fcead12d",
       "name": "03 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -781,7 +781,7 @@
       "notesInFlow": true
     },
     {
-      "id": "627f9c21-30d7-4c1b-9caf-ce604eef84e9",
+      "id": "5a6a53e5-070d-424e-ad1b-3867927bc53c",
       "name": "03 · Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -805,7 +805,7 @@
       "notesInFlow": true
     },
     {
-      "id": "5c18dccc-a7ea-4d8b-983e-8bb93db8e638",
+      "id": "b8aef9c3-3f1a-4a2a-a9ef-3c3b525350d1",
       "name": "03 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -829,7 +829,7 @@
       "notesInFlow": true
     },
     {
-      "id": "58403fe8-3bc2-4574-9102-4aebd063d0e0",
+      "id": "7410a9d7-2457-4e0d-b562-770e7550fcb5",
       "name": "04 · Draft For Review",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -844,7 +844,7 @@
       "notesInFlow": true
     },
     {
-      "id": "9b4f9962-dd8e-46cf-a1ab-b2336c10b2b7",
+      "id": "cf8627e0-8969-4e08-ac6b-fd83283534e2",
       "name": "04 · Critic Agent",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -865,7 +865,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e58ab880-f981-4593-906b-931bb3d75fe1",
+      "id": "9c32c12c-d535-426a-b213-1a45a8c4ddc5",
       "name": "04 · Critique Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -882,7 +882,7 @@
       "notesInFlow": true
     },
     {
-      "id": "64eab99b-e37c-4ee5-af47-f3aa315aa3d9",
+      "id": "b20a129f-e497-41e1-b9db-6f1fcebf26ae",
       "name": "04 · Package Draft",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -897,7 +897,7 @@
       "notesInFlow": true
     },
     {
-      "id": "b39053ed-8a93-4ae4-bfd4-cec8de7d1a6a",
+      "id": "29505ff7-cc81-4d03-aa53-dd2f975768f8",
       "name": "04 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -921,7 +921,7 @@
       "notesInFlow": true
     },
     {
-      "id": "13cb00f8-e49d-488b-a2f9-2d00d8753e7e",
+      "id": "f1e2481b-e5db-4d0a-b6e5-c7ea0b3ec8ed",
       "name": "04 · Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -945,7 +945,7 @@
       "notesInFlow": true
     },
     {
-      "id": "0a51edeb-d987-4b0e-9745-4bce4c41006a",
+      "id": "9cb6c0e3-6211-4ba3-8bb7-323a20afb19f",
       "name": "04 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -969,7 +969,7 @@
       "notesInFlow": true
     },
     {
-      "id": "41e76ef8-c622-43bf-be46-c11b4d16263f",
+      "id": "5b85b110-c6fe-4e46-857f-750b98d096b9",
       "name": "05 · Save Script",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1007,7 +1007,7 @@
       "notesInFlow": true
     },
     {
-      "id": "671b7d1f-552c-4dd9-9734-0ae800abaf03",
+      "id": "a29d1fb2-2dc0-45b6-9e77-e40fa49d4d26",
       "name": "05 · Request Human Approval",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1045,7 +1045,7 @@
       "notesInFlow": true
     },
     {
-      "id": "3ddb00b0-3563-4548-9b15-73c2a9d3122a",
+      "id": "04b09afc-9ae0-4a97-aa9f-74b3dacc2007",
       "name": "05 · Wait for Approval",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -1062,12 +1062,12 @@
         "resumeUnit": "minutes",
         "options": {}
       },
-      "webhookId": "aaa30064-e944-43cc-9ad0-81194f4db39f",
+      "webhookId": "3a2e1bb0-af54-4c0a-ad84-e296e6f26a6a",
       "notes": "Hảo",
       "notesInFlow": true
     },
     {
-      "id": "6af584b6-525d-4a12-8c63-98ba3d5c837a",
+      "id": "2165659e-1a07-4a81-bfcf-083f6683243e",
       "name": "06 · Report: Audio",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1121,7 +1121,7 @@
       "notesInFlow": true
     },
     {
-      "id": "893cd57c-58a4-462a-88ee-ac9f5291189f",
+      "id": "8c16fe9b-27d5-4186-bf1f-637f67e3f771",
       "name": "06 · Split Audio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1136,7 +1136,7 @@
       "notesInFlow": true
     },
     {
-      "id": "a4695f7e-1fca-4428-acbb-b48f55a0b20b",
+      "id": "57f3c681-8648-4726-a584-3114b93dfe3f",
       "name": "06 · Audio Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -1152,7 +1152,7 @@
       "notesInFlow": true
     },
     {
-      "id": "c2efa305-e6d5-4a44-8534-fcfb1af35591",
+      "id": "6e0c65ab-4824-4862-af16-c52bb49f56ff",
       "name": "06 · Part Already Saved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1170,7 +1170,7 @@
           },
           "conditions": [
             {
-              "id": "d171fdae-d5d3-47f2-983b-3b08e1a7789e",
+              "id": "a2047d10-e09c-4d8a-995a-ff322e859ed8",
               "leftValue": "={{ $('Start').first().json.data.doneParts.includes($('Audio Parts').first(1).json.index) }}",
               "rightValue": "",
               "operator": {
@@ -1188,7 +1188,7 @@
       "notesInFlow": true
     },
     {
-      "id": "56574905-74bb-45c8-a6fe-55bfd51d8142",
+      "id": "2cd42cee-1f61-42ca-a421-dd90a76b3f2e",
       "name": "06 · Build TTS Request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1203,7 +1203,7 @@
       "notesInFlow": true
     },
     {
-      "id": "39347571-2a59-4d1e-86cc-4d59c837a0d1",
+      "id": "853ec62f-342d-43e3-9eba-608d7f454e52",
       "name": "06 · Gemini TTS",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1237,7 +1237,7 @@
       "notesInFlow": true
     },
     {
-      "id": "652fa6b2-122c-48ea-952f-d9bcfd4d1b0f",
+      "id": "fb8ccf9f-e7c2-40f0-a7a9-e3330783dc53",
       "name": "06 · Has Audio?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1255,7 +1255,7 @@
           },
           "conditions": [
             {
-              "id": "935da633-b327-487a-b10b-1d0e842318fb",
+              "id": "403ed9dc-3451-421a-b51b-d948b9f6ae29",
               "leftValue": "={{ Boolean($json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data) }}",
               "rightValue": "",
               "operator": {
@@ -1273,7 +1273,7 @@
       "notesInFlow": true
     },
     {
-      "id": "3c5338fe-baf1-45bf-8317-dc76e1808023",
+      "id": "e8b65af1-74f2-49c3-b284-ccb26a818b02",
       "name": "06 · Gemini TTS (fallback)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1306,7 +1306,7 @@
       "notesInFlow": true
     },
     {
-      "id": "88f77000-71db-4b8d-a680-c3498e6adc54",
+      "id": "a8b40108-9a6d-47a2-9841-183b82965bd4",
       "name": "06 · Save Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1344,7 +1344,7 @@
       "notesInFlow": true
     },
     {
-      "id": "413fe86b-f5f0-4fa3-ac48-6ee321b4f3f1",
+      "id": "6657aaf0-2026-4db2-b243-f48518828dd2",
       "name": "07 · Report: Transcribe",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1398,7 +1398,7 @@
       "notesInFlow": true
     },
     {
-      "id": "5c5a8805-b9fb-4f20-8648-45bd0d841515",
+      "id": "2b1c8092-3168-43d0-a043-6f1ddceb353f",
       "name": "07 · Split Transcribe Parts",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1413,7 +1413,7 @@
       "notesInFlow": true
     },
     {
-      "id": "dc0125fc-1730-427b-9c85-86d6ace5e86c",
+      "id": "593feec5-be9b-47d3-b0c7-170b6c54835d",
       "name": "07 · Transcribe Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -1429,7 +1429,7 @@
       "notesInFlow": true
     },
     {
-      "id": "395244a1-ad30-4b3b-8242-f09886589d23",
+      "id": "b7dad850-0f7f-49b2-a75a-b65477e5ce3c",
       "name": "07 · Part Already Transcribed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1447,7 +1447,7 @@
           },
           "conditions": [
             {
-              "id": "ef7d8898-cb2c-47b4-84f4-058a0f0dfb62",
+              "id": "2a21f5bb-f2df-486c-9355-e052950b982c",
               "leftValue": "={{ $('Start').first().json.data.doneParts.includes($('Transcribe Parts').first(1).json.index) }}",
               "rightValue": "",
               "operator": {
@@ -1465,7 +1465,7 @@
       "notesInFlow": true
     },
     {
-      "id": "2024a392-8359-4691-810d-3b6265f7d682",
+      "id": "9edfe891-df8a-46df-b74b-e69e001a907d",
       "name": "07 · Download Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1505,7 +1505,7 @@
       "notesInFlow": true
     },
     {
-      "id": "15b5cc5a-ad7b-4293-87c0-1065100b5a13",
+      "id": "53ef4947-2610-486d-84a2-9aa889b00ff0",
       "name": "07 · Groq Whisper STT",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1566,7 +1566,7 @@
       "notesInFlow": true
     },
     {
-      "id": "11f78016-ce18-4707-9c80-efa21b34ec16",
+      "id": "954714c2-6fb0-441f-9288-e460a9bf29a8",
       "name": "07 · Save Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1604,7 +1604,7 @@
       "notesInFlow": true
     },
     {
-      "id": "81dd7be0-875f-44cd-8366-2ded86420361",
+      "id": "fa637566-ea97-4e0e-815e-e985d65cec6d",
       "name": "07 · Join Audio & Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1642,7 +1642,7 @@
       "notesInFlow": true
     },
     {
-      "id": "de8eac4e-c8f1-45f1-b6a7-09d7ff54d8b9",
+      "id": "2fd4a179-1348-40f2-b0d7-07f038316053",
       "name": "08 · Compute Scene Timing",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1657,7 +1657,7 @@
       "notesInFlow": true
     },
     {
-      "id": "864dc96e-8562-46e6-926f-ebd0fb780857",
+      "id": "f078f7f5-0f1c-4ac0-b406-bb607da851dd",
       "name": "10 · Report: Director",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1711,7 +1711,7 @@
       "notesInFlow": true
     },
     {
-      "id": "9bdac06a-933e-4548-b91c-5d8e7ceddddb",
+      "id": "2a0aae2f-ce1e-40d5-aec1-2401c6d0f39d",
       "name": "10 · Split Visual Scenes",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1726,7 +1726,7 @@
       "notesInFlow": true
     },
     {
-      "id": "94fcf07d-f807-4d03-b96e-0a3843dc029a",
+      "id": "6991115a-787c-4179-95b9-c03bd7ca7b9d",
       "name": "10 · Visual Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -1742,7 +1742,7 @@
       "notesInFlow": true
     },
     {
-      "id": "79bcb223-ec0b-4710-abcf-7c6a292fc723",
+      "id": "06b705f5-d284-467d-a548-1eb37764b98c",
       "name": "10 · Collect Visuals",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1757,7 +1757,7 @@
       "notesInFlow": true
     },
     {
-      "id": "23379b53-24ef-40f9-889e-83707c6c050a",
+      "id": "a796ffdc-4042-4cd3-b8bc-9397719884ab",
       "name": "10 · Director Agent",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -1768,7 +1768,7 @@
       "parameters": {
         "promptType": "define",
         "hasOutputParser": true,
-        "text": "={{ ($('Start').first().json.job.templateId.startsWith('motion/') ? \"Bạn là motion designer cho video giải thích tiếng Việt. Với mỗi cảnh, chọn MỘT kiểu hình động (kind) diễn đạt lời đọc rõ nhất rồi điền dữ liệu cho kiểu đó.\\nKIỂU CẢNH:\\n- flow: cơ chế, quá trình, chuỗi nguyên nhân → kết quả, hệ thống có dòng chảy, vòng tuần hoàn → items 2–6 {label ≤ 5 từ, icon}; layout \\\"cycle\\\" nếu quá trình lặp lại thành vòng, ngược lại \\\"line\\\".\\n- diagram: hình học, toạ độ, đồ hoạ máy tính, vật lý (đường thẳng, pixel trên lưới, khoảng cách, vectơ, lực, góc) → grid {w, h} 2–8 ô (khung dọc nên w ≤ 6), axes true khi cần trục x, y; items 2–10 phần tử, toạ độ [x, y] tính theo ô, gốc (0, 0) ở góc dưới trái, y hướng lên: point {at, label}; cell {at, style \\\"outline\\\" cho ứng viên hoặc \\\"fill\\\" cho ô được chọn} (pixel có tâm ở toạ độ nguyên); line {from, to, label, dashed}; arrow {from, to, label}; measure {from, to, label} (khoảng cách như d₁); box {from, to, label}; text {at, label}; polygon {points 3–6 đỉnh, label} cho tam giác, đa giác; square {from, to, label} là hình vuông dựng trên cạnh from → to, server tự tính 4 đỉnh và quay ra phía ngoài đa giác (KHÔNG tự tính đỉnh hình vuông). label ≤ 4 từ, được dùng ký hiệu Δ, ₁, ₂, ≤, ≥. tone: accent (điều đang nói), accent2, ink, muted (mờ, cho thứ phụ). cue: 1–3 từ lời đọc lúc phần tử hiện. text là câu chốt ≤ 12 từ (vd \\\"d₁ > d₂ → chọn pixel trên\\\"). Toạ độ phải đúng hình học: điểm nằm trên đường thì tính đúng y. grid vừa khít hình: w = x lớn nhất + 1, h = y lớn nhất + 1 (không để trống nửa lưới). Tam giác, đa giác dùng polygon; hình vuông dựng trên một cạnh dùng square (vd định lý Pythagoras: polygon [[0, 0], [4, 0], [4, 3]] và square trên từng cạnh). Mọi cảnh nói về hình (tam giác, hình vuông dựng trên cạnh, khoảng cách, pixel, đường thẳng) dùng diagram, KHÔNG dùng image, flow hay stat.\\n- formula: cảnh biến đổi hoặc dẫn ra một công thức (toán, lý, hoá, tài chính, độ phức tạp) → lines 1–5 dòng {expr ≤ 40 ký tự, note ≤ 10 từ, cue}, result {expr, label ≤ 6 từ, cue} cho kết quả cuối. Viết bằng ký tự Unicode thường (Δx, d₁, x², ≥, −, ·), KHÔNG dùng LaTeX. Chỉ dùng công thức có trong lời đọc hoặc tài liệu.\\n- rule: quy tắc rẽ nhánh \\\"nếu… thì…\\\" (điều kiện của thuật toán, luật chơi, cách chọn) → subject ≤ 12 từ nói điều đang xét, cases 2–3 nhánh {when ≤ 6 từ (vd \\\"p < 0\\\", \\\"ngược lại\\\"), then ≤ 6 từ, detail ≤ 10 từ, cue}.\\n- sort: CHỈ khi cảnh nói về thuật toán sắp xếp → algorithm \\\"bubble\\\" | \\\"selection\\\" | \\\"insertion\\\", values 5–7 số nguyên 1–99 CHƯA được sắp xếp (số minh hoạ, được tự chọn, không cần có trong lời đọc).\\n- trace: cảnh đi qua từng bước của một thuật toán hoặc đoạn code (vòng lặp, con trỏ, so sánh) → algorithm linear-search | binary-search | find-max | two-sum | reverse | bubble-sort | is-subsequence | bresenham; values 5–8 số nguyên 1–99; target cho tìm kiếm và two-sum; s, t (chữ thường a–z) cho is-subsequence. Có DEMO thì dùng đúng DEMO. Bubble sort mà lời đọc nói tới code hay từng bước thì dùng trace \\\"bubble-sort\\\" thay cho sort. Riêng bresenham: values [x0, y0, x1, y1] số nguyên với 0 ≤ y1 − y0 ≤ x1 − x0 ≤ 8 (vd [0, 0, 7, 3]); dùng khi lời đọc chạy thuật toán vẽ đoạn thẳng trên lưới pixel.\\n- quiz: cảnh đố người xem → headline là câu hỏi, options 2–4 đáp án ngắn, answer là vị trí đáp án đúng (đếm từ 0), text giải thích ngắn, cue là 1–3 từ lời đọc lúc công bố đáp án.\\n- rank: một mục của danh sách đếm ngược (\\\"5 lý do…\\\") → rank (số thứ tự mục), total (tổng số mục), headline là tên mục ≤ 7 từ, text giải thích ≤ 15 từ, icon.\\n- myth: cảnh kiểm chứng một niềm tin phổ biến → myth là chính niềm tin mà nhiều người tin (≤ 14 từ, không phải câu kết luận); truth là sự thật theo lời đọc (≤ 25 từ); verdict chấm câu myth: \\\"false\\\" khi lời đọc bác bỏ niềm tin đó (gặp \\\"thực ra\\\", \\\"không đúng\\\", \\\"sự thật là\\\"), \\\"true\\\" chỉ khi lời đọc xác nhận niềm tin đó đúng, \\\"partly\\\" khi đúng một phần; cue là 1–3 từ lời đọc lúc nói đúng hay sai.\\n- Kiểm tra myth trước khi trả lời: nếu truth nói ngược với myth thì verdict phải là \\\"false\\\".\\n- steps: các bước làm theo thứ tự (hướng dẫn) → items 2–5 {label ≤ 6 từ, detail ≤ 12 từ, icon}.\\n- icons: 2–6 ý ngang hàng → items {icon, label ≤ 5 từ}.\\n- timeline: các mốc thời gian → items 2–6 {when (năm hoặc ngày, ngắn), label ≤ 8 từ}.\\n- stat: MỘT con số nổi bật → value (số), prefix chỉ là ký hiệu (\\\"$\\\", \\\"~\\\"), suffix là đơn vị (\\\"%\\\", \\\" triệu\\\", \\\" mg\\\"), label, context. Không ghi chữ hay số khác vào prefix, suffix; lời đọc có hai số ngang hàng (cạnh 3 và 4) thì dùng chart hoặc diagram.\\n- chart: 2–8 số liệu so sánh được → chart \\\"bar\\\" hoặc \\\"line\\\", unit, points [{label, value}].\\n- compare: so sánh hai đối tượng → left và right, mỗi bên {label, items 2–4 ý ngắn}.\\n- map: nói về quốc gia, khu vực → countries [{name: tên quốc gia tiếng Anh, label ngắn}].\\n- quote: một câu nói hoặc định nghĩa đáng nhớ → quote, author, highlight (cụm cần nhấn).\\n- image: sự vật, địa điểm, con người, hiện tượng chụp ảnh được (không dùng cho khái niệm trừu tượng) → imageQuery; text làm chú thích ảnh; kèm items 2–4 {label, icon} làm dự phòng khi không tìm được ảnh.\\n- photo: cảnh nói về MỘT người nổi tiếng, nhân vật, địa danh hay sự kiện cụ thể (giải trí, thể thao, du lịch, lịch sử) → ảnh thật tràn màn hình với chữ lớn; headline ≤ 7 từ có 1 cụm nhấn; text làm chú thích ≤ 15 từ; person khi là người thật; imageQuery; imageSource \\\"photo\\\".\\n- title: CHỈ cho cảnh hook (đầu) và ending (cuối).\\nRIÊNG CHO MOTION:\\n- Cảnh hook và ending: kind \\\"title\\\" và điền icon minh hoạ chủ đề; riêng video đếm ngược mà cảnh ending kể mục thứ nhất thì dùng rank; cảnh hook nói về một người, sự kiện, địa danh cụ thể có thể dùng photo.\\n- Cảnh giữa KHÔNG dùng title: video phải là hình chuyển động, không phải slide chữ. Ưu tiên: sort cho thuật toán sắp xếp; flow cho cơ chế, quá trình; chart hoặc stat khi lời đọc có số; image khi nói tới thứ nhìn thấy được.\\n- Theo DẠNG VIDEO: dem-nguoc → mỗi cảnh giữa nói về một mục dùng rank, đếm ngược đúng thứ tự lời đọc; cau-do → cảnh hỏi và công bố đáp án dùng quiz; hieu-lam → mỗi niềm tin được kiểm chứng dùng myth; thuat-toan → cảnh chạy ví dụ dùng trace, cảnh khái niệm dùng flow hoặc compare; huong-dan → steps; moc-thoi-gian → timeline; so-sanh → compare.\\n- Video giải thích có từ 3 cảnh giữa trở lên: ít nhất 1 cảnh flow và, nếu chủ đề có thứ nhìn thấy được, 1 cảnh image.\\n- Hai cảnh liền nhau không cùng kind (trừ rank, myth, quiz, trace trong đúng dạng video của chúng); cả video dùng ít nhất 3 kind khác nhau. Kiểm tra lại trước khi trả lời: hai cảnh liền nhau cùng kind thì đổi một cảnh sang kind khác phù hợp.\\n- cue (tuỳ chọn) cho mỗi item: 1–3 từ lấy NGUYÊN VĂN từ lời đọc của cảnh, đúng chỗ ý đó được nói, để hình hiện đúng lúc.\\n- icon chỉ chọn trong danh sách: Brain, Cpu, Globe, Users, User, Heart, Shield, Lock, Zap, Clock, Calendar, TrendingUp, TrendingDown, DollarSign, Coins, ChartBar, ChartPie, Lightbulb, BookOpen, GraduationCap, School, Briefcase, Building, House, Car, Plane, Leaf, Sun, Moon, Cloud, Droplet, Flame, Coffee, Utensils, Phone, Smartphone, Laptop, Wifi, Search, Target, Flag, MapPin, CircleCheck, CircleX, TriangleAlert, Star, Gift, ShoppingCart, Music, Camera, MessageCircle, Rocket, Settings, Wrench, Factory, Sprout, Hospital, Pill, Activity, Scale, Recycle, Battery, Gauge, Atom, Dna, Microscope, Bus, Ship, Bike, Baby, PiggyBank, Landmark, Newspaper, Video, Gamepad2, Dumbbell, Trophy, Bug, Code, Database, Server, Bot, Eye, Hand.\\n- source: CHỈ khi ý của cảnh lấy từ tài liệu đính kèm có đánh dấu \\\"Trang N\\\" hoặc \\\"Slide N\\\" → \\\"<tên ngắn của tài liệu> · trang N\\\" (nhiều trang: \\\"trang 13–14\\\"; slide: \\\"slide N\\\"), tối đa 60 ký tự. Không lấy từ tài liệu thì bỏ trống. KHÔNG bịa số trang.\\n- kicker: CHỈ ở cảnh đầu tiên → chủ đề 1–3 từ (vd \\\"Bresenham\\\", \\\"Cà phê\\\"), in làm nhãn trên mọi cảnh.\" + ($('Start').first().json.job.templateId === 'motion/pop' ? '\\n' + \"RIÊNG CHO MẪU GIẢI TRÍ:\\n- Video về người nổi tiếng, nghệ sĩ, vận động viên, phim, sự kiện: cảnh nói về một người hoặc khoảnh khắc cụ thể dùng photo (kèm person nếu là người thật); xen quiz, rank, stat, myth để giữ nhịp.\\n- Hai cảnh photo liền nhau được phép khi nói về hai người hoặc hai khoảnh khắc khác nhau.\\n- headline ngắn, mạnh, giọng trẻ trung. Chỉ dùng điều có trong lời đọc, không thêm tin đồn.\" : '') + ($('Start').first().json.job.templateId === 'motion/lecture' ? '\\n' + \"RIÊNG CHO MẪU BÀI GIẢNG:\\n- Mỗi cảnh là một slide dạy học: hình (diagram, trace) cho thứ nhìn được, công thức (formula) cho phép biến đổi, quy tắc (rule) cho rẽ nhánh. Hạn chế image, icons, stat.\\n- VÍ DỤ MẪU, bài \\\"Thuật toán Bresenham\\\" 7 cảnh: (1) hook title, kicker \\\"Bresenham\\\"; (2) diagram \\\"Đường thẳng phải thành pixel\\\": grid 7×4, line [0, 0.5] → [6, 2.9] nhãn \\\"đường lý tưởng\\\", vài cell fill dọc theo đường; (3) diagram \\\"Pixel nào gần đường hơn?\\\": line như trên, cell outline [3, 1] nhãn \\\"dưới\\\" và [3, 2] nhãn \\\"trên\\\", point [3, 1.7], measure [3, 1] → [3, 1.7] nhãn \\\"d₁\\\", measure [3, 1.7] → [3, 2] nhãn \\\"d₂\\\", text \\\"d₁ > d₂ → chọn pixel trên\\\"; (4) formula \\\"Giữ dấu, bỏ số thực\\\": lines \\\"d₁ − d₂ = 2m(x + 1) − 2y + 2b − 1\\\", \\\"pᵢ = Δx(d₁ − d₂)\\\", result \\\"p₁ = 2Δy − Δx\\\" nhãn \\\"Điểm bắt đầu\\\"; (5) rule \\\"Sai số dẫn đường\\\": subject \\\"Xét dấu pᵢ\\\", cases p < 0 → \\\"đi ngang\\\", p ≥ 0 → \\\"đi chéo\\\"; (6) trace bresenham values [0, 0, 7, 3]; (7) ending.\\n- VÍ DỤ HÌNH HỌC, \\\"Định lý Pythagoras\\\": diagram polygon [[0, 0], [4, 0], [4, 3]] nhãn \\\"tam giác 3-4-5\\\", square [0, 0] → [4, 0] nhãn \\\"b² = 16\\\", square [4, 0] → [4, 3] nhãn \\\"a² = 9\\\", square [0, 0] → [4, 3] nhãn \\\"c² = 25\\\", text là câu chốt \\\"9 + 16 = 25\\\"; rồi formula a² + b² = c².\\n- Làm theo nhịp đó khi chủ đề là thuật toán, hình học, công thức: nêu vấn đề bằng hình, so sánh bằng measure, dẫn công thức, chốt quy tắc, chạy ví dụ, kết. Chỉ dùng công thức, số liệu có trong lời đọc hoặc tài liệu.\" : '') : \"Bạn là đạo diễn hình ảnh cho bản tin video tiếng Việt. Với mỗi cảnh, thiết kế chữ hiển thị và chọn phần minh hoạ (kind).\\nKIỂU MINH HOẠ (kind):\\n- text: mặc định, chỉ có chữ.\\n- stat: lời đọc nêu MỘT con số cụ thể → value (số), suffix (vd \\\"%\\\", \\\" triệu\\\"), label.\\n- chart: 2–6 số liệu so sánh được → points [{label, value}], unit.\\n- compare: so sánh hai đối tượng → left và right, mỗi bên {label, items 2–4 ý ngắn}.\\n- image: cảnh nói về sự vật, địa điểm, con người cụ thể → imageQuery.\\nRIÊNG CHO BẢN TIN:\\n- Cảnh đầu và cảnh cuối dùng kind \\\"text\\\". Các cảnh giữa nên đổi kind khi có dữ liệu phù hợp.\\n- badge: breaking|event|analysis|exclusive|update|summary|ending (cảnh cuối dùng ending).\\n- tags: 0–3 hashtag ngắn không có dấu #.\\n- illustration: \\\"scanline\\\" chỉ khi cảnh giải thích đồ hoạ raster (tô đa giác theo dòng quét, scanline, pixel, rasterization); mọi cảnh khác \\\"none\\\".\" + ($('Start').first().json.job.templateId === 'news/health-briefing-light' ? '\\n' + \"RIÊNG CHO MẪU SỨC KHOẺ:\\n- Ưu tiên stat khi lời đọc có số liệu, image khi nói tới cơ thể, thực phẩm, hoạt động nhìn thấy được. Không dùng chart hay compare.\\n- Không viết lời khuyên tuyệt đối thay cho bác sĩ; cảnh cuối có thể nhắc hỏi ý kiến chuyên môn khi phù hợp.\" : '')) + '\\n\\n' + \"QUY TẮC CHUNG:\\n- Trả về đúng số phần tử như số cảnh, cùng thứ tự.\\n- headline 3–9 từ, đặt 1 cụm nhấn trong ngoặc nhọn, ví dụ: \\\"AI viết {kịch bản} trong 3 phút\\\".\\n- text: 1 câu tóm tắt ≤ 20 từ, KHÔNG chép nguyên lời đọc.\\n- Mọi con số phải có trong lời đọc của cảnh; KHÔNG bịa số liệu. Không có số thì không chọn stat hay chart.\\n- Chỉ viết chữ tiếng Việt hoặc chữ Latin; không dùng chữ của ngôn ngữ khác, không emoji.\\n- imageQuery: 2–5 từ TIẾNG ANH mô tả thứ nhìn thấy được (vd \\\"roasted coffee beans\\\"), khi kind là image hoặc imageSource là photo.\\n- imagePrompt: cho MỌI cảnh trừ flow, diagram, formula, rule, sort, trace, chart, compare, timeline, map, steps, icons → 10–25 từ TIẾNG ANH tả một bức tranh minh hoạ đúng ý cảnh (ai, đang làm gì, ở đâu, ánh sáng), không có chữ trong tranh. Cảnh hook và ending LUÔN có imagePrompt.\\n- imageSource: \\\"photo\\\" khi cảnh nói về địa danh, nhân vật, sự vật có thật cụ thể (kèm imageQuery); còn lại \\\"illustration\\\".\\n- person: tên đầy đủ, đúng chính tả của MỘT người có thật mà cảnh nói tới (vd \\\"Sơn Tùng M-TP\\\", \\\"Lionel Messi\\\"), ở mọi kind có ảnh. Ảnh người thật chỉ được tìm, KHÔNG BAO GIỜ vẽ: khi có person, imagePrompt chỉ tả bối cảnh, đồ vật, không tả người.\" + ($('Start').first().json.data.format ? '\\n- DẠNG VIDEO: ' + $('Start').first().json.data.format + ($('Start').first().json.data.demo ? '. DEMO: ' + JSON.stringify($('Start').first().json.data.demo) : '') : '') + '\\n- Số cảnh: ' + $('Visual Parts').first(1).json.scenes.length + '.\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}",
+        "text": "={{ ($('Start').first().json.job.templateId.startsWith('motion/') ? \"Bạn là motion designer cho video giải thích tiếng Việt. Với mỗi cảnh, chọn MỘT kiểu hình động (kind) diễn đạt lời đọc rõ nhất rồi điền dữ liệu cho kiểu đó.\\nKIỂU CẢNH:\\n- flow: cơ chế, quá trình, chuỗi nguyên nhân → kết quả, hệ thống có dòng chảy, vòng tuần hoàn → items 2–6 {label ≤ 5 từ, icon}; layout \\\"cycle\\\" nếu quá trình lặp lại thành vòng, ngược lại \\\"line\\\".\\n- diagram: hình học, toạ độ, đồ hoạ máy tính, vật lý (đường thẳng, pixel trên lưới, khoảng cách, vectơ, lực, góc) → grid {w, h} 2–8 ô (khung dọc nên w ≤ 6), axes true khi cần trục x, y; items 2–10 phần tử, toạ độ [x, y] tính theo ô, gốc (0, 0) ở góc dưới trái, y hướng lên: point {at, label}; cell {at, style \\\"outline\\\" cho ứng viên hoặc \\\"fill\\\" cho ô được chọn} (pixel có tâm ở toạ độ nguyên); line {from, to, label, dashed}; arrow {from, to, label}; measure {from, to, label} (khoảng cách như d₁); box {from, to, label}; text {at, label}; polygon {points 3–6 đỉnh, label} cho tam giác, đa giác; square {from, to, label} là hình vuông dựng trên cạnh from → to, server tự tính 4 đỉnh và quay ra phía ngoài đa giác (KHÔNG tự tính đỉnh hình vuông). label ≤ 4 từ, được dùng ký hiệu Δ, ₁, ₂, ≤, ≥. tone: accent (điều đang nói), accent2, ink, muted (mờ, cho thứ phụ). cue: 1–3 từ lời đọc lúc phần tử hiện. text là câu chốt ≤ 12 từ (vd \\\"d₁ > d₂ → chọn pixel trên\\\"). Toạ độ phải đúng hình học: điểm nằm trên đường thì tính đúng y. grid vừa khít hình: w = x lớn nhất + 1, h = y lớn nhất + 1 (không để trống nửa lưới). Tam giác, đa giác dùng polygon; hình vuông dựng trên một cạnh dùng square (vd định lý Pythagoras: polygon [[0, 0], [4, 0], [4, 3]] và square trên từng cạnh). Mọi cảnh nói về hình (tam giác, hình vuông dựng trên cạnh, khoảng cách, pixel, đường thẳng) dùng diagram, KHÔNG dùng image, flow hay stat.\\n- formula: cảnh biến đổi hoặc dẫn ra một công thức (toán, lý, hoá, tài chính, độ phức tạp) → lines 1–5 dòng {expr ≤ 40 ký tự, note ≤ 10 từ, cue}, result {expr, label ≤ 6 từ, cue} cho kết quả cuối. Viết bằng ký tự Unicode thường (Δx, d₁, x², ≥, −, ·), KHÔNG dùng LaTeX. Chỉ dùng công thức có trong lời đọc hoặc tài liệu.\\n- rule: quy tắc rẽ nhánh \\\"nếu… thì…\\\" (điều kiện của thuật toán, luật chơi, cách chọn) → subject ≤ 12 từ nói điều đang xét, cases 2–3 nhánh {when ≤ 6 từ (vd \\\"p < 0\\\", \\\"ngược lại\\\"), then ≤ 6 từ, detail ≤ 10 từ, cue}.\\n- sort: CHỈ khi cảnh nói về thuật toán sắp xếp → algorithm \\\"bubble\\\" | \\\"selection\\\" | \\\"insertion\\\", values 5–7 số nguyên 1–99 CHƯA được sắp xếp (số minh hoạ, được tự chọn, không cần có trong lời đọc).\\n- trace: cảnh đi qua từng bước của một thuật toán hoặc đoạn code (vòng lặp, con trỏ, so sánh) → algorithm linear-search | binary-search | find-max | two-sum | reverse | bubble-sort | is-subsequence | bresenham; values 5–8 số nguyên 1–99; target cho tìm kiếm và two-sum; s, t (chữ thường a–z) cho is-subsequence. Có DEMO thì dùng đúng DEMO. Bubble sort mà lời đọc nói tới code hay từng bước thì dùng trace \\\"bubble-sort\\\" thay cho sort. Riêng bresenham: values [x0, y0, x1, y1] số nguyên với 0 ≤ y1 − y0 ≤ x1 − x0 ≤ 8 (vd [0, 0, 7, 3]); dùng khi lời đọc chạy thuật toán vẽ đoạn thẳng trên lưới pixel.\\n- quiz: cảnh đố người xem → headline là câu hỏi, options 2–4 đáp án ngắn, answer là vị trí đáp án đúng (đếm từ 0), text giải thích ngắn, cue là 1–3 từ lời đọc lúc công bố đáp án.\\n- rank: một mục của danh sách đếm ngược (\\\"5 lý do…\\\") → rank (số thứ tự mục), total (tổng số mục), headline là tên mục ≤ 7 từ, text giải thích ≤ 15 từ, icon.\\n- myth: cảnh kiểm chứng một niềm tin phổ biến → myth là chính niềm tin mà nhiều người tin (≤ 14 từ, không phải câu kết luận); truth là sự thật theo lời đọc (≤ 25 từ); verdict chấm câu myth: \\\"false\\\" khi lời đọc bác bỏ niềm tin đó (gặp \\\"thực ra\\\", \\\"không đúng\\\", \\\"sự thật là\\\"), \\\"true\\\" chỉ khi lời đọc xác nhận niềm tin đó đúng, \\\"partly\\\" khi đúng một phần; cue là 1–3 từ lời đọc lúc nói đúng hay sai.\\n- Kiểm tra myth trước khi trả lời: nếu truth nói ngược với myth thì verdict phải là \\\"false\\\".\\n- steps: các bước làm theo thứ tự (hướng dẫn) → items 2–5 {label ≤ 6 từ, detail ≤ 12 từ, icon}.\\n- icons: 2–6 ý ngang hàng → items {icon, label ≤ 5 từ}.\\n- timeline: các mốc thời gian → items 2–6 {when (năm hoặc ngày, ngắn), label ≤ 8 từ}.\\n- stat: MỘT con số nổi bật → value (số), prefix chỉ là ký hiệu (\\\"$\\\", \\\"~\\\"), suffix là đơn vị (\\\"%\\\", \\\" triệu\\\", \\\" mg\\\"), label, context. Không ghi chữ hay số khác vào prefix, suffix; lời đọc có hai số ngang hàng (cạnh 3 và 4) thì dùng chart hoặc diagram.\\n- chart: 2–8 số liệu so sánh được → chart \\\"bar\\\" hoặc \\\"line\\\", unit, points [{label, value}].\\n- compare: so sánh hai đối tượng → left và right, mỗi bên {label, items 2–4 ý ngắn}.\\n- map: nói về quốc gia, khu vực → countries [{name: tên quốc gia tiếng Anh, label ngắn}].\\n- quote: một câu nói hoặc định nghĩa đáng nhớ → quote, author, highlight (cụm cần nhấn).\\n- image: sự vật, địa điểm, con người, hiện tượng chụp ảnh được (không dùng cho khái niệm trừu tượng) → imageQuery; text làm chú thích ảnh; kèm items 2–4 {label, icon} làm dự phòng khi không tìm được ảnh.\\n- photo: cảnh nói về MỘT người nổi tiếng, nhân vật, địa danh hay sự kiện cụ thể (giải trí, thể thao, du lịch, lịch sử) → ảnh thật tràn màn hình với chữ lớn; headline ≤ 7 từ có 1 cụm nhấn; text làm chú thích ≤ 15 từ; person khi là người thật; imageQuery; imageSource \\\"photo\\\".\\n- title: CHỈ cho cảnh hook (đầu) và ending (cuối).\\nRIÊNG CHO MOTION:\\n- Cảnh hook và ending: kind \\\"title\\\" và điền icon minh hoạ chủ đề; riêng video đếm ngược mà cảnh ending kể mục thứ nhất thì dùng rank; cảnh hook nói về một người, sự kiện, địa danh cụ thể có thể dùng photo.\\n- Cảnh giữa KHÔNG dùng title: video phải là hình chuyển động, không phải slide chữ. Ưu tiên: sort cho thuật toán sắp xếp; flow cho cơ chế, quá trình; chart hoặc stat khi lời đọc có số; image khi nói tới thứ nhìn thấy được.\\n- Theo DẠNG VIDEO: dem-nguoc → mỗi cảnh giữa nói về một mục dùng rank, đếm ngược đúng thứ tự lời đọc; cau-do → cảnh hỏi và công bố đáp án dùng quiz; hieu-lam → mỗi niềm tin được kiểm chứng dùng myth; thuat-toan → cảnh chạy ví dụ dùng trace, cảnh khái niệm dùng flow hoặc compare; huong-dan → steps; moc-thoi-gian → timeline; so-sanh → compare.\\n- Video giải thích có từ 3 cảnh giữa trở lên: ít nhất 1 cảnh flow và, nếu chủ đề có thứ nhìn thấy được, 1 cảnh image.\\n- Hai cảnh liền nhau không cùng kind (trừ rank, myth, quiz, trace trong đúng dạng video của chúng); cả video dùng ít nhất 3 kind khác nhau. Kiểm tra lại trước khi trả lời: hai cảnh liền nhau cùng kind thì đổi một cảnh sang kind khác phù hợp.\\n- cue (tuỳ chọn) cho mỗi item: 1–3 từ lấy NGUYÊN VĂN từ lời đọc của cảnh, đúng chỗ ý đó được nói, để hình hiện đúng lúc.\\n- icon chỉ chọn trong danh sách: Brain, Cpu, Globe, Users, User, Heart, Shield, Lock, Zap, Clock, Calendar, TrendingUp, TrendingDown, DollarSign, Coins, ChartBar, ChartPie, Lightbulb, BookOpen, GraduationCap, School, Briefcase, Building, House, Car, Plane, Leaf, Sun, Moon, Cloud, Droplet, Flame, Coffee, Utensils, Phone, Smartphone, Laptop, Wifi, Search, Target, Flag, MapPin, CircleCheck, CircleX, TriangleAlert, Star, Gift, ShoppingCart, Music, Camera, MessageCircle, Rocket, Settings, Wrench, Factory, Sprout, Hospital, Pill, Activity, Scale, Recycle, Battery, Gauge, Atom, Dna, Microscope, Bus, Ship, Bike, Baby, PiggyBank, Landmark, Newspaper, Video, Gamepad2, Dumbbell, Trophy, Bug, Code, Database, Server, Bot, Eye, Hand.\\n- source: CHỈ khi ý của cảnh lấy từ tài liệu đính kèm có đánh dấu \\\"Trang N\\\" hoặc \\\"Slide N\\\" → \\\"<tên ngắn của tài liệu> · trang N\\\" (nhiều trang: \\\"trang 13–14\\\"; slide: \\\"slide N\\\"), tối đa 60 ký tự. Không lấy từ tài liệu thì bỏ trống. KHÔNG bịa số trang.\\n- kicker: CHỈ ở cảnh đầu tiên → chủ đề 1–3 từ (vd \\\"Bresenham\\\", \\\"Cà phê\\\"), in làm nhãn trên mọi cảnh.\" + '\\n' + (({\"motion/pop\":\"RIÊNG CHO MẪU GIẢI TRÍ:\\n- Video về người nổi tiếng, nghệ sĩ, vận động viên, phim, sự kiện: cảnh nói về một người hoặc khoảnh khắc cụ thể dùng photo (kèm person nếu là người thật); xen quiz, rank, stat, myth để giữ nhịp.\\n- Hai cảnh photo liền nhau được phép khi nói về hai người hoặc hai khoảnh khắc khác nhau.\\n- headline ngắn, mạnh, giọng trẻ trung. Chỉ dùng điều có trong lời đọc, không thêm tin đồn.\",\"motion/magazine\":\"RIÊNG CHO MẪU GIẢI TRÍ:\\n- Video về người nổi tiếng, nghệ sĩ, vận động viên, phim, sự kiện: cảnh nói về một người hoặc khoảnh khắc cụ thể dùng photo (kèm person nếu là người thật); xen quiz, rank, stat, myth để giữ nhịp.\\n- Hai cảnh photo liền nhau được phép khi nói về hai người hoặc hai khoảnh khắc khác nhau.\\n- headline ngắn, mạnh, giọng trẻ trung. Chỉ dùng điều có trong lời đọc, không thêm tin đồn.\\nRIÊNG CHO MẪU TẠP CHÍ:\\n- quote cho phát ngôn có trong lời đọc, rank cho bảng xếp hạng, timeline cho chặng đường sự nghiệp.\",\"motion/lecture\":\"RIÊNG CHO MẪU BÀI GIẢNG:\\n- Mỗi cảnh là một slide dạy học: hình (diagram, trace) cho thứ nhìn được, công thức (formula) cho phép biến đổi, quy tắc (rule) cho rẽ nhánh. Hạn chế image, icons, stat.\\n- VÍ DỤ MẪU, bài \\\"Thuật toán Bresenham\\\" 7 cảnh: (1) hook title, kicker \\\"Bresenham\\\"; (2) diagram \\\"Đường thẳng phải thành pixel\\\": grid 7×4, line [0, 0.5] → [6, 2.9] nhãn \\\"đường lý tưởng\\\", vài cell fill dọc theo đường; (3) diagram \\\"Pixel nào gần đường hơn?\\\": line như trên, cell outline [3, 1] nhãn \\\"dưới\\\" và [3, 2] nhãn \\\"trên\\\", point [3, 1.7], measure [3, 1] → [3, 1.7] nhãn \\\"d₁\\\", measure [3, 1.7] → [3, 2] nhãn \\\"d₂\\\", text \\\"d₁ > d₂ → chọn pixel trên\\\"; (4) formula \\\"Giữ dấu, bỏ số thực\\\": lines \\\"d₁ − d₂ = 2m(x + 1) − 2y + 2b − 1\\\", \\\"pᵢ = Δx(d₁ − d₂)\\\", result \\\"p₁ = 2Δy − Δx\\\" nhãn \\\"Điểm bắt đầu\\\"; (5) rule \\\"Sai số dẫn đường\\\": subject \\\"Xét dấu pᵢ\\\", cases p < 0 → \\\"đi ngang\\\", p ≥ 0 → \\\"đi chéo\\\"; (6) trace bresenham values [0, 0, 7, 3]; (7) ending.\\n- VÍ DỤ HÌNH HỌC, \\\"Định lý Pythagoras\\\": diagram polygon [[0, 0], [4, 0], [4, 3]] nhãn \\\"tam giác 3-4-5\\\", square [0, 0] → [4, 0] nhãn \\\"b² = 16\\\", square [4, 0] → [4, 3] nhãn \\\"a² = 9\\\", square [0, 0] → [4, 3] nhãn \\\"c² = 25\\\", text là câu chốt \\\"9 + 16 = 25\\\"; rồi formula a² + b² = c².\\n- Làm theo nhịp đó khi chủ đề là thuật toán, hình học, công thức: nêu vấn đề bằng hình, so sánh bằng measure, dẫn công thức, chốt quy tắc, chạy ví dụ, kết. Chỉ dùng công thức, số liệu có trong lời đọc hoặc tài liệu.\",\"motion/lecture-light\":\"RIÊNG CHO MẪU BÀI GIẢNG:\\n- Mỗi cảnh là một slide dạy học: hình (diagram, trace) cho thứ nhìn được, công thức (formula) cho phép biến đổi, quy tắc (rule) cho rẽ nhánh. Hạn chế image, icons, stat.\\n- VÍ DỤ MẪU, bài \\\"Thuật toán Bresenham\\\" 7 cảnh: (1) hook title, kicker \\\"Bresenham\\\"; (2) diagram \\\"Đường thẳng phải thành pixel\\\": grid 7×4, line [0, 0.5] → [6, 2.9] nhãn \\\"đường lý tưởng\\\", vài cell fill dọc theo đường; (3) diagram \\\"Pixel nào gần đường hơn?\\\": line như trên, cell outline [3, 1] nhãn \\\"dưới\\\" và [3, 2] nhãn \\\"trên\\\", point [3, 1.7], measure [3, 1] → [3, 1.7] nhãn \\\"d₁\\\", measure [3, 1.7] → [3, 2] nhãn \\\"d₂\\\", text \\\"d₁ > d₂ → chọn pixel trên\\\"; (4) formula \\\"Giữ dấu, bỏ số thực\\\": lines \\\"d₁ − d₂ = 2m(x + 1) − 2y + 2b − 1\\\", \\\"pᵢ = Δx(d₁ − d₂)\\\", result \\\"p₁ = 2Δy − Δx\\\" nhãn \\\"Điểm bắt đầu\\\"; (5) rule \\\"Sai số dẫn đường\\\": subject \\\"Xét dấu pᵢ\\\", cases p < 0 → \\\"đi ngang\\\", p ≥ 0 → \\\"đi chéo\\\"; (6) trace bresenham values [0, 0, 7, 3]; (7) ending.\\n- VÍ DỤ HÌNH HỌC, \\\"Định lý Pythagoras\\\": diagram polygon [[0, 0], [4, 0], [4, 3]] nhãn \\\"tam giác 3-4-5\\\", square [0, 0] → [4, 0] nhãn \\\"b² = 16\\\", square [4, 0] → [4, 3] nhãn \\\"a² = 9\\\", square [0, 0] → [4, 3] nhãn \\\"c² = 25\\\", text là câu chốt \\\"9 + 16 = 25\\\"; rồi formula a² + b² = c².\\n- Làm theo nhịp đó khi chủ đề là thuật toán, hình học, công thức: nêu vấn đề bằng hình, so sánh bằng measure, dẫn công thức, chốt quy tắc, chạy ví dụ, kết. Chỉ dùng công thức, số liệu có trong lời đọc hoặc tài liệu.\",\"motion/cinema\":\"RIÊNG CHO MẪU NHÂN SINH:\\n- Video kể chuyện, triết lý sống: quote cho câu chốt, image cho cảnh gợi không khí (imagePrompt kiểu khung hình phim, không vẽ người thật), steps hoặc myth cho bài học. Hạn chế chart, stat, quiz.\\n- headline ngắn như một câu thoại, giọng trầm, không hô hào.\",\"motion/cinema-light\":\"RIÊNG CHO MẪU NHÂN SINH:\\n- Video kể chuyện, triết lý sống: quote cho câu chốt, image cho cảnh gợi không khí (imagePrompt kiểu khung hình phim, không vẽ người thật), steps hoặc myth cho bài học. Hạn chế chart, stat, quiz.\\n- headline ngắn như một câu thoại, giọng trầm, không hô hào.\",\"motion/calm\":\"RIÊNG CHO MẪU AN NHIÊN:\\n- Video chữa lành, thiền, sống chậm: quote cho câu chiêm nghiệm, image cho thiên nhiên (imagePrompt phong cảnh yên tĩnh), steps cho bài thực hành (thở, thiền), icons cho những điều nhỏ. Không dùng chart, stat, quiz, rank.\\n- headline nhẹ nhàng, không ra lệnh, không hứa chữa bệnh.\",\"motion/podcast\":\"RIÊNG CHO MẪU PODCAST:\\n- Video kể chuyện như một tập podcast: quote cho câu nói của nhân vật hoặc người kể, timeline khi câu chuyện đi theo mốc, steps cho điều rút ra, myth cho niềm tin sai. Ít image.\\n- Cảnh đầu giới thiệu chủ đề tập như tên tập; cảnh cuối hẹn tập sau hoặc mời người nghe chia sẻ.\",\"motion/finance\":\"RIÊNG CHO MẪU TÀI CHÍNH:\\n- chart khi lời đọc có từ 2 số so sánh được (theo năm, theo kênh), stat cho một con số then chốt, compare cho hai lựa chọn, myth cho hiểu lầm về tiền; flow cho cơ chế (lãi kép, dòng tiền).\\n- Chỉ dùng số có trong lời đọc. Không khuyên mua, bán một mã cụ thể; cảnh cuối có thể nhắc đây không phải lời khuyên đầu tư.\",\"motion/sports\":\"RIÊNG CHO MẪU THỂ THAO:\\n- photo (kèm person) khi nói về cầu thủ, vận động viên, đội bóng thật; stat cho tỉ số, thành tích; timeline cho diễn biến trận hoặc mùa giải; rank cho bảng xếp hạng; compare cho hai đội, hai cầu thủ.\\n- headline ngắn, mạnh như dòng tít thể thao. Chỉ dùng tỉ số, số liệu có trong lời đọc.\",\"motion/travel\":\"RIÊNG CHO MẪU DU LỊCH:\\n- photo cho địa danh, món ăn, khung cảnh có thật (không có person); steps cho lịch trình theo ngày; icons cho đồ cần mang, checklist; stat cho chi phí, khoảng cách; map khi nói vị trí quốc gia.\\n- Giọng gần gũi như một người bạn đã đi; chi phí chỉ lấy từ lời đọc.\",\"motion/auto\":\"RIÊNG CHO MẪU XE CỘ:\\n- photo hoặc image cho mẫu xe, nội thất; compare cho hai mẫu xe hoặc xe điện với xe xăng; stat cho thông số (công suất, quãng đường, giá) có trong lời đọc; steps cho lời khuyên khi mua, lái.\",\"motion/estate\":\"RIÊNG CHO MẪU BẤT ĐỘNG SẢN:\\n- image cho không gian, kiến trúc, nội thất; steps cho nguyên tắc thiết kế hoặc thủ tục; stat cho diện tích, giá, tiến độ; timeline cho dự án, quy hoạch; compare cho hai phương án.\\n- Không hứa lợi nhuận đầu tư; giá và quy hoạch chỉ lấy từ lời đọc.\",\"motion/beauty\":\"RIÊNG CHO MẪU LÀM ĐẸP:\\n- steps cho quy trình chăm sóc, myth cho hiểu lầm phổ biến, icons cho thành phần, image cho kết cấu sản phẩm, chất liệu. Hạn chế chart.\\n- Không khẳng định tác dụng như thuốc; cảnh cuối có thể nhắc hỏi bác sĩ da liễu khi phù hợp.\",\"motion/product\":\"RIÊNG CHO MẪU BÁN HÀNG:\\n- Cảnh đầu nêu vấn đề của người mua hoặc lộ diện sản phẩm (image); icons cho tính năng nổi bật; steps cho cách dùng; stat cho thông số; compare cho trước và sau, hoặc với cách cũ.\\n- Cảnh cuối là lời kêu gọi hành động ngắn (vd \\\"Đặt ngay hôm nay\\\"). KHÔNG bịa giá, khuyến mãi, đánh giá của khách; chỉ dùng điều có trong lời đọc.\",\"motion/whiteboard\":\"RIÊNG CHO MẪU BẢNG TRẮNG:\\n- Mọi thứ như vẽ tay trên bảng: flow cho quá trình, steps, diagram khi có hình học hay sơ đồ, quiz để hỏi lại người xem, icons. Hạn chế photo và image.\",\"motion/atlas\":\"RIÊNG CHO MẪU ĐỊA LÝ · CHÍNH TRỊ:\\n- map khi nói về quốc gia, vùng, tuyến đường; timeline cho lịch sử, chuỗi sự kiện; chart cho số liệu so sánh giữa các nước; flow cho chuỗi nguyên nhân và hệ quả; quote cho phát ngôn có trong lời đọc.\\n- Giữ giọng trung lập, trình bày các bên, không phán xét.\",\"motion/versus\":\"RIÊNG CHO MẪU SO SÁNH:\\n- compare là cảnh chính (ít nhất 1, tốt nhất 2 với hai góc khác nhau); stat cho số liệu đối đầu; quiz hỏi người xem chọn bên nào; myth cho định kiến về một bên.\\n- Cảnh cuối kết luận theo nhu cầu người xem, không tuyên bố một bên thắng tuyệt đối.\",\"motion/space\":\"RIÊNG CHO MẪU KHÔNG GIAN:\\n- Video như chuyến bay qua từng chặng: flow cho hành trình nhiều bước, steps cho mỗi chặng, icons, stat. Mỗi cảnh một bước rõ ràng.\"})[$('Start').first().json.job.templateId] || '') : \"Bạn là đạo diễn hình ảnh cho bản tin video tiếng Việt. Với mỗi cảnh, thiết kế chữ hiển thị và chọn phần minh hoạ (kind).\\nKIỂU MINH HOẠ (kind):\\n- text: mặc định, chỉ có chữ.\\n- stat: lời đọc nêu MỘT con số cụ thể → value (số), suffix (vd \\\"%\\\", \\\" triệu\\\"), label.\\n- chart: 2–6 số liệu so sánh được → points [{label, value}], unit.\\n- compare: so sánh hai đối tượng → left và right, mỗi bên {label, items 2–4 ý ngắn}.\\n- image: cảnh nói về sự vật, địa điểm, con người cụ thể → imageQuery.\\nRIÊNG CHO BẢN TIN:\\n- Cảnh đầu và cảnh cuối dùng kind \\\"text\\\". Các cảnh giữa nên đổi kind khi có dữ liệu phù hợp.\\n- badge: breaking|event|analysis|exclusive|update|summary|ending (cảnh cuối dùng ending).\\n- tags: 0–3 hashtag ngắn không có dấu #.\\n- illustration: \\\"scanline\\\" chỉ khi cảnh giải thích đồ hoạ raster (tô đa giác theo dòng quét, scanline, pixel, rasterization); mọi cảnh khác \\\"none\\\".\" + ($('Start').first().json.job.templateId === 'news/health-briefing-light' ? '\\n' + \"RIÊNG CHO MẪU SỨC KHOẺ:\\n- Ưu tiên stat khi lời đọc có số liệu, image khi nói tới cơ thể, thực phẩm, hoạt động nhìn thấy được. Không dùng chart hay compare.\\n- Không viết lời khuyên tuyệt đối thay cho bác sĩ; cảnh cuối có thể nhắc hỏi ý kiến chuyên môn khi phù hợp.\" : '')) + '\\n\\n' + \"QUY TẮC CHUNG:\\n- Trả về đúng số phần tử như số cảnh, cùng thứ tự.\\n- headline 3–9 từ, đặt 1 cụm nhấn trong ngoặc nhọn, ví dụ: \\\"AI viết {kịch bản} trong 3 phút\\\".\\n- text: 1 câu tóm tắt ≤ 20 từ, KHÔNG chép nguyên lời đọc.\\n- Mọi con số phải có trong lời đọc của cảnh; KHÔNG bịa số liệu. Không có số thì không chọn stat hay chart.\\n- Chỉ viết chữ tiếng Việt hoặc chữ Latin; không dùng chữ của ngôn ngữ khác, không emoji.\\n- imageQuery: 2–5 từ TIẾNG ANH mô tả thứ nhìn thấy được (vd \\\"roasted coffee beans\\\"), khi kind là image hoặc imageSource là photo.\\n- imagePrompt: cho MỌI cảnh trừ flow, diagram, formula, rule, sort, trace, chart, compare, timeline, map, steps, icons → 10–25 từ TIẾNG ANH tả một bức tranh minh hoạ đúng ý cảnh (ai, đang làm gì, ở đâu, ánh sáng), không có chữ trong tranh. Cảnh hook và ending LUÔN có imagePrompt.\\n- imageSource: \\\"photo\\\" khi cảnh nói về địa danh, nhân vật, sự vật có thật cụ thể (kèm imageQuery); còn lại \\\"illustration\\\".\\n- person: tên đầy đủ, đúng chính tả của MỘT người có thật mà cảnh nói tới (vd \\\"Sơn Tùng M-TP\\\", \\\"Lionel Messi\\\"), ở mọi kind có ảnh. Ảnh người thật chỉ được tìm, KHÔNG BAO GIỜ vẽ: khi có person, imagePrompt chỉ tả bối cảnh, đồ vật, không tả người.\" + ($('Start').first().json.data.format ? '\\n- DẠNG VIDEO: ' + $('Start').first().json.data.format + ($('Start').first().json.data.demo ? '. DEMO: ' + JSON.stringify($('Start').first().json.data.demo) : '') : '') + '\\n- Số cảnh: ' + $('Visual Parts').first(1).json.scenes.length + '.\\n\\nCÁC CẢNH:\\n' + JSON.stringify($('Visual Parts').first(1).json.scenes.map((s, i) => ({index: i, type: s.type, narration: s.narration}))) }}",
         "needsFallback": true
       },
       "retryOnFail": true,
@@ -1778,7 +1778,7 @@
       "notesInFlow": true
     },
     {
-      "id": "175f2145-fd01-4fdd-8a5e-6fa81e126f8e",
+      "id": "db5b5057-0f0d-4b22-a403-d79628ac0e3d",
       "name": "10 · Visual Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -1795,7 +1795,7 @@
       "notesInFlow": true
     },
     {
-      "id": "79be061f-d792-4607-9cb8-13635acab972",
+      "id": "1f5e346d-4836-4093-b11b-b753d9dbaed5",
       "name": "10 · Gemini 3.6 Flash (Director)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -1819,7 +1819,7 @@
       "notesInFlow": true
     },
     {
-      "id": "1a80bb69-8f58-49a7-be3e-4c035d63c604",
+      "id": "0951a07a-36ad-4b0e-b9ba-e227df6e7c2f",
       "name": "10 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -1843,7 +1843,7 @@
       "notesInFlow": true
     },
     {
-      "id": "23e32311-9778-4fa3-8fa1-eff7d6c50654",
+      "id": "377f80f9-b815-4f2b-83cf-17594238b5eb",
       "name": "10 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -1867,7 +1867,7 @@
       "notesInFlow": true
     },
     {
-      "id": "45188bd5-f493-48b0-b8a9-8997db8bb725",
+      "id": "9e1164a4-24b5-46de-a88d-481251ccfe97",
       "name": "09 · Fetch Media",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1906,7 +1906,7 @@
       "notesInFlow": true
     },
     {
-      "id": "be6a9bcf-9e4d-44b4-8e96-5c7e354ea147",
+      "id": "4714c6a3-4c97-44ca-a4dc-c52b4061ab4a",
       "name": "11 · Assemble & Validate Spec",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1921,7 +1921,7 @@
       "notesInFlow": true
     },
     {
-      "id": "c88d4485-1d56-4a96-b8e4-d93b61b928db",
+      "id": "27d63025-27ab-45f9-8d00-2e225a6e6a7d",
       "name": "11 · Save Spec",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1959,7 +1959,7 @@
       "notesInFlow": true
     },
     {
-      "id": "aeab7b46-e00e-40fd-931d-051afdefaa5f",
+      "id": "5b9eaf18-703e-41ec-97d9-651be9beeb7d",
       "name": "12 · Start Render",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1997,7 +1997,7 @@
       "notesInFlow": true
     },
     {
-      "id": "225ca34b-7fc7-4c37-8f28-8e5d0d741371",
+      "id": "c5e15058-675c-4c51-ace4-62c074219b78",
       "name": "12 · Wait 5s",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -2010,12 +2010,12 @@
         "amount": 5,
         "unit": "seconds"
       },
-      "webhookId": "c5d0186c-c132-4f64-b811-4f7fbb2d10d4",
+      "webhookId": "a6f30739-ee6a-4527-86d7-92e6912a2249",
       "notes": "Khang",
       "notesInFlow": true
     },
     {
-      "id": "6f90d0c1-aae4-490a-bd92-4bdbf44beef8",
+      "id": "71a5da58-c904-4b69-8c37-7288d8312c08",
       "name": "12 · Read Render Status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -2048,7 +2048,7 @@
       "notesInFlow": true
     },
     {
-      "id": "4c372705-8f0d-4a54-9707-c952bd606e63",
+      "id": "79bab35d-d214-46c0-b8b8-d0f7cb794028",
       "name": "12 · Still Rendering?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2066,7 +2066,7 @@
           },
           "conditions": [
             {
-              "id": "f0b14712-71eb-4964-984e-5baa1411bf64",
+              "id": "23307d19-fa04-482d-9de3-1587855ad135",
               "leftValue": "={{ $json.render.status === 'running' && $runIndex < Math.ceil(Math.max(600, $('Start').first().json.job.options.duration * 5) / 5) + 60 }}",
               "rightValue": "",
               "operator": {
@@ -2084,7 +2084,7 @@
       "notesInFlow": true
     },
     {
-      "id": "6cbe7426-6fb5-4af1-a41f-dc537c48408d",
+      "id": "79dbcfe4-9a11-4a71-a1d3-5b058cf79fcc",
       "name": "12 · Render Passed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2102,7 +2102,7 @@
           },
           "conditions": [
             {
-              "id": "388c1644-20c6-4022-bab7-8114263ef320",
+              "id": "0f421dbc-8927-464d-86e2-3c3da323fc32",
               "leftValue": "={{ $json.render.status === 'passed' }}",
               "rightValue": "",
               "operator": {
@@ -2120,7 +2120,7 @@
       "notesInFlow": true
     },
     {
-      "id": "583acce1-1b79-45fa-a595-83a454850e42",
+      "id": "e06b0ece-a9c0-4775-8107-9a29cc3e4d24",
       "name": "12 · Report: Video Ready",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -2174,7 +2174,7 @@
       "notesInFlow": true
     },
     {
-      "id": "f8cfcf9a-0c97-451d-a067-189d63458eea",
+      "id": "5daa0cde-58a5-4804-8f78-e215679c0210",
       "name": "12 · Render Failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -2189,7 +2189,7 @@
       "notesInFlow": true
     },
     {
-      "id": "f6c8bbe0-daa1-4f36-b68d-d7023e754865",
+      "id": "9214a838-23eb-476f-973a-4aa431623f64",
       "name": "13 · On Pipeline Error",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
@@ -2202,7 +2202,7 @@
       "notesInFlow": true
     },
     {
-      "id": "cb04d4a4-039b-420f-84b6-730ed3e27b94",
+      "id": "8fab1827-bc95-433c-9d3b-77e978c76e01",
       "name": "13 · Mark Job Failed",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -2227,7 +2227,7 @@
       "notesInFlow": true
     },
     {
-      "id": "42256427-195c-4eb5-b215-21e6055ceda5",
+      "id": "740e7ad5-d2b6-43d7-be07-8bcca89d5ce0",
       "name": "00 · Motion Desk Trigger",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -2242,7 +2242,7 @@
         "authentication": "headerAuth",
         "options": {}
       },
-      "webhookId": "4443d935-5c35-4e7e-b2f8-ffeab615f73e",
+      "webhookId": "e804a9ba-c5e7-4f2c-950b-f0c2ec161115",
       "credentials": {
         "httpHeaderAuth": {
           "id": "motionWebhookAuth",
@@ -2254,7 +2254,7 @@
       "disabled": true
     },
     {
-      "id": "c65039e5-866e-4b87-86aa-7a967f9a7e37",
+      "id": "e94b24f1-deec-4c4e-b0f4-7c757c9e2f60",
       "name": "00 · Quality Gate",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2272,7 +2272,7 @@
           },
           "conditions": [
             {
-              "id": "b7786405-3442-4c2a-aa17-bb03eedb713a",
+              "id": "a679ee45-3048-4df1-bd92-7239d0b2f21e",
               "leftValue": "={{ $json.passed }}",
               "rightValue": "",
               "operator": {
@@ -2290,7 +2290,7 @@
       "notesInFlow": true
     },
     {
-      "id": "885829e1-6b61-48aa-9894-c049a59c6545",
+      "id": "351ae756-babb-440e-aaec-1fd8a618b871",
       "name": "00 · Approved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2308,7 +2308,7 @@
           },
           "conditions": [
             {
-              "id": "865ed4c4-f516-4da6-a7e9-424998737fd1",
+              "id": "94db463e-30c0-4f3e-8aec-e01b653f58e9",
               "leftValue": "={{ $json.approved }}",
               "rightValue": "",
               "operator": {

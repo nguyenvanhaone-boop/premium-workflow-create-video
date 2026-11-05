@@ -1,7 +1,7 @@
-# Kinora Motion (`motion/paper`, `motion/night`, `motion/lecture`, `motion/pop`)
+# Kinora Motion (`motion/*`)
 
 Video giải thích bằng hình động, dựng từ dữ liệu (không sinh code cho từng video).
-Bốn giao diện dùng chung một bộ cảnh:
+22 giao diện dùng chung một bộ cảnh. Ngoài bảng màu, mỗi giao diện chọn nền chuyển động (`backdrop`), lớp trang trí trên mọi cảnh (`chrome`), font, cách cảnh xuất hiện (`enter`), tốc độ cắt (`cut`) và tiếng chuyển cảnh; khai báo trong `src/spec-video/motion/theme.ts`, vẽ trong `looks.tsx`. Mỗi giao diện thể loại có luật Director riêng (`LOOK_RULES` trong `n8n/build-motion-agent.mjs`), kiểu ảnh vẽ riêng (`IMAGE_STYLES` trong `scripts/ui-media.mjs`) và clip mẫu viết theo đúng lĩnh vực (`look-samples.ts`).
 
 | Template | Giao diện |
 |---|---|
@@ -9,6 +9,26 @@ Bốn giao diện dùng chung một bộ cảnh:
 | `motion/night` | Nền tối, chữ Be Vietnam Pro, nét vector sạch, điểm nhấn xanh ngọc |
 | `motion/lecture` | Bài giảng dạng slide: nền bảng xanh đậm, nhấn vàng ấm và xanh lơ, nhãn `CHỦ ĐỀ / 03` trên mỗi cảnh, dòng `Theo <tài liệu> · trang N` dưới cảnh |
 | `motion/pop` | Giải trí kiểu short: nền tím rực có hai đốm đèn chạy và sọc chéo, nhấn vàng và hồng, phụ đề lớn giữa khung (2–4 từ, từ đang đọc vàng và nảy lên), cắt cảnh nhanh có cú zoom nhẹ |
+| `motion/lecture-light` | Bài giảng slide trên trang sáng, nhấn đỏ gạch và xanh dầu (Toán, Lý đọc ban ngày) |
+| `motion/magazine` | Giải trí kiểu tạp chí sáng: serif Playfair, hồng rực và xanh ngọc, cột báo và chấm in lưới xoay, thanh chương |
+| `motion/cinema` | Nhân sinh tông tối: hạt film, vệt sáng hổ phách, vignette, serif Playfair và Lora, cảnh lắng dần, cắt chậm |
+| `motion/cinema-light` | Nhân sinh tông sáng ấm: giấy kem, đất nung và xanh rêu, cùng nhịp film chậm |
+| `motion/calm` | An nhiên, chữa lành: xanh lá xô thơm và cát, sương mờ và đốm sáng trôi lên, Cormorant, cắt chậm nhất, không tiếng chuyển cảnh |
+| `motion/podcast` | Podcast kể chuyện: nền studio tối, đèn mic cam nhấp nháy, sóng âm vẽ từ `voice.mp3` (`@remotion/media-utils`), đồng hồ thời lượng |
+| `motion/finance` | Tài chính kiểu sổ cái: giấy kẻ dòng và cột, mực cobalt, xanh lá cho tăng, sparkline tự vẽ, dải ticker chạy tiêu đề các cảnh |
+| `motion/finance-dark` | Chứng khoán, crypto: màn hình giao dịch tối xanh và đỏ, cùng ticker |
+| `motion/sports` | Thể thao: sân đêm có đèn pha quét và mặt sân kẻ sọc, Barlow Condensed, bảng tỉ số góc màn hình với đồng hồ chạy, phụ đề lớn, cắt nhanh |
+| `motion/travel` | Du lịch kiểu bưu thiếp: viền thư máy bay, tem đục lỗ và dấu bưu điện xoay theo cảnh, đường lộ trình chấm, Fraunces |
+| `motion/auto` | Xe cộ: showroom tối, đèn rọi và sàn bóng, vàng champagne, đồng hồ tốc độ chạy theo tiến độ video |
+| `motion/estate` | Bất động sản, kiến trúc: đá ấm, màu đồng, Josefin Sans mảnh trên lưới bản vẽ có đường dựng hình |
+| `motion/beauty` | Làm đẹp luxury: mận và espresso, vàng champagne và hồng phấn, lụa chuyển động, Cormorant |
+| `motion/product` | Bán hàng: góc studio có nắng cửa sổ và kệ, đất nung, Fraunces, cảnh cuối là lời kêu gọi mua |
+| `motion/whiteboard` | Bảng trắng vẽ tay: khung nhôm, bút đỏ và xanh, nét rough.js, chữ Patrick Hand |
+| `motion/atlas` | Địa lý, chính trị: bàn hải đồ navy, kinh tuyến xoay chậm, la bàn, mực giấy da |
+| `motion/versus` | So sánh: khung chia chéo xanh và cam với chữ VS mờ, ưu tiên cảnh `compare` |
+| `motion/space` | Bay qua không gian: sao lao về camera, mỗi cảnh bay từ xa tới (`enter: depth`) rồi vụt qua |
+
+Cảnh `stat` tự thu nhỏ số dài (vd `15.000 km`) cho vừa vòng tròn.
 
 ### Bài giảng (`motion/lecture`)
 
