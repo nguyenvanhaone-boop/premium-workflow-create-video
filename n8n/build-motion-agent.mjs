@@ -491,6 +491,7 @@ const SHARED_RULES = [
   '- Chỉ viết chữ tiếng Việt hoặc chữ Latin; không dùng chữ của ngôn ngữ khác, không emoji.',
   '- imageQuery: 2–5 từ TIẾNG ANH mô tả thứ nhìn thấy được (vd "roasted coffee beans") cho MỌI cảnh có ảnh mà chủ đề chụp được (vật, nơi, người, hiện tượng): Kinora tìm ảnh thật trước, chỉ vẽ theo imagePrompt khi không tìm được. Bỏ trống khi chủ đề là khái niệm trừu tượng.',
   '- imagePrompt: cho MỌI cảnh trừ flow, diagram, formula, rule, sort, trace, chart, compare, timeline, map, steps, icons → 10–25 từ TIẾNG ANH tả một bức tranh minh hoạ đúng ý cảnh (ai, đang làm gì, ở đâu, ánh sáng), không có chữ trong tranh. Cảnh hook và ending LUÔN có imagePrompt.',
+  '- BẮT BUỘC có imagePrompt (và imageQuery khi chủ đề chụp được) ở MỌI cảnh title, rank, myth, quote, stat, quiz, image, photo; không được để trống ở cảnh nào trong số đó. Ví dụ cảnh rank "Dùng nước 90–96 độ" → imageQuery "hot water pouring coffee filter", imagePrompt "hot water poured slowly into a Vietnamese phin coffee filter, steam rising, warm morning light". Kiểm tra lại trước khi trả lời: cảnh nào thuộc các kind trên mà thiếu imagePrompt thì thêm vào.',
   '- imageSource: "photo" khi cảnh nói về địa danh, nhân vật, sự vật có thật cụ thể (kèm imageQuery); còn lại "illustration".',
   '- person: tên đầy đủ, đúng chính tả của MỘT người có thật mà cảnh nói tới (vd "Sơn Tùng M-TP", "Lionel Messi"), ở mọi kind có ảnh. Ảnh người thật chỉ được tìm, KHÔNG BAO GIỜ vẽ: khi có person, imagePrompt chỉ tả bối cảnh, đồ vật, không tả người.',
 ].join('\n');
