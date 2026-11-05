@@ -361,7 +361,8 @@ return [{json: {ttsRequest: {
   generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName}}}},
 }}}];`});
 const ttsCall = (name, model, extra = {}) => node(name, 'n8n-nodes-base.httpRequest', 4.2, {
-  method: 'POST', url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+  // Through Kinora (/api/ai/), which signs the call with the Studio keys and switches key when one runs out.
+  method: 'POST', url: `${DESK}/api/ai/gemini/v1beta/models/${model}:generateContent`,
   authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth',
   sendBody: true, specifyBody: 'json',
   jsonBody: "={{ JSON.stringify($('Build TTS Request').last().json.ttsRequest) }}",
@@ -398,7 +399,7 @@ const getVoice = node('Download Voice', 'n8n-nodes-base.httpRequest', 4.2, {
   options: {response: {response: {responseFormat: 'file', outputPropertyName: 'data'}}},
 }, retry);
 const stt = node('Groq Whisper STT', 'n8n-nodes-base.httpRequest', 4.2, {
-  method: 'POST', url: 'https://api.groq.com/openai/v1/audio/transcriptions',
+  method: 'POST', url: `${DESK}/api/ai/groq/openai/v1/audio/transcriptions`,
   authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth',
   sendBody: true, contentType: 'multipart-form-data',
   bodyParameters: {parameters: [

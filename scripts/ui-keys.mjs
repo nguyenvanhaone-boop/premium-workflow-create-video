@@ -1,0 +1,297 @@
+// AI provider keys managed from Studio (Khoá API), so a key that runs out of
+// quota can be replaced without editing .env or restarting anything.
+//
+// - Keys are kept in n8n/data/kinora-keys.json, encrypted with a key derived
+//   from KINORA_WEBHOOK_SECRET, and never sent back to the browser.
+// - Every call to a provider (from this server, and from n8n through
+//   /api/ai/<provider>/…) tries the Studio keys in order, then the key the
+//   caller brought (the one from .env). A key that answers "quota exhausted"
+//   rests until its quota resets and the same request goes to the next key.
+// - Gemini quotas are per model, so a Gemini key rests only for that model.
+import {createCipheriv, createDecipheriv, randomBytes, randomUUID, scryptSync} from 'node:crypto';
+import {mkdir, readFile, rename, stat, writeFile} from 'node:fs/promises';
+import path from 'node:path';
+
+/** Placeholder put in process.env when a provider only has Studio keys, so "is it configured?" checks pass. */
+export const POOL_PLACEHOLDER = 'kinora-key-pool';
+
+export const PROVIDERS = {
+  gemini: {label: 'Google Gemini', use: 'Viết kịch bản, chấm điểm, Director, đọc lời (TTS), tìm ảnh người thật, gợi ý', env: ['GEMINI_API_KEY'], origin: 'https://generativelanguage.googleapis.com', get: 'https://aistudio.google.com/app/apikey'},
+  groq: {label: 'Groq', use: 'Nghe lại giọng đọc để căn thời gian (Whisper), nhập giọng nói, gợi ý', env: ['GROQ_API_KEY'], origin: 'https://api.groq.com', get: 'https://console.groq.com/keys'},
+  cloudflare: {label: 'Cloudflare Workers AI', use: 'Vẽ ảnh minh hoạ, đọc ảnh đính kèm', env: ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'], origin: 'https://api.cloudflare.com', get: 'https://dash.cloudflare.com/profile/api-tokens'},
+  pexels: {label: 'Pexels', use: 'Ảnh chụp có sẵn cho cảnh minh hoạ', env: ['PEXELS_API_KEY'], origin: 'https://api.pexels.com', get: 'https://www.pexels.com/api/'},
+};
+
+const MINUTE = 60_000;
+export const mask = (key) => (key.length <= 10 ? '••••' : `${key.slice(0, 4)}…${key.slice(-4)}`);
+
+/** Next midnight in a time zone (Gemini quotas reset at midnight Pacific, the others at midnight UTC). */
+export function nextMidnight(now, timeZone) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'})
+    .formatToParts(now).filter((p) => p.type !== 'literal').map((p) => [p.type, Number(p.value)]));
+  const elapsed = ((parts.hour * 60 + parts.minute) * 60 + parts.second) * 1000 + (now.getTime() % 1000);
+  return new Date(now.getTime() - elapsed + 24 * 60 * MINUTE);
+}
+
+/**
+ * What a failed answer means for the key: `quota` (rest until `until`), `invalid`
+ * (the key itself is refused) or null (the request is at fault; another key will not help).
+ */
+export function classifyFailure(provider, status, text, headers, now = new Date()) {
+  const body = String(text || '');
+  if (status === 401 || /API_KEY_INVALID|API key not valid|invalid api key|Invalid API Key|Authentication error/i.test(body)) return {kind: 'invalid', until: new Date(now.getTime() + 30 * MINUTE)};
+  if (status === 403 && provider !== 'cloudflare') return {kind: 'invalid', until: new Date(now.getTime() + 30 * MINUTE)};
+  const daily = /per ?day|PerDay|daily|allocation|requests per day|RPD|TPD/i.test(body);
+  if (status === 429 || (provider === 'cloudflare' && /allocation|exceeded/i.test(body))) {
+    if (daily) return {kind: 'quota', until: nextMidnight(now, provider === 'gemini' ? 'America/Los_Angeles' : 'UTC'), daily: true};
+    // Gemini puts the wait in the body ("retryDelay": "37s"), others in Retry-After.
+    const retry = Number(headers?.get?.('retry-after') || body.match(/"retryDelay":\s*"(\d+)(?:\.\d+)?s"/)?.[1]);
+    return {kind: 'quota', until: new Date(now.getTime() + (Number.isFinite(retry) && retry > 0 ? Math.min(retry, 600) * 1000 : MINUTE))};
+  }
+  return null;
+}
+
+/** The provider an upstream URL belongs to, or null. */
+export function providerOf(url) {
+  const href = String(url);
+  return Object.keys(PROVIDERS).find((id) => href.startsWith(PROVIDERS[id].origin + '/') && (id !== 'cloudflare' || /\/accounts\/[^/]+\/ai\//.test(href))) || null;
+}
+
+/** Rate-limit scope: Gemini quotas are per model. */
+const scopeOf = (provider, url) => (provider === 'gemini' && String(url).match(/\/models\/([^/:?]+)/)?.[1]) || '*';
+
+/** The key a caller attached to a request, so it can be the last one tried. */
+export function callerKey(provider, url, headers) {
+  const u = new URL(String(url));
+  const bearer = headers.get('authorization')?.replace(/^Bearer\s+/i, '').trim();
+  const key = provider === 'gemini' ? headers.get('x-goog-api-key') || u.searchParams.get('key')
+    : provider === 'pexels' ? headers.get('authorization') : bearer;
+  if (!key || key === POOL_PLACEHOLDER) return null;
+  return {id: 'env', key, account: provider === 'cloudflare' ? u.pathname.match(/\/accounts\/([^/]+)\//)?.[1] : undefined};
+}
+
+/** The same request, signed with another key. */
+export function signWith(provider, url, headers, {key, account}) {
+  const u = new URL(String(url));
+  const out = new Headers(headers);
+  if (provider === 'gemini') { u.searchParams.delete('key'); out.set('x-goog-api-key', key); }
+  else if (provider === 'pexels') out.set('authorization', key);
+  else out.set('authorization', `Bearer ${key}`);
+  if (provider === 'cloudflare' && account) u.pathname = u.pathname.replace(/\/accounts\/[^/]+\//, `/accounts/${encodeURIComponent(account)}/`);
+  return {url: u.href, headers: out};
+}
+
+/** Encrypted key file. Status (last use, resting until…) is kept beside each key. */
+export async function openKeyStore(file, {secret}) {
+  if (!secret) throw new Error('Thiếu KINORA_WEBHOOK_SECRET để mã hoá khoá API.');
+  const cipherKey = scryptSync(secret, 'kinora-api-keys', 32);
+  const seal = (text) => { const iv = randomBytes(12); const c = createCipheriv('aes-256-gcm', cipherKey, iv); const data = Buffer.concat([c.update(text, 'utf8'), c.final()]); return [iv, c.getAuthTag(), data].map((b) => b.toString('base64')).join('.'); };
+  const open = (sealed) => { const [iv, tag, data] = sealed.split('.').map((s) => Buffer.from(s, 'base64')); const d = createDecipheriv('aes-256-gcm', cipherKey, iv); d.setAuthTag(tag); return Buffer.concat([d.update(data), d.final()]).toString('utf8'); };
+
+  const info = await stat(file).catch(() => null);
+  const data = info ? JSON.parse(await readFile(file, 'utf8')) : {keys: []};
+  if (!Array.isArray(data.keys)) throw new Error('Invalid key store');
+  // Status of the .env keys lives only in memory: they are not ours to store.
+  const envStatus = new Map();
+  let pending = Promise.resolve(), timer = null;
+  const persist = (soon = false) => {
+    const write = () => { timer = null; const snapshot = JSON.stringify(data, null, 2); pending = pending.catch(() => {}).then(async () => { await mkdir(path.dirname(file), {recursive: true}); await writeFile(file + '.tmp', snapshot, {mode: 0o600}); await rename(file + '.tmp', file); }); return pending; };
+    if (!soon) { clearTimeout(timer); return write(); }
+    if (!timer) { timer = setTimeout(write, 2000); timer.unref?.(); }
+    return pending;
+  };
+  const statusOf = (provider, id) => {
+    if (id !== 'env') return data.keys.find((k) => k.provider === provider && k.id === id);
+    if (!envStatus.has(provider)) envStatus.set(provider, {rest: {}});
+    return envStatus.get(provider);
+  };
+
+  return {
+    /** Studio keys for a provider in the order they are tried, decrypted, skipping those resting for this scope. */
+    candidates(provider, scope = '*', now = Date.now()) {
+      return data.keys.filter((k) => k.provider === provider && !k.disabled)
+        .map((k) => ({id: k.id, key: open(k.secret), account: k.account, resting: Math.max(k.rest?.[scope] || 0, k.rest?.['*'] || 0) > now}));
+    },
+    /** Records what a key's call returned. */
+    report(provider, id, scope, outcome, now = new Date()) {
+      const k = statusOf(provider, id);
+      if (!k) return;
+      k.rest ||= {};
+      if (outcome.ok) { k.lastOkAt = now.toISOString(); k.uses = (k.uses || 0) + 1; delete k.rest[scope]; }
+      else {
+        k.lastError = {at: now.toISOString(), status: outcome.status, kind: outcome.kind, scope, message: String(outcome.message || '').slice(0, 200)};
+        if (outcome.until) k.rest[outcome.kind === 'invalid' ? '*' : scope] = outcome.until.getTime();
+      }
+      if (id !== 'env') persist(true);
+    },
+    resting(provider, id, scope = '*', now = Date.now()) { const k = statusOf(provider, id); return Math.max(k?.rest?.[scope] || 0, k?.rest?.['*'] || 0) > now; },
+    has(provider) { return data.keys.some((k) => k.provider === provider && !k.disabled); },
+    async add(provider, {label, key, account}, by) {
+      if (!PROVIDERS[provider]) throw Object.assign(new Error('Nhà cung cấp không hợp lệ.'), {status: 400});
+      const value = String(key || '').trim();
+      if (value.length < 10 || value.length > 400 || /\s/.test(value)) throw Object.assign(new Error('Khoá API không hợp lệ.'), {status: 400});
+      if (provider === 'cloudflare' && !/^[a-f0-9]{32}$/i.test(String(account || '').trim())) throw Object.assign(new Error('Cloudflare cần Account ID (32 ký tự hex).'), {status: 400});
+      if (this.candidates(provider).some((k) => k.key === value)) throw Object.assign(new Error('Khoá này đã có trong danh sách.'), {status: 409});
+      const entry = {id: randomUUID().slice(0, 8), provider, label: String(label || '').trim().slice(0, 40) || `Khoá ${data.keys.filter((k) => k.provider === provider).length + 1}`,
+        hint: mask(value), secret: seal(value), account: provider === 'cloudflare' ? String(account).trim() : undefined, addedAt: new Date().toISOString(), addedBy: by, rest: {}};
+      data.keys.push(entry);
+      await persist();
+      return entry;
+    },
+    async update(provider, id, patch) {
+      const k = statusOf(provider, id);
+      if (!k || id === 'env') throw Object.assign(new Error('Không tìm thấy khoá.'), {status: 404});
+      if (patch.label !== undefined) k.label = String(patch.label).trim().slice(0, 40) || k.label;
+      if (patch.disabled !== undefined) k.disabled = Boolean(patch.disabled);
+      if (patch.clear) k.rest = {};
+      if (patch.move) {
+        const mine = data.keys.filter((x) => x.provider === provider);
+        const at = mine.indexOf(k), to = at + (patch.move === 'up' ? -1 : 1);
+        if (to >= 0 && to < mine.length) { const a = data.keys.indexOf(k), b = data.keys.indexOf(mine[to]); [data.keys[a], data.keys[b]] = [data.keys[b], data.keys[a]]; }
+      }
+      await persist();
+    },
+    async remove(provider, id) {
+      const at = data.keys.findIndex((k) => k.provider === provider && k.id === id);
+      if (at < 0) throw Object.assign(new Error('Không tìm thấy khoá.'), {status: 404});
+      data.keys.splice(at, 1);
+      await persist();
+    },
+    /** What the admin page shows: never the key, only its first and last characters. */
+    view(env = process.env, now = Date.now()) {
+      const row = (k, id) => ({id, label: k.label, hint: k.hint, account: k.account ? mask(k.account) : undefined, disabled: Boolean(k.disabled), addedAt: k.addedAt, addedBy: k.addedBy,
+        lastOkAt: k.lastOkAt, lastError: k.lastError, uses: k.uses || 0, resting: Object.entries(k.rest || {}).filter(([, until]) => until > now).map(([scope, until]) => ({scope, until: new Date(until).toISOString()}))});
+      return Object.entries(PROVIDERS).map(([id, p]) => {
+        const envKey = env[p.env[0]]?.trim();
+        const fromEnv = envKey && envKey !== POOL_PLACEHOLDER ? {...row({...statusOf(id, 'env'), label: 'Từ file .env', hint: mask(envKey)}, 'env'), env: true} : null;
+        return {id, label: p.label, use: p.use, get: p.get, needsAccount: id === 'cloudflare',
+          keys: [...data.keys.filter((k) => k.provider === id).map((k) => row(k, k.id)), ...(fromEnv ? [fromEnv] : [])]};
+      });
+    },
+    flush: () => persist(),
+  };
+}
+
+/** Re-sendable request bodies; a stream can only go once. */
+const replayable = (body) => body == null || typeof body === 'string' || body instanceof Uint8Array || body instanceof ArrayBuffer || body instanceof URLSearchParams
+  || (typeof FormData !== 'undefined' && body instanceof FormData) || (typeof Blob !== 'undefined' && body instanceof Blob);
+
+/**
+ * fetch that signs provider calls with the Studio keys and moves on to the next
+ * key when one is out of quota. Anything else goes straight to `fetchImpl`.
+ */
+export function createKeyedFetch(store, fetchImpl = globalThis.fetch, {now = () => new Date()} = {}) {
+  return async function keyedFetch(input, init = {}) {
+    if (typeof input !== 'string' && !(input instanceof URL)) return fetchImpl(input, init);
+    const provider = providerOf(input);
+    if (!provider) return fetchImpl(input, init);
+    const headers = new Headers(init.headers);
+    const scope = scopeOf(provider, input);
+    const own = callerKey(provider, input, headers);
+    const keys = [...store.candidates(provider, scope, now().getTime()), ...(own ? [{...own, resting: store.resting(provider, 'env', scope, now().getTime())}] : [])];
+    if (!keys.length) return fetchImpl(input, init);
+    // Resting keys go last: if every key is resting, still try them rather than fail without asking.
+    const order = [...keys.filter((k) => !k.resting), ...keys.filter((k) => k.resting)];
+    const once = !replayable(init.body);
+    let last;
+    for (const k of order) {
+      const signed = signWith(provider, input, headers, k);
+      const response = await fetchImpl(signed.url, {...init, headers: signed.headers});
+      if (response.ok) { store.report(provider, k.id, scope, {ok: true}, now()); return response; }
+      const text = await response.clone().text().catch(() => '');
+      const verdict = classifyFailure(provider, response.status, text, response.headers, now());
+      if (!verdict) return response;
+      store.report(provider, k.id, scope, {status: response.status, kind: verdict.kind, until: verdict.until, message: text.replace(/\s+/g, ' ').slice(0, 200)}, now());
+      last = response;
+      if (once) break;
+    }
+    return last;
+  };
+}
+
+/**
+ * /api/ai/<provider>/<path>: n8n's Gemini and Groq calls come here (local
+ * network only) and are sent on with the Studio keys.
+ */
+export function createAiProxy(keyedFetch) {
+  return async function proxy(req, res, url) {
+    const [, , , provider, ...rest] = url.pathname.split('/');
+    if (!['gemini', 'groq'].includes(provider) || !rest.length) { res.writeHead(404, {'content-type': 'application/json'}); return res.end(JSON.stringify({error: 'Không có nhà cung cấp này.'})); }
+    const chunks = []; let size = 0;
+    for await (const chunk of req) { size += chunk.length; if (size > 40_000_000) { res.writeHead(413); return res.end(); } chunks.push(chunk); }
+    const headers = new Headers();
+    for (const name of ['content-type', 'accept', 'x-goog-api-key', 'authorization', 'x-goog-api-client']) if (req.headers[name]) headers.set(name, String(req.headers[name]));
+    const target = `${PROVIDERS[provider].origin}/${rest.join('/')}${url.search}`;
+    const response = await keyedFetch(target, {method: req.method, headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks), signal: AbortSignal.timeout(300_000)});
+    const out = Buffer.from(await response.arrayBuffer());
+    res.writeHead(response.status, {'content-type': response.headers.get('content-type') || 'application/json', 'cache-control': 'no-store'});
+    res.end(out);
+  };
+}
+
+/** A cheap call that tells whether a key works (and whether it is out of quota right now). */
+export async function testKey(provider, {key, account}, fetchImpl = globalThis.fetch) {
+  const call = {
+    gemini: ['https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', {'x-goog-api-key': key}],
+    groq: ['https://api.groq.com/openai/v1/models', {authorization: `Bearer ${key}`}],
+    cloudflare: [`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account || '')}/ai/models/search?per_page=1`, {authorization: `Bearer ${key}`}],
+    pexels: ['https://api.pexels.com/v1/search?query=coffee&per_page=1', {authorization: key}],
+  }[provider];
+  try {
+    const response = await fetchImpl(call[0], {headers: call[1], signal: AbortSignal.timeout(15000)});
+    if (response.ok) return {ok: true};
+    const text = await response.text().catch(() => '');
+    const verdict = classifyFailure(provider, response.status, text, response.headers);
+    return {ok: false, status: response.status, kind: verdict?.kind || 'error', until: verdict?.until, message: verdict?.kind === 'quota' ? 'Khoá đúng nhưng đang hết lượt dùng.' : verdict?.kind === 'invalid' ? 'Nhà cung cấp từ chối khoá này.' : `Lỗi ${response.status}.`};
+  } catch (error) {
+    return {ok: false, kind: 'error', message: `Không gọi được ${PROVIDERS[provider].label}: ${error.message}`};
+  }
+}
+
+/** /api/keys (admin only): list, add, edit, test and remove keys. */
+export function createKeysApi({store, env = process.env, fetchImpl = globalThis.fetch, onChange = () => {}}) {
+  const send = (res, status, data) => { res.writeHead(status, {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'}); res.end(JSON.stringify(data)); };
+  const read = async (req) => { let text = ''; for await (const chunk of req) { text += chunk; if (text.length > 8000) throw Object.assign(new Error('Payload quá lớn.'), {status: 413}); } return JSON.parse(text || '{}'); };
+  return async function keysApi(req, res, url, user) {
+    const [, , , provider, id, action] = url.pathname.split('/');
+    if (!provider && req.method === 'GET') return send(res, 200, {providers: store.view(env)});
+    if (!PROVIDERS[provider]) return send(res, 404, {error: 'Nhà cung cấp không hợp lệ.'});
+    if (!id && req.method === 'POST') {
+      const input = await read(req);
+      const result = await testKey(provider, {key: String(input.key || '').trim(), account: String(input.account || '').trim()}, fetchImpl);
+      // A key out of quota today is still worth keeping; a refused key is not.
+      if (!result.ok && result.kind !== 'quota') return send(res, 400, {error: `Khoá chưa dùng được: ${result.message}`});
+      const entry = await store.add(provider, input, user?.username || 'local');
+      onChange();
+      return send(res, 201, {id: entry.id, test: result, providers: store.view(env)});
+    }
+    if (id && req.method === 'DELETE') { await store.remove(provider, id); onChange(); return send(res, 200, {providers: store.view(env)}); }
+    if (id && action === 'test' && req.method === 'POST') {
+      const k = id === 'env' ? {key: env[PROVIDERS[provider].env[0]], account: env.CLOUDFLARE_ACCOUNT_ID} : store.candidates(provider).find((c) => c.id === id);
+      if (!k?.key) return send(res, 404, {error: 'Không tìm thấy khoá.'});
+      const result = await testKey(provider, k, fetchImpl);
+      store.report(provider, id, '*', result.ok ? {ok: true} : {status: result.status, kind: result.kind, until: result.until, message: result.message});
+      delete result.until;
+      if (result.ok && id !== 'env') await store.update(provider, id, {clear: true});
+      return send(res, 200, {test: result, providers: store.view(env)});
+    }
+    if (id && req.method === 'PATCH') { await store.update(provider, id, await read(req)); onChange(); return send(res, 200, {providers: store.view(env)}); }
+    return send(res, 405, {error: 'Method not allowed'});
+  };
+}
+
+/**
+ * Lets the rest of the server see a provider as configured when its only keys
+ * are in Studio: the placeholder is replaced by a real key on every call.
+ */
+export function syncEnv(store, env = process.env, original = {}) {
+  for (const [id, p] of Object.entries(PROVIDERS)) {
+    for (const name of p.env) {
+      if (!(name in original)) original[name] = env[name];
+      const own = original[name]?.trim();
+      if (own) continue;
+      if (store.has(id)) env[name] = POOL_PLACEHOLDER; else delete env[name];
+    }
+  }
+  return original;
+}

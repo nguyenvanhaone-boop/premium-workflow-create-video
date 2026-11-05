@@ -19,9 +19,13 @@ if (missing.length) {
   process.exit(1);
 }
 
+const uiUrl = (process.env.KINORA_UI_URL || 'http://ui:4174').replace(/\/$/, '');
+
 function n8nCredentials(geminiKey, groqKey, secret) {
   return [
-    {id: 'motionGeminiPalm', name: 'Gemini (Motion Agent)', type: 'googlePalmApi', data: {host: 'https://generativelanguage.googleapis.com', apiKey: geminiKey}},
+    // The AI nodes reach Gemini through Kinora's /api/ai/gemini, which uses the keys added in Studio
+    // (Khoá API) first and this .env key last, switching key when one runs out of quota.
+    {id: 'motionGeminiPalm', name: 'Gemini (Motion Agent)', type: 'googlePalmApi', data: {host: `${uiUrl}/api/ai/gemini`, apiKey: geminiKey}},
     {id: 'motionGeminiHeader', name: 'Gemini API key header', type: 'httpHeaderAuth', data: {name: 'x-goog-api-key', value: geminiKey}},
     {id: 'motionGroqHeader', name: 'Groq API key header', type: 'httpHeaderAuth', data: {name: 'Authorization', value: `Bearer ${groqKey}`}},
     {id: 'motionWebhookAuth', name: 'Motion webhook secret', type: 'httpHeaderAuth', data: {name: 'x-kinora-webhook-secret', value: secret}},

@@ -11,6 +11,7 @@ import {json} from './ui-http.mjs';
 import {createApi} from './ui-api.mjs';
 import {createAuth, openUserStore} from './ui-auth.mjs';
 import {createStatic} from './ui-static.mjs';
+import {createAiProxy, createKeyedFetch, createKeysApi, openKeyStore, syncEnv} from './ui-keys.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 let port = Number(process.env.UI_PORT || 4174);
@@ -25,6 +26,14 @@ const n8nPort = Number(process.env.MOTION_N8N_PORT || 5689);
 const defaultWebhook = process.env.N8N_WEBHOOK_URL || process.env.MOTION_N8N_WEBHOOK_URL || `http://127.0.0.1:${n8nPort}/webhook/motion-agent-generate`;
 const webhookSecret = process.env.KINORA_WEBHOOK_SECRET?.trim();
 if (!webhookSecret) throw new Error('Missing KINORA_WEBHOOK_SECRET. Copy .env.example to .env and set a shared secret.');
+// AI keys added in Studio (Khoá API). Every provider call from this server, and n8n's through /api/ai/,
+// is signed with them and moves to the next key when one runs out of quota; .env keys are tried last.
+const keyStore = await openKeyStore(path.join(root, 'n8n', 'data', 'kinora-keys.json'), {secret: webhookSecret});
+const envKeys = syncEnv(keyStore);
+const directFetch = globalThis.fetch;
+globalThis.fetch = createKeyedFetch(keyStore, directFetch);
+const aiProxy = createAiProxy(globalThis.fetch);
+const keysApi = createKeysApi({store: keyStore, env: process.env, fetchImpl: directFetch, onChange: () => syncEnv(keyStore, process.env, envKeys)});
 const {api, shutdown} = createApi({
   root,
   templates: await loadTemplates(root),
@@ -56,6 +65,12 @@ const server=createServer(async(req,res)=>{
     if(url.pathname.startsWith('/api/auth/'))return await auth.handle(req,res,url,{local});
     // The n8n Error Workflow has no job token, so its callback is only accepted from loopback or the Docker network.
     if(!local && url.pathname==='/api/n8n/execution-failed')return json(res,403,{error:'Chỉ n8n nội bộ được gọi endpoint này.'});
+    // n8n's Gemini and Groq calls, signed here with the Studio keys: never from outside.
+    if(url.pathname.startsWith('/api/ai/'))return local?await aiProxy(req,res,url):json(res,403,{error:'Chỉ n8n nội bộ được gọi endpoint này.'});
+    if(url.pathname.startsWith('/api/keys')){
+      if(!local && !(req.user=await auth.guard(req,res,url)))return;
+      return await keysApi(req,res,url,req.user);
+    }
     if(url.pathname.startsWith('/api/')){
       if(!local && !(req.user=await auth.guard(req,res,url)))return;
       return await api(req,res,url);
@@ -73,5 +88,5 @@ async function listen(){
 }
 await listen();
 for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{
-  server.close();void Promise.all([vite?.close(), shutdown()]).finally(()=>process.exit(0));
+  server.close();void Promise.all([vite?.close(), shutdown(), keyStore.flush()]).finally(()=>process.exit(0));
 });

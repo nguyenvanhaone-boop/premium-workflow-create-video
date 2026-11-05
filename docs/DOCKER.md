@@ -8,6 +8,7 @@ One command starts **Kinora Studio** and **n8n**, and imports the four credentia
 
 - Docker Desktop (hoặc Docker Engine + Compose v2)
 - `.env` có `GEMINI_API_KEY`, `GROQ_API_KEY` và `KINORA_WEBHOOK_SECRET` (`cp .env.example .env`)
+- Khoá AI thêm sau này không cần sửa `.env`: admin vào Studio → **Khoá API** để thêm, sắp thứ tự, tắt hoặc xoá khoá Gemini, Groq, Cloudflare, Pexels. n8n gọi Gemini và Groq qua `http://ui:4174/api/ai/…`; Kinora dùng các khoá đó theo thứ tự, khoá hết lượt tự nghỉ đến giờ reset rồi chuyển sang khoá kế tiếp, khoá trong `.env` dùng sau cùng. Khoá lưu mã hoá trong volume dữ liệu (`n8n/data/kinora-keys.json`, khoá mã hoá lấy từ `KINORA_WEBHOOK_SECRET`).
 
 ## Chạy · Run
 
