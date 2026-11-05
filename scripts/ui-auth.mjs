@@ -76,6 +76,7 @@ export const userView = ({username, name, role, disabled, createdAt}) => ({usern
 /** Minimum role per API call; anything not listed only needs a signed-in user. */
 export function requiredRole(method, pathname) {
   if (pathname.startsWith('/api/auth/users')) return 'admin';
+  if (pathname.startsWith('/api/keys') || pathname.startsWith('/api/ai/')) return 'admin';
   if (pathname === '/api/auth/password') return 'viewer';
   if (method === 'GET' || method === 'HEAD') return 'viewer';
   return 'editor';

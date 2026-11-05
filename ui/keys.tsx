@@ -1,0 +1,106 @@
+// Khoá API (admin): the AI keys Kinora uses, in the order it tries them.
+// Keys are only ever typed in here; the server never sends one back, only its ends.
+import React, {useCallback, useEffect, useState, type FormEvent} from 'react';
+import {ArrowDown, ArrowUp, CircleAlert, CircleCheck, ExternalLink, KeyRound, LoaderCircle, Plus, Trash2} from 'lucide-react';
+import {api, postJson} from './api';
+
+type KeyRow = {
+  id: string; label: string; hint: string; account?: string; disabled: boolean; env?: boolean; addedAt?: string; addedBy?: string;
+  lastOkAt?: string; lastError?: {at: string; status?: number; kind?: string; scope?: string; message?: string}; uses: number; resting: {scope: string; until: string}[];
+};
+type Provider = {id: string; label: string; use: string; get: string; needsAccount: boolean; keys: KeyRow[]};
+type Test = {ok: boolean; kind?: string; message?: string};
+
+const message = (reason: unknown) => reason instanceof Error ? reason.message : String(reason);
+const clock = (iso: string) => new Date(iso).toLocaleString('vi-VN', {hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'});
+const model = (scope: string) => scope === '*' ? 'mọi model' : scope;
+
+function status(key: KeyRow, first: boolean) {
+  if (key.disabled) return {tone: 'off', text: 'Đang tắt'};
+  const refused = key.lastError?.kind === 'invalid' && key.resting.some((r) => r.scope === '*');
+  if (refused) return {tone: 'bad', text: 'Bị từ chối'};
+  if (key.resting.length) return {tone: 'rest', text: `Hết lượt ${key.resting.map((r) => model(r.scope)).join(', ')} · đến ${clock(key.resting[0].until)}`};
+  return first ? {tone: 'ok', text: 'Đang dùng'} : {tone: 'idle', text: 'Dự phòng'};
+}
+
+export function Keys() {
+  const [providers, setProviders] = useState<Provider[] | null>(null);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState('');
+  const [drafts, setDrafts] = useState<Record<string, {label: string; key: string; account: string}>>({});
+  const [confirm, setConfirm] = useState('');
+  const load = useCallback(() => api<{providers: Provider[]}>('/api/keys').then((d) => setProviders(d.providers)).catch((reason) => setError(message(reason))), []);
+  useEffect(() => { void load(); }, [load]);
+
+  async function run(tag: string, action: () => Promise<{providers?: Provider[]; test?: Test}>, done?: (result: {test?: Test}) => void) {
+    setBusy(tag); setError(''); setNotice('');
+    try { const result = await action(); if (result.providers) setProviders(result.providers); done?.(result); }
+    catch (reason) { setError(message(reason)); }
+    finally { setBusy(''); }
+  }
+  const draft = (id: string) => drafts[id] || {label: '', key: '', account: ''};
+  const base = (p: Provider, k?: KeyRow) => `/api/keys/${p.id}${k ? `/${encodeURIComponent(k.id)}` : ''}`;
+  function add(event: FormEvent, p: Provider) {
+    event.preventDefault();
+    void run(`add-${p.id}`, () => postJson(base(p), draft(p.id)), (result) => {
+      setDrafts((d) => ({...d, [p.id]: {label: '', key: '', account: ''}}));
+      setNotice(result.test?.ok ? `Đã thêm khoá ${p.label}, khoá dùng được.` : `Đã thêm khoá ${p.label}. ${result.test?.message || ''}`);
+    });
+  }
+
+  return <div className="keys">
+    <p className="keys-lead">Kinora dùng khoá trên cùng trước. Khoá nào hết lượt sẽ tự nghỉ đến giờ reset (Gemini: 15:00 giờ Việt Nam) và video đang làm chuyển ngay sang khoá kế tiếp, không cần khởi động lại. Khoá trong file <span className="mono">.env</span> luôn được thử sau cùng. Khoá được mã hoá trên máy chủ và không bao giờ hiện lại đầy đủ.</p>
+    {error && <p className="alert" role="alert"><CircleAlert size={16}/><span>{error}</span></p>}
+    {notice && <p className="hint" role="status"><CircleCheck size={16}/><span>{notice}</span></p>}
+    {!providers ? <div className="skeleton-rows" aria-busy="true">{Array.from({length: 4}, (_, i) => <span key={i}/>)}</div>
+      : providers.map((p) => {
+        const usable = p.keys.filter((k) => !k.disabled && !k.resting.length);
+        const own = p.keys.filter((k) => !k.env);
+        return <section key={p.id} className="key-provider" aria-label={p.label}>
+          <header>
+            <h2><KeyRound size={18}/> {p.label}</h2>
+            <small className="muted">{p.use}</small>
+            <a className="btn-line sm" href={p.get} target="_blank" rel="noreferrer noopener">Lấy khoá <ExternalLink size={13}/></a>
+          </header>
+          {!p.keys.length && <p className="muted key-empty">Chưa có khoá nào. Các bước dùng {p.label} sẽ báo lỗi cho tới khi bạn thêm khoá.</p>}
+          <div className="key-list">
+            {p.keys.map((k, i) => {
+              const s = status(k, usable[0]?.id === k.id);
+              const at = own.indexOf(k);
+              const tag = `${p.id}-${k.id}`;
+              return <div key={k.id} className={`key-row ${k.disabled ? 'off' : ''}`}>
+                <span className="key-order mono">{i + 1}</span>
+                <span className="key-name">
+                  <strong>{k.label}</strong>
+                  <small className="mono">{k.hint}{k.account && ` · tài khoản ${k.account}`}</small>
+                  <small className="muted">{k.env ? 'Đặt trong .env trên máy chủ' : `Thêm bởi @${k.addedBy || '?'}${k.addedAt ? ` · ${clock(k.addedAt)}` : ''}`}{k.uses ? ` · ${k.uses} lượt gọi thành công` : ''}{k.lastOkAt ? ` · gần nhất ${clock(k.lastOkAt)}` : ''}</small>
+                  {k.lastError && <small className="key-error">Lỗi gần nhất {clock(k.lastError.at)}{k.lastError.scope && k.lastError.scope !== '*' ? ` (${k.lastError.scope})` : ''}: {k.lastError.message || k.lastError.status}</small>}
+                </span>
+                <span className={`key-status ${s.tone}`}>{s.text}</span>
+                <span className="member-actions">
+                  <button className="btn-line sm" disabled={Boolean(busy)} onClick={() => void run(`test-${tag}`, () => postJson(`${base(p, k)}/test`, {}), (r) => setNotice(`${k.label}: ${r.test?.ok ? 'dùng được.' : r.test?.message}`))}>
+                    {busy === `test-${tag}` ? <LoaderCircle className="spin" size={14}/> : null} Kiểm tra
+                  </button>
+                  {!k.env && <>
+                    <button className="btn-line sm icon" aria-label={`Đưa ${k.label} lên`} disabled={Boolean(busy) || at <= 0} onClick={() => void run(tag, () => postJson(base(p, k), {move: 'up'}, 'PATCH'))}><ArrowUp size={14}/></button>
+                    <button className="btn-line sm icon" aria-label={`Đưa ${k.label} xuống`} disabled={Boolean(busy) || at >= own.length - 1} onClick={() => void run(tag, () => postJson(base(p, k), {move: 'down'}, 'PATCH'))}><ArrowDown size={14}/></button>
+                    <button className="btn-line sm" disabled={Boolean(busy)} onClick={() => void run(tag, () => postJson(base(p, k), {disabled: !k.disabled}, 'PATCH'))}>{k.disabled ? 'Bật' : 'Tắt'}</button>
+                    {confirm === tag
+                      ? <button className="btn-line sm danger" disabled={Boolean(busy)} onClick={() => void run(tag, () => api(base(p, k), {method: 'DELETE'}), () => setConfirm(''))}>Chắc chắn xoá?</button>
+                      : <button className="btn-line sm icon" aria-label={`Xoá ${k.label}`} onClick={() => setConfirm(tag)}><Trash2 size={14}/></button>}
+                  </>}
+                </span>
+              </div>;
+            })}
+          </div>
+          <form className="key-add" onSubmit={(event) => add(event, p)}>
+            <input aria-label={`Tên khoá ${p.label}`} placeholder="Tên (vd: khoá của Thái)" maxLength={40} value={draft(p.id).label} onChange={(e) => setDrafts((d) => ({...d, [p.id]: {...draft(p.id), label: e.target.value}}))}/>
+            {p.needsAccount && <input aria-label="Cloudflare Account ID" placeholder="Account ID (32 ký tự)" className="mono" required pattern="[a-fA-F0-9]{32}" spellCheck={false} autoComplete="off" value={draft(p.id).account} onChange={(e) => setDrafts((d) => ({...d, [p.id]: {...draft(p.id), account: e.target.value.trim()}}))}/>}
+            <input aria-label={`Khoá ${p.label}`} type="password" placeholder={p.needsAccount ? 'API token' : 'Dán khoá API'} className="mono" required minLength={10} autoComplete="off" spellCheck={false} value={draft(p.id).key} onChange={(e) => setDrafts((d) => ({...d, [p.id]: {...draft(p.id), key: e.target.value.trim()}}))}/>
+            <button className="btn-gold" disabled={Boolean(busy)}>{busy === `add-${p.id}` ? <LoaderCircle className="spin" size={16}/> : <Plus size={16}/>} Thêm và kiểm tra</button>
+          </form>
+        </section>;
+      })}
+  </div>;
+}

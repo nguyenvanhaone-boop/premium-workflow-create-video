@@ -5,21 +5,23 @@ import './styles.css';
 import {KinoraWordmark} from './brand';
 import {SIGNED_OUT, api, usePoll, type Job, type Project, type Services, type Template, type User} from './api';
 import {AccountMenu, Login, Team} from './auth';
+import {Keys} from './keys';
 import {Landing} from './landing';
 import {Studio} from './studio';
 import {Library} from './library';
 import {Runs} from './runs';
 
-type Route = 'home' | 'studio' | 'library' | 'runs' | 'team';
+type Route = 'home' | 'studio' | 'library' | 'runs' | 'team' | 'keys';
 type Me = {user: User; local: boolean};
 const APP: {id: Exclude<Route, 'home'>; label: string; title: string; lead: string}[] = [
   {id: 'studio', label: 'Studio', title: 'Studio', lead: 'Kể chủ đề, chọn cách video trông và nghe. Agent viết và tự chấm kịch bản, bạn duyệt, Kinora dựng phim.'},
   {id: 'library', label: 'Thư viện', title: 'Thư viện', lead: 'Mọi thước phim đã dựng xong. Rê chuột để xem nhanh, bấm để mở và tải về.'},
   {id: 'runs', label: 'Lượt chạy', title: 'Lượt chạy', lead: 'Từng lần pipeline chạy: bước đã qua, thời gian, lỗi và đường dẫn tới execution trong n8n.'},
   {id: 'team', label: 'Thành viên', title: 'Thành viên', lead: 'Ai được vào Kinora và được làm gì. Biên tập tạo và duyệt video; Xem chỉ xem và tải; Admin quản lý cả nhóm.'},
+  {id: 'keys', label: 'Khoá API', title: 'Khoá API', lead: 'Khoá của các dịch vụ AI mà Kinora dùng. Khi một khoá hết lượt, thêm khoá khác ở đây là video tiếp tục chạy.'},
 ];
 /** Pages hidden from roles that cannot use them; the API enforces the same rules. */
-const canOpen = (id: Route, user: User) => id === 'team' ? user.role === 'admin' : id === 'studio' ? user.role !== 'viewer' : true;
+const canOpen = (id: Route, user: User) => id === 'team' || id === 'keys' ? user.role === 'admin' : id === 'studio' ? user.role !== 'viewer' : true;
 const LANDING_LINKS = [['san-pham', 'Sản phẩm'], ['cach-hoat-dong', 'Cách hoạt động'], ['phim-mau', 'Phim mẫu']];
 const N8N_EDITOR = 'http://127.0.0.1:5689';
 
@@ -103,6 +105,7 @@ function App({me, onSignedOut}: {me: Me; onSignedOut: () => void}) {
         {jobsPoll.error && !jobsPoll.data && <p className="alert" role="alert">Không kết nối được Kinora API: {jobsPoll.error}</p>}
         {!allowed && <p className="alert" role="alert">Tài khoản của bạn không có quyền mở trang này. Hỏi admin của nhóm nếu cần.</p>}
         {allowed && route === 'team' && <Team me={me.user}/>}
+        {allowed && route === 'keys' && <Keys/>}
         {allowed && route === 'studio' && <Studio jobs={jobs} templates={templates} services={services} onChanged={onChanged} go={go}/>}
         {route === 'library' && (projectsPoll.data ? <Library projects={projectsPoll.data} go={go} canEdit={me.user.role !== 'viewer'} canDelete={me.user.role === 'admin'} onChanged={() => void projectsPoll.refresh()}/> : <div className="skeleton-grid" aria-busy="true">{Array.from({length: 6}, (_, i) => <span key={i}/>)}</div>)}
         {route === 'runs' && (jobsPoll.data ? <Runs jobs={jobs} go={go} canEdit={me.user.role !== 'viewer'}/> : <div className="skeleton-rows" aria-busy="true">{Array.from({length: 5}, (_, i) => <span key={i}/>)}</div>)}
