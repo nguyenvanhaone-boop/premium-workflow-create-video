@@ -141,6 +141,8 @@ describe('Khoá API', () => {
   it('refuses a paste that is not shaped like a key without sending it anywhere', async () => {
     expect(keyShapeError('gemini', KEY_A)).toBeNull();
     expect(keyShapeError('gemini', 'my-password-123')).toContain('AIza');
+    expect(keyShapeError('gemini', 'AQ.Ab8RN6LxExampleNewStyleKey0123456789')).toBeNull();
+    expect(keyShapeError('gemini', 'AQ.short')).toContain('AQ.');
     expect(keyShapeError('groq', 'gsk_' + 'a'.repeat(40))).toBeNull();
     expect(keyShapeError('groq', 'haonguyen0510')).toContain('gsk_');
     const keys = await store();

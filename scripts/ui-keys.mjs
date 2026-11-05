@@ -267,7 +267,8 @@ export function createAiProxy(keyedFetch, {bridge} = {}) {
  * wrong paste (or a password the browser filled in) never leaves Kinora.
  */
 const KEY_SHAPES = {
-  gemini: [/^AIza[0-9A-Za-z_-]{30,}$/, 'Khoá Gemini bắt đầu bằng AIza.'],
+  // Google issues both the classic AIza… keys and newer AQ.… keys.
+  gemini: [/^(AIza[0-9A-Za-z_-]{30,}|AQ\.[0-9A-Za-z_.-]{20,})$/, 'Khoá Gemini bắt đầu bằng AIza hoặc AQ.'],
   groq: [/^gsk_[0-9A-Za-z]{20,}$/, 'Khoá Groq bắt đầu bằng gsk_.'],
   cloudflare: [/^[0-9A-Za-z_-]{30,}$/, 'API token Cloudflare gồm chữ, số, - và _, dài từ 30 ký tự.'],
   pexels: [/^[0-9A-Za-z]{40,}$/, 'Khoá Pexels gồm chữ và số, dài từ 40 ký tự.'],
