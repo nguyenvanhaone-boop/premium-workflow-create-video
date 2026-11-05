@@ -5,7 +5,7 @@ import {ArrowDown, ArrowUp, CircleAlert, CircleCheck, ExternalLink, KeyRound, Lo
 import {api, postJson} from './api';
 
 type KeyRow = {
-  id: string; label: string; hint: string; account?: string; disabled: boolean; env?: boolean; addedAt?: string; addedBy?: string;
+  id: string; label: string; hint: string; account?: string; disabled: boolean; unreadable?: boolean; env?: boolean; addedAt?: string; addedBy?: string;
   lastOkAt?: string; lastError?: {at: string; status?: number; kind?: string; scope?: string; message?: string}; uses: number; resting: {scope: string; until: string}[];
 };
 type Provider = {id: string; label: string; use: string; get: string; needsAccount: boolean; keys: KeyRow[]};
@@ -16,6 +16,7 @@ const clock = (iso: string) => new Date(iso).toLocaleString('vi-VN', {hour: '2-d
 const model = (scope: string) => scope === '*' ? 'mọi model' : scope;
 
 function status(key: KeyRow, first: boolean) {
+  if (key.unreadable) return {tone: 'bad', text: 'Không giải mã được · xoá rồi thêm lại'};
   if (key.disabled) return {tone: 'off', text: 'Đang tắt'};
   const refused = key.lastError?.kind === 'invalid' && key.resting.some((r) => r.scope === '*');
   if (refused) return {tone: 'bad', text: 'Bị từ chối'};

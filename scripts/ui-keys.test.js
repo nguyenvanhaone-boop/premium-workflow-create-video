@@ -37,6 +37,22 @@ describe('Khoá API', () => {
     expect(again.candidates('groq')[0].key).toBe('gsk_plain_text_key_123456');
   });
 
+  it('skips a key sealed with another secret instead of failing every call', async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'kinora-keys-'));
+    const before = await openKeyStore(path.join(dir, 'keys.json'), {secret: 'old-secret'});
+    await before.add('gemini', {label: 'Cũ', key: KEY_A});
+    const after = await openKeyStore(path.join(dir, 'keys.json'), {secret: 'new-secret'});
+    expect(after.candidates('gemini')).toEqual([]);
+    expect(after.has('gemini')).toBe(false);
+    expect(after.view({})[0].keys[0]).toMatchObject({label: 'Cũ', unreadable: true});
+    const used = [];
+    const response = await createKeyedFetch(after, async (url, init) => { used.push(new Headers(init.headers).get('x-goog-api-key')); return answer(200); })(GEMINI, {method: 'POST', headers: {'x-goog-api-key': ENV_KEY}, body: '{}'});
+    expect(response.status).toBe(200);
+    expect(used).toEqual([ENV_KEY]);
+    await after.add('gemini', {label: 'Mới', key: KEY_B});
+    expect(after.candidates('gemini').map((k) => k.key)).toEqual([KEY_B]);
+  });
+
   it('knows a daily quota from a per-minute one and from a refused key', () => {
     const now = new Date('2026-11-05T03:00:00Z');
     const daily = classifyFailure('gemini', 429, JSON.stringify(DAILY), new Headers(), now);
