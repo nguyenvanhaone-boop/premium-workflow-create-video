@@ -19,10 +19,12 @@ export function TimelineScene({v}: {v: TimelineVisual}) {
   const current = shown.reduce((last, s, i) => (s > 0 ? i : last), -1);
   const n = items.length;
   const head = (wide ? 130 : 220) * u;
-  const width = inner, height = Math.max(300 * u, innerHeight - head - 30 * u);
+  // Wide frames only need room for one row of labels above and below the line, so the scene stays centred.
+  const width = inner, height = Math.max(300 * u, Math.min(innerHeight - head - 30 * u, wide ? 380 * u : Infinity));
   const scale = theme.sketchy ? 1.1 : 1;
-  // Milestone positions along the line, with room at both ends.
-  const along = (i: number) => (n === 1 ? 0.5 : 0.08 + (0.84 * i) / (n - 1));
+  // Milestone positions along the line, with room at both ends; on short vertical boxes enough room for the first and last label.
+  const pad = wide ? 0.08 : Math.min(0.2, Math.max(0.08, (110 * u) / height));
+  const along = (i: number) => (n === 1 ? 0.5 : pad + ((1 - 2 * pad) * i) / (n - 1));
   // The line reaches the newest milestone as it appears.
   // Keyframes (frame → share of the line), kept strictly increasing even when two milestones are spoken close together.
   const keys: [number, number][] = [];

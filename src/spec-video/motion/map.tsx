@@ -14,14 +14,15 @@ export function MapScene({v}: {v: MapVisual}) {
   const frame = useCurrentFrame();
   // The map takes what the headline and note leave of the safe area.
   const head = (wide ? 130 : 220) * u, foot = v.note ? 80 * u : 0;
-  // The world is about twice as wide as it is tall: on tall frames a taller box would only add empty sea.
-  const width = inner, height = Math.max(320 * u, Math.min(innerHeight - head - foot - 40 * u, wide ? Infinity : width * 0.95));
-  const layout = useMemo(() => layoutMap(v.countries, width, height), [v.countries, width, height]);
+  // The layout shrinks the box to the world's height when the camera stays wide, so no empty sea shows.
+  const width = inner, room = Math.max(320 * u, Math.min(innerHeight - head - foot - 40 * u, wide ? Infinity : width * 1.1));
+  const layout = useMemo(() => layoutMap(v.countries, width, room), [v.countries, width, room]);
+  const {height, start, camera} = layout;
   const draw = useDraw(0, 26);
   const zoom = useEnter(20);
-  const k = interpolate(zoom, [0, 1], [1, layout.camera.k]);
-  const x = interpolate(zoom, [0, 1], [0, layout.camera.x]);
-  const y = interpolate(zoom, [0, 1], [0, layout.camera.y]);
+  const k = interpolate(zoom, [0, 1], [start.k, camera.k]);
+  const x = interpolate(zoom, [0, 1], [start.x, camera.x]);
+  const y = interpolate(zoom, [0, 1], [start.y, camera.y]);
   // Countries light up one after another once the camera has arrived (or on their cue).
   // Countries carry no cue, so they are spread evenly through the scene.
   const appear = useItemFrames(useMemo(() => layout.marks.map(() => ({})), [layout.marks]));

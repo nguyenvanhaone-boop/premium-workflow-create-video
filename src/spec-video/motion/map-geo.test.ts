@@ -36,6 +36,29 @@ describe('map scene geography', () => {
     const france = layoutMap([{name: 'France'}], 1000, 500).marks[0].at;
     expect(france[0]).toBeGreaterThan(400);
     expect(france[0]).toBeLessThan(600);
-    expect(layoutMap([{name: 'Narnia'}], 1000, 500)).toMatchObject({marks: [], camera: {k: 1, x: 0, y: 0}});
+    const none = layoutMap([{name: 'Narnia'}], 1000, 500);
+    expect(none.marks).toEqual([]);
+    expect(none.camera).toEqual(none.start);
+  });
+
+  it('fits the box to the world so no empty sea shows on tall frames', () => {
+    // Countries on three continents in a tall box: the box shrinks to the world's height.
+    const spread = layoutMap([{name: 'Brazil'}, {name: 'Vietnam'}, {name: 'Kenya'}], 1000, 1000);
+    expect(spread.height).toBeLessThan(800);
+    // ...and the zoomed world still covers it: the camera never shows past the world's top or left edge.
+    expect(spread.camera.y).toBeLessThanOrEqual(0);
+    expect(spread.camera.x).toBeLessThanOrEqual(0);
+    // One region: the camera zooms in and the tall box is used fully.
+    const region = layoutMap([{name: 'Vietnam'}, {name: 'Laos'}, {name: 'Cambodia'}], 1000, 1000);
+    expect(region.height).toBe(1000);
+    expect(region.camera.k).toBeGreaterThan(3);
+    // The opening view shows the whole world inside the box.
+    expect(region.start.k).toBe(1);
+    expect(region.start.y).toBeGreaterThan(0);
+    // A short wide box starts with the whole world, then zooms.
+    const wide = layoutMap([{name: 'Brazil'}, {name: 'Vietnam'}], 1600, 500);
+    expect(wide.height).toBe(500);
+    expect(wide.start.k).toBeLessThan(1);
+    expect(wide.start.y).toBeCloseTo(0, 0);
   });
 });
