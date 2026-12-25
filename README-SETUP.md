@@ -235,6 +235,10 @@ N8N_USER_FOLDER="$PWD/n8n/data" N8N_DIAGNOSTICS_ENABLED=false \
 rm -rf "$IMPORT_DIR"                     # file này chứa key, phải xoá ngay
 ```
 
+Lệnh trên cũng tạo credential **Kinora Postgres** (`kinoraPostgres`, host `postgres`) mà các node
+Postgres ghi `pipeline_events` dùng; chạy local không Docker thì đặt `KINORA_DB_HOST` và
+`KINORA_DB_PASSWORD` trỏ tới Postgres của bạn trước khi chạy lệnh.
+
 Cách thủ công (nếu cách trên lỗi): bật n8n, vào **Credentials → New**, tạo đúng bảng sau. Lưu ý tạo bằng UI thì ID có thể khác, khi đó phải chọn lại credential trong các node Gemini/Groq của workflow.
 
 | Credential | Kiểu | Giá trị |
@@ -357,15 +361,15 @@ Luật của repo:
 
 ## 11. Cách thay thế: Docker (Windows/macOS)
 
-Dùng khi không muốn cài Node/ffmpeg/n8n. Cần **Docker Desktop** (Windows: bật WSL2 backend) và `.env` có 2 key.
+Dùng khi không muốn cài Node/ffmpeg/n8n/Postgres. Cần **Docker Desktop** (Windows: bật WSL2 backend) và `.env` có `GEMINI_API_KEY`, `GROQ_API_KEY`, `KINORA_WEBHOOK_SECRET` và `N8N_ENCRYPTION_KEY` (`openssl rand -hex 32`).
 
 ```bash
-docker compose up --build     # UI http://127.0.0.1:4174 · n8n http://127.0.0.1:5689
+docker compose up --build     # UI http://127.0.0.1:4174 · n8n http://127.0.0.1:5689 · Adminer http://127.0.0.1:8089
 docker compose down           # dừng, giữ dữ liệu
-docker compose down -v        # xoá cả lịch sử job và dữ liệu n8n
+docker compose down -v        # xoá cả database (lịch sử job, tài khoản, n8n)
 ```
 
-Docker tự nạp credential + workflow. Vẫn cần tạo tài khoản owner n8n ở lần đầu. Chi tiết: `docs/DOCKER.md`.
+Docker chạy 8 service (Postgres, Redis, n8n main + worker, Adminer, Studio và 2 bước setup) và tự nạp credential + workflow. Vẫn cần tạo tài khoản owner n8n ở lần đầu. Chi tiết: `docs/DOCKER.md`.
 Để **phát triển code** (sửa, test, PR) vẫn nên cài theo mục 3–8.
 
 ---

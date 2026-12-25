@@ -1,12 +1,14 @@
 // One-shot step for docker-compose.yml: builds the workflows for the Docker
 // network and writes the files the n8n-import service loads into n8n.
-//   /import/credentials.json   the four credentials the workflow expects, from .env
+//   /import/credentials.json   the credentials the workflows expect, from .env (Gemini, Groq,
+//                              webhook secret, and "Kinora Postgres" for the pipeline_events log)
 //   /import/*.json             workflows, with the error handler pointed at KINORA_UI_URL
 //   /import/import.sh          run inside the n8n image; deletes credentials.json when done
 import {spawnSync} from 'node:child_process';
 import {chmod, copyFile, mkdir, readdir, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {kinoraPostgresCredential} from './ui-db.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const out = process.env.N8N_IMPORT_DIR || '/import';
@@ -29,6 +31,7 @@ function n8nCredentials(geminiKey, groqKey, secret) {
     {id: 'motionGeminiHeader', name: 'Gemini API key header', type: 'httpHeaderAuth', data: {name: 'x-goog-api-key', value: geminiKey}},
     {id: 'motionGroqHeader', name: 'Groq API key header', type: 'httpHeaderAuth', data: {name: 'Authorization', value: `Bearer ${groqKey}`}},
     {id: 'motionWebhookAuth', name: 'Motion webhook secret', type: 'httpHeaderAuth', data: {name: 'x-kinora-webhook-secret', value: secret}},
+    kinoraPostgresCredential(),
   ];
 }
 

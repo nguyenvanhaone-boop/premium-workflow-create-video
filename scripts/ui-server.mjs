@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {createServer as createViteServer} from 'vite';
 import {loadValidators} from './ui-core.mjs';
 import {openJobStore} from './ui-job-store.mjs';
+import {openDatabase} from './ui-db.mjs';
 import {loadTemplates} from './ui-generation.mjs';
 import {json} from './ui-http.mjs';
 import {createApi} from './ui-api.mjs';
@@ -22,7 +23,10 @@ const extraHosts = (process.env.UI_ALLOWED_HOSTS || '').split(',').map(item => i
 // Public domains behind an HTTPS proxy (e.g. UI_PUBLIC_HOSTS=kinora.example.com): every API call there needs a Kinora login.
 // Loopback and the Docker service name stay trusted so n8n callbacks and SSH tunnels keep working.
 const publicHosts = (process.env.UI_PUBLIC_HOSTS || '').split(',').map(item => item.trim()).filter(Boolean);
-const auth = createAuth({store: await openUserStore(path.join(root, 'n8n', 'data', 'kinora-users.json'))});
+// Docker sets DATABASE_URL (Postgres); `npm run ui` without it keeps the JSON files in n8n/data.
+const db = await openDatabase();
+if (db) console.log('Kinora lưu lượt chạy và tài khoản trong Postgres.');
+const auth = createAuth({store: await openUserStore(path.join(root, 'n8n', 'data', 'kinora-users.json'), {db})});
 const n8nPort = Number(process.env.MOTION_N8N_PORT || 5689);
 const defaultWebhook = process.env.N8N_WEBHOOK_URL || process.env.MOTION_N8N_WEBHOOK_URL || `http://127.0.0.1:${n8nPort}/webhook/motion-agent-generate`;
 const webhookSecret = process.env.KINORA_WEBHOOK_SECRET?.trim();
@@ -39,12 +43,13 @@ const {api, shutdown} = createApi({
   root,
   templates: await loadTemplates(root),
   validators: await loadValidators(root),
-  generationStore: await openJobStore(path.join(root, 'n8n', 'data', 'motion-desk-jobs.json')),
+  generationStore: await openJobStore(path.join(root, 'n8n', 'data', 'motion-desk-jobs.json'), {db}),
   getPort: () => port,
   n8nPort,
   n8nInternalUrl: process.env.N8N_INTERNAL_URL,
   defaultWebhook,
   webhookSecret,
+  db,
   aiNote: () => {
     const {chat, chatModel} = keyStore.settings();
     return chat === 'openai' && (keyStore.has('openai') || process.env.OPENAI_API_KEY?.trim()) ? `Agent viết kịch bản: OpenAI ${chatModel || DEFAULT_CHAT_MODEL} (lỗi thì dùng Gemini)` : '';

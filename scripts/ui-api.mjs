@@ -10,6 +10,7 @@ import {composeContent, extractAttachment, readBuffer} from './ui-attachments.mj
 import {transcribeRequest} from './ui-transcribe.mjs';
 import {attachSlides, holdImages} from './ui-slide-images.mjs';
 import {n8nEditorUrl} from './ui-n8n.mjs';
+import {listPipelineEvents} from './ui-db.mjs';
 
 export const PERSIST_DELAY_MS = 500;
 
@@ -17,7 +18,7 @@ export const PERSIST_DELAY_MS = 500;
  * Builds the /api/* handler. Kept free of Vite and of the HTTP listener so it
  * can be exercised directly in tests.
  */
-export function createApi({root, templates, validators, generationStore, getPort, n8nPort = 5689, n8nInternalUrl, defaultWebhook, webhookSecret, aiNote}) {
+export function createApi({root, templates, validators, generationStore, getPort, n8nPort = 5689, n8nInternalUrl, defaultWebhook, webhookSecret, aiNote, db = null}) {
   // Where this server reaches n8n; differs from the browser-facing editor URL under Docker.
   const n8nBase = (n8nInternalUrl || `http://127.0.0.1:${n8nPort}`).replace(/\/$/, '');
   // Batch history writes: at most one write per PERSIST_DELAY_MS while jobs log,
@@ -59,6 +60,10 @@ export function createApi({root, templates, validators, generationStore, getPort
         try { const response = await fetch(candidate, {signal: AbortSignal.timeout(800)}); if (response.ok || response.status === 401) {running = true; break;} } catch { /* n8n is optional */ }
       }
       return json(res, 200, {installed, running, port: n8nPort, editorUrl: n8nEditorUrl(n8nPort), webhookUrl: defaultWebhook});
+    }
+    if (url.pathname === '/api/pipeline-events' && req.method === 'GET') {
+      // Rows the n8n workflows write to Postgres (pipeline_events); none without a database.
+      return json(res, 200, {events: await listPipelineEvents(db, {job: url.searchParams.get('job') || undefined, limit: url.searchParams.get('limit')})});
     }
     if (url.pathname === '/api/templates' && req.method === 'GET') {
       return json(res, 200, {audioModes: AUDIO_MODES, stages: GENERATION_STAGES, n8nConfigured: true, templates: templates.filter(({id}) => AGENT_TEMPLATES.includes(id)).map(({id, name, description, category, behavior, aspectRatio, defaultBgMusic}) => ({id, name, description, category, behavior, aspectRatio, defaultBgMusic: defaultBgMusic ?? null}))});
