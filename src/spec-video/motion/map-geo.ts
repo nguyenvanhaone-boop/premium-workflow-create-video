@@ -38,23 +38,38 @@ export function findCountry(name: string): Country | undefined {
   return BY_NAME.get(key) ?? (ALIASES[key] ? BY_NAME.get(fold(ALIASES[key])) : undefined);
 }
 
+export type Camera = {k: number; x: number; y: number};
+
 export type MapLayout = {
   /** SVG path of every country, drawn once in the world view. */
   shapes: {name: string; d: string}[];
   /** The named countries that were found, in order, with their path and label anchor. */
   marks: {name: string; label?: string; d: string; at: [number, number]}[];
+  /** Height of the map box: never taller than the zoomed world, so no empty sea shows above or below it. */
+  height: number;
+  /** Opening view: the whole world. */
+  start: Camera;
   /** Camera at the end of the zoom: scale and translation applied to the world view. */
-  camera: {k: number; x: number; y: number};
+  camera: Camera;
 };
 
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
 /**
- * Lays the world out in a `width` × `height` box and works out the camera that
- * frames the named countries, never closer than `maxZoom` and never so close
- * that one small country fills the frame.
+ * Lays the world out `width` wide and works out the camera that frames the
+ * named countries, never closer than `maxZoom` and never so close that one
+ * small country fills the frame. The box is at most `maxHeight` tall and
+ * shrinks to the world's height when the countries are far apart.
  */
-export function layoutMap(names: {name: string; label?: string}[], width: number, height: number, maxZoom = 6): MapLayout {
-  const projection = geoNaturalEarth1().fitExtent([[0, 0], [width, height]], {type: 'FeatureCollection', features: COUNTRIES} as GeoPermissibleObjects);
+export function layoutMap(names: {name: string; label?: string}[], width: number, maxHeight: number, maxZoom = 6): MapLayout {
+  const world = {type: 'FeatureCollection', features: COUNTRIES} as GeoPermissibleObjects;
+  const projection = geoNaturalEarth1().fitWidth(width, world);
+  const top = geoPath(projection).bounds(world)[0][1];
+  const [tx, ty] = projection.translate();
+  projection.translate([tx, ty - top]);
   const path = geoPath(projection);
+  // The world now spans 0..width across and 0..H down.
+  const H = path.bounds(world)[1][1];
   const shapes = COUNTRIES.map((c) => ({name: c.properties.name, d: path(c) ?? ''}));
   const marks = names.flatMap(({name, label}) => {
     const country = findCountry(name);
@@ -66,15 +81,33 @@ export function layoutMap(names: {name: string; label?: string}[], width: number
     const main = parts[0] as GeoPermissibleObjects;
     return [{name: country.properties.name, label, d: path(country) ?? '', at: path.centroid(main) as [number, number], box: path.bounds(main)}];
   });
-  if (!marks.length) return {shapes, marks: [], camera: {k: 1, x: 0, y: 0}};
+  // A box shorter than the world starts by showing all of it, with a little room at the sides.
+  const kMin = Math.min(1, maxHeight / H);
+  const view = (k: number, h: number, cx: number, cy: number): Camera => ({
+    k,
+    x: k >= 1 ? clamp(width / 2 - cx * k, width - width * k, 0) : (width - width * k) / 2,
+    y: k * H >= h ? clamp(h / 2 - cy * k, h - H * k, 0) : (h - H * k) / 2,
+  });
+  if (!marks.length) {
+    const h = Math.min(maxHeight, H);
+    const start = view(kMin, h, width / 2, H / 2);
+    return {shapes, marks: [], height: h, start, camera: start};
+  }
   let [[x0, y0], [x1, y1]] = marks[0].box;
   for (const {box} of marks) { x0 = Math.min(x0, box[0][0]); y0 = Math.min(y0, box[0][1]); x1 = Math.max(x1, box[1][0]); y1 = Math.max(y1, box[1][1]); }
   // Keep some world around small countries: at least a fifth of the frame on each side.
-  const w = Math.max(x1 - x0, width / maxZoom, width * 0.18), h = Math.max(y1 - y0, height / maxZoom, height * 0.18);
-  const k = Math.min(maxZoom, Math.max(1, 0.8 * Math.min(width / w, height / h)));
-  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  // Translate so the countries' centre lands in the middle, without showing empty space past the map edges.
-  const x = Math.min(0, Math.max(width - width * k, width / 2 - cx * k));
-  const y = Math.min(0, Math.max(height - height * k, height / 2 - cy * k));
-  return {shapes, marks: marks.map(({box: _box, ...m}) => m), camera: {k, x, y}};
+  const zoomFor = (h: number) => {
+    const w = Math.max(x1 - x0, width / maxZoom, width * 0.18), hm = Math.max(y1 - y0, h / maxZoom, h * 0.18);
+    return clamp(0.8 * Math.min(width / w, h / hm), kMin, maxZoom);
+  };
+  // Shrink the box until the zoomed world fills it from top to bottom.
+  let h = maxHeight, k = zoomFor(h);
+  for (let i = 0; i < 6 && k * H < h - 0.5; i++) { h = k * H; k = zoomFor(h); }
+  h = Math.min(h, Math.max(k * H, maxHeight * kMin));
+  const k0 = Math.min(1, h / H);
+  return {
+    shapes, marks: marks.map(({box: _box, ...m}) => m), height: h,
+    start: view(k0, h, width / 2, H / 2),
+    camera: view(k, h, (x0 + x1) / 2, (y0 + y1) / 2),
+  };
 }
