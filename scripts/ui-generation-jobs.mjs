@@ -48,7 +48,7 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
     state.persist();
   }
 
-  async function startGeneration(input, createdBy) {
+  async function startGeneration(input, createdBy, {documents = []} = {}) {
     if (state.busy()) throw Object.assign(new Error('Đang có tác vụ khác chạy.'), {status: 409});
     const validatedInput = validateGenerationInput(input, templates);
     const validated = {...validatedInput, slug: await nextAvailableGenerationSlug(root, validatedInput.slug)};
@@ -59,9 +59,11 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
     if (!isN8nWebhook(webhook)) throw new Error('Cần n8n webhook URL hợp lệ hoặc đặt N8N_WEBHOOK_URL.');
     if (state.busy()) throw Object.assign(new Error('Đang có tác vụ khác chạy.'), {status: 409});
     const job = {id: randomUUID(), type: 'generation', provider, slug: validated.slug, brief: validated.content.slice(0, 280), options: validated.options, templateId: validated.templateId, audioMode: validated.audioMode, input: validated, ...(createdBy ? {createdBy} : {}), runnerToken: randomUUID(), status: 'running', stage: 'setup', progress: 0, startedAt: new Date().toISOString(), log: []};
+    // Full attachment text stays in memory only (publicJob drops it); workflow 15 fetches it once.
+    if (documents.length) Object.assign(job, {documents, documentCount: documents.length});
     state.generationJobs.unshift(job);
     state.persist();
-    await dispatch(job, webhook, {content: validated.content});
+    await dispatch(job, webhook, {content: validated.content, documents: documents.length});
     return generationView(job);
   }
 
@@ -132,6 +134,7 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
       job.executionUrl = `${n8nEditorUrl(n8nPort)}/workflow/motionAgentPipeline/executions/${encodeURIComponent(job.executionId)}`;
     }
     if (action === 'render' && req.method === 'GET') return json(res, 200, {render: job.render || {status: 'idle'}, outputUrl: job.render?.status === 'passed' ? `/api/projects/${job.slug}/media/output/video.mp4` : null});
+    if (action === 'documents' && req.method === 'GET') return json(res, 200, {documents: job.documents || []});
     if (action === 'voice' && req.method === 'GET') {
       const part = new URL(req.url, 'http://localhost').searchParams.get('part');
       const folder = part === null ? job.slug : `${job.slug}/parts/${partIndex(Number(part))}`;

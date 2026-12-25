@@ -4,13 +4,13 @@ Tài liệu này giải thích cách Kinora biến một prompt tiếng Việt t
 
 ## 1. Workflow đang được dùng
 
-Pipeline gồm 15 workflow, đều sinh từ `n8n/build-motion-agent.mjs`. Mỗi thành viên phụ trách 3 luồng; tên workflow ghi người phụ trách (ví dụ `Kinora · 01 Tiếp nhận & kiểm tra — Thái`), mỗi workflow có tag `kinora` và tag tên người phụ trách, ghi chú ở góc trên bên trái canvas nêu mục đích, vào/ra, luồng nào gọi nó và nó gọi gì. Bảng đầy đủ (số node, vào/ra) và sơ đồ gọi nhau ở [`docs/PHAN-CONG-LUONG-N8N.md`](../docs/PHAN-CONG-LUONG-N8N.md).
+Pipeline gồm 16 workflow, đều sinh từ `n8n/build-motion-agent.mjs`. Mỗi thành viên phụ trách ít nhất 3 luồng; tên workflow ghi người phụ trách (ví dụ `Kinora · 01 Tiếp nhận & kiểm tra — Thái`), mỗi workflow có tag `kinora` và tag tên người phụ trách, ghi chú ở góc trên bên trái canvas nêu mục đích, vào/ra, luồng nào gọi nó và nó gọi gì. Bảng đầy đủ (số node, vào/ra) và sơ đồ gọi nhau ở [`docs/PHAN-CONG-LUONG-N8N.md`](../docs/PHAN-CONG-LUONG-N8N.md).
 
 | Mã | Workflow | Phụ trách | File | Vai trò |
 |---|---|---|---|---|
 | 00 | **Điều phối** | Hảo | `motion-agent-workflow.json` | Nhận webhook `motion-agent-generate`, gọi các luồng con theo thứ tự, giữ vòng viết lại và nhánh chạy tiếp. ID vẫn là `motionAgentPipeline`. |
 | 01 | **Tiếp nhận & kiểm tra** | Thái | `subworkflows/01-intake.json` | Kiểm tra và chuẩn hoá yêu cầu; sai thì báo Kinora lý do rồi dừng. |
-| 02 | **Nghiên cứu & dàn ý** | Thái | `subworkflows/02-research.json` | Research & Plan Agent (Wikipedia), lưu `plan.json`. |
+| 02 | **Nghiên cứu & dàn ý** | Thái | `subworkflows/02-research.json` | Research & Plan Agent (tìm trong tài liệu đính kèm qua pgvector, Wikipedia), lưu `plan.json`. |
 | 03 | **Viết kịch bản** | Thái | `subworkflows/03-write.json` | Script Writer viết từng phần theo ngân sách số từ. |
 | 04 | **Kiểm duyệt** | Lâm | `subworkflows/04-review.json` | Critic Agent chấm điểm, cổng chất lượng. |
 | 05 | **Người duyệt kịch bản** | Hảo | `subworkflows/05-approval.json` | Chờ người duyệt; Switch duyệt / viết lại / hết giờ / quá 8 lượt viết. |
@@ -23,9 +23,10 @@ Pipeline gồm 15 workflow, đều sinh từ `n8n/build-motion-agent.mjs`. Mỗi
 | 12 | **Render** | Khang | `subworkflows/12-render.json` | Render Remotion, hỏi trạng thái mỗi 5 giây. |
 | 13 | **Xử lý lỗi** | Hảo | `motion-agent-error-workflow.json` | Error Workflow của 00: phân loại lỗi, báo Kinora đánh dấu job thất bại, ghi sự kiện theo loại lỗi. ID vẫn là `motionAgentErrors`. |
 | 14 | **Báo tiến độ** | Khang | `subworkflows/14-progress.json` | Chuẩn hoá và gửi tiến độ về Studio; Kinora không nhận thì chỉ ghi cảnh báo. |
-| — | **Toàn cảnh (chỉ để xem)** | — | `motion-agent-overview.json` | Mọi bước của 15 luồng trên một canvas, tô màu theo người phụ trách. Chỉ import, không publish, không chạy. |
+| 15 | **Nạp tài liệu (RAG)** | Thái | `subworkflows/15-ingest.json` | Chia toàn văn tài liệu đính kèm thành đoạn, tạo embedding Gemini, lưu vào `document_chunks` (pgvector) để 02 tìm. |
+| — | **Toàn cảnh (chỉ để xem)** | — | `motion-agent-overview.json` | Mọi bước của 16 luồng trên một canvas, tô màu theo người phụ trách. Chỉ import, không publish, không chạy. |
 
-Các luồng 01–14 ghi sự kiện vào bảng Postgres `pipeline_events` qua credential `kinoraPostgres` (tên `Kinora Postgres`). Node ghi sự kiện đặt **On Error → Continue**: chưa có cơ sở dữ liệu thì pipeline vẫn chạy như cũ. Chi tiết ở mục 3 của `docs/PHAN-CONG-LUONG-N8N.md`.
+Các luồng 01–15 ghi sự kiện vào bảng Postgres `pipeline_events` qua credential `kinoraPostgres` (tên `Kinora Postgres`). Node ghi sự kiện đặt **On Error → Continue**: chưa có cơ sở dữ liệu thì pipeline vẫn chạy như cũ. Chi tiết ở mục 3 của `docs/PHAN-CONG-LUONG-N8N.md`.
 
 `video-generation-workflow.json` là workflow orchestration cũ của Motion Desk. Nó chỉ khởi động một local Codex runner rồi polling trạng thái; các bước AI không chạy trong n8n. UI hiện tại gửi job vào webhook `motion-agent-generate`, vì vậy luồng chính cần dùng là **Kinora · Prompt to Video**.
 

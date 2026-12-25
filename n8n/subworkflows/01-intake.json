@@ -5,7 +5,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "22b944d0-0160-431c-a530-3b70cd442f61",
+      "id": "fc477603-42a0-4c19-b857-385fba73cc4c",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "916fbed1-399c-4e84-9c51-0c86fb221020",
+      "id": "0cfae1d2-3fc2-4697-aae5-327666408f16",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "4c224087-28e6-4e77-9fb1-e3621c6938da",
+      "id": "dde38198-bbae-4b16-8859-a9ab8cbb404a",
       "name": "Validate Job Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -54,11 +54,11 @@
         708
       ],
       "parameters": {
-        "jsCode": "// Reject malformed jobs early so no model call is wasted.\n// data is what the orchestrator received from Kinora (the webhook body) plus its own execution id.\nconst input = $json.data || {};\nconst b = input.body ?? input;\nconst errors = [], warnings = [];\nconst text = (k) => typeof b[k] === 'string' ? b[k].trim() : '';\nconst required = ['jobId', 'slug', 'content', 'templateId', 'pipelineUrl', 'callbackUrl', 'runnerToken'];\nconst missing = required.filter((k) => !text(k));\nif (missing.length) errors.push('Thiếu trường: ' + missing.join(', '));\nif (text('slug') && !/^[a-z0-9-]+$/.test(b.slug)) errors.push('Slug không hợp lệ');\nfor (const k of ['pipelineUrl', 'callbackUrl']) if (text(k) && !/^https?:\\/\\/[^\\s]+$/.test(b[k])) errors.push(k + ' phải là địa chỉ http(s)');\nconst templates = [\"news/tech-dark\",\"news/tech-light\",\"news/current-affairs-dark\",\"news/current-affairs-light\",\"news/health-briefing-light\",\"motion/paper\",\"motion/night\",\"motion/lecture\",\"motion/lecture-light\",\"motion/pop\",\"motion/magazine\",\"motion/cinema\",\"motion/cinema-light\",\"motion/calm\",\"motion/podcast\",\"motion/finance\",\"motion/finance-dark\",\"motion/sports\",\"motion/travel\",\"motion/auto\",\"motion/estate\",\"motion/beauty\",\"motion/product\",\"motion/whiteboard\",\"motion/atlas\",\"motion/versus\",\"motion/space\"];\nif (text('templateId') && !templates.includes(b.templateId)) errors.push('Template chưa hỗ trợ pipeline n8n: ' + b.templateId);\n// A resumed run carries the approved script and the audio parts already saved (Kinora \"Chạy tiếp\").\nconst resume = b.resume;\nif (resume !== undefined && resume !== null) {\n  const scenes = resume.script && resume.script.scenes;\n  if (!Array.isArray(scenes) || !scenes.length || scenes.some((s) => !s || typeof s.narration !== 'string' || !s.narration.trim())) errors.push('Dữ liệu chạy tiếp thiếu kịch bản đã duyệt (cảnh nào cũng cần lời đọc)');\n  if (resume.doneParts !== undefined && !(Array.isArray(resume.doneParts) && resume.doneParts.every((n) => Number.isInteger(n) && n >= 0))) errors.push('doneParts phải là danh sách số phần audio đã có');\n}\nconst content = text('content');\n// Kinora asks for 20 characters; a resumed run skips research, so its brief is only kept for the record.\nif (content && !resume && content.length < 20) errors.push('Content cần ít nhất 20 ký tự để tạo video; đã nhận ' + content.length + ' ký tự.');\nif (content.length > 8000) errors.push('Content tối đa 8.000 ký tự (8000); đã nhận ' + content.length + ' ký tự sau khi loại bỏ khoảng trắng đầu/cuối.');\nconst executionId = String(input.executionId || '');\nif (errors.length) return [{json: {jobId: text('jobId'), slug: text('slug'), callbackUrl: text('callbackUrl'), runnerToken: text('runnerToken'), executionId, intakeCheck: {errors, warnings}}}];\nconst today = $now.setZone('Asia/Ho_Chi_Minh').toFormat('dd/LL/yyyy');\n// Output options chosen in Kinora Studio (already validated server-side): an unknown value falls back\n// to the default with a warning, a missing one silently, so old clients keep working.\nconst o = b.options || {};\nconst allowed = {\"aspect\":[\"9:16\",\"16:9\",\"1:1\"],\"quality\":[\"720p\",\"1080p\"],\"voice\":[\"Achird\",\"Charon\",\"Kore\",\"Puck\",\"Aoede\",\"Sulafat\",\"Despina\",\"Zephyr\",\"Orus\",\"Iapetus\"],\"duration\":[30,45,60,120,180,300,600,900,1200,1800,2700,3600]};\nconst defaults = {aspect: '9:16', quality: '1080p', voice: 'Achird', duration: 45};\nconst pick = (key) => {\n  if (o[key] === undefined || o[key] === null || o[key] === '') return defaults[key];\n  if (allowed[key].includes(o[key])) return o[key];\n  warnings.push(key + ' \"' + o[key] + '\" không hợp lệ, dùng ' + defaults[key]);\n  return defaults[key];\n};\nconst duration = pick('duration');\nconst words = [Math.round(duration * 2.35), Math.round(duration * 2.85)];\nconst options = {aspect: pick('aspect'), quality: pick('quality'), voice: pick('voice'), music: o.music !== false, duration, chapters: Math.ceil(duration / 60), minWords: words[0], maxWords: words[1]};\n// executionId: the orchestrator run Kinora links this job to; sub-workflows report it, not their own.\nreturn [{json: {...b, content, today, options, executionId, intakeCheck: {errors, warnings}}}];"
+        "jsCode": "// Reject malformed jobs early so no model call is wasted.\n// data is what the orchestrator received from Kinora (the webhook body) plus its own execution id.\nconst input = $json.data || {};\nconst b = input.body ?? input;\nconst errors = [], warnings = [];\nconst text = (k) => typeof b[k] === 'string' ? b[k].trim() : '';\nconst required = ['jobId', 'slug', 'content', 'templateId', 'pipelineUrl', 'callbackUrl', 'runnerToken'];\nconst missing = required.filter((k) => !text(k));\nif (missing.length) errors.push('Thiếu trường: ' + missing.join(', '));\nif (text('slug') && !/^[a-z0-9-]+$/.test(b.slug)) errors.push('Slug không hợp lệ');\nfor (const k of ['pipelineUrl', 'callbackUrl']) if (text(k) && !/^https?:\\/\\/[^\\s]+$/.test(b[k])) errors.push(k + ' phải là địa chỉ http(s)');\nconst templates = [\"news/tech-dark\",\"news/tech-light\",\"news/current-affairs-dark\",\"news/current-affairs-light\",\"news/health-briefing-light\",\"motion/paper\",\"motion/night\",\"motion/lecture\",\"motion/lecture-light\",\"motion/pop\",\"motion/magazine\",\"motion/cinema\",\"motion/cinema-light\",\"motion/calm\",\"motion/podcast\",\"motion/finance\",\"motion/finance-dark\",\"motion/sports\",\"motion/travel\",\"motion/auto\",\"motion/estate\",\"motion/beauty\",\"motion/product\",\"motion/whiteboard\",\"motion/atlas\",\"motion/versus\",\"motion/space\"];\nif (text('templateId') && !templates.includes(b.templateId)) errors.push('Template chưa hỗ trợ pipeline n8n: ' + b.templateId);\n// A resumed run carries the approved script and the audio parts already saved (Kinora \"Chạy tiếp\").\nconst resume = b.resume;\nif (resume !== undefined && resume !== null) {\n  const scenes = resume.script && resume.script.scenes;\n  if (!Array.isArray(scenes) || !scenes.length || scenes.some((s) => !s || typeof s.narration !== 'string' || !s.narration.trim())) errors.push('Dữ liệu chạy tiếp thiếu kịch bản đã duyệt (cảnh nào cũng cần lời đọc)');\n  if (resume.doneParts !== undefined && !(Array.isArray(resume.doneParts) && resume.doneParts.every((n) => Number.isInteger(n) && n >= 0))) errors.push('doneParts phải là danh sách số phần audio đã có');\n}\nconst content = text('content');\n// Kinora asks for 20 characters; a resumed run skips research, so its brief is only kept for the record.\nif (content && !resume && content.length < 20) errors.push('Content cần ít nhất 20 ký tự để tạo video; đã nhận ' + content.length + ' ký tự.');\nif (content.length > 8000) errors.push('Content tối đa 8.000 ký tự (8000); đã nhận ' + content.length + ' ký tự sau khi loại bỏ khoảng trắng đầu/cuối.');\nconst executionId = String(input.executionId || '');\nif (errors.length) return [{json: {jobId: text('jobId'), slug: text('slug'), callbackUrl: text('callbackUrl'), runnerToken: text('runnerToken'), executionId, intakeCheck: {errors, warnings}}}];\nconst today = $now.setZone('Asia/Ho_Chi_Minh').toFormat('dd/LL/yyyy');\n// Output options chosen in Kinora Studio (already validated server-side): an unknown value falls back\n// to the default with a warning, a missing one silently, so old clients keep working.\nconst o = b.options || {};\nconst allowed = {\"aspect\":[\"9:16\",\"16:9\",\"1:1\"],\"quality\":[\"720p\",\"1080p\"],\"voice\":[\"Achird\",\"Charon\",\"Kore\",\"Puck\",\"Aoede\",\"Sulafat\",\"Despina\",\"Zephyr\",\"Orus\",\"Iapetus\"],\"duration\":[30,45,60,120,180,300,600,900,1200,1800,2700,3600]};\nconst defaults = {aspect: '9:16', quality: '1080p', voice: 'Achird', duration: 45};\nconst pick = (key) => {\n  if (o[key] === undefined || o[key] === null || o[key] === '') return defaults[key];\n  if (allowed[key].includes(o[key])) return o[key];\n  warnings.push(key + ' \"' + o[key] + '\" không hợp lệ, dùng ' + defaults[key]);\n  return defaults[key];\n};\nconst duration = pick('duration');\nconst words = [Math.round(duration * 2.35), Math.round(duration * 2.85)];\nconst options = {aspect: pick('aspect'), quality: pick('quality'), voice: pick('voice'), music: o.music !== false, duration, chapters: Math.ceil(duration / 60), minWords: words[0], maxWords: words[1]};\n// executionId: the orchestrator run Kinora links this job to; sub-workflows report it, not their own.\n// documents: how many attached files Kinora holds in full for 15 · Nạp tài liệu (0 when none).\nconst documents = Number.isInteger(b.documents) ? Math.min(Math.max(b.documents, 0), 5) : 0;\nreturn [{json: {...b, content, documents, today, options, executionId, intakeCheck: {errors, warnings}}}];"
       }
     },
     {
-      "id": "dcf5d911-0c70-48f1-ae2f-d8e0a6d8abe3",
+      "id": "2fc81ca0-19d5-486b-94f3-08319ef59917",
       "name": "Yêu cầu hợp lệ?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -76,7 +76,7 @@
           },
           "conditions": [
             {
-              "id": "b49635f8-6a4b-4945-95ba-5c1cf2ad7e46",
+              "id": "5ebb856d-63d1-45fe-ba85-b964836e7d3b",
               "leftValue": "={{ $('Validate Job Input').first().json.intakeCheck.errors.length === 0 }}",
               "rightValue": "",
               "operator": {
@@ -92,7 +92,7 @@
       }
     },
     {
-      "id": "ee293356-5a7f-489b-8124-6cb20aed153e",
+      "id": "7fad7855-d004-4429-bdb8-69e57fe1d39d",
       "name": "Ghi sự kiện: từ chối yêu cầu",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -207,7 +207,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "9439f450-1716-47b8-81e3-3e9a8453b905",
+      "id": "091ac3a8-72f3-447b-9345-1287f9576eab",
       "name": "Báo Kinora: từ chối",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -259,7 +259,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "3b4e639a-a644-4b81-8c28-d27d2e8b36f1",
+      "id": "2120859c-0e3d-491c-a9fd-f0863227a8a7",
       "name": "Dừng: yêu cầu không hợp lệ",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -273,7 +273,7 @@
       }
     },
     {
-      "id": "9d196432-04ef-4dee-bee5-32b3cbec24fe",
+      "id": "d7278381-7b41-4cdc-9676-98f7c63d2eba",
       "name": "Có cảnh báo tuỳ chọn?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -291,7 +291,7 @@
           },
           "conditions": [
             {
-              "id": "d5e0e4fa-1714-46ad-80c2-0bfaa9f72139",
+              "id": "23ef1f01-d9bf-4ab3-8896-9e7aad58013f",
               "leftValue": "={{ $('Validate Job Input').first().json.intakeCheck.warnings.length > 0 }}",
               "rightValue": "",
               "operator": {
@@ -307,7 +307,7 @@
       }
     },
     {
-      "id": "b64e7d06-650d-4f7e-883d-5d6476b33141",
+      "id": "178075b8-0f28-4cfc-b40d-2c4b4ecfdbb7",
       "name": "Ghi sự kiện: cảnh báo tuỳ chọn",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -422,7 +422,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "2e3e4607-e086-4cca-8483-1e4f990e266e",
+      "id": "534a0fc6-8f18-4518-9be3-75bc80de512e",
       "name": "Ghi sự kiện: nhận job",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -537,7 +537,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "5c945032-4ff2-4aca-a15e-da3191bc3be6",
+      "id": "266b5bf5-3e82-468c-8fb7-0b923ea65188",
       "name": "Báo tiến độ: đã nhận yêu cầu",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -589,7 +589,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "38c8b5cf-66b7-4686-bd63-4778fcad88c6",
+      "id": "00168f5e-9183-4a02-afd0-4e7943641c47",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,

@@ -6,7 +6,7 @@ import {body, json} from './ui-http.mjs';
 import {createProjects, jobView} from './ui-projects.mjs';
 import {createGeneration} from './ui-generation-jobs.mjs';
 import {createRateLimit, suggestBriefs} from './ui-suggest.mjs';
-import {composeContent, extractAttachment, readBuffer} from './ui-attachments.mjs';
+import {composeContent, extractAttachment, readAttachments, readBuffer} from './ui-attachments.mjs';
 import {transcribeRequest} from './ui-transcribe.mjs';
 import {attachSlides, holdImages} from './ui-slide-images.mjs';
 import {n8nEditorUrl} from './ui-n8n.mjs';
@@ -88,10 +88,13 @@ export function createApi({root, templates, validators, generationStore, getPort
       const input = await body(req, 1_000_000);
       // Signed-in (public) callers cannot point the job at another webhook.
       if (req.user) delete input.n8nWebhook;
+      // The brief keeps a short cut of each file; the full text goes to the RAG workflow (15),
+      // which splits it into chunks the research agent searches.
+      const documents = readAttachments(input.attachments);
       input.content = composeContent(String(input.content || ''), input.attachments);
       const held = (Array.isArray(input.attachments) ? input.attachments : []).map((item) => item?.id).filter(Boolean);
       delete input.attachments;
-      const job = await generation.startGeneration(input, req.user?.name);
+      const job = await generation.startGeneration(input, req.user?.name, {documents});
       // The media step runs minutes later, long after the pictures are in place.
       if (held.length) await attachSlides(root, job.slug, held).catch((error) => console.error('Cannot attach slide pictures:', error.message));
       return json(res, 202, {job});
@@ -111,7 +114,7 @@ export function createApi({root, templates, validators, generationStore, getPort
       }
       return json(res, 200, {ok: true});
     }
-    const pipelineMatch = url.pathname.match(/^\/api\/pipeline\/([^/]+)\/(artifact|voice|timeline|audio-finalize|render|approval|media)$/);
+    const pipelineMatch = url.pathname.match(/^\/api\/pipeline\/([^/]+)\/(artifact|voice|timeline|audio-finalize|render|approval|media|documents)$/);
     if (pipelineMatch) return generation.pipeline(req, res, pipelineMatch[1], pipelineMatch[2]);
     const resumeMatch = url.pathname.match(/^\/api\/generation\/([^/]+)\/resume$/);
     if (resumeMatch && req.method === 'POST') return json(res, 202, {job: await generation.resumeGeneration(resumeMatch[1], req.user?.name)});

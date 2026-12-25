@@ -2,7 +2,7 @@ import {mkdir, readFile, rename, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {ensureSchema, openDatabase, transaction} from './ui-db.mjs';
 
-export function publicJob({child, input, runnerToken, startupTimer, audioFinalize, ...job}) {
+export function publicJob({child, input, runnerToken, startupTimer, audioFinalize, documents, ...job}) {
   // The n8n resume URL lets anyone resume the paused execution; keep it server-side.
   if (job.approval) {const {resumeUrl, ...approval} = job.approval; return {...job, approval};}
   return job;

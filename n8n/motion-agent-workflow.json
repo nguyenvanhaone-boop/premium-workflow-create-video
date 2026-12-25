@@ -1,11 +1,11 @@
 {
   "id": "motionAgentPipeline",
   "name": "Kinora · 00 Điều phối — Hảo",
-  "description": "Nhận webhook từ Kinora, gọi 12 luồng con theo thứ tự, giữ hai vòng viết lại (Critic chưa đạt, người duyệt yêu cầu viết lại) và nhánh chạy tiếp từ bước giọng đọc. Vào: Webhook POST motion-agent-generate (header x-kinora-webhook-secret): {jobId, slug, content, templateId, options, callbackUrl, pipelineUrl, runnerToken, resume?}. Ra: Không trả dữ liệu: video do 12 Render báo về Kinora. Luồng con nào lỗi thì luồng này lỗi theo và n8n chạy 13 Xử lý lỗi.",
+  "description": "Nhận webhook từ Kinora, gọi 13 luồng con theo thứ tự, giữ hai vòng viết lại (Critic chưa đạt, người duyệt yêu cầu viết lại) và nhánh chạy tiếp từ bước giọng đọc. Vào: Webhook POST motion-agent-generate (header x-kinora-webhook-secret): {jobId, slug, content, templateId, options, callbackUrl, pipelineUrl, runnerToken, resume?}. Ra: Không trả dữ liệu: video do 12 Render báo về Kinora. Luồng con nào lỗi thì luồng này lỗi theo và n8n chạy 13 Xử lý lỗi.",
   "active": true,
   "nodes": [
     {
-      "id": "22d884a8-6256-4a15-bf50-d53345b97b19",
+      "id": "9ff7a744-1c6b-4973-81c9-173fb392c6af",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -15,35 +15,35 @@
       ],
       "parameters": {
         "width": 2720,
-        "height": 1084,
+        "height": 1108,
         "color": 3,
-        "content": "## Kinora · 00 Điều phối — Hảo\n\n**Phụ trách:** Hảo · mã luồng `00-orchestrator` · ID `motionAgentPipeline`\n\n**Mục đích:** Nhận webhook từ Kinora, gọi 12 luồng con theo thứ tự, giữ hai vòng viết lại (Critic chưa đạt, người duyệt yêu cầu viết lại) và nhánh chạy tiếp từ bước giọng đọc.\n\n**Vào:** Webhook POST motion-agent-generate (header x-kinora-webhook-secret): {jobId, slug, content, templateId, options, callbackUrl, pipelineUrl, runnerToken, resume?}.\n\n**Ra:** Không trả dữ liệu: video do 12 Render báo về Kinora. Luồng con nào lỗi thì luồng này lỗi theo và n8n chạy 13 Xử lý lỗi.\n\n**Được gọi bởi:** Kinora Studio, qua webhook motion-agent-generate.\n\n**Gọi tới:** luồng 01 Tiếp nhận & kiểm tra, 02 Nghiên cứu & dàn ý, 03 Viết kịch bản, 04 Kiểm duyệt, 05 Người duyệt kịch bản, 06 Giọng đọc, 07 Phụ đề & timeline, 08 Căn thời gian cảnh, 10 Director, 09 Ảnh minh hoạ, 11 Dựng spec, 12 Render.\n\nKhông nằm trên canvas này: **13 Xử lý lỗi** chạy khi một luồng lỗi; **14 Báo tiến độ** được các luồng gọi để báo % về Studio. Bấm đúp một node luồng con để mở luồng đó.\n\n| Luồng | Phụ trách |\n|---|---|\n| 00 Điều phối | Hảo |\n| 01 Tiếp nhận & kiểm tra | Thái |\n| 02 Nghiên cứu & dàn ý | Thái |\n| 03 Viết kịch bản | Thái |\n| 04 Kiểm duyệt | Lâm |\n| 05 Người duyệt kịch bản | Hảo |\n| 06 Giọng đọc | Lâm |\n| 07 Phụ đề & timeline | Lâm |\n| 08 Căn thời gian cảnh | Duy |\n| 09 Ảnh minh hoạ | Duy |\n| 10 Director | Duy |\n| 11 Dựng spec | Khang |\n| 12 Render | Khang |\n| 13 Xử lý lỗi | Hảo |\n| 14 Báo tiến độ | Khang |"
+        "content": "## Kinora · 00 Điều phối — Hảo\n\n**Phụ trách:** Hảo · mã luồng `00-orchestrator` · ID `motionAgentPipeline`\n\n**Mục đích:** Nhận webhook từ Kinora, gọi 13 luồng con theo thứ tự, giữ hai vòng viết lại (Critic chưa đạt, người duyệt yêu cầu viết lại) và nhánh chạy tiếp từ bước giọng đọc.\n\n**Vào:** Webhook POST motion-agent-generate (header x-kinora-webhook-secret): {jobId, slug, content, templateId, options, callbackUrl, pipelineUrl, runnerToken, resume?}.\n\n**Ra:** Không trả dữ liệu: video do 12 Render báo về Kinora. Luồng con nào lỗi thì luồng này lỗi theo và n8n chạy 13 Xử lý lỗi.\n\n**Được gọi bởi:** Kinora Studio, qua webhook motion-agent-generate.\n\n**Gọi tới:** luồng 01 Tiếp nhận & kiểm tra, 15 Nạp tài liệu (RAG), 02 Nghiên cứu & dàn ý, 03 Viết kịch bản, 04 Kiểm duyệt, 05 Người duyệt kịch bản, 06 Giọng đọc, 07 Phụ đề & timeline, 08 Căn thời gian cảnh, 10 Director, 09 Ảnh minh hoạ, 11 Dựng spec, 12 Render.\n\nKhông nằm trên canvas này: **13 Xử lý lỗi** chạy khi một luồng lỗi; **14 Báo tiến độ** được các luồng gọi để báo % về Studio. Bấm đúp một node luồng con để mở luồng đó.\n\n| Luồng | Phụ trách |\n|---|---|\n| 00 Điều phối | Hảo |\n| 01 Tiếp nhận & kiểm tra | Thái |\n| 02 Nghiên cứu & dàn ý | Thái |\n| 03 Viết kịch bản | Thái |\n| 04 Kiểm duyệt | Lâm |\n| 05 Người duyệt kịch bản | Hảo |\n| 06 Giọng đọc | Lâm |\n| 07 Phụ đề & timeline | Lâm |\n| 08 Căn thời gian cảnh | Duy |\n| 09 Ảnh minh hoạ | Duy |\n| 10 Director | Duy |\n| 11 Dựng spec | Khang |\n| 12 Render | Khang |\n| 13 Xử lý lỗi | Hảo |\n| 15 Nạp tài liệu (RAG) | Thái |\n| 14 Báo tiến độ | Khang |"
       }
     },
     {
-      "id": "07ca29dc-0363-442c-b171-c445eebd6f5f",
+      "id": "6d625b2a-9f20-4e17-8096-7afce3ee8963",
       "name": "Box 1",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         0,
-        1204
+        1228
       ],
       "parameters": {
         "width": 1300,
-        "height": 694,
+        "height": 806,
         "color": 4,
-        "content": "## 1 · Tiếp nhận & nghiên cứu\n**01 Tiếp nhận & kiểm tra** · _Thái_\nValidate Job Input → Yêu cầu hợp lệ? → Có cảnh báo tuỳ chọn? → Ghi sự kiện: từ chối yêu cầu → Ghi sự kiện: cảnh báo tuỳ chọn → Ghi sự kiện: nhận job → Báo Kinora: từ chối → Báo tiến độ: đã nhận yêu cầu → Dừng: yêu cầu không hợp lệ\n\n**02 Nghiên cứu & dàn ý** · _Thái_\nSave Context → Report: Planner → Research & Plan Agent (+ Wikipedia, Gemini 3.5 Flash Lite, Gemini 3.1 Flash Lite (fallback), Plan Schema) → Save Plan → Ghi sự kiện: đã lập dàn ý"
+        "content": "## 1 · Tiếp nhận & nghiên cứu\n**01 Tiếp nhận & kiểm tra** · _Thái_\nValidate Job Input → Yêu cầu hợp lệ? → Có cảnh báo tuỳ chọn? → Ghi sự kiện: từ chối yêu cầu → Ghi sự kiện: cảnh báo tuỳ chọn → Ghi sự kiện: nhận job → Báo Kinora: từ chối → Báo tiến độ: đã nhận yêu cầu → Dừng: yêu cầu không hợp lệ\n\n**15 Nạp tài liệu (RAG)** · _Thái_\nCó tài liệu đính kèm? → Báo tiến độ: nạp tài liệu → Ghi sự kiện: không có tài liệu → Lấy toàn văn tài liệu → Tách từng file → Có chữ để nạp? → Nạp vào pgvector (+ Gemini Embeddings, Đọc nội dung file) → Ghi sự kiện: tài liệu trống → Dọn đoạn cũ hơn 7 ngày → Ghi sự kiện: nạp tài liệu lỗi → Ghi sự kiện: đã nạp tài liệu\n\n**02 Nghiên cứu & dàn ý** · _Thái_\nSave Context → Report: Planner → Research & Plan Agent (+ Wikipedia, Tìm trong tài liệu, Gemini 3.5 Flash Lite, Gemini 3.1 Flash Lite (fallback), Plan Schema) → Save Plan → Ghi sự kiện: đã lập dàn ý"
       }
     },
     {
-      "id": "62c3dd95-c3b8-4d1a-8c06-398069b3bbf0",
+      "id": "76a89e5b-8c87-4be4-b658-acb108d520f1",
       "name": "Box 2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         1420,
-        1204
+        1228
       ],
       "parameters": {
         "width": 1300,
@@ -53,13 +53,13 @@
       }
     },
     {
-      "id": "8ccccd2a-d539-4b41-98b9-3049783e1929",
+      "id": "0cf1e17f-186e-43d4-8059-528a3012fc8a",
       "name": "Box 3",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         2840,
-        1204
+        1228
       ],
       "parameters": {
         "width": 1300,
@@ -69,13 +69,13 @@
       }
     },
     {
-      "id": "ea7419dc-4e94-4f40-b316-51eab3243793",
+      "id": "702bd7de-c761-4c92-ab77-4b5fd1bb2342",
       "name": "Box 4",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         0,
-        2018
+        2154
       ],
       "parameters": {
         "width": 1300,
@@ -85,13 +85,13 @@
       }
     },
     {
-      "id": "0d6a9fb8-7849-4018-b458-ec4b70f6912b",
+      "id": "7152dc57-78b5-4bf8-91c1-5c053e61c492",
       "name": "Box 5",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         1420,
-        2018
+        2154
       ],
       "parameters": {
         "width": 1300,
@@ -101,13 +101,13 @@
       }
     },
     {
-      "id": "7eb33201-de7c-45f9-9b86-be41c9f40211",
+      "id": "8bc6fc98-6e9c-42e6-b591-df9161a80ff4",
       "name": "Motion Desk Trigger",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         80,
-        1518
+        1654
       ],
       "parameters": {
         "httpMethod": "POST",
@@ -125,13 +125,13 @@
       }
     },
     {
-      "id": "95e848ee-eb34-410b-9635-5fe728faf21c",
+      "id": "e2c6b1f7-779f-442f-ac78-58c7e3ca2efa",
       "name": "01 Tiếp nhận & kiểm tra",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        380,
-        1518
+        350,
+        1654
       ],
       "parameters": {
         "workflowId": {
@@ -178,13 +178,13 @@
       "notesInFlow": true
     },
     {
-      "id": "d92580b5-b58e-4a6f-a3ea-2cfc6e89f8e0",
+      "id": "39512f69-fcf6-4287-aa30-d01b720e876d",
       "name": "Resume?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        680,
-        1518
+        620,
+        1654
       ],
       "parameters": {
         "conditions": {
@@ -196,7 +196,7 @@
           },
           "conditions": [
             {
-              "id": "48abd009-ec05-4785-b6e6-97dc1e316dbf",
+              "id": "976fbd9f-0431-4a0b-b7f9-84430f7200dd",
               "leftValue": "={{ Boolean($json.job.resume?.script?.scenes?.length) }}",
               "rightValue": "",
               "operator": {
@@ -212,26 +212,79 @@
       }
     },
     {
-      "id": "03353a29-3a3f-4d1b-87db-bbc94eed1388",
+      "id": "746090cb-038d-409f-b4d8-464647cb6cf5",
       "name": "Load Approved Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        680,
-        1708
+        620,
+        1844
       ],
       "parameters": {
         "jsCode": "const r = $('01 Tiếp nhận & kiểm tra').first().json.job.resume;\nreturn [{json: {script: r.script, doneParts: Array.isArray(r.doneParts) ? r.doneParts : []}}];"
       }
     },
     {
-      "id": "f16a18f2-673f-4f47-ab24-accfce83bfc3",
+      "id": "7baa69d7-478d-49f4-8fd8-ba78a462cef0",
+      "name": "15 Nạp tài liệu (RAG)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        890,
+        1654
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora15Ingest",
+          "cachedResultName": "Kinora · 15 Nạp tài liệu (RAG) — Thái"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ $('01 Tiếp nhận & kiểm tra').first().json.job }}",
+            "data": "={{ ({}) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "notes": "Phụ trách: Thái",
+      "notesInFlow": true
+    },
+    {
+      "id": "d74775b7-26fd-457e-a479-cd4248b21d1c",
       "name": "02 Nghiên cứu & dàn ý",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        980,
-        1518
+        1160,
+        1654
       ],
       "parameters": {
         "workflowId": {
@@ -278,26 +331,26 @@
       "notesInFlow": true
     },
     {
-      "id": "52b8c9d5-7247-40ce-b940-2f0e0ad20764",
+      "id": "c960be75-7256-460f-9dfe-cf0065be64a6",
       "name": "Prepare Writer Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1500,
-        1518
+        1542
       ],
       "parameters": {
         "jsCode": "// Entry point of the write → critique → approve loop. Feedback arrives from the\n// critic (low score) or from the human reviewer (rejection).\nconst plan = $('02 Nghiên cứu & dàn ý').first().json.plan;\nlet attempt = 1;\nattempt = $runIndex + 1;\nreturn [{json: {plan, feedback: $json.feedback || '', attempt}}];"
       }
     },
     {
-      "id": "4a915eaa-705c-436c-a622-7900fffd5a66",
+      "id": "40b207c3-5add-4024-a849-31f54ad3cd70",
       "name": "03 Viết kịch bản",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
         1800,
-        1518
+        1542
       ],
       "parameters": {
         "workflowId": {
@@ -344,13 +397,13 @@
       "notesInFlow": true
     },
     {
-      "id": "239602b6-0ca2-4729-bf3a-4b63214f7cc0",
+      "id": "1882e01a-50d7-46fe-a581-e05d572f23fa",
       "name": "04 Kiểm duyệt",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
         2100,
-        1518
+        1542
       ],
       "parameters": {
         "workflowId": {
@@ -397,13 +450,13 @@
       "notesInFlow": true
     },
     {
-      "id": "349de73c-4b5f-4c63-a4ee-ca1d7ff7aa86",
+      "id": "7a9a6aa4-ad7d-44de-af16-81735aad1af7",
       "name": "Quality Gate",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         2400,
-        1518
+        1542
       ],
       "parameters": {
         "conditions": {
@@ -415,7 +468,7 @@
           },
           "conditions": [
             {
-              "id": "8a5813f8-fc81-4ad1-aa15-74e89c2d64f2",
+              "id": "5f99c1e9-a65c-4c82-bb2c-e6df6988af4b",
               "leftValue": "={{ $json.passed }}",
               "rightValue": "",
               "operator": {
@@ -431,13 +484,13 @@
       }
     },
     {
-      "id": "da4c658a-e527-4471-96c5-87e92493d4d2",
+      "id": "1839e28c-76de-4f13-8ffb-1b8b608f7677",
       "name": "05 Người duyệt kịch bản",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
         2920,
-        1454
+        1478
       ],
       "parameters": {
         "workflowId": {
@@ -484,13 +537,13 @@
       "notesInFlow": true
     },
     {
-      "id": "cf9c78ad-5dea-4627-b578-401fcb6a8790",
+      "id": "09f273d8-64c0-43c2-860f-bd60c7aa8caa",
       "name": "Approved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         3220,
-        1454
+        1478
       ],
       "parameters": {
         "conditions": {
@@ -502,7 +555,7 @@
           },
           "conditions": [
             {
-              "id": "eb35f034-761e-4155-8e28-93199dd8c6bf",
+              "id": "63d986e5-2d0e-4bbf-9451-4269364ae648",
               "leftValue": "={{ $json.approved }}",
               "rightValue": "",
               "operator": {
@@ -518,39 +571,39 @@
       }
     },
     {
-      "id": "b9503c0d-532a-42b6-82be-75e662dc9b07",
+      "id": "fc1042c2-f11c-4ea3-8886-ff6bd2ac1185",
       "name": "Approved Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         3520,
-        1454
+        1478
       ],
       "parameters": {
         "jsCode": "return [{json: {script: $('04 Kiểm duyệt').last().json.script, doneParts: []}}];"
       }
     },
     {
-      "id": "c1597800-4815-4706-ac9b-9cbf6c871d0c",
+      "id": "81e40681-ddd0-4716-96ad-8fb75178c09a",
       "name": "Script For Audio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         3820,
-        1454
+        1478
       ],
       "parameters": {
         "jsCode": "return [{json: {script: $json.script, doneParts: $json.doneParts || []}}];"
       }
     },
     {
-      "id": "a31bf850-457b-4f50-8ab2-d9a3c8c809af",
+      "id": "05662b8f-52c5-472d-84e6-931a4807eb20",
       "name": "06 Giọng đọc",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
         80,
-        2444
+        2580
       ],
       "parameters": {
         "workflowId": {
@@ -597,13 +650,13 @@
       "notesInFlow": true
     },
     {
-      "id": "9b547ad6-dd9b-43fa-8f91-ea1c50fe9b44",
+      "id": "c2de172a-1285-4ae8-a73e-ab4fc34c9299",
       "name": "07 Phụ đề & timeline",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
         380,
-        2444
+        2580
       ],
       "parameters": {
         "workflowId": {
@@ -650,13 +703,13 @@
       "notesInFlow": true
     },
     {
-      "id": "b70aff11-e1bd-4d01-9264-c44ebf4255eb",
+      "id": "899f6a4d-bec4-456c-8910-0a243c8efe78",
       "name": "08 Căn thời gian cảnh",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
         680,
-        2444
+        2580
       ],
       "parameters": {
         "workflowId": {
@@ -703,13 +756,13 @@
       "notesInFlow": true
     },
     {
-      "id": "cc7477d9-b1c3-4d29-b1c5-5eb2d12cfae7",
+      "id": "75447e74-e0d2-4c0a-b2ed-9e58af755f10",
       "name": "10 Director",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
         1500,
-        2508
+        2644
       ],
       "parameters": {
         "workflowId": {
@@ -756,13 +809,13 @@
       "notesInFlow": true
     },
     {
-      "id": "c2e4654e-b0b7-4320-8cfd-d25ce5ee4733",
+      "id": "9fc5bc22-c830-432a-b3ef-2ab6d2378eda",
       "name": "09 Ảnh minh hoạ",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
         1800,
-        2508
+        2644
       ],
       "parameters": {
         "workflowId": {
@@ -809,13 +862,13 @@
       "notesInFlow": true
     },
     {
-      "id": "611b8207-2945-4b0b-b780-e208db84204b",
+      "id": "11166f3f-18b2-486e-804d-e80844a92464",
       "name": "11 Dựng spec",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
         2100,
-        2508
+        2644
       ],
       "parameters": {
         "workflowId": {
@@ -862,13 +915,13 @@
       "notesInFlow": true
     },
     {
-      "id": "61a9ef7a-9a89-4c97-a3d8-eff9934bef2a",
+      "id": "2ebfabda-1b9e-4bb9-b7eb-508b99f8f61c",
       "name": "12 Render",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
         2400,
-        2508
+        2644
       ],
       "parameters": {
         "workflowId": {
@@ -947,6 +1000,17 @@
             "index": 0
           }
         ],
+        [
+          {
+            "node": "15 Nạp tài liệu (RAG)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "15 Nạp tài liệu (RAG)": {
+      "main": [
         [
           {
             "node": "02 Nghiên cứu & dàn ý",

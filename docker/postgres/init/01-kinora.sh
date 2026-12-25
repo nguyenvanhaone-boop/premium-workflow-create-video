@@ -21,4 +21,7 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname kinora <<'SQL'
 SET ROLE kinora;
 \i /kinora/kinora-schema.sql
 SQL
-echo "Kinora: created databases n8n and kinora."
+
+# pgvector and the document_chunks table (RAG), created as the superuser.
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname kinora -f /kinora/kinora-vector.sql
+echo "Kinora: created databases n8n and kinora (with pgvector)."

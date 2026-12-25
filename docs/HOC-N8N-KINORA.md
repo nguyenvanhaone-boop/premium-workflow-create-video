@@ -18,24 +18,29 @@ và các luồng con trong [`n8n/subworkflows/`](../n8n/subworkflows/)).
 | **Step** | **Node** — một bước xử lý trong workflow | `Validate Job Input`, `Gemini TTS` |
 | Nhánh | Đường đi sau node **IF** | `Quality Gate` đúng → đi tiếp, sai → viết lại |
 | Vòng lặp | Node **Loop / Split in Batches** hoặc nối ngược | `Writer Parts`, vòng chờ render |
-| Luồng con | Workflow được gọi bằng node **Execute Workflow** | 01–12 và 14, gọi từ `00 Điều phối` (mục 5) |
+| Luồng con | Workflow được gọi bằng node **Execute Workflow** | 01–12, 14 và 15, gọi từ `00 Điều phối` (mục 5) |
 
 Các loại node Kinora dùng:
 
 | Loại node | Số lượng | Dùng để |
 |---|---|---|
-| Code | 29 | Xử lý dữ liệu bằng JavaScript: kiểm tra, chia đoạn, tính thời gian; node `Return` cuối mỗi luồng con |
-| Execute Workflow | 18 | Luồng điều phối gọi 12 luồng con; các luồng con gọi `14 Báo tiến độ` |
-| Execute Workflow Trigger | 13 | Node `Start` của mỗi luồng con: nhận `job` và `data` |
-| HTTP Request | 17 | Gọi Kinora (lưu file, báo tiến độ, render), gọi Gemini TTS, Groq Whisper |
-| IF | 8 | Rẽ nhánh |
+| Code | 41 | Xử lý dữ liệu bằng JavaScript: kiểm tra, chia đoạn, tính thời gian; node `Return` cuối mỗi luồng con |
+| Postgres | 40 | Ghi sự kiện vào `pipeline_events` (39 node Insert) và dọn đoạn tài liệu cũ ở luồng 15 |
+| Execute Workflow | 23 | Luồng điều phối gọi 13 luồng con; các luồng con gọi `14 Báo tiến độ` |
+| IF / Switch | 22 / 2 | Rẽ nhánh; Switch 4 nhánh ở 05 và phân loại lỗi ở 13 |
+| HTTP Request | 18 | Gọi Kinora (lưu file, lấy tài liệu, báo tiến độ, render), gọi Gemini TTS, Groq Whisper |
+| Execute Workflow Trigger | 14 | Node `Start` của mỗi luồng con: nhận `job` và `data` |
+| Stop and Error | 8 | Dừng có lý do rõ ràng (luồng 13 nhận ra theo tiền tố) |
 | Loop (Split in Batches) | 4 | Lặp qua từng phần kịch bản, từng đoạn audio (TTS, rồi STT), từng nhóm cảnh |
 | Wait | 2 | Chờ người duyệt; chờ 5 giây giữa các lần hỏi trạng thái render |
-| AI Agent | 1 | Research & Plan Agent — tự quyết định khi nào gọi tool Wikipedia |
+| AI Agent | 1 | Research & Plan Agent — tự quyết định khi nào gọi tool tìm tài liệu và Wikipedia |
 | Basic LLM Chain | 3 | Script Writer, Critic Agent, Director Agent |
 | Structured Output Parser | 4 | Bắt LLM trả JSON đúng schema |
 | Google Gemini Chat Model | 12 | Mỗi luồng có AI giữ model riêng: chính, dự phòng, sửa JSON (Director dùng 3.6 Flash) |
-| Webhook / Stop and Error / Error Trigger | 1 / 1 / 1 | Nhận yêu cầu / dừng có lỗi / nhận lỗi ở luồng 13 |
+| Postgres PGVector Store | 2 | RAG: luồng 15 nạp đoạn tài liệu (Insert), luồng 02 dùng làm tool tìm kiếm |
+| Embeddings Google Gemini | 2 | Biến đoạn văn và câu hỏi thành vector (`gemini-embedding-001`) |
+| Default Data Loader / Recursive Text Splitter | 1 / 1 | Luồng 15: đọc chữ của từng file và chia đoạn 1.200 ký tự |
+| Webhook / Error Trigger | 1 / 1 | Nhận yêu cầu / nhận lỗi ở luồng 13 |
 
 ---
 
@@ -189,27 +194,28 @@ trong luồng con tương ứng ở mục 5 (ví dụ `Validate Job Input` ở 0
 
 ---
 
-## 5. 15 luồng, mỗi người 3 luồng
+## 5. 16 luồng, mỗi người ít nhất 3 luồng
 
-Pipeline được tách thành **1 luồng điều phối + 13 luồng con + 1 luồng xử lý lỗi**. Luồng điều phối chỉ
+Pipeline được tách thành **1 luồng điều phối + 14 luồng con + 1 luồng xử lý lỗi**. Luồng điều phối chỉ
 gọi các luồng con theo thứ tự (node *Execute Workflow*) và giữ hai vòng viết lại; mỗi luồng con là
 một chức năng trọn vẹn, mở và chạy thử riêng được. Người phụ trách ghi ở tên workflow, tag và khung
 ghi chú đầu mỗi luồng; bảng đầy đủ (số node, vào/ra, sơ đồ gọi nhau) ở
 [`PHAN-CONG-LUONG-N8N.md`](PHAN-CONG-LUONG-N8N.md).
 
-| Người | Luồng 1 | Luồng 2 | Luồng 3 |
-|---|---|---|---|
-| **Hảo** | 00 Điều phối | 05 Người duyệt kịch bản | 13 Xử lý lỗi |
-| **Thái** | 01 Tiếp nhận & kiểm tra | 02 Nghiên cứu & dàn ý | 03 Viết kịch bản |
-| **Lâm** | 04 Kiểm duyệt | 06 Giọng đọc | 07 Phụ đề & timeline |
-| **Duy** | 08 Căn thời gian cảnh | 09 Ảnh minh hoạ | 10 Director |
-| **Khang** | 11 Dựng spec | 12 Render | 14 Báo tiến độ |
+| Người | Luồng 1 | Luồng 2 | Luồng 3 | Thêm |
+|---|---|---|---|---|
+| **Hảo** | 00 Điều phối | 05 Người duyệt kịch bản | 13 Xử lý lỗi | |
+| **Thái** | 01 Tiếp nhận & kiểm tra | 02 Nghiên cứu & dàn ý | 03 Viết kịch bản | 15 Nạp tài liệu (RAG) |
+| **Lâm** | 04 Kiểm duyệt | 06 Giọng đọc | 07 Phụ đề & timeline | |
+| **Duy** | 08 Căn thời gian cảnh | 09 Ảnh minh hoạ | 10 Director | |
+| **Khang** | 11 Dựng spec | 12 Render | 14 Báo tiến độ | |
 
 Vào và ra của từng luồng con (`data` là phần riêng của bước, ngoài `job` dùng chung):
 
 | Luồng | `data` vào | Trả về |
 |---|---|---|
 | 01 Tiếp nhận & kiểm tra | `{body, executionId}` từ webhook | `{job}` |
+| 15 Nạp tài liệu (RAG) | — (đọc `job.documents`, lấy toàn văn từ Kinora) | `{documents, chunks}`, ghi `document_chunks` |
 | 02 Nghiên cứu & dàn ý | — | `{plan}`, lưu `context.txt`, `plan.json` |
 | 03 Viết kịch bản | `{plan, feedback, attempt}` | `{script, wordCount, lengthWarning}` |
 | 04 Kiểm duyệt | `{plan, script, wordCount, lengthWarning, attempt}` | `{script, critique, passed, feedback}` |
