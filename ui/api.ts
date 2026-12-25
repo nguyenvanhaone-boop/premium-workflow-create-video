@@ -3,7 +3,7 @@ import {useCallback, useEffect, useRef, useState} from 'react';
 import {MAX_CONTENT_CHARS} from '../shared/brief-limit.mjs';
 
 export type StageId = 'setup' | 'planner' | 'teller' | 'review' | 'audio' | 'transcribe' | 'spec' | 'render';
-export type JobStatus = 'running' | 'passed' | 'failed' | 'interrupted';
+export type JobStatus = 'running' | 'passed' | 'failed' | 'interrupted' | 'cancelled';
 export type ScriptScene = {type: string; narration: string};
 export type Critique = {score: number; sensitive: boolean; issues: string[]; suggestion: string};
 export type Approval = {status: 'pending' | 'approved' | 'rejected'; script?: {title: string; scenes: ScriptScene[]} | null; critic?: Critique | null; feedback?: string};
@@ -85,7 +85,8 @@ export async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);
   const data = await response.json().catch(() => ({}));
   if (response.status === 401 && !url.startsWith('/api/auth/')) window.dispatchEvent(new Event(SIGNED_OUT));
-  if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+  // A 5xx without a JSON body comes from the proxy in front of Kinora (Cloudflare), not from Kinora.
+  if (!response.ok) throw new Error(data.error || (response.status >= 500 ? `Máy chủ không phản hồi (HTTP ${response.status}). Thử lại sau ít phút.` : `HTTP ${response.status}`));
   return data as T;
 }
 export const postJson = <T,>(url: string, body: unknown, method = 'POST') => api<T>(url, {method, headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
@@ -120,6 +121,7 @@ export const when = (iso: string | number) => new Date(iso).toLocaleString('vi-V
 
 /** Map raw pipeline errors to something the operator can act on. */
 export function explainFailure(job: Job): {title: string; action: string} | null {
+  if (job.status === 'cancelled') return {title: 'Đã huỷ lượt chạy', action: 'Tạo lại video khi bạn sẵn sàng.'};
   if (job.status !== 'failed' && job.status !== 'interrupted') return null;
   const last = [...job.log].reverse().find((line) => /lỗi|error|failed|quota|too many/i.test(line)) || job.log[job.log.length - 1] || '';
   if (/too many requests|quota|429/i.test(last)) return {title: 'Gemini đã hết lượt miễn phí cho model này', action: 'Đợi vài phút hoặc thử lại sau; workflow sẽ tự chuyển sang model dự phòng nếu còn quota.'};

@@ -2,7 +2,7 @@ import React, {useMemo, useState} from 'react';
 import {ChevronRight, CircleAlert, ExternalLink, LoaderCircle, PlayCircle, RotateCcw, Sparkles} from 'lucide-react';
 import {STAGES, TEMPLATE_LOOKS, elapsed, explainFailure, jobTitle, postJson, when, type Job} from './api';
 
-const STATUS: Record<string, string> = {running: 'Đang chạy', passed: 'Hoàn tất', failed: 'Lỗi', interrupted: 'Gián đoạn'};
+const STATUS: Record<string, string> = {running: 'Đang chạy', passed: 'Hoàn tất', failed: 'Lỗi', interrupted: 'Gián đoạn', cancelled: 'Đã huỷ'};
 
 export function Runs({jobs, go, canEdit}: {jobs: Job[]; go: (route: string) => void; canEdit: boolean}) {
   const [openId, setOpenId] = useState('');
