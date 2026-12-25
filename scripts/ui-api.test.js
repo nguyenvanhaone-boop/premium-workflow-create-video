@@ -207,6 +207,41 @@ describe('Kinora API (no Vite, no n8n)', () => {
     job.status = 'passed';
   });
 
+  it('cancels a running job: frees the slot, ends the approval and refuses the old runner', async () => {
+    const job = {id: 'cancel-1', slug: 'demo', status: 'running', stage: 'review', progress: 40, runnerToken: 'tok-cancel', startedAt: new Date().toISOString(), log: [], approval: {status: 'pending', resumeUrl: 'http://127.0.0.1:1/resume'}};
+    state.generationJobs.unshift(job);
+    expect(state.busy()).toBe(true);
+    const response = await fetch(`${base}/api/generation/cancel-1/cancel`, {method: 'POST'});
+    expect(response.status).toBe(200);
+    const {job: view} = await response.json();
+    expect(view.status).toBe('cancelled');
+    expect(view.approval.status).toBe('rejected');
+    expect(view.log.at(-1)).toMatch(/huỷ/);
+    expect(state.busy()).toBe(false);
+    const late = await fetch(`${base}/api/pipeline/cancel-1/artifact`, {method: 'POST', headers: {'x-runner-token': 'tok-cancel'}, body: '{}'});
+    expect(late.status).toBe(403);
+    expect((await fetch(`${base}/api/generation/cancel-1/cancel`, {method: 'POST'})).status).toBe(409);
+  });
+
+  it('ends a job whose n8n Wait node is gone instead of answering 502', async () => {
+    const gone = createServer((req, res) => { res.writeHead(404); res.end('not found'); });
+    await new Promise(resolve => gone.listen(0, '127.0.0.1', resolve));
+    const job = {id: 'expired-1', slug: 'demo', status: 'running', stage: 'review', progress: 40, runnerToken: 'tok-exp', startedAt: new Date().toISOString(), log: [], approval: {status: 'pending', resumeUrl: `http://127.0.0.1:${gone.address().port}/webhook-waiting/1`}};
+    state.generationJobs.unshift(job);
+    const response = await fetch(`${base}/api/generation/expired-1/approval`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({decision: 'approve'})});
+    await new Promise(resolve => gone.close(resolve));
+    expect(response.status).toBe(409);
+    expect((await response.json()).error).toMatch(/hết thời gian chờ/);
+    expect(job.status).toBe('failed');
+    expect(job.log.at(-1)).toMatch(/Hết thời gian chờ duyệt/);
+    const unreachable = {...job, id: 'unreachable-1', status: 'running', log: [], approval: {status: 'pending', resumeUrl: 'http://127.0.0.1:1/resume'}};
+    state.generationJobs.unshift(unreachable);
+    const down = await fetch(`${base}/api/generation/unreachable-1/approval`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({decision: 'approve'})});
+    expect(down.status).toBe(503);
+    expect(unreachable.status).toBe('running');
+    unreachable.status = 'failed';
+  });
+
   it('refuses an n8n event callback once the job has already finished, without touching its stage', async () => {
     const job = {id: 'finished-1', slug: 'demo', status: 'failed', stage: 'render', progress: 80, runnerToken: 'tok-finished', startedAt: new Date().toISOString(), log: []};
     state.generationJobs.unshift(job);

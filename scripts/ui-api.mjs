@@ -112,6 +112,8 @@ export function createApi({root, templates, validators, generationStore, getPort
     if (resumeMatch && req.method === 'POST') return json(res, 202, {job: await generation.resumeGeneration(resumeMatch[1], req.user?.name)});
     const approvalMatch = url.pathname.match(/^\/api\/generation\/([^/]+)\/approval$/);
     if (approvalMatch && req.method === 'POST') return generation.decideApproval(res, approvalMatch[1], await body(req));
+    const cancelMatch = url.pathname.match(/^\/api\/generation\/([^/]+)\/cancel$/);
+    if (cancelMatch && req.method === 'POST') return generation.cancelGeneration(res, cancelMatch[1], req.user?.name);
     const generationMatch = url.pathname.match(/^\/api\/generation\/([^/]+)(?:\/(event|jobs))?$/);
     if (generationMatch) {
       const job = state.generationJobs.find((item) => item.id === generationMatch[1]);

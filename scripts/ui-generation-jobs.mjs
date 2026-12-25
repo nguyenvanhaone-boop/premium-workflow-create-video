@@ -189,18 +189,56 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
     }
     return json(res, 404, {error: 'Not found'});
   }
+  // Errors here use 409/503, never 502: Cloudflare replaces an origin's 502 body with its own
+  // error page, so the operator would only see "HTTP 502" instead of the reason.
   async function decideApproval(res, jobId, input) {
     const job = state.generationJobs.find((item) => item.id === jobId);
     if (!job?.approval || job.approval.status !== 'pending') return json(res, 409, {error: 'Job không chờ duyệt.'});
     const decision = input.decision === 'approve' ? 'approve' : 'reject';
     const feedback = typeof input.feedback === 'string' ? input.feedback.slice(0, 2000) : '';
-    const response = await fetch(job.approval.resumeUrl, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({decision, feedback}), signal: AbortSignal.timeout(15000)});
-    if (!response.ok) return json(res, 502, {error: `n8n không nhận quyết định (HTTP ${response.status}).`});
+    let response;
+    try {
+      if (!job.approval.resumeUrl) throw new Error('thiếu địa chỉ resume');
+      response = await fetch(job.approval.resumeUrl, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({decision, feedback}), signal: AbortSignal.timeout(15000)});
+    } catch (error) {
+      return json(res, 503, {error: `Không gọi được n8n (${error.message}). Thử lại sau, hoặc huỷ job này.`});
+    }
+    // n8n answers 404/409/410 once the Wait node is gone (its time limit passed or n8n lost the
+    // execution): the run can never continue, so end it instead of leaving it "running" forever.
+    if ([404, 409, 410].includes(response.status)) {
+      endJob(job, 'failed', 'Hết thời gian chờ duyệt: n8n không còn chờ quyết định cho lượt chạy này.');
+      return json(res, 409, {error: 'n8n không còn chờ duyệt lượt chạy này (đã hết thời gian chờ). Job đã được kết thúc, hãy tạo lại video.'});
+    }
+    if (!response.ok) return json(res, 503, {error: `n8n không nhận quyết định (HTTP ${response.status}). Thử lại sau, hoặc huỷ job này.`});
     job.approval = {...job.approval, status: decision === 'approve' ? 'approved' : 'rejected', feedback, decidedAt: new Date().toISOString()};
     appendGenerationLog(job, decision === 'approve' ? 'Người dùng đã duyệt kịch bản.' : `Người dùng yêu cầu viết lại: ${feedback || '(không ghi chú)'}`);
     state.persist();
     return json(res, 200, {job: generationView(job)});
   }
 
-  return {appendGenerationLog, decideApproval, generationHistory, pipeline, refreshGeneration, resumeGeneration, startGeneration};
+  function endJob(job, status, line) {
+    job.status = status;
+    job.finishedAt = new Date().toISOString();
+    if (job.approval?.status === 'pending') job.approval = {...job.approval, status: 'rejected', resumeUrl: ''};
+    // A late callback from the old n8n execution must not move the job again.
+    job.runnerToken = randomUUID();
+    appendGenerationLog(job, line);
+    state.persist(true);
+  }
+
+  /**
+   * Cancels a running job so a new one can start (only one job runs at a time).
+   * Kinora stops accepting the old execution's callbacks; an n8n execution still
+   * working ends at its next call to Kinora, and one waiting for approval ends at
+   * its own time limit.
+   */
+  function cancelGeneration(res, jobId, userName) {
+    const job = state.generationJobs.find((item) => item.id === jobId);
+    if (!job) return json(res, 404, {error: 'Generation job không tồn tại'});
+    if (job.status !== 'running') return json(res, 409, {error: 'Job đã kết thúc.'});
+    endJob(job, 'cancelled', `Job đã được huỷ${userName ? ` bởi ${userName}` : ''}.`);
+    return json(res, 200, {job: generationView(job)});
+  }
+
+  return {appendGenerationLog, cancelGeneration, decideApproval, generationHistory, pipeline, refreshGeneration, resumeGeneration, startGeneration};
 }

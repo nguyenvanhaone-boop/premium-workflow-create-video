@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {ArrowRight, Check, ChevronLeft, ChevronRight, CircleAlert, Clapperboard, Download, ExternalLink, FileText, LoaderCircle, Mic, MicOff, Paperclip, Pause, Play, RotateCcw, ScrollText, Sparkles, Volume2, VolumeX, X} from 'lucide-react';
+import {ArrowRight, Check, ChevronLeft, ChevronRight, CircleAlert, Clapperboard, Download, ExternalLink, FileText, LoaderCircle, Mic, MicOff, Paperclip, Pause, Play, RotateCcw, ScrollText, Square, Sparkles, Volume2, VolumeX, X} from 'lucide-react';
 import {api, ASPECTS, DEFAULT_OPTIONS, DURATIONS, MAX_BRIEF, durationLabel, STAGES, TEMPLATE_LOOKS, LOOK_GROUPS, VOICES, elapsed, explainFailure, jobTitle, lookSlug, postJson, type Aspect, type Job, type Services, type Template, type VideoOptions} from './api';
 
 const EXAMPLES = [
@@ -267,7 +267,7 @@ export function Studio({jobs, templates, services, onChanged, go}: Props) {
       </>}
     </section>
 
-    <Reel job={running || latest}/>
+    <Reel job={running || latest} onChanged={onChanged}/>
   </div>;
 }
 
@@ -387,7 +387,7 @@ function VoicePicker({value, onChange, disabled}: {value: string; onChange: (v: 
   </fieldset>;
 }
 
-function Reel({job}: {job: Job | null}) {
+function Reel({job, onChanged}: {job: Job | null; onChanged: () => void}) {
   const [showLog, setShowLog] = useState(false);
   const done = new Set(job?.status === 'passed' ? STAGES.map((s) => s.id) : job?.completedStages || []);
   const activeIndex = STAGES.findIndex((s) => s.id === job?.stage);
@@ -406,10 +406,34 @@ function Reel({job}: {job: Job | null}) {
       })}
     </ol>
     {job && <div className="reel-foot">
+      {job.status === 'running' && <CancelJob job={job} onCancelled={onChanged}/>}
       <button className="btn-text" onClick={() => setShowLog((v) => !v)} aria-expanded={showLog}><ScrollText size={15}/> {showLog ? 'Ẩn nhật ký' : 'Xem nhật ký'} <span className="mono">{job.log.length}</span></button>
     </div>}
     {job && showLog && <pre className="log mono">{job.log.join('\n') || '…'}</pre>}
   </section>;
+}
+
+/** Ends a running job so a new one can start; asks twice because it cannot be undone. */
+function CancelJob({job, onCancelled}: {job: Job; onCancelled: () => void}) {
+  const [armed, setArmed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  // A double-click must not skip the confirmation: the second click counts only after a short pause.
+  const armedAt = useRef(0);
+  useEffect(() => { if (!armed) return; const timer = window.setTimeout(() => setArmed(false), 5000); return () => window.clearTimeout(timer); }, [armed]);
+  const cancel = async () => {
+    if (!armed) { armedAt.current = Date.now(); setArmed(true); setError(''); return; }
+    if (Date.now() - armedAt.current < 500) return;
+    setBusy(true);
+    try { await postJson(`/api/generation/${job.id}/cancel`, {}); onCancelled(); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); setBusy(false); setArmed(false); }
+  };
+  return <span className="cancel-job">
+    <button className={`btn-text danger${armed ? ' armed' : ''}`} disabled={busy} onClick={() => void cancel()}>
+      {busy ? <LoaderCircle className="spin" size={15}/> : <Square size={14}/>} {armed ? 'Bấm lần nữa để huỷ' : 'Huỷ job'}
+    </button>
+    {error && <span className="cancel-error" role="alert">{error}</span>}
+  </span>;
 }
 
 function ReviewPanel({job, onDecided}: {job: Job; onDecided: () => void}) {
@@ -440,6 +464,7 @@ function ReviewPanel({job, onDecided}: {job: Job; onDecided: () => void}) {
     <div className="review-actions">
       <button className="btn-gold lg" disabled={Boolean(busy)} onClick={() => void decide('approve')}>{busy === 'approve' ? <LoaderCircle className="spin" size={18}/> : <Check size={18}/>} Duyệt & thu giọng</button>
       <button className="btn-line lg" disabled={Boolean(busy)} onClick={() => void decide('reject')}>{busy === 'reject' ? <LoaderCircle className="spin" size={16}/> : <RotateCcw size={16}/>} Yêu cầu viết lại</button>
+      <CancelJob job={job} onCancelled={onDecided}/>
     </div>
     {error && <p className="alert" role="alert"><CircleAlert size={16}/>{error}</p>}
   </div>;
