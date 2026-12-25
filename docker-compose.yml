@@ -1,5 +1,8 @@
 # One command for Kinora Studio + n8n: docker compose up --build
-# Needs GEMINI_API_KEY, GROQ_API_KEY and KINORA_WEBHOOK_SECRET in .env. See docs/DOCKER.md.
+# Needs GEMINI_API_KEY, GROQ_API_KEY, KINORA_WEBHOOK_SECRET and N8N_ENCRYPTION_KEY in .env. See docs/DOCKER.md.
+# Containers: postgres (n8n + kinora databases), redis (n8n queue), n8n (editor + webhooks),
+# n8n-worker (runs the executions), ui (Kinora Studio), adminer (database viewer, loopback only),
+# plus the one-shot setup and n8n-import steps.
 name: kinora
 
 x-n8n-env: &n8n-env
@@ -8,9 +11,57 @@ x-n8n-env: &n8n-env
   N8N_SECURE_COOKIE: "false"
   N8N_EDITOR_BASE_URL: http://127.0.0.1:5689
   # $execution.resumeUrl is built from this; the UI container calls it to resume the approval Wait node.
+  # Webhooks (and /webhook-waiting/ resumes) are always served by the main `n8n` instance.
   WEBHOOK_URL: http://n8n:5678/
+  # Main, worker and n8n-import must share one key: credentials are encrypted with it.
+  N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set N8N_ENCRYPTION_KEY in .env (see docs/DOCKER.md)}
+  DB_TYPE: postgresdb
+  DB_POSTGRESDB_HOST: postgres
+  DB_POSTGRESDB_PORT: "5432"
+  DB_POSTGRESDB_DATABASE: n8n
+  DB_POSTGRESDB_USER: n8n
+  DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD:-n8n-local-only}
+  # Queue mode: the main instance puts executions on Redis, n8n-worker runs them.
+  EXECUTIONS_MODE: queue
+  QUEUE_BULL_REDIS_HOST: redis
+  QUEUE_BULL_REDIS_PORT: "6379"
+  OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS: "true"
 
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres-local-only}
+      POSTGRES_DB: postgres
+      # Read by docker/postgres/init/01-kinora.sh on the first start only.
+      N8N_DB_PASSWORD: ${N8N_DB_PASSWORD:-n8n-local-only}
+      KINORA_DB_PASSWORD: ${KINORA_DB_PASSWORD:-kinora-local-only}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+      - ./docker/postgres/kinora-schema.sql:/kinora/kinora-schema.sql:ro
+    healthcheck:
+      # Over TCP: the temporary server that runs the init scripts listens on the socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
   # Builds the workflows for this network and writes credentials from .env.
   setup:
     build: .
@@ -19,6 +70,9 @@ services:
     env_file: .env
     environment:
       KINORA_UI_URL: http://ui:4174
+      # n8n credential "Kinora Postgres" (id kinoraPostgres) used by the workflows' Postgres nodes.
+      KINORA_DB_HOST: postgres
+      KINORA_DB_PASSWORD: ${KINORA_DB_PASSWORD:-kinora-local-only}
     volumes:
       - n8n-import:/import
     restart: "no"
@@ -29,6 +83,10 @@ services:
     depends_on:
       setup:
         condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     entrypoint: ["sh", "/import/import.sh"]
     environment: *n8n-env
     volumes:
@@ -36,16 +94,49 @@ services:
       - n8n-import:/import
     restart: "no"
 
+  # Main instance: editor, REST API, webhooks and Wait-node resumes.
   n8n:
     image: n8nio/n8n:2.40.7
     depends_on:
       n8n-import:
         condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     environment: *n8n-env
     ports:
       - "127.0.0.1:5689:5678"
     volumes:
       - n8n-data:/home/node/.n8n
+    restart: unless-stopped
+
+  # Runs the executions the main instance queues on Redis. Shares n8n-data for binary files.
+  n8n-worker:
+    image: n8nio/n8n:2.40.7
+    command: worker
+    depends_on:
+      n8n-import:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment: *n8n-env
+    volumes:
+      - n8n-data:/home/node/.n8n
+    restart: unless-stopped
+
+  # Database viewer. Loopback only: open it through an SSH tunnel (docs/DOCKER.md).
+  adminer:
+    image: adminer:4
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+    ports:
+      - "127.0.0.1:8089:8080"
     restart: unless-stopped
 
   ui:
@@ -54,6 +145,8 @@ services:
     depends_on:
       setup:
         condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
       n8n:
         condition: service_started
     env_file: .env
@@ -68,11 +161,15 @@ services:
       N8N_WEBHOOK_URL: http://n8n:5678/webhook/motion-agent-generate
       N8N_INTERNAL_URL: http://n8n:5678
       MOTION_N8N_PORT: "5689"
+      # Jobs and accounts live here; the JSON files in kinora-jobs are imported once, then kept as a backup.
+      # The password must be URL-safe (letters and digits, e.g. openssl rand -hex 24).
+      DATABASE_URL: postgres://kinora:${KINORA_DB_PASSWORD:-kinora-local-only}@postgres:5432/kinora
     ports:
       - "127.0.0.1:4174:4174"
     volumes:
       - ./videos:/app/videos
       - ./public:/app/public
+      # Still mounted: API keys (kinora-keys.json) and the pre-Postgres JSON history the first start imports.
       - kinora-jobs:/app/n8n/data
     restart: unless-stopped
 
@@ -80,3 +177,5 @@ volumes:
   n8n-data:
   n8n-import:
   kinora-jobs:
+  postgres-data:
+  redis-data:

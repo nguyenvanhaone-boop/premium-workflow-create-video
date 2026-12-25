@@ -3,6 +3,8 @@ import {mkdir, readFile, rename, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {promisify} from 'node:util';
 import {body, json} from './ui-http.mjs';
+import {openDatabase} from './ui-db.mjs';
+import {openDbUserStore} from './ui-user-store.mjs';
 
 const scrypt = promisify(scryptCallback);
 export const ROLES = ['admin', 'editor', 'viewer'];
@@ -42,10 +44,14 @@ function checkRole(role) {
 }
 
 /**
- * Users and the cookie-signing secret live in one JSON file. It is re-read when
- * its mtime changes so `scripts/ui-users.mjs` can edit it while the server runs.
+ * Users and the cookie-signing secret: in Postgres when DATABASE_URL is set (or
+ * `options.db` is given; the JSON file is imported once), otherwise in one JSON
+ * file. The file is re-read when its mtime changes so `scripts/ui-users.mjs`
+ * can edit it while the server runs.
  */
-export async function openUserStore(file) {
+export async function openUserStore(file, options = {}) {
+  const db = 'db' in options ? options.db : await openDatabase();
+  if (db) return openDbUserStore(db, file);
   let cache = null;
   let mtime = 0;
   let pending = Promise.resolve();
