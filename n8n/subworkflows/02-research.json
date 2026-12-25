@@ -1,33 +1,33 @@
 {
   "id": "kinora02Research",
-  "name": "Kinora · 02 Nghiên cứu & dàn ý",
-  "description": "Vào: job. Lưu context, Research & Plan Agent tra Wikipedia, lưu plan.json. Ra: {plan}. Sau này gắn RAG (SCRUM-27) tại đây.",
+  "name": "Kinora · 02 Nghiên cứu & dàn ý — Thái",
+  "description": "Lưu context, Research & Plan Agent tra Wikipedia khi cần dữ kiện, lập dàn ý và chọn dạng video, lưu plan.json. Sau này gắn RAG (SCRUM-27) tại đây. Vào: job (data trống). Ra: {plan}: topic, audience, angle, keyFacts, outline, format, demo.",
   "active": false,
   "nodes": [
     {
-      "id": "1f5af885-d4bb-49c2-896f-5404b7a7585d",
+      "id": "6a980838-ad8d-4063-b285-51943f8591e1",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -60,
-        -40
+        0
       ],
       "parameters": {
-        "width": 1640,
-        "height": 260,
-        "color": 5,
-        "content": "## Kinora · 02 Nghiên cứu & dàn ý\n**Phụ trách:** Thái\n\nVào: job. Lưu context, Research & Plan Agent tra Wikipedia, lưu plan.json. Ra: {plan}. Sau này gắn RAG (SCRUM-27) tại đây."
+        "width": 1500,
+        "height": 364,
+        "color": 4,
+        "content": "## Kinora · 02 Nghiên cứu & dàn ý — Thái\n\n**Phụ trách:** Thái · mã luồng `02-research` · ID `kinora02Research`\n\n**Mục đích:** Lưu context, Research & Plan Agent tra Wikipedia khi cần dữ kiện, lập dàn ý và chọn dạng video, lưu plan.json. Sau này gắn RAG (SCRUM-27) tại đây.\n\n**Vào:** job (data trống).\n\n**Ra:** {plan}: topic, audience, angle, keyFacts, outline, format, demo.\n\n**Được gọi bởi:** 00 Điều phối (\"02 Nghiên cứu & dàn ý\").\n\n**Gọi tới:** luồng 14 Báo tiến độ; API Kinora /api/pipeline/:job/artifact.\n\n**Ghi sự kiện:** 1 node Postgres → bảng `pipeline_events` (workflow = `02-research`, owner = Thái); cơ sở dữ liệu lỗi hay chưa cấu hình thì node đó bỏ qua, luồng vẫn chạy."
       }
     },
     {
-      "id": "32ea548c-8a0d-4580-9e44-8d1d2cb2c1ad",
+      "id": "6c925d2f-037c-4bf2-9eda-eb6dcfc4e5a6",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
         0,
-        300
+        484
       ],
       "parameters": {
         "workflowInputs": {
@@ -45,13 +45,13 @@
       }
     },
     {
-      "id": "43691329-6aa4-44b7-99d2-46d1957e718c",
+      "id": "20cf9f48-b60d-459e-a29e-3125f9bf5ffd",
       "name": "Save Context",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         260,
-        300
+        484
       ],
       "parameters": {
         "method": "POST",
@@ -81,20 +81,20 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "e309a086-0ae6-428a-bd77-c24ee56ddf2f",
+      "id": "90647f08-19e7-462a-b919-660c099370c0",
       "name": "Report: Planner",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
         520,
-        300
+        484
       ],
       "parameters": {
         "workflowId": {
           "__rl": true,
           "mode": "id",
           "value": "kinora14Progress",
-          "cachedResultName": "Kinora · 14 Báo tiến độ"
+          "cachedResultName": "Kinora · 14 Báo tiến độ — Khang"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -133,13 +133,13 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "dbfe88eb-6056-4158-b52f-40fb81083636",
+      "id": "d4394df1-be0d-482d-ae8f-8ae978e1b68f",
       "name": "Research & Plan Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
         780,
-        300
+        484
       ],
       "parameters": {
         "promptType": "define",
@@ -156,13 +156,13 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "141e380b-d9cd-4cee-bda8-e432465974f5",
+      "id": "a0910258-99e2-4ec6-8ebd-18003f702ad8",
       "name": "Plan Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
         710,
-        660
+        844
       ],
       "parameters": {
         "schemaType": "manual",
@@ -171,24 +171,24 @@
       }
     },
     {
-      "id": "f5e887fc-17af-41d3-979f-cf022361806e",
+      "id": "32624060-49c9-4652-9259-ccfe55e10a31",
       "name": "Wikipedia",
       "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
       "typeVersion": 1,
       "position": [
         860,
-        540
+        724
       ],
       "parameters": {}
     },
     {
-      "id": "7cfda2c3-7cb3-4bc3-bb5d-1d4a8577005a",
+      "id": "d4198d00-7e85-411d-94ae-d8f4a2f13e16",
       "name": "Save Plan",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         1040,
-        300
+        484
       ],
       "parameters": {
         "method": "POST",
@@ -218,26 +218,141 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "70b9372b-29af-4d28-be6a-0e7730f0cb71",
+      "id": "fc82e6c4-521d-4852-8071-f13261085cd0",
+      "name": "Ghi sự kiện: đã lập dàn ý",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1300,
+        484
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "02-research",
+            "owner": "Thái",
+            "stage": "planner",
+            "level": "info",
+            "message": "={{ String('Dàn ý \"' + $('Research & Plan Agent').first().json.output.topic + '\": ' + $('Research & Plan Agent').first().json.output.outline.length + ' phần, ' + $('Research & Plan Agent').first().json.output.keyFacts.length + ' dữ kiện, dạng ' + ($('Research & Plan Agent').first().json.output.format || 'giai-thich')).slice(0, 2000) }}",
+            "node": "Research & Plan Agent"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "00334048-1c7b-4dbf-b182-2e1b3745a747",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1300,
-        300
+        1560,
+        484
       ],
       "parameters": {
         "jsCode": "return [{json: {plan: $('Research & Plan Agent').first().json.output}}];"
       }
     },
     {
-      "id": "a8bb3d5c-ec12-4143-a4a5-7f3e2bedc704",
+      "id": "7f2b36ac-ee50-4582-948f-08a0bc683acf",
       "name": "Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
       "position": [
         1010,
-        660
+        844
       ],
       "parameters": {
         "modelName": "models/gemini-3.5-flash-lite",
@@ -253,13 +368,13 @@
       }
     },
     {
-      "id": "07c315ec-6f75-4234-8c45-ee218df4c168",
+      "id": "9266f37b-3add-48a5-9366-a42ed86a9508",
       "name": "Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
       "position": [
         1160,
-        540
+        724
       ],
       "parameters": {
         "modelName": "models/gemini-3.1-flash-lite",
@@ -275,13 +390,13 @@
       }
     },
     {
-      "id": "f9e1ebdb-6d6e-41a3-999e-62b53ed50683",
+      "id": "742f5be1-3058-46a0-be48-63a702a0c780",
       "name": "Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
       "position": [
         1310,
-        660
+        844
       ],
       "parameters": {
         "modelName": "models/gemini-flash-lite-latest",
@@ -343,6 +458,17 @@
       ]
     },
     "Save Plan": {
+      "main": [
+        [
+          {
+            "node": "Ghi sự kiện: đã lập dàn ý",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: đã lập dàn ý": {
       "main": [
         [
           {
@@ -415,5 +541,12 @@
     "callerPolicy": "workflowsFromSameOwner"
   },
   "pinData": {},
-  "tags": []
+  "tags": [
+    {
+      "name": "kinora"
+    },
+    {
+      "name": "Thái"
+    }
+  ]
 }

@@ -1,33 +1,33 @@
 {
   "id": "kinora09Media",
-  "name": "Kinora · 09 Ảnh minh hoạ",
-  "description": "Vào: data = {visuals}. Tìm ảnh thật (Wikimedia) hoặc vẽ minh hoạ cho các cảnh cần ảnh; ảnh người thật do Media Agent (Gemini gọi công cụ tìm ảnh) tự tìm, không bao giờ vẽ. Ra: {media} theo chỉ số cảnh; lỗi thì để trống.",
+  "name": "Kinora · 09 Ảnh minh hoạ — Duy",
+  "description": "Chọn cảnh cần ảnh, tìm ảnh thật (Wikimedia) hoặc vẽ minh hoạ; ảnh người thật do Media Agent tìm, không bao giờ vẽ. Đếm cảnh thiếu ảnh; thiếu hay lỗi thì cảnh đó dựng không có ảnh. Vào: data = {visuals}. Ra: {media}: ảnh theo chỉ số cảnh (có thể trống).",
   "active": false,
   "nodes": [
     {
-      "id": "45d541e6-ac69-4154-9e83-6964ad722793",
+      "id": "46f2b3a3-da2c-4432-9a34-6d12198efd5b",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -60,
-        -40
+        0
       ],
       "parameters": {
-        "width": 900,
-        "height": 260,
-        "color": 5,
-        "content": "## Kinora · 09 Ảnh minh hoạ\n**Phụ trách:** Lâm\n\nVào: data = {visuals}. Tìm ảnh thật (Wikimedia) hoặc vẽ minh hoạ cho các cảnh cần ảnh; ảnh người thật do Media Agent (Gemini gọi công cụ tìm ảnh) tự tìm, không bao giờ vẽ. Ra: {media} theo chỉ số cảnh; lỗi thì để trống."
+        "width": 1500,
+        "height": 388,
+        "color": 6,
+        "content": "## Kinora · 09 Ảnh minh hoạ — Duy\n\n**Phụ trách:** Duy · mã luồng `09-media` · ID `kinora09Media`\n\n**Mục đích:** Chọn cảnh cần ảnh, tìm ảnh thật (Wikimedia) hoặc vẽ minh hoạ; ảnh người thật do Media Agent tìm, không bao giờ vẽ. Đếm cảnh thiếu ảnh; thiếu hay lỗi thì cảnh đó dựng không có ảnh.\n\n**Vào:** data = {visuals}.\n\n**Ra:** {media}: ảnh theo chỉ số cảnh (có thể trống).\n\n**Được gọi bởi:** 00 Điều phối (\"09 Ảnh minh hoạ\").\n\n**Gọi tới:** luồng 14 Báo tiến độ; API Kinora /api/pipeline/:job/media.\n\n**Ghi sự kiện:** 3 node Postgres → bảng `pipeline_events` (workflow = `09-media`, owner = Duy); cơ sở dữ liệu lỗi hay chưa cấu hình thì node đó bỏ qua, luồng vẫn chạy."
       }
     },
     {
-      "id": "91831176-0bec-4c2f-8daa-bb1fb068b014",
+      "id": "a4cc871e-90f4-422e-812c-905287bd9b8e",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
         0,
-        300
+        508
       ],
       "parameters": {
         "workflowInputs": {
@@ -45,13 +45,227 @@
       }
     },
     {
-      "id": "4c47f229-3341-40a0-900f-7c9b65b5b4da",
+      "id": "c033f197-5c14-4c1d-931e-a359507ea40b",
+      "name": "Chọn cảnh cần ảnh",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        508
+      ],
+      "parameters": {
+        "jsCode": "const visuals = $('Start').first().json.data.visuals;\nif (!Array.isArray(visuals) || !visuals.length) throw new Error('Director không trả về cảnh nào để tìm ảnh.');\nconst queries = $('Start').first().json.data.visuals.map((v, i, all) => (i === 0 || i === all.length - 1 || ['image', 'photo', 'rank', 'myth', 'quote', 'stat', 'quiz', 'title'].includes(v.kind)) && (v.imagePrompt || v.imageQuery || v.person || v.source) ? {scene: i, query: v.imageQuery || '', prompt: v.imagePrompt || '', person: v.person || '', page: v.source || ''} : null).filter(Boolean);\nconst count = (test) => queries.filter(test).length;\nreturn [{json: {queries, scenes: visuals.length, needed: queries.length,\n  persons: count((q) => q.person), pages: count((q) => q.page), photos: count((q) => !q.person && !q.page && q.query), drawn: count((q) => !q.person && !q.page && !q.query)}}];"
+      }
+    },
+    {
+      "id": "5e294931-35f8-47f6-9b84-710868d44565",
+      "name": "Có cảnh cần ảnh?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        508
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7248c28a-3ccc-428c-a2b0-c7691e2a1173",
+              "leftValue": "={{ $('Chọn cảnh cần ảnh').first().json.needed > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8f78bdc7-bbdd-4484-8d56-2d18a1dfca0a",
+      "name": "Ghi sự kiện: không cần ảnh",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        780,
+        768
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "09-media",
+            "owner": "Duy",
+            "stage": "spec",
+            "level": "info",
+            "message": "={{ String('Không cảnh nào trong ' + $('Chọn cảnh cần ảnh').first().json.scenes + ' cảnh cần ảnh (sơ đồ, công thức, biểu đồ tự vẽ)').slice(0, 2000) }}",
+            "node": "Chọn cảnh cần ảnh"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "e7edcb21-bb51-45c6-b8f3-51bd9f74ed4c",
+      "name": "Báo tiến độ: tìm ảnh",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        780,
+        508
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora14Progress",
+          "cachedResultName": "Kinora · 14 Báo tiến độ — Khang"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ $('Start').first().json.job }}",
+            "data": "={{ ({stage: 'spec', progress: 80, message: 'Đang tìm ảnh cho ' + $('Chọn cảnh cần ảnh').first().json.needed + '/' + $('Chọn cảnh cần ảnh').first().json.scenes + ' cảnh' + ($('Chọn cảnh cần ảnh').first().json.persons ? ' (' + $('Chọn cảnh cần ảnh').first().json.persons + ' ảnh người thật)' : '')}) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "6f7e86ef-ac8b-4bd9-8a1d-0fce81b82410",
       "name": "Fetch Media",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        260,
-        300
+        1040,
+        508
       ],
       "parameters": {
         "method": "POST",
@@ -82,21 +296,338 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c11bdc60-1c30-4877-9103-37272efa873d",
+      "id": "c1be5006-2440-47c9-94e6-0c822abd39f8",
+      "name": "Kiểm tra ảnh từng cảnh",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        508
+      ],
+      "parameters": {
+        "jsCode": "const r = $('Fetch Media').first().json;\nconst queries = $('Chọn cảnh cần ảnh').first().json.queries;\nconst failed = Boolean(r.error);\nconst media = !failed && r.media && typeof r.media === 'object' ? r.media : {};\nconst missing = queries.map((q) => q.scene).filter((scene) => !media[scene]);\nconst error = failed ? String(r.error.message || r.error).slice(0, 300) : '';\nreturn [{json: {media, failed, error, found: queries.length - missing.length, needed: queries.length, missing, misses: Array.isArray(r.misses) ? r.misses.slice(0, 10) : []}}];"
+      }
+    },
+    {
+      "id": "1fa17995-64ea-4da1-92a6-6b856d4c20b2",
+      "name": "Có cảnh thiếu ảnh?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1560,
+        508
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "235747b1-3456-4c71-9a75-1ecb75f42b44",
+              "leftValue": "={{ $('Kiểm tra ảnh từng cảnh').first().json.missing.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ad195c1a-f635-4a24-b7b2-5c21db637be6",
+      "name": "Ghi sự kiện: cảnh thiếu ảnh",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1820,
+        728
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "09-media",
+            "owner": "Duy",
+            "stage": "spec",
+            "level": "warn",
+            "message": "={{ String(($('Kiểm tra ảnh từng cảnh').first().json.failed ? 'Không gọi được dịch vụ ảnh (' + $('Kiểm tra ảnh từng cảnh').first().json.error + '). ' : '') + 'Thiếu ảnh ' + $('Kiểm tra ảnh từng cảnh').first().json.missing.length + '/' + $('Kiểm tra ảnh từng cảnh').first().json.needed + ' cảnh (cảnh ' + $('Kiểm tra ảnh từng cảnh').first().json.missing.map((i) => i + 1).join(', ') + '), các cảnh đó dựng không có ảnh' + ($('Kiểm tra ảnh từng cảnh').first().json.misses.length ? ': ' + $('Kiểm tra ảnh từng cảnh').first().json.misses.join('; ') : '')).slice(0, 2000) }}",
+            "node": "Fetch Media"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "7c14fe82-5c20-4b61-bc49-528881aa799a",
+      "name": "Ghi sự kiện: đủ ảnh",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1820,
+        508
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "09-media",
+            "owner": "Duy",
+            "stage": "spec",
+            "level": "info",
+            "message": "={{ String('Đủ ảnh cho ' + $('Kiểm tra ảnh từng cảnh').first().json.found + '/' + $('Kiểm tra ảnh từng cảnh').first().json.needed + ' cảnh cần ảnh').slice(0, 2000) }}",
+            "node": "Fetch Media"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "c4d0c955-b6e6-4536-8b1b-5b309e38fe57",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        520,
-        300
+        2080,
+        508
       ],
       "parameters": {
-        "jsCode": "return [{json: {media: $json.media || {}}}];"
+        "jsCode": "const checked = $('Kiểm tra ảnh từng cảnh');\nreturn [{json: {media: checked.isExecuted ? checked.first().json.media : {}}}];"
       }
     }
   ],
   "connections": {
     "Start": {
+      "main": [
+        [
+          {
+            "node": "Chọn cảnh cần ảnh",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chọn cảnh cần ảnh": {
+      "main": [
+        [
+          {
+            "node": "Có cảnh cần ảnh?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Có cảnh cần ảnh?": {
+      "main": [
+        [
+          {
+            "node": "Báo tiến độ: tìm ảnh",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: không cần ảnh",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Báo tiến độ: tìm ảnh": {
       "main": [
         [
           {
@@ -108,6 +639,68 @@
       ]
     },
     "Fetch Media": {
+      "main": [
+        [
+          {
+            "node": "Kiểm tra ảnh từng cảnh",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kiểm tra ảnh từng cảnh": {
+      "main": [
+        [
+          {
+            "node": "Có cảnh thiếu ảnh?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Có cảnh thiếu ảnh?": {
+      "main": [
+        [
+          {
+            "node": "Ghi sự kiện: cảnh thiếu ảnh",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: đủ ảnh",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: cảnh thiếu ảnh": {
+      "main": [
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: đủ ảnh": {
+      "main": [
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: không cần ảnh": {
       "main": [
         [
           {
@@ -125,5 +718,12 @@
     "callerPolicy": "workflowsFromSameOwner"
   },
   "pinData": {},
-  "tags": []
+  "tags": [
+    {
+      "name": "kinora"
+    },
+    {
+      "name": "Duy"
+    }
+  ]
 }

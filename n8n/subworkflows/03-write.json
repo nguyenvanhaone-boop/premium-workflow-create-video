@@ -1,33 +1,33 @@
 {
   "id": "kinora03Write",
-  "name": "Kinora · 03 Viết kịch bản",
-  "description": "Vào: data = {plan, feedback, attempt}. Chia dàn ý thành từng phần, Script Writer viết từng phần, gom lại. Ra: {script, wordCount, lengthWarning}.",
+  "name": "Kinora · 03 Viết kịch bản — Thái",
+  "description": "Chia dàn ý thành từng phần khoảng một phút, Script Writer viết từng phần theo ngân sách số từ, gom lại và cảnh báo khi lệch thời lượng. Vào: data = {plan, feedback, attempt}. Ra: {script, wordCount, lengthWarning}.",
   "active": false,
   "nodes": [
     {
-      "id": "02878476-f991-4d9e-a1f0-47eda3735f3b",
+      "id": "57b06ced-4dca-4cb9-938d-751a605a85a6",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -60,
-        -40
+        0
       ],
       "parameters": {
-        "width": 1900,
-        "height": 260,
-        "color": 5,
-        "content": "## Kinora · 03 Viết kịch bản\n**Phụ trách:** Duy\n\nVào: data = {plan, feedback, attempt}. Chia dàn ý thành từng phần, Script Writer viết từng phần, gom lại. Ra: {script, wordCount, lengthWarning}."
+        "width": 1500,
+        "height": 364,
+        "color": 4,
+        "content": "## Kinora · 03 Viết kịch bản — Thái\n\n**Phụ trách:** Thái · mã luồng `03-write` · ID `kinora03Write`\n\n**Mục đích:** Chia dàn ý thành từng phần khoảng một phút, Script Writer viết từng phần theo ngân sách số từ, gom lại và cảnh báo khi lệch thời lượng.\n\n**Vào:** data = {plan, feedback, attempt}.\n\n**Ra:** {script, wordCount, lengthWarning}.\n\n**Được gọi bởi:** 00 Điều phối (\"03 Viết kịch bản\").\n\n**Gọi tới:** luồng 14 Báo tiến độ.\n\n**Ghi sự kiện:** 1 node Postgres → bảng `pipeline_events` (workflow = `03-write`, owner = Thái); cơ sở dữ liệu lỗi hay chưa cấu hình thì node đó bỏ qua, luồng vẫn chạy."
       }
     },
     {
-      "id": "c2169bea-4310-4dda-b288-8e186ac58527",
+      "id": "15a32a8f-2f52-41b8-a2dd-4527d17b3539",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
         0,
-        300
+        484
       ],
       "parameters": {
         "workflowInputs": {
@@ -45,20 +45,20 @@
       }
     },
     {
-      "id": "d8c223cf-a29f-40b6-8b63-4ea9c5abe540",
+      "id": "111b6a8f-ded6-4288-b7b9-c5bfbcee875d",
       "name": "Report: Writer",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
         260,
-        300
+        484
       ],
       "parameters": {
         "workflowId": {
           "__rl": true,
           "mode": "id",
           "value": "kinora14Progress",
-          "cachedResultName": "Kinora · 14 Báo tiến độ"
+          "cachedResultName": "Kinora · 14 Báo tiến độ — Khang"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -97,26 +97,26 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "169cd0be-dd11-4e4c-89a8-025b58670da8",
+      "id": "54b070b9-bfd3-4471-b761-8fb42d0134e4",
       "name": "Split Writing Plan",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         520,
-        300
+        484
       ],
       "parameters": {
         "jsCode": "\nconst plan = $('Start').first().json.data.plan;\nconst o = $('Start').first().json.job.options;\nif (!Array.isArray(plan.outline) || plan.outline.length < o.chapters) throw new Error('Dàn ý cần ít nhất ' + o.chapters + ' phần để đủ thời lượng.');\n// A planner may return individual scene ideas: group them without dropping any.\nreturn Array.from({length: o.chapters}, (_, index) => {\n  const goals = plan.outline.slice(Math.floor(index * plan.outline.length / o.chapters), Math.floor((index + 1) * plan.outline.length / o.chapters));\n  const goal = {type: index === 0 ? 'hook' : index === o.chapters - 1 ? 'ending' : 'body', goal: goals.map(g => g.goal).join('\\n')};\n  return {json: {goal, index, count: o.chapters, minWords: Math.floor(o.minWords / o.chapters), maxWords: Math.ceil(o.maxWords / o.chapters)}};\n});"
       }
     },
     {
-      "id": "cf401bae-6149-4178-b7d0-6d575011c657",
+      "id": "2a834be1-1732-4a11-b499-091f7614cf1c",
       "name": "Writer Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
         780,
-        300
+        484
       ],
       "parameters": {
         "batchSize": 1,
@@ -126,26 +126,26 @@
       }
     },
     {
-      "id": "ebccf83f-bc8f-4c2b-ae01-0010429946a4",
+      "id": "8c755bb2-5d61-4ecb-9381-54080cc629f0",
       "name": "Collect Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1040,
-        300
+        684
       ],
       "parameters": {
         "jsCode": "\nconst parts = $input.all().map(item => item.json.output);\nconst scenes = parts.flatMap(p => p.scenes);\nfor (let i = 0; i < scenes.length; i++) scenes[i].type = i === 0 ? 'hook' : i === scenes.length - 1 ? 'ending' : 'body';\nconst count = scenes.reduce((n,s) => n + s.narration.trim().split(/\\s+/).length, 0);\nconst o = $('Start').first().json.job.options;\nif (parts.length !== o.chapters || !scenes.length || !count) throw new Error('Thiếu phần kịch bản sau vòng lặp; không tiếp tục dựng video.');\nconst targetMin = o.minWords * 0.8;\nconst targetMax = o.maxWords * 1.2;\nconst lengthWarning = count < targetMin || count > targetMax\n  ? 'Kịch bản lệch thời lượng mục tiêu (' + count + ' từ; mục tiêu khoảng ' + o.minWords + '–' + o.maxWords + ' từ). Giữ nguyên lời thoại để không tự cắt nội dung; thời lượng xuất sẽ theo audio thực tế.'\n  : '';\nreturn [{json: {output: {title: parts[0].title, scenes}, wordCount: count, lengthWarning}}];"
       }
     },
     {
-      "id": "f15070e7-15b2-4ee4-9bd7-c40004487bc7",
+      "id": "c99a0fda-dbdb-4030-b6b8-90df192b7337",
       "name": "Script Writer",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        1300,
-        300
+        1040,
+        484
       ],
       "parameters": {
         "promptType": "define",
@@ -158,13 +158,13 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "936760af-6a8b-4654-944e-5b968f317382",
+      "id": "9fe8c0b9-2d10-4ea4-a880-1aba4908c9fb",
       "name": "Script Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        1230,
-        660
+        970,
+        844
       ],
       "parameters": {
         "schemaType": "manual",
@@ -173,26 +173,141 @@
       }
     },
     {
-      "id": "3f7f2d01-d368-4744-aa40-57d1abb5a7d5",
+      "id": "00a56750-21ae-4e05-a014-936f3e4ed24b",
+      "name": "Ghi sự kiện: đã viết kịch bản",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1300,
+        484
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "03-write",
+            "owner": "Thái",
+            "stage": "teller",
+            "level": "info",
+            "message": "={{ String('Lượt viết ' + $('Start').first().json.data.attempt + ': ' + $('Collect Script').last().json.output.scenes.length + ' cảnh, ' + $('Collect Script').last().json.wordCount + ' từ' + ($('Collect Script').last().json.lengthWarning ? ' · ' + $('Collect Script').last().json.lengthWarning : '')).slice(0, 2000) }}",
+            "node": "Collect Script"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "705acf0f-72a0-48c9-b5a6-64fffdf08790",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1560,
-        300
+        484
       ],
       "parameters": {
         "jsCode": "const c = $('Collect Script').last().json;\nreturn [{json: {script: c.output, wordCount: c.wordCount, lengthWarning: c.lengthWarning}}];"
       }
     },
     {
-      "id": "a284c494-a5e9-46eb-93c4-ae708ca72bbc",
+      "id": "221d47ce-8c6e-45ad-b71b-7b2eab68a5ea",
       "name": "Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
       "position": [
-        1380,
-        540
+        1120,
+        724
       ],
       "parameters": {
         "modelName": "models/gemini-3.5-flash-lite",
@@ -208,13 +323,13 @@
       }
     },
     {
-      "id": "d4b197ba-c694-43c4-85ae-b70ad3827487",
+      "id": "d23d4e58-d988-4dd0-a4a8-8e68066e58da",
       "name": "Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
       "position": [
-        1530,
-        660
+        1270,
+        844
       ],
       "parameters": {
         "modelName": "models/gemini-3.1-flash-lite",
@@ -230,13 +345,13 @@
       }
     },
     {
-      "id": "0ae84e30-fd6b-48d5-ab86-65e8e976a8b3",
+      "id": "556589d3-c06c-458d-bff5-5e3425194026",
       "name": "Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
       "position": [
-        1680,
-        540
+        1420,
+        724
       ],
       "parameters": {
         "modelName": "models/gemini-flash-lite-latest",
@@ -319,6 +434,17 @@
       "main": [
         [
           {
+            "node": "Ghi sự kiện: đã viết kịch bản",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: đã viết kịch bản": {
+      "main": [
+        [
+          {
             "node": "Return",
             "type": "main",
             "index": 0
@@ -377,5 +503,12 @@
     "callerPolicy": "workflowsFromSameOwner"
   },
   "pinData": {},
-  "tags": []
+  "tags": [
+    {
+      "name": "kinora"
+    },
+    {
+      "name": "Thái"
+    }
+  ]
 }

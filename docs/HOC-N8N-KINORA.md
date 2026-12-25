@@ -193,15 +193,17 @@ trong luồng con tương ứng ở mục 5 (ví dụ `Validate Job Input` ở 0
 
 Pipeline được tách thành **1 luồng điều phối + 13 luồng con + 1 luồng xử lý lỗi**. Luồng điều phối chỉ
 gọi các luồng con theo thứ tự (node *Execute Workflow*) và giữ hai vòng viết lại; mỗi luồng con là
-một chức năng trọn vẹn, mở và chạy thử riêng được. Người phụ trách ghi ở khung ghi chú đầu mỗi luồng.
+một chức năng trọn vẹn, mở và chạy thử riêng được. Người phụ trách ghi ở tên workflow, tag và khung
+ghi chú đầu mỗi luồng; bảng đầy đủ (số node, vào/ra, sơ đồ gọi nhau) ở
+[`PHAN-CONG-LUONG-N8N.md`](PHAN-CONG-LUONG-N8N.md).
 
 | Người | Luồng 1 | Luồng 2 | Luồng 3 |
 |---|---|---|---|
-| **Hảo** | 00 Điều phối | 05 Người duyệt kịch bản | 10 Director |
-| **Thái** | 01 Tiếp nhận & kiểm tra | 02 Nghiên cứu & dàn ý | 14 Báo tiến độ |
-| **Duy** | 03 Viết kịch bản | 06 Giọng đọc | 07 Phụ đề & timeline |
-| **Khang** | 04 Kiểm duyệt | 12 Render | 13 Xử lý lỗi |
-| **Lâm** | 08 Căn thời gian cảnh | 09 Ảnh minh hoạ | 11 Dựng spec |
+| **Hảo** | 00 Điều phối | 05 Người duyệt kịch bản | 13 Xử lý lỗi |
+| **Thái** | 01 Tiếp nhận & kiểm tra | 02 Nghiên cứu & dàn ý | 03 Viết kịch bản |
+| **Lâm** | 04 Kiểm duyệt | 06 Giọng đọc | 07 Phụ đề & timeline |
+| **Duy** | 08 Căn thời gian cảnh | 09 Ảnh minh hoạ | 10 Director |
+| **Khang** | 11 Dựng spec | 12 Render | 14 Báo tiến độ |
 
 Vào và ra của từng luồng con (`data` là phần riêng của bước, ngoài `job` dùng chung):
 
@@ -211,7 +213,7 @@ Vào và ra của từng luồng con (`data` là phần riêng của bước, ng
 | 02 Nghiên cứu & dàn ý | — | `{plan}`, lưu `context.txt`, `plan.json` |
 | 03 Viết kịch bản | `{plan, feedback, attempt}` | `{script, wordCount, lengthWarning}` |
 | 04 Kiểm duyệt | `{plan, script, wordCount, lengthWarning, attempt}` | `{script, critique, passed, feedback}` |
-| 05 Người duyệt kịch bản | `{script, critique}` | `{approved, feedback}`; hết giờ chờ thì báo lỗi |
+| 05 Người duyệt kịch bản | `{script, critique, attempt}` | `{approved, feedback}`; hết giờ chờ hoặc quá 8 lượt viết thì dừng có lỗi |
 | 06 Giọng đọc | `{script, doneParts}` | `{parts}`, lưu `voice.mp3` từng phần |
 | 07 Phụ đề & timeline | `{script, doneParts, parts}` | `{timeline}` đã ghép |
 | 08 Căn thời gian cảnh | `{script, timeline}` | `{scenes, totalFrames, duration}` |
@@ -219,7 +221,7 @@ Vào và ra của từng luồng con (`data` là phần riêng của bước, ng
 | 10 Director | `{scenes, format, demo}` | `{visuals}` |
 | 11 Dựng spec | `{timing, visuals, media, title}` | `{slug}`, lưu `spec.json` |
 | 12 Render | — | `{status}` hoặc dừng có lỗi |
-| 14 Báo tiến độ | `{stage, progress, message, status?}` | `{ok}` |
+| 14 Báo tiến độ | `{stage, progress?, message, status?}` | `{ok}` |
 
 Chờ duyệt nằm trong luồng con 05: node Wait tạm dừng luồng 05 và luồng điều phối cùng lúc, Kinora gọi
 `resumeUrl` thì cả hai chạy tiếp (đã thử với thời gian chờ trên 65 giây, khi n8n cất lượt chạy vào cơ

@@ -1,33 +1,33 @@
 {
   "id": "kinora12Render",
-  "name": "Kinora · 12 Render",
-  "description": "Vào: job. Bắt đầu render Remotion, hỏi trạng thái mỗi 5 giây, báo video hoàn tất hoặc dừng có lỗi. Ra: {status}.",
+  "name": "Kinora · 12 Render — Khang",
+  "description": "Bắt đầu render Remotion, hỏi trạng thái mỗi 5 giây, báo video hoàn tất hoặc dừng có lỗi. Vào: job (data trống). Ra: {status}.",
   "active": false,
   "nodes": [
     {
-      "id": "f6e7fa42-7c5d-429b-a847-38de0660f7c3",
+      "id": "466a180a-53a5-41da-9107-32b20a366304",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -60,
-        -40
+        0
       ],
       "parameters": {
-        "width": 2420,
-        "height": 260,
-        "color": 5,
-        "content": "## Kinora · 12 Render\n**Phụ trách:** Khang\n\nVào: job. Bắt đầu render Remotion, hỏi trạng thái mỗi 5 giây, báo video hoàn tất hoặc dừng có lỗi. Ra: {status}."
+        "width": 1500,
+        "height": 364,
+        "color": 2,
+        "content": "## Kinora · 12 Render — Khang\n\n**Phụ trách:** Khang · mã luồng `12-render` · ID `kinora12Render`\n\n**Mục đích:** Bắt đầu render Remotion, hỏi trạng thái mỗi 5 giây, báo video hoàn tất hoặc dừng có lỗi.\n\n**Vào:** job (data trống).\n\n**Ra:** {status}.\n\n**Được gọi bởi:** 00 Điều phối (\"12 Render\").\n\n**Gọi tới:** luồng 14 Báo tiến độ; API Kinora /api/pipeline/:job/render.\n\n**Ghi sự kiện:** 2 node Postgres → bảng `pipeline_events` (workflow = `12-render`, owner = Khang); cơ sở dữ liệu lỗi hay chưa cấu hình thì node đó bỏ qua, luồng vẫn chạy."
       }
     },
     {
-      "id": "03341529-b14a-493e-a2be-ff9a92a59dff",
+      "id": "4dcfb916-6c4c-4735-9cf4-e88d9c18863d",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
         0,
-        300
+        484
       ],
       "parameters": {
         "workflowInputs": {
@@ -45,13 +45,13 @@
       }
     },
     {
-      "id": "35d57c34-7f98-476c-9cab-7be1922e58b8",
+      "id": "b9967414-1438-41f6-808c-20b1014c1bdc",
       "name": "Start Render",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         260,
-        300
+        484
       ],
       "parameters": {
         "method": "POST",
@@ -81,13 +81,13 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "44430985-4819-4e32-8e07-62523091732d",
+      "id": "2bcddff4-5ff9-442c-92a5-358386e795d5",
       "name": "Wait 5s",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
         520,
-        300
+        484
       ],
       "parameters": {
         "resume": "timeInterval",
@@ -97,13 +97,13 @@
       "webhookId": "motion-agent-render-wait"
     },
     {
-      "id": "4641a87f-8fc4-4be4-ba73-c81e881142d5",
+      "id": "01db3e9a-4bf6-4e52-8ac8-5e053e6dc8b5",
       "name": "Read Render Status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         780,
-        300
+        484
       ],
       "parameters": {
         "method": "GET",
@@ -128,13 +128,13 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "e1bbe530-a5a1-4bd3-9000-ea1f4c8a3d81",
+      "id": "f0fc58e4-f07f-4775-a896-4e1cc5871fc9",
       "name": "Still Rendering?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         1040,
-        300
+        484
       ],
       "parameters": {
         "conditions": {
@@ -146,7 +146,7 @@
           },
           "conditions": [
             {
-              "id": "8bd0af03-0136-49fd-80cf-c39cfca570a1",
+              "id": "0d77c6be-05a7-44b9-a069-9e4a64bb9df5",
               "leftValue": "={{ $json.render.status === 'running' && $runIndex < Math.ceil(Math.max(600, $('Start').first().json.job.options.duration * 5) / 5) + 60 }}",
               "rightValue": "",
               "operator": {
@@ -162,13 +162,13 @@
       }
     },
     {
-      "id": "85a89bcc-0e0b-4135-8b65-9d6894ab2f1a",
+      "id": "24113dbd-f2e2-422d-b6c2-186d261cb9b5",
       "name": "Render Passed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         1300,
-        300
+        784
       ],
       "parameters": {
         "conditions": {
@@ -180,7 +180,7 @@
           },
           "conditions": [
             {
-              "id": "ebf5e152-2bc7-4f34-9c32-824094427fe4",
+              "id": "758fc2a9-aee9-4d1d-b432-9e1bf7d363f3",
               "leftValue": "={{ $json.render.status === 'passed' }}",
               "rightValue": "",
               "operator": {
@@ -196,20 +196,20 @@
       }
     },
     {
-      "id": "0c1b1ea9-0cab-4d36-b410-f3c9a622d9c2",
+      "id": "17909bab-fd19-416e-a3c3-ebb89a0bc2b0",
       "name": "Report: Video Ready",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
         1560,
-        300
+        484
       ],
       "parameters": {
         "workflowId": {
           "__rl": true,
           "mode": "id",
           "value": "kinora14Progress",
-          "cachedResultName": "Kinora · 14 Báo tiến độ"
+          "cachedResultName": "Kinora · 14 Báo tiến độ — Khang"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -248,26 +248,257 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "9b93b573-eff7-4c4e-8d39-272677ac496f",
+      "id": "6e75147e-fac1-4fd1-97d1-8e343483a875",
+      "name": "Ghi sự kiện: video hoàn tất",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1820,
+        484
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "12-render",
+            "owner": "Khang",
+            "stage": "render",
+            "level": "info",
+            "message": "={{ String('Video hoàn tất: ' + ($('Read Render Status').last().json.outputUrl || $('Start').first().json.job.slug)).slice(0, 2000) }}",
+            "node": "Read Render Status"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "41d1a539-2847-4309-bfaa-4e6fd64fd57a",
+      "name": "Ghi sự kiện: render lỗi",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1560,
+        784
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "12-render",
+            "owner": "Khang",
+            "stage": "render",
+            "level": "error",
+            "message": "={{ String('Render lỗi: ' + ($('Read Render Status').last().json.render.error || ($('Read Render Status').last().json.render.status === 'running' ? 'quá thời gian chờ render' : 'không rõ'))).slice(0, 2000) }}",
+            "node": "Read Render Status"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "8aed646e-3c25-4e36-b74b-b558c132f36c",
       "name": "Render Failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
         1820,
-        300
+        784
       ],
       "parameters": {
-        "errorMessage": "={{ 'Render lỗi: ' + ($json.render.error || ($json.render.status === 'running' ? 'quá thời gian chờ render' : 'không rõ')) }}"
+        "errorType": "errorMessage",
+        "errorMessage": "={{ 'Render lỗi: ' + ($('Read Render Status').last().json.render.error || ($('Read Render Status').last().json.render.status === 'running' ? 'quá thời gian chờ render' : 'không rõ')) }}"
       }
     },
     {
-      "id": "6857e126-2c00-4285-a236-edd9d4a2e1b6",
+      "id": "114a5119-3511-4009-9ab0-ade149ba5889",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         2080,
-        300
+        484
       ],
       "parameters": {
         "jsCode": "return [{json: {status: 'passed'}}];"
@@ -348,6 +579,17 @@
         ],
         [
           {
+            "node": "Ghi sự kiện: render lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: render lỗi": {
+      "main": [
+        [
+          {
             "node": "Render Failed",
             "type": "main",
             "index": 0
@@ -356,6 +598,17 @@
       ]
     },
     "Report: Video Ready": {
+      "main": [
+        [
+          {
+            "node": "Ghi sự kiện: video hoàn tất",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: video hoàn tất": {
       "main": [
         [
           {
@@ -373,5 +626,12 @@
     "callerPolicy": "workflowsFromSameOwner"
   },
   "pinData": {},
-  "tags": []
+  "tags": [
+    {
+      "name": "kinora"
+    },
+    {
+      "name": "Khang"
+    }
+  ]
 }

@@ -1,33 +1,33 @@
 {
   "id": "kinora08Timing",
-  "name": "Kinora · 08 Căn thời gian cảnh",
-  "description": "Vào: data = {script, timeline}. Mỗi cảnh bắt đầu ở chỗ 4 từ đầu của nó được đọc trong timeline Whisper (bỏ dấu, khớp 2/4 từ là đủ); không tìm thấy thì chia theo tỉ lệ số từ. Ra: {scenes, totalFrames, duration}.",
+  "name": "Kinora · 08 Căn thời gian cảnh — Duy",
+  "description": "Kiểm tra transcript Whisper, đặt mỗi cảnh vào chỗ 4 từ đầu của nó được đọc (bỏ dấu, khớp 2/4 từ là đủ; không thấy thì chia theo số từ), nới cảnh quá ngắn bằng khung hình của cảnh bên cạnh, cảnh báo cảnh quá dài. Vào: data = {script, timeline}. Ra: {scenes, totalFrames, duration}.",
   "active": false,
   "nodes": [
     {
-      "id": "cc5503fc-1deb-41d0-a8cc-528fb263c28a",
+      "id": "cf009124-1996-44f1-aafa-5412c837ea9b",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -60,
-        -40
+        0
       ],
       "parameters": {
-        "width": 900,
-        "height": 260,
-        "color": 5,
-        "content": "## Kinora · 08 Căn thời gian cảnh\n**Phụ trách:** Lâm\n\nVào: data = {script, timeline}. Mỗi cảnh bắt đầu ở chỗ 4 từ đầu của nó được đọc trong timeline Whisper (bỏ dấu, khớp 2/4 từ là đủ); không tìm thấy thì chia theo tỉ lệ số từ. Ra: {scenes, totalFrames, duration}."
+        "width": 1500,
+        "height": 388,
+        "color": 6,
+        "content": "## Kinora · 08 Căn thời gian cảnh — Duy\n\n**Phụ trách:** Duy · mã luồng `08-timing` · ID `kinora08Timing`\n\n**Mục đích:** Kiểm tra transcript Whisper, đặt mỗi cảnh vào chỗ 4 từ đầu của nó được đọc (bỏ dấu, khớp 2/4 từ là đủ; không thấy thì chia theo số từ), nới cảnh quá ngắn bằng khung hình của cảnh bên cạnh, cảnh báo cảnh quá dài.\n\n**Vào:** data = {script, timeline}.\n\n**Ra:** {scenes, totalFrames, duration}.\n\n**Được gọi bởi:** 00 Điều phối (\"08 Căn thời gian cảnh\").\n\n**Gọi tới:** không gọi luồng hay API nào.\n\n**Ghi sự kiện:** 4 node Postgres → bảng `pipeline_events` (workflow = `08-timing`, owner = Duy); cơ sở dữ liệu lỗi hay chưa cấu hình thì node đó bỏ qua, luồng vẫn chạy."
       }
     },
     {
-      "id": "1d87323f-1637-41e0-a0b2-bd4145bee077",
+      "id": "719260e2-1cdf-4c70-9bcf-efd8f37a02a5",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
         0,
-        300
+        728
       ],
       "parameters": {
         "workflowInputs": {
@@ -45,29 +45,645 @@
       }
     },
     {
-      "id": "615d045c-f0ac-45d3-abe9-0c19fb56d684",
-      "name": "Compute Scene Timing",
+      "id": "303f3664-59ea-4052-9c09-c9781a2af12c",
+      "name": "Kiểm tra transcript",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         260,
-        300
+        728
       ],
       "parameters": {
-        "jsCode": "// Align script scenes to spoken audio. Each scene starts at the word where its\n// narration is heard: its first four words are looked up in Whisper's word list\n// near where the word counts put them (STT writes numbers and names differently,\n// so the match only needs most of the words). Without a match the proportional\n// position is used.\nconst FPS = 30;\nconst scenes = $('Start').first().json.data.script.scenes;\nconst t = $('Start').first().json.data.timeline;\nconst words = t.words || [];\nif (!words.length) throw new Error('STT không trả về word timestamps');\nconst duration = Number(t.duration) || words[words.length - 1].end;\nconst fold = (w) => String(w).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]/g, '');\nconst script = [], firstOf = [];\nfor (const s of scenes) { firstOf.push(script.length); for (const w of s.narration.trim().split(/\\s+/)) script.push(fold(w)); }\nconst heard = words.map((w) => fold(w.word));\nconst WINDOW = 4, REACH = 60;\nlet previous = 0;\nconst starts = scenes.map((s, i) => {\n  if (i === 0) return 0;\n  const k = firstOf[i];\n  const target = script.slice(k, k + WINDOW).filter(Boolean);\n  const expected = Math.min(heard.length - 1, Math.round((k / script.length) * heard.length));\n  let best = -1, bestScore = 0;\n  for (let j = previous + 1; j < Math.min(heard.length, expected + REACH); j++) {\n    let score = 0;\n    target.forEach((word, n) => { if (heard[j + n] === word) score++; });\n    if (heard[j] === target[0]) score += 0.5;\n    if (score > bestScore || (score === bestScore && best >= 0 && Math.abs(j - expected) < Math.abs(best - expected))) { best = j; bestScore = score; }\n  }\n  const idx = best >= 0 && bestScore >= Math.min(2, target.length) ? best : Math.max(previous + 1, expected);\n  previous = Math.min(idx, heard.length - 1);\n  return Math.round(words[previous].start * FPS);\n});\nconst end = Math.ceil(duration * FPS) + 20; // short tail after the last word\nconst timed = scenes.map((s, i) => {\n  const startFrame = starts[i];\n  const durationFrames = (i < scenes.length - 1 ? starts[i + 1] : end) - startFrame;\n  return {...s, startFrame, durationFrames, audioSegment: {start: startFrame / FPS, end: (startFrame + durationFrames) / FPS, text: s.narration}};\n});\nif (timed.some((s) => s.durationFrames < 15)) throw new Error('Có cảnh quá ngắn sau khi căn timing');\nreturn [{json: {scenes: timed, totalFrames: end, duration}}];"
+        "jsCode": "// Whisper output and script must be usable before any scene is placed.\nconst d = $('Start').first().json.data || {};\nconst scenes = d.script && Array.isArray(d.script.scenes) ? d.script.scenes : [];\nconst t = d.timeline || {};\nconst words = Array.isArray(t.words) ? t.words : [];\nconst errors = [], warnings = [];\nif (!scenes.length) errors.push('Kịch bản không có cảnh nào');\nconst empty = scenes.map((s, i) => (typeof s.narration === 'string' && s.narration.trim() ? -1 : i)).filter((i) => i >= 0);\nif (empty.length) errors.push('Cảnh ' + empty.map((i) => i + 1).join(', ') + ' thiếu lời đọc');\nif (!words.length) errors.push('STT không trả về word timestamps');\nconst broken = words.filter((w) => !Number.isFinite(w.start) || !Number.isFinite(w.end) || w.end < w.start).length;\nif (broken) errors.push(broken + ' từ trong timeline thiếu mốc thời gian hợp lệ');\nlet backwards = 0;\nfor (let i = 1; i < words.length; i++) if (words[i].start < words[i - 1].start) backwards++;\nif (backwards) warnings.push(backwards + ' từ có mốc thời gian lùi lại so với từ trước');\nconst scriptWords = scenes.reduce((n, s) => n + (typeof s.narration === 'string' ? s.narration.trim().split(/\\s+/).filter(Boolean).length : 0), 0);\n// Whisper splits and merges words differently, but a large gap means audio is missing or extra.\nconst ratio = scriptWords ? words.length / scriptWords : 0;\nif (words.length && scriptWords && (ratio < 0.6 || ratio > 1.6)) warnings.push('Whisper nghe được ' + words.length + ' từ, kịch bản có ' + scriptWords + ' từ: căn cảnh có thể lệch');\nconst duration = Number(t.duration) || (words.length ? words[words.length - 1].end : 0);\nif (words.length && !(duration > 0)) errors.push('Timeline không có thời lượng');\nreturn [{json: {errors, warnings, stats: {scenes: scenes.length, scriptWords, heardWords: words.length, duration}}}];"
       }
     },
     {
-      "id": "f0f78d55-64a5-4dca-93fd-2d6662141ed1",
+      "id": "32c405e1-22db-4215-b525-d84662683d01",
+      "name": "Transcript dùng được?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        728
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4f1ecb35-a60a-4d16-924c-9f1cd9349e1f",
+              "leftValue": "={{ $('Kiểm tra transcript').first().json.errors.length === 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "16edc08d-7d56-424a-b59a-124dfa8c2fcd",
+      "name": "Ghi sự kiện: transcript lỗi",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        780,
+        988
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "08-timing",
+            "owner": "Duy",
+            "stage": "transcribe",
+            "level": "error",
+            "message": "={{ String('Không căn được thời gian cảnh: ' + $('Kiểm tra transcript').first().json.errors.join('; ')).slice(0, 2000) }}",
+            "node": "Kiểm tra transcript"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "3ea1e1c5-2dc3-4130-a46c-869816cd0cd7",
+      "name": "Dừng: transcript lỗi",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        988
+      ],
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "={{ 'Không căn được thời gian cảnh: ' + $('Kiểm tra transcript').first().json.errors.join('; ') }}"
+      }
+    },
+    {
+      "id": "59fd2019-78ed-49cf-86f9-7f2170d72453",
+      "name": "Compute Scene Timing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        728
+      ],
+      "parameters": {
+        "jsCode": "// Align script scenes to spoken audio. Each scene starts at the word where its\n// narration is heard: its first four words are looked up in Whisper's word list\n// near where the word counts put them (STT writes numbers and names differently,\n// so the match only needs most of the words). Without a match the proportional\n// position is used.\nconst FPS = 30;\nconst scenes = $('Start').first().json.data.script.scenes;\nconst t = $('Start').first().json.data.timeline;\nconst words = t.words || [];\nif (!words.length) throw new Error('STT không trả về word timestamps');\nconst duration = Number(t.duration) || words[words.length - 1].end;\nconst fold = (w) => String(w).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]/g, '');\nconst script = [], firstOf = [];\nfor (const s of scenes) { firstOf.push(script.length); for (const w of s.narration.trim().split(/\\s+/)) script.push(fold(w)); }\nconst heard = words.map((w) => fold(w.word));\nconst WINDOW = 4, REACH = 60;\nlet previous = 0;\nconst starts = scenes.map((s, i) => {\n  if (i === 0) return 0;\n  const k = firstOf[i];\n  const target = script.slice(k, k + WINDOW).filter(Boolean);\n  const expected = Math.min(heard.length - 1, Math.round((k / script.length) * heard.length));\n  let best = -1, bestScore = 0;\n  for (let j = previous + 1; j < Math.min(heard.length, expected + REACH); j++) {\n    let score = 0;\n    target.forEach((word, n) => { if (heard[j + n] === word) score++; });\n    if (heard[j] === target[0]) score += 0.5;\n    if (score > bestScore || (score === bestScore && best >= 0 && Math.abs(j - expected) < Math.abs(best - expected))) { best = j; bestScore = score; }\n  }\n  const idx = best >= 0 && bestScore >= Math.min(2, target.length) ? best : Math.max(previous + 1, expected);\n  previous = Math.min(idx, heard.length - 1);\n  return Math.round(words[previous].start * FPS);\n});\nconst end = Math.ceil(duration * FPS) + 20; // short tail after the last word\nconst timed = scenes.map((s, i) => {\n  const startFrame = starts[i];\n  const durationFrames = (i < scenes.length - 1 ? starts[i + 1] : end) - startFrame;\n  return {...s, startFrame, durationFrames, audioSegment: {start: startFrame / FPS, end: (startFrame + durationFrames) / FPS, text: s.narration}};\n});\nreturn [{json: {scenes: timed, totalFrames: end, duration}}];"
+      }
+    },
+    {
+      "id": "7ea88e7d-3628-4d21-943e-70f7f74f93e0",
+      "name": "Điều chỉnh cảnh ngắn/dài",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        728
+      ],
+      "parameters": {
+        "jsCode": "const FPS = 30, MIN = 36, HARD_MIN = 15, LONG = 600;\nconst timed = $('Compute Scene Timing').first().json;\nconst scenes = timed.scenes.map((s) => ({...s}));\nconst adjusted = [];\nfor (let i = 0; i < scenes.length; i++) {\n  const s = scenes[i];\n  if (s.durationFrames >= MIN) continue;\n  const before = s.durationFrames, need = MIN - before;\n  const prev = scenes[i - 1], next = scenes[i + 1];\n  const slackPrev = prev ? Math.max(0, prev.durationFrames - MIN) : 0;\n  const slackNext = next ? Math.max(0, next.durationFrames - MIN) : 0;\n  // Take from the neighbour with more room first, then the other one.\n  let fromPrev = 0, fromNext = 0;\n  if (slackPrev >= slackNext) { fromPrev = Math.min(need, slackPrev); fromNext = Math.min(need - fromPrev, slackNext); }\n  else { fromNext = Math.min(need, slackNext); fromPrev = Math.min(need - fromNext, slackPrev); }\n  if (fromPrev) { prev.durationFrames -= fromPrev; s.startFrame -= fromPrev; s.durationFrames += fromPrev; }\n  if (fromNext) { next.startFrame += fromNext; next.durationFrames -= fromNext; s.durationFrames += fromNext; }\n  if (fromPrev || fromNext) adjusted.push('cảnh ' + (i + 1) + ': ' + (before / FPS).toFixed(1) + 's → ' + (s.durationFrames / FPS).toFixed(1) + 's');\n}\nfor (const s of scenes) s.audioSegment = {...s.audioSegment, start: s.startFrame / FPS, end: (s.startFrame + s.durationFrames) / FPS};\nconst tooShort = scenes.map((s, i) => (s.durationFrames < HARD_MIN ? 'cảnh ' + (i + 1) + ' (' + s.durationFrames + ' khung hình)' : '')).filter(Boolean);\nconst long = scenes.map((s, i) => (s.durationFrames > LONG ? 'cảnh ' + (i + 1) + ' dài ' + Math.round(s.durationFrames / FPS) + 's' : '')).filter(Boolean);\n// Moving a boundary never changes the total: scenes stay back to back.\nlet cursor = 0;\nfor (const s of scenes) { if (s.startFrame !== cursor) throw new Error('Căn thời gian làm cảnh không liền nhau'); cursor += s.durationFrames; }\nif (cursor !== timed.totalFrames) throw new Error('Tổng khung hình thay đổi sau khi điều chỉnh');\nreturn [{json: {scenes, totalFrames: timed.totalFrames, duration: timed.duration, adjusted, tooShort, long}}];"
+      }
+    },
+    {
+      "id": "a5a0b2bf-79fb-438b-ba1d-584674d5ba4a",
+      "name": "Còn cảnh quá ngắn?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1300,
+        728
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "64f6673c-107f-4ca1-9246-583c31ef8987",
+              "leftValue": "={{ $('Điều chỉnh cảnh ngắn/dài').first().json.tooShort.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8332d1b2-9e9f-4e89-8dd4-4165262c4037",
+      "name": "Ghi sự kiện: cảnh quá ngắn",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1560,
+        508
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "08-timing",
+            "owner": "Duy",
+            "stage": "transcribe",
+            "level": "error",
+            "message": "={{ String('Có cảnh quá ngắn sau khi căn timing: ' + $('Điều chỉnh cảnh ngắn/dài').first().json.tooShort.join(', ')).slice(0, 2000) }}",
+            "node": "Điều chỉnh cảnh ngắn/dài"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "960f920e-cc95-487f-b430-28e64a14fbff",
+      "name": "Dừng: cảnh quá ngắn",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1820,
+        508
+      ],
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "={{ 'Có cảnh quá ngắn sau khi căn timing: ' + $('Điều chỉnh cảnh ngắn/dài').first().json.tooShort.join(', ') }}"
+      }
+    },
+    {
+      "id": "692c2f04-858d-4f8a-a855-0da026b985ef",
+      "name": "Có cảnh phải chỉnh?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1560,
+        728
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e109f1f6-2d37-4046-b6eb-de79b8453987",
+              "leftValue": "={{ $('Điều chỉnh cảnh ngắn/dài').first().json.adjusted.length + $('Điều chỉnh cảnh ngắn/dài').first().json.long.length + $('Kiểm tra transcript').first().json.warnings.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8e8a0389-0223-49d3-a1b2-21dabe3de161",
+      "name": "Ghi sự kiện: cảnh đã chỉnh",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1820,
+        948
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "08-timing",
+            "owner": "Duy",
+            "stage": "transcribe",
+            "level": "warn",
+            "message": "={{ String([$('Điều chỉnh cảnh ngắn/dài').first().json.adjusted.length ? 'Đã nới ' + $('Điều chỉnh cảnh ngắn/dài').first().json.adjusted.join(', ') : '', $('Điều chỉnh cảnh ngắn/dài').first().json.long.length ? 'Cảnh dài, hình đứng yên lâu: ' + $('Điều chỉnh cảnh ngắn/dài').first().json.long.join(', ') : '', $('Kiểm tra transcript').first().json.warnings.join('; ')].filter(Boolean).join(' · ')).slice(0, 2000) }}",
+            "node": "Điều chỉnh cảnh ngắn/dài"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "b0bc4510-bc51-4952-aadf-29ec2f49286d",
+      "name": "Ghi sự kiện: đã căn thời gian",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2080,
+        728
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "08-timing",
+            "owner": "Duy",
+            "stage": "transcribe",
+            "level": "info",
+            "message": "={{ String('Căn ' + $('Điều chỉnh cảnh ngắn/dài').first().json.scenes.length + ' cảnh vào ' + Number($('Điều chỉnh cảnh ngắn/dài').first().json.duration).toFixed(1) + ' giây audio (' + $('Điều chỉnh cảnh ngắn/dài').first().json.totalFrames + ' khung hình)').slice(0, 2000) }}",
+            "node": "Compute Scene Timing"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "9d3876ed-d1a8-4a64-a05e-ab994b15c421",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        520,
-        300
+        2340,
+        728
       ],
       "parameters": {
-        "jsCode": "return [{json: {scenes: $json.scenes, totalFrames: $json.totalFrames, duration: $json.duration}}];"
+        "jsCode": "const t = $('Điều chỉnh cảnh ngắn/dài').first().json;\nreturn [{json: {scenes: t.scenes, totalFrames: t.totalFrames, duration: t.duration}}];"
       }
     }
   ],
@@ -76,7 +692,47 @@
       "main": [
         [
           {
+            "node": "Kiểm tra transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kiểm tra transcript": {
+      "main": [
+        [
+          {
+            "node": "Transcript dùng được?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcript dùng được?": {
+      "main": [
+        [
+          {
             "node": "Compute Scene Timing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: transcript lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: transcript lỗi": {
+      "main": [
+        [
+          {
+            "node": "Dừng: transcript lỗi",
             "type": "main",
             "index": 0
           }
@@ -84,6 +740,86 @@
       ]
     },
     "Compute Scene Timing": {
+      "main": [
+        [
+          {
+            "node": "Điều chỉnh cảnh ngắn/dài",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Điều chỉnh cảnh ngắn/dài": {
+      "main": [
+        [
+          {
+            "node": "Còn cảnh quá ngắn?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Còn cảnh quá ngắn?": {
+      "main": [
+        [
+          {
+            "node": "Ghi sự kiện: cảnh quá ngắn",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Có cảnh phải chỉnh?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: cảnh quá ngắn": {
+      "main": [
+        [
+          {
+            "node": "Dừng: cảnh quá ngắn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Có cảnh phải chỉnh?": {
+      "main": [
+        [
+          {
+            "node": "Ghi sự kiện: cảnh đã chỉnh",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: đã căn thời gian",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: cảnh đã chỉnh": {
+      "main": [
+        [
+          {
+            "node": "Ghi sự kiện: đã căn thời gian",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: đã căn thời gian": {
       "main": [
         [
           {
@@ -101,5 +837,12 @@
     "callerPolicy": "workflowsFromSameOwner"
   },
   "pinData": {},
-  "tags": []
+  "tags": [
+    {
+      "name": "kinora"
+    },
+    {
+      "name": "Duy"
+    }
+  ]
 }

@@ -1,33 +1,33 @@
 {
   "id": "kinora07Captions",
-  "name": "Kinora · 07 Phụ đề & timeline",
-  "description": "Vào: data = {script, doneParts, parts}. Groq Whisper lấy mốc thời gian từng từ cho từng phần, rồi ghép audio và timeline. Ra: {timeline}.",
+  "name": "Kinora · 07 Phụ đề & timeline — Lâm",
+  "description": "Groq Whisper lấy mốc thời gian từng từ cho từng phần audio, rồi Kinora ghép audio và timeline. Vào: data = {script, doneParts, parts}. Ra: {timeline}: duration, words, segments.",
   "active": false,
   "nodes": [
     {
-      "id": "29dfd3b6-0b04-4303-a3c6-05a57702ba1f",
+      "id": "14898f64-a803-4f78-a235-bebbd69a2c5a",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -60,
-        -40
+        0
       ],
       "parameters": {
-        "width": 2680,
-        "height": 260,
+        "width": 1500,
+        "height": 364,
         "color": 5,
-        "content": "## Kinora · 07 Phụ đề & timeline\n**Phụ trách:** Duy\n\nVào: data = {script, doneParts, parts}. Groq Whisper lấy mốc thời gian từng từ cho từng phần, rồi ghép audio và timeline. Ra: {timeline}."
+        "content": "## Kinora · 07 Phụ đề & timeline — Lâm\n\n**Phụ trách:** Lâm · mã luồng `07-captions` · ID `kinora07Captions`\n\n**Mục đích:** Groq Whisper lấy mốc thời gian từng từ cho từng phần audio, rồi Kinora ghép audio và timeline.\n\n**Vào:** data = {script, doneParts, parts}.\n\n**Ra:** {timeline}: duration, words, segments.\n\n**Được gọi bởi:** 00 Điều phối (\"07 Phụ đề & timeline\").\n\n**Gọi tới:** luồng 14 Báo tiến độ; API Kinora /api/pipeline/:job/voice, /api/ai/groq, /api/pipeline/:job/timeline, /api/pipeline/:job/audio-finalize.\n\n**Ghi sự kiện:** 1 node Postgres → bảng `pipeline_events` (workflow = `07-captions`, owner = Lâm); cơ sở dữ liệu lỗi hay chưa cấu hình thì node đó bỏ qua, luồng vẫn chạy."
       }
     },
     {
-      "id": "6c2a7a00-72eb-4158-b422-4eb1d00d5df3",
+      "id": "052f6a9e-45dc-4eab-9825-0e8c2a8f2891",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
         0,
-        300
+        484
       ],
       "parameters": {
         "workflowInputs": {
@@ -45,20 +45,20 @@
       }
     },
     {
-      "id": "211bcef5-75b1-4e75-a853-081daac29a84",
+      "id": "9f436013-9055-4874-bd58-0561b95c38d1",
       "name": "Report: Transcribe",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
         260,
-        300
+        484
       ],
       "parameters": {
         "workflowId": {
           "__rl": true,
           "mode": "id",
           "value": "kinora14Progress",
-          "cachedResultName": "Kinora · 14 Báo tiến độ"
+          "cachedResultName": "Kinora · 14 Báo tiến độ — Khang"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -97,26 +97,26 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "4e53d09a-013f-47dc-993f-6c80537628fa",
+      "id": "2b0ee399-ec17-4443-8686-aa27819f93e2",
       "name": "Split Transcribe Parts",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         520,
-        300
+        484
       ],
       "parameters": {
         "jsCode": "const {parts} = $('Start').first().json.data;\nreturn Array.from({length: parts}, (_, index) => ({json: {index, count: parts}}));"
       }
     },
     {
-      "id": "e99a304b-2abf-46d0-9ad7-64f99f359655",
+      "id": "9a71fad5-b74d-4ef1-801a-cbd36ca7ea66",
       "name": "Transcribe Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
         780,
-        300
+        484
       ],
       "parameters": {
         "batchSize": 1,
@@ -124,13 +124,13 @@
       }
     },
     {
-      "id": "f85e65ec-28b8-46ec-96a2-73b9bb92789a",
+      "id": "79663201-bf71-409a-ba9c-d0c083676050",
       "name": "Part Already Transcribed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         1040,
-        300
+        484
       ],
       "parameters": {
         "conditions": {
@@ -142,7 +142,7 @@
           },
           "conditions": [
             {
-              "id": "b660a499-3ed6-4dc5-944d-6c8b77bbb512",
+              "id": "683213f2-1eb7-4fe5-ade2-ccad0aa7c7b7",
               "leftValue": "={{ $('Start').first().json.data.doneParts.includes($('Transcribe Parts').first(1).json.index) }}",
               "rightValue": "",
               "operator": {
@@ -158,13 +158,13 @@
       }
     },
     {
-      "id": "3199c860-392f-4d90-a27a-347813e1df64",
+      "id": "f8dd9d6e-ac94-4c6f-ab93-a4087d252f03",
       "name": "Download Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         1300,
-        300
+        484
       ],
       "parameters": {
         "method": "GET",
@@ -196,13 +196,13 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "d231bdac-5241-408d-bc7f-0808de33550e",
+      "id": "08a43f48-e7fe-4451-9d6a-b66c24a45964",
       "name": "Groq Whisper STT",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         1560,
-        300
+        484
       ],
       "parameters": {
         "method": "POST",
@@ -255,13 +255,13 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "eac58be0-5384-4d3b-b78c-d573ef1fe9d9",
+      "id": "624830f0-6d87-4ccb-b872-8b763bbe13f3",
       "name": "Save Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         1820,
-        300
+        484
       ],
       "parameters": {
         "method": "POST",
@@ -291,13 +291,13 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "e4296898-ad58-47db-ac9b-c5e61d49dbf3",
+      "id": "b25e9351-103d-4c60-9989-0901a18fbfe3",
       "name": "Join Audio & Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2080,
-        300
+        1040,
+        684
       ],
       "parameters": {
         "method": "POST",
@@ -327,16 +327,131 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "671ba688-020d-4b5d-8660-5d83559ebcd5",
+      "id": "079903b0-0394-40b1-a3cc-71d022fa19cc",
+      "name": "Ghi sự kiện: đã ghép timeline",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1300,
+        684
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "07-captions",
+            "owner": "Lâm",
+            "stage": "transcribe",
+            "level": "info",
+            "message": "={{ String('Ghép ' + $('Start').first().json.data.parts + ' phần: ' + Number($('Join Audio & Timeline').first().json.duration).toFixed(1) + ' giây, ' + ($('Join Audio & Timeline').first().json.words || []).length + ' từ có mốc thời gian').slice(0, 2000) }}",
+            "node": "Join Audio & Timeline"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "1368b6e7-fa7a-4cf0-b139-6417ff2c478e",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2340,
-        300
+        1560,
+        684
       ],
       "parameters": {
-        "jsCode": "return [{json: {timeline: $json}}];"
+        "jsCode": "return [{json: {timeline: $('Join Audio & Timeline').first().json}}];"
       }
     }
   ],
@@ -447,6 +562,17 @@
       "main": [
         [
           {
+            "node": "Ghi sự kiện: đã ghép timeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: đã ghép timeline": {
+      "main": [
+        [
+          {
             "node": "Return",
             "type": "main",
             "index": 0
@@ -461,5 +587,12 @@
     "callerPolicy": "workflowsFromSameOwner"
   },
   "pinData": {},
-  "tags": []
+  "tags": [
+    {
+      "name": "kinora"
+    },
+    {
+      "name": "Lâm"
+    }
+  ]
 }

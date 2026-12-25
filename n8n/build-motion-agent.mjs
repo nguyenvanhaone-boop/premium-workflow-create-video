@@ -1,14 +1,17 @@
 // Generates the n8n workflows for the Motion Agent pipeline: an orchestrator that calls one
 // sub-workflow per stage, a shared progress reporter and the error handler. Each workflow has
-// one owner on the team (FLOW below), so it can be read, tested and changed on its own.
+// one owner on the team (FLOW below; three each, docs/PHAN-CONG-LUONG-N8N.md), so it can be
+// read, tested and changed on its own, and writes its key events to Postgres (pipeline_events).
 //   node n8n/build-motion-agent.mjs  →  n8n/motion-agent-workflow.json        00 orchestrator
 //                                       n8n/motion-agent-error-workflow.json  13 error handler
 //                                       n8n/subworkflows/NN-*.json            01–12 and 14
+//                                       n8n/motion-agent-overview.json        view-only map
 // Keeping the graph in code makes prompts, schemas and wiring reviewable in git.
 import {mkdirSync, rmSync, writeFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
-import {MAX_CONTENT_CHARS, VIDEO_OPTIONS} from '../scripts/ui-generation.mjs';
-import {TRACE_ALGORITHMS, buildScene} from '../scripts/ui-motion.mjs';
+import {GENERATION_STAGES, MAX_CONTENT_CHARS, VIDEO_OPTIONS} from '../scripts/ui-generation.mjs';
+import {AGENT_TEMPLATES, validateAutoSpec} from '../scripts/ui-pipeline.mjs';
+import {MOTION_KINDS, MOTION_TEMPLATES, TRACE_ALGORITHMS, buildScene, validateMotionVisual} from '../scripts/ui-motion.mjs';
 import {MOTION_ICONS} from '../shared/motion-icons.mjs';
 
 // Where the Error Workflow reports failures. It has no job context, so the URL is
@@ -42,51 +45,90 @@ if (Object.values(FORMATS).some((text) => text.includes('}}') || text.includes('
 // Every workflow, its fixed ID (the orchestrator calls sub-workflows by ID) and its owner.
 // The orchestrator and error handler keep their original IDs: Kinora links runs to
 // motionAgentPipeline and the orchestrator's settings name motionAgentErrors.
+// purpose / input / output fill the note at the top-left of each canvas; who calls a workflow
+// and what it calls are read from the built graph, so the note cannot drift from the wiring.
 const FLOW = {
-  main: {id: 'motionAgentPipeline', no: '00', title: 'Điều phối', owner: 'Hảo', file: 'motion-agent-workflow.json',
-    description: 'Nhận webhook từ Kinora, gọi các luồng con theo thứ tự, vòng viết lại khi Critic hoặc người duyệt chưa đạt, chạy tiếp lượt lỗi từ bước giọng đọc.'},
-  intake: {id: 'kinora01Intake', no: '01', title: 'Tiếp nhận & kiểm tra', owner: 'Thái',
-    description: 'Vào: data = {body: yêu cầu từ Kinora, executionId}. Ra: {job} — hồ sơ job đã kiểm tra (slug, template, tuỳ chọn, số phần, số từ) dùng cho mọi luồng sau.'},
-  research: {id: 'kinora02Research', no: '02', title: 'Nghiên cứu & dàn ý', owner: 'Thái',
-    description: 'Vào: job. Lưu context, Research & Plan Agent tra Wikipedia, lưu plan.json. Ra: {plan}. Sau này gắn RAG (SCRUM-27) tại đây.'},
-  write: {id: 'kinora03Write', no: '03', title: 'Viết kịch bản', owner: 'Duy',
-    description: 'Vào: data = {plan, feedback, attempt}. Chia dàn ý thành từng phần, Script Writer viết từng phần, gom lại. Ra: {script, wordCount, lengthWarning}.'},
-  review: {id: 'kinora04Review', no: '04', title: 'Kiểm duyệt', owner: 'Khang',
-    description: 'Vào: data = {plan, script, wordCount, lengthWarning, attempt}. Critic chấm điểm, cổng chất lượng. Ra: {script, critique, attempt, passed, feedback}.'},
-  approval: {id: 'kinora05Approval', no: '05', title: 'Người duyệt kịch bản', owner: 'Hảo',
-    description: 'Vào: data = {script, critique}. Lưu script.json, gửi yêu cầu duyệt cho Kinora rồi chờ (tối thiểu 30 phút). Ra: {approved, feedback}; hết giờ thì báo lỗi.'},
-  voice: {id: 'kinora06Voice', no: '06', title: 'Giọng đọc', owner: 'Duy',
-    description: 'Vào: data = {script, doneParts}. Chia lời đọc thành phần ≤ 180 từ, Gemini TTS (có model dự phòng) chỉ nhận lời đọc, không kèm câu hướng dẫn (để TTS không đọc to hướng dẫn), lưu voice từng phần, bỏ qua phần đã xong. Ra: {parts}.'},
-  captions: {id: 'kinora07Captions', no: '07', title: 'Phụ đề & timeline', owner: 'Duy',
-    description: 'Vào: data = {script, doneParts, parts}. Groq Whisper lấy mốc thời gian từng từ cho từng phần, rồi ghép audio và timeline. Ra: {timeline}.'},
-  timing: {id: 'kinora08Timing', no: '08', title: 'Căn thời gian cảnh', owner: 'Lâm',
-    description: 'Vào: data = {script, timeline}. Mỗi cảnh bắt đầu ở chỗ 4 từ đầu của nó được đọc trong timeline Whisper (bỏ dấu, khớp 2/4 từ là đủ); không tìm thấy thì chia theo tỉ lệ số từ. Ra: {scenes, totalFrames, duration}.'},
-  media: {id: 'kinora09Media', no: '09', title: 'Ảnh minh hoạ', owner: 'Lâm',
-    description: 'Vào: data = {visuals}. Tìm ảnh thật (Wikimedia) hoặc vẽ minh hoạ cho các cảnh cần ảnh; ảnh người thật do Media Agent (Gemini gọi công cụ tìm ảnh) tự tìm, không bao giờ vẽ. Ra: {media} theo chỉ số cảnh; lỗi thì để trống.'},
-  director: {id: 'kinora10Director', no: '10', title: 'Director', owner: 'Hảo',
-    description: 'Vào: data = {scenes, format, demo}. Director Agent chọn dạng cảnh và viết dữ liệu hình cho từng cảnh, 6 cảnh một lượt, theo luật riêng từng phong cách (bài giảng có ví dụ mẫu Bresenham và Pythagoras, giải trí ưu tiên ảnh thật). Hình học chỉ mô tả (đa giác, hình vuông trên cạnh), code tính toạ độ. Ra: {visuals}.'},
-  spec: {id: 'kinora11Spec', no: '11', title: 'Dựng spec', owner: 'Lâm',
-    description: 'Vào: data = {timing, visuals, media, title}. buildScene ghép dữ liệu thành spec.json hợp lệ và lưu: tính đỉnh hình vuông trên cạnh, thu lưới sơ đồ vừa hình, đổi công thức kiểu LaTeX sang Unicode, sửa dữ liệu hỏng hoặc lùi về thẻ tiêu đề. Ra: {slug}.'},
-  render: {id: 'kinora12Render', no: '12', title: 'Render', owner: 'Khang',
-    description: 'Vào: job. Bắt đầu render Remotion, hỏi trạng thái mỗi 5 giây, báo video hoàn tất hoặc dừng có lỗi. Ra: {status}.'},
-  errors: {id: 'motionAgentErrors', no: '13', title: 'Xử lý lỗi', owner: 'Khang', file: 'motion-agent-error-workflow.json',
-    description: 'Error Workflow của luồng điều phối: lượt chạy lỗi ở bất kỳ luồng con nào thì báo Kinora đánh dấu job lỗi.'},
-  progress: {id: 'kinora14Progress', no: '14', title: 'Báo tiến độ', owner: 'Thái',
-    description: 'Vào: data = {stage, progress, message, status?}. Gửi tiến độ về Studio. Lỗi gửi không bao giờ làm dừng pipeline. Ra: {ok}.'},
+  main: {id: 'motionAgentPipeline', no: '00', title: 'Điều phối', owner: 'Hảo', file: 'motion-agent-workflow.json', stage: null,
+    purpose: 'Nhận webhook từ Kinora, gọi 12 luồng con theo thứ tự, giữ hai vòng viết lại (Critic chưa đạt, người duyệt yêu cầu viết lại) và nhánh chạy tiếp từ bước giọng đọc.',
+    input: 'Webhook POST motion-agent-generate (header x-kinora-webhook-secret): {jobId, slug, content, templateId, options, callbackUrl, pipelineUrl, runnerToken, resume?}.',
+    output: 'Không trả dữ liệu: video do 12 Render báo về Kinora. Luồng con nào lỗi thì luồng này lỗi theo và n8n chạy 13 Xử lý lỗi.'},
+  intake: {id: 'kinora01Intake', no: '01', title: 'Tiếp nhận & kiểm tra', owner: 'Thái', stage: 'setup',
+    purpose: 'Kiểm tra yêu cầu trước khi tốn lượt gọi model: trường bắt buộc, độ dài brief, template, URL, tuỳ chọn và dữ liệu chạy tiếp. Chuẩn hoá tuỳ chọn (giá trị lạ → mặc định, có cảnh báo). Sai thì báo Kinora lý do rồi dừng.',
+    input: 'data = {body: yêu cầu webhook từ Kinora, executionId}.',
+    output: '{job}: hồ sơ job đã kiểm tra (slug, template, options, chapters, minWords–maxWords, today, executionId) dùng cho mọi luồng sau.'},
+  research: {id: 'kinora02Research', no: '02', title: 'Nghiên cứu & dàn ý', owner: 'Thái', stage: 'planner',
+    purpose: 'Lưu context, Research & Plan Agent tra Wikipedia khi cần dữ kiện, lập dàn ý và chọn dạng video, lưu plan.json. Sau này gắn RAG (SCRUM-27) tại đây.',
+    input: 'job (data trống).',
+    output: '{plan}: topic, audience, angle, keyFacts, outline, format, demo.'},
+  write: {id: 'kinora03Write', no: '03', title: 'Viết kịch bản', owner: 'Thái', stage: 'teller',
+    purpose: 'Chia dàn ý thành từng phần khoảng một phút, Script Writer viết từng phần theo ngân sách số từ, gom lại và cảnh báo khi lệch thời lượng.',
+    input: 'data = {plan, feedback, attempt}.',
+    output: '{script, wordCount, lengthWarning}.'},
+  review: {id: 'kinora04Review', no: '04', title: 'Kiểm duyệt', owner: 'Lâm', stage: 'review',
+    purpose: 'Critic Agent chấm kịch bản 0–10 (chính xác, hook, mạch lạc, độ dài, nhạy cảm); cổng chất lượng quyết định viết lại hay chuyển người duyệt.',
+    input: 'data = {plan, script, wordCount, lengthWarning, attempt}.',
+    output: '{script, critique, attempt, passed, feedback}.'},
+  approval: {id: 'kinora05Approval', no: '05', title: 'Người duyệt kịch bản', owner: 'Hảo', stage: 'review',
+    purpose: 'Lưu script.json, gửi kịch bản cho Kinora rồi chờ người duyệt (Wait, tối thiểu 30 phút). Rẽ 4 nhánh: duyệt, yêu cầu viết lại, hết giờ chờ (dừng), quá số lượt viết (dừng).',
+    input: 'data = {script, critique, attempt}.',
+    output: '{approved, feedback}.'},
+  voice: {id: 'kinora06Voice', no: '06', title: 'Giọng đọc', owner: 'Lâm', stage: 'audio',
+    purpose: 'Chia lời đọc thành phần ≤ 180 từ, Gemini TTS (có model dự phòng) chỉ nhận lời đọc, lưu voice từng phần, bỏ qua phần đã có khi chạy tiếp.',
+    input: 'data = {script, doneParts}.',
+    output: '{parts}: số phần audio.'},
+  captions: {id: 'kinora07Captions', no: '07', title: 'Phụ đề & timeline', owner: 'Lâm', stage: 'transcribe',
+    purpose: 'Groq Whisper lấy mốc thời gian từng từ cho từng phần audio, rồi Kinora ghép audio và timeline.',
+    input: 'data = {script, doneParts, parts}.',
+    output: '{timeline}: duration, words, segments.'},
+  timing: {id: 'kinora08Timing', no: '08', title: 'Căn thời gian cảnh', owner: 'Duy', stage: 'transcribe',
+    purpose: 'Kiểm tra transcript Whisper, đặt mỗi cảnh vào chỗ 4 từ đầu của nó được đọc (bỏ dấu, khớp 2/4 từ là đủ; không thấy thì chia theo số từ), nới cảnh quá ngắn bằng khung hình của cảnh bên cạnh, cảnh báo cảnh quá dài.',
+    input: 'data = {script, timeline}.',
+    output: '{scenes, totalFrames, duration}.'},
+  media: {id: 'kinora09Media', no: '09', title: 'Ảnh minh hoạ', owner: 'Duy', stage: 'spec',
+    purpose: 'Chọn cảnh cần ảnh, tìm ảnh thật (Wikimedia) hoặc vẽ minh hoạ; ảnh người thật do Media Agent tìm, không bao giờ vẽ. Đếm cảnh thiếu ảnh; thiếu hay lỗi thì cảnh đó dựng không có ảnh.',
+    input: 'data = {visuals}.',
+    output: '{media}: ảnh theo chỉ số cảnh (có thể trống).'},
+  director: {id: 'kinora10Director', no: '10', title: 'Director', owner: 'Duy', stage: 'spec',
+    purpose: 'Director Agent chọn dạng cảnh và viết dữ liệu hình cho từng cảnh, 6 cảnh một lượt, theo luật riêng từng phong cách (bài giảng có ví dụ mẫu Bresenham và Pythagoras, giải trí ưu tiên ảnh thật).',
+    input: 'data = {scenes, format, demo}.',
+    output: '{visuals}: một phần tử cho mỗi cảnh.'},
+  spec: {id: 'kinora11Spec', no: '11', title: 'Dựng spec', owner: 'Khang', stage: 'spec',
+    purpose: 'Kiểm tra dữ liệu ba bước trước, buildScene ghép thành spec.json, kiểm tra spec bằng đúng luật Kinora dùng lúc render rồi mới lưu; sai thì dừng với danh sách lỗi dễ đọc.',
+    input: 'data = {timing, visuals, media, title}.',
+    output: '{slug}.'},
+  render: {id: 'kinora12Render', no: '12', title: 'Render', owner: 'Khang', stage: 'render',
+    purpose: 'Bắt đầu render Remotion, hỏi trạng thái mỗi 5 giây, báo video hoàn tất hoặc dừng có lỗi.',
+    input: 'job (data trống).',
+    output: '{status}.'},
+  errors: {id: 'motionAgentErrors', no: '13', title: 'Xử lý lỗi', owner: 'Hảo', file: 'motion-agent-error-workflow.json', stage: null,
+    purpose: 'Error Workflow của 00 Điều phối: phân loại lỗi (hết quota/429, quá thời gian, Kinora từ chối, dừng có chủ đích, lỗi node n8n), báo Kinora đánh dấu job lỗi và ghi sự kiện theo từng loại.',
+    input: 'Dữ liệu Error Trigger của n8n: {execution: {id, lastNodeExecuted, error}, workflow}.',
+    output: 'Không trả dữ liệu.'},
+  progress: {id: 'kinora14Progress', no: '14', title: 'Báo tiến độ', owner: 'Khang', stage: null,
+    purpose: 'Kiểm tra và chuẩn hoá báo cáo tiến độ (stage hợp lệ, % theo stage nếu thiếu, status), gửi về Studio và ghi sự kiện. Kinora không nhận thì chỉ ghi cảnh báo, không bao giờ làm dừng pipeline.',
+    input: 'data = {stage, progress?, message, status?}.',
+    output: '{ok}: Kinora đã nhận báo cáo hay chưa.'},
 };
-for (const f of Object.values(FLOW)) {
-  f.name = `Kinora · ${f.no} ${f.title}`;
+for (const [key, f] of Object.entries(FLOW)) {
+  f.name = `Kinora · ${f.no} ${f.title} — ${f.owner}`;
   f.call = `${f.no} ${f.title}`;
   f.file ??= `subworkflows/${f.no}-${f.id.replace(/^kinora\d+/, '').toLowerCase()}.json`;
+  // Value of pipeline_events.workflow, e.g. "01-intake".
+  f.code = `${f.no}-${key === 'main' ? 'orchestrator' : key}`;
+  f.description = `${f.purpose} Vào: ${f.input} Ra: ${f.output}`;
 }
+// Sticky-note colour of each member in the overview (n8n colours 1–7).
+const OWNERS = {Hảo: 3, Thái: 4, Lâm: 5, Duy: 6, Khang: 2};
 
 const built = [];
 let current;
 /** Starts building a workflow; node(), link() and chain() add to it until the next flow(). */
-const flow = (key) => { current = {...FLOW[key], key, nodes: [], connections: {}}; built.push(current); return current; };
+const flow = (key) => { current = {...FLOW[key], key, nodes: [], connections: {}, rows: {}}; built.push(current); return current; };
 const node = (name, type, typeVersion, parameters, extra = {}) => {
   if (current.nodes.some((n) => n.name === name)) throw new Error(`Duplicate node "${name}" in ${current.name}`);
   const n = {id: randomUUID(), name, type, typeVersion, position: [0, 0], parameters, ...extra};
+  // row: vertical offset of a branch on the canvas (layout only, not part of the node).
+  if (n.row) current.rows[name] = n.row;
   delete n.row;
   current.nodes.push(n);
   return name;
@@ -132,8 +174,70 @@ const callFlow = (name, target, dataExpr, jobExpr, extra = {}) => node(name, 'n8
 }, extra);
 
 /** Progress to Studio through 14 · Báo tiến độ; a failed report must never stop the pipeline. */
-const report = (name, stage, progress, message, status = null) => callFlow(name, FLOW.progress,
-  `({stage: '${stage}', progress: ${progress}, message: ${message}${status ? `, status: '${status}'` : ''}})`, JOB, {onError: 'continueRegularOutput'});
+// stage is a Kinora stage name, or {expr} for one computed at run time.
+const stageExpr = (stage) => typeof stage === 'string' ? `'${stage}'` : stage.expr;
+const report = (name, stage, progress, message, status = null, {job = JOB, row} = {}) => callFlow(name, FLOW.progress,
+  `({stage: ${stageExpr(stage)}, progress: ${progress}, message: ${message}${status ? `, status: '${status}'` : ''}})`, job, {onError: 'continueRegularOutput', row});
+
+// ─── Event log (Postgres) ────────────────────────────────────────────────────
+// Each workflow writes a row to pipeline_events at its key points, so the team can query what
+// happened in a run without opening n8n. The database is optional: a missing credential or a
+// database that is down only fails the log node, which continues with its error as output, so
+// nodes after a log always read their data from a named node, never from $json.
+const PG = {postgres: {id: 'kinoraPostgres', name: 'Kinora Postgres'}};
+const EVENT_COLUMNS = ['job_id', 'workflow', 'owner', 'stage', 'level', 'message', 'node'];
+const LEVELS = ['info', 'warn', 'error'];
+/**
+ * Inserts one pipeline_events row (parameterised insert, never SQL built from strings).
+ * message is a JavaScript expression; stage a Kinora stage, {expr} or null; about names the node
+ * the event is about (default: the log node).
+ */
+const logEvent = (name, {message, level = 'info', stage = current.stage, about = name, job = `${JOB}.jobId`, row} = {}) => {
+  if (!LEVELS.includes(level)) throw new Error(`Unknown event level ${level}`);
+  // A column left out of the mapping gets its database default (stage: null).
+  const stageValue = stage === null ? {} : {stage: typeof stage === 'string' ? stage : `={{ ${stage.expr} }}`};
+  return node(name, 'n8n-nodes-base.postgres', 2.6, {
+    operation: 'insert',
+    schema: {__rl: true, mode: 'list', value: 'public', cachedResultName: 'public'},
+    table: {__rl: true, mode: 'list', value: 'pipeline_events', cachedResultName: 'pipeline_events'},
+    columns: {
+      mappingMode: 'defineBelow',
+      value: {
+        ...(job === null ? {} : {job_id: `={{ ${job} || null }}`}), workflow: current.code, owner: current.owner, ...stageValue, level,
+        message: `={{ String(${message}).slice(0, 2000) }}`, node: typeof about === 'string' ? about : `={{ ${about.expr} }}`,
+      },
+      matchingColumns: [],
+      schema: EVENT_COLUMNS.map((id) => ({id, displayName: id, required: id === 'workflow' || id === 'level' || id === 'message', defaultMatch: false, display: true, type: 'string', canBeUsedToMatch: true})),
+      attemptToConvertTypes: false, convertFieldsToString: false,
+    },
+    options: {},
+  }, {credentials: PG, onError: 'continueRegularOutput', executeOnce: true, alwaysOutputData: true, row});
+};
+
+/**
+ * Stops the run with a readable message (prefix + an optional expression); 00 then fails and
+ * 13 tells Kinora why. 13 recognises these stops by their prefixes.
+ */
+const STOP_PREFIXES = [];
+const stopWith = (name, prefix, rest = "''", row) => {
+  if (prefix.includes("'")) throw new Error('Stop message prefixes must not contain quotes.');
+  if (!STOP_PREFIXES.includes(prefix)) STOP_PREFIXES.push(prefix);
+  return node(name, 'n8n-nodes-base.stopAndError', 1, {errorType: 'errorMessage', errorMessage: `={{ '${prefix}' + ${rest} }}`}, {row});
+};
+
+/** Switch on a string value: one named output per case, in order. */
+const switchOn = (name, value, cases, row) => node(name, 'n8n-nodes-base.switch', 3.2, {
+  mode: 'rules',
+  rules: {values: cases.map(([key, label]) => ({
+    conditions: {
+      options: {caseSensitive: true, leftValue: '', typeValidation: 'strict', version: 2},
+      conditions: [{id: randomUUID(), leftValue: `={{ ${value} }}`, rightValue: key, operator: {type: 'string', operation: 'equals'}}],
+      combinator: 'and',
+    },
+    renameOutput: true, outputKey: label,
+  }))},
+  options: {},
+}, {row});
 
 const desk = (name, action, jsonBody, {timeout = 60000, ...extra} = {}) => node(name, 'n8n-nodes-base.httpRequest', 4.2, {
   method: 'POST', url: `={{ ${JOB}.pipelineUrl }}/${action}`,
@@ -173,31 +277,79 @@ const attachModels = (agent, outputParser, primary = ['Gemini 3.5 Flash Lite', '
   link(outputParser, agent, {type: 'ai_outputParser'});
 };
 
-// ─── 01 · Tiếp nhận & kiểm tra ──────────────────────────────────────────────────
+// ─── 01 · Tiếp nhận & kiểm tra (Thái) ──────────────────────────────────────────
 flow('intake');
 start();
+// Never throws: every problem is collected so the job can be refused with all its reasons at once.
 const validate = node('Validate Job Input', 'n8n-nodes-base.code', 2, {jsCode: `// Reject malformed jobs early so no model call is wasted.
 // data is what the orchestrator received from Kinora (the webhook body) plus its own execution id.
 const input = $json.data || {};
 const b = input.body ?? input;
+const errors = [], warnings = [];
+const text = (k) => typeof b[k] === 'string' ? b[k].trim() : '';
 const required = ['jobId', 'slug', 'content', 'templateId', 'pipelineUrl', 'callbackUrl', 'runnerToken'];
-const missing = required.filter((k) => typeof b[k] !== 'string' || !b[k].trim());
-if (missing.length) throw new Error('Thiếu trường: ' + missing.join(', '));
-if (!/^[a-z0-9-]+$/.test(b.slug)) throw new Error('Slug không hợp lệ');
-const content = b.content.trim();
-if (content.length > ${MAX_CONTENT_CHARS}) throw new Error('Content tối đa ${MAX_CONTENT_CHARS.toLocaleString('vi-VN')} ký tự (${MAX_CONTENT_CHARS}); đã nhận ' + content.length + ' ký tự sau khi loại bỏ khoảng trắng đầu/cuối.');
+const missing = required.filter((k) => !text(k));
+if (missing.length) errors.push('Thiếu trường: ' + missing.join(', '));
+if (text('slug') && !/^[a-z0-9-]+$/.test(b.slug)) errors.push('Slug không hợp lệ');
+for (const k of ['pipelineUrl', 'callbackUrl']) if (text(k) && !/^https?:\\/\\/[^\\s]+$/.test(b[k])) errors.push(k + ' phải là địa chỉ http(s)');
+const templates = ${JSON.stringify(AGENT_TEMPLATES)};
+if (text('templateId') && !templates.includes(b.templateId)) errors.push('Template chưa hỗ trợ pipeline n8n: ' + b.templateId);
+// A resumed run carries the approved script and the audio parts already saved (Kinora "Chạy tiếp").
+const resume = b.resume;
+if (resume !== undefined && resume !== null) {
+  const scenes = resume.script && resume.script.scenes;
+  if (!Array.isArray(scenes) || !scenes.length || scenes.some((s) => !s || typeof s.narration !== 'string' || !s.narration.trim())) errors.push('Dữ liệu chạy tiếp thiếu kịch bản đã duyệt (cảnh nào cũng cần lời đọc)');
+  if (resume.doneParts !== undefined && !(Array.isArray(resume.doneParts) && resume.doneParts.every((n) => Number.isInteger(n) && n >= 0))) errors.push('doneParts phải là danh sách số phần audio đã có');
+}
+const content = text('content');
+// Kinora asks for 20 characters; a resumed run skips research, so its brief is only kept for the record.
+if (content && !resume && content.length < 20) errors.push('Content cần ít nhất 20 ký tự để tạo video; đã nhận ' + content.length + ' ký tự.');
+if (content.length > ${MAX_CONTENT_CHARS}) errors.push('Content tối đa ${MAX_CONTENT_CHARS.toLocaleString('vi-VN')} ký tự (${MAX_CONTENT_CHARS}); đã nhận ' + content.length + ' ký tự sau khi loại bỏ khoảng trắng đầu/cuối.');
+const executionId = String(input.executionId || '');
+if (errors.length) return [{json: {jobId: text('jobId'), slug: text('slug'), callbackUrl: text('callbackUrl'), runnerToken: text('runnerToken'), executionId, intakeCheck: {errors, warnings}}}];
 const today = $now.setZone('Asia/Ho_Chi_Minh').toFormat('dd/LL/yyyy');
-// Output options chosen in Kinora Studio (already validated server-side; defaults keep old clients working).
+// Output options chosen in Kinora Studio (already validated server-side): an unknown value falls back
+// to the default with a warning, a missing one silently, so old clients keep working.
 const o = b.options || {};
-const duration = ${JSON.stringify(VIDEO_OPTIONS.duration)}.includes(o.duration) ? o.duration : 45;
+const allowed = ${JSON.stringify(VIDEO_OPTIONS)};
+const defaults = {aspect: '9:16', quality: '1080p', voice: 'Achird', duration: 45};
+const pick = (key) => {
+  if (o[key] === undefined || o[key] === null || o[key] === '') return defaults[key];
+  if (allowed[key].includes(o[key])) return o[key];
+  warnings.push(key + ' "' + o[key] + '" không hợp lệ, dùng ' + defaults[key]);
+  return defaults[key];
+};
+const duration = pick('duration');
 const words = [Math.round(duration * 2.35), Math.round(duration * 2.85)];
-const options = {aspect: o.aspect || '9:16', quality: o.quality || '1080p', voice: o.voice || 'Achird', music: o.music !== false, duration, chapters: Math.ceil(duration / 60), minWords: words[0], maxWords: words[1]};
+const options = {aspect: pick('aspect'), quality: pick('quality'), voice: pick('voice'), music: o.music !== false, duration, chapters: Math.ceil(duration / 60), minWords: words[0], maxWords: words[1]};
 // executionId: the orchestrator run Kinora links this job to; sub-workflows report it, not their own.
-return [{json: {...b, content, today, options, executionId: String(input.executionId || '')}}];`});
-ret(`return [{json: {job: $json}}];`);
-chain('Start', validate, 'Return');
+return [{json: {...b, content, today, options, executionId, intakeCheck: {errors, warnings}}}];`});
+const V = "$('Validate Job Input').first().json";
+const valid = ifTrue('Yêu cầu hợp lệ?', `${V}.intakeCheck.errors.length === 0`);
+// Refused: Kinora learns why at once instead of waiting 60 seconds for a first pipeline call.
+const logRefused = logEvent('Ghi sự kiện: từ chối yêu cầu', {level: 'error', job: `${V}.jobId`, about: 'Validate Job Input',
+  message: `'Từ chối job ' + (${V}.slug || '?') + ': ' + ${V}.intakeCheck.errors.join('; ')`, row: 260});
+const tellRefused = report('Báo Kinora: từ chối', 'setup', 0, `'Yêu cầu không hợp lệ: ' + ${V}.intakeCheck.errors.join('; ')`, 'failed', {job: V, row: 260});
+const refuse = stopWith('Dừng: yêu cầu không hợp lệ', 'Yêu cầu không hợp lệ: ', `${V}.intakeCheck.errors.join('; ')`, 260);
+const hasWarnings = ifTrue('Có cảnh báo tuỳ chọn?', `${V}.intakeCheck.warnings.length > 0`);
+const logWarnings = logEvent('Ghi sự kiện: cảnh báo tuỳ chọn', {level: 'warn', job: `${V}.jobId`, about: 'Validate Job Input',
+  message: `'Tuỳ chọn đã thay bằng mặc định: ' + ${V}.intakeCheck.warnings.join('; ')`, row: -200});
+const logAccepted = logEvent('Ghi sự kiện: nhận job', {job: `${V}.jobId`, about: 'Validate Job Input',
+  message: `'Nhận job ' + ${V}.slug + ' · ' + ${V}.templateId + ' · ' + ${V}.options.duration + ' giây · ' + ${V}.options.aspect + (${V}.resume ? ' · chạy tiếp từ giọng đọc' : '')`});
+// A resumed run starts at the voice step, so its stage stays "audio".
+const rAccepted = report('Báo tiến độ: đã nhận yêu cầu', {expr: `${V}.resume ? 'audio' : 'setup'`}, 5,
+  `'Đã kiểm tra yêu cầu' + (${V}.intakeCheck.warnings.length ? ' (' + ${V}.intakeCheck.warnings.join('; ') + ')' : '')`, null, {job: V});
+ret(`// The check result stays inside this workflow; the job profile goes to every later stage.
+const {intakeCheck, ...job} = $('Validate Job Input').first().json;
+return [{json: {job}}];`);
+chain('Start', validate, valid);
+link(valid, logRefused, {output: 1}); chain(logRefused, tellRefused, refuse);
+link(valid, hasWarnings, {output: 0});
+link(hasWarnings, logWarnings, {output: 0}); link(logWarnings, logAccepted);
+link(hasWarnings, logAccepted, {output: 1});
+chain(logAccepted, rAccepted, 'Return');
 
-// ─── 02 · Nghiên cứu & dàn ý ────────────────────────────────────────────────────
+// ─── 02 · Nghiên cứu & dàn ý (Thái) ─────────────────────────────────────────────
 flow('research');
 start();
 const saveContext = desk('Save Context', 'artifact', `={{ JSON.stringify({name: 'context', data: ${JOB}.content}) }}`);
@@ -236,12 +388,15 @@ const planParser = parser('Plan Schema', {
 }, 300);
 const wiki = node('Wikipedia', '@n8n/n8n-nodes-langchain.toolWikipedia', 1, {}, {position: [1100, 420]});
 const savePlan = desk('Save Plan', 'artifact', "={{ JSON.stringify({name: 'plan', data: $json.output}) }}");
+const PL = "$('Research & Plan Agent').first().json.output";
+const logPlan = logEvent('Ghi sự kiện: đã lập dàn ý', {about: 'Research & Plan Agent',
+  message: `'Dàn ý "' + ${PL}.topic + '": ' + ${PL}.outline.length + ' phần, ' + ${PL}.keyFacts.length + ' dữ kiện, dạng ' + (${PL}.format || 'giai-thich')`});
 ret(`return [{json: {plan: $('Research & Plan Agent').first().json.output}}];`);
-chain('Start', saveContext, rPlanner, planner, savePlan, 'Return');
+chain('Start', saveContext, rPlanner, planner, savePlan, logPlan, 'Return');
 link(wiki, planner, {type: 'ai_tool'});
 attachModels(planner, planParser);
 
-// ─── 03 · Viết kịch bản ─────────────────────────────────────────────────────────
+// ─── 03 · Viết kịch bản (Thái) ──────────────────────────────────────────────────
 flow('write');
 start();
 const rTeller = report('Report: Writer', 'teller', 30, "'Script Writer đang viết lời thoại (lần ' + $('Start').first().json.data.attempt + ')'");
@@ -281,14 +436,17 @@ const scriptParser = parser('Script Schema', {
   },
 }, 300);
 current.nodes.find(n => n.name === writer).parameters.text += `\nMỗi từ được tính bằng cách tách khoảng trắng. Ngân sách cho phần hiện tại vẫn là {{ $('Writer Parts').first(1).json.minWords }}–{{ $('Writer Parts').first(1).json.maxWords }} từ, kể cả khi góp ý toàn bài yêu cầu bổ sung. Không áp dụng ngân sách toàn bài cho riêng phần này.`;
+const CSC = "$('Collect Script').last().json";
+const logScript = logEvent('Ghi sự kiện: đã viết kịch bản', {level: 'info', about: 'Collect Script',
+  message: `'Lượt viết ' + $('Start').first().json.data.attempt + ': ' + ${CSC}.output.scenes.length + ' cảnh, ' + ${CSC}.wordCount + ' từ' + (${CSC}.lengthWarning ? ' · ' + ${CSC}.lengthWarning : '')`});
 ret(`const c = $('Collect Script').last().json;
 return [{json: {script: c.output, wordCount: c.wordCount, lengthWarning: c.lengthWarning}}];`);
 chain('Start', rTeller, splitWriter, writerParts);
 link(writerParts, writer, {output: 1}); link(writer, writerParts);
-link(writerParts, collectScript); chain(collectScript, 'Return');
+link(writerParts, collectScript); chain(collectScript, logScript, 'Return');
 attachModels(writer, scriptParser);
 
-// ─── 04 · Kiểm duyệt ────────────────────────────────────────────────────────────
+// ─── 04 · Kiểm duyệt (Lâm) ──────────────────────────────────────────────────────
 flow('review');
 start();
 // Same shape "Collect Script" produced before the split, so the critic prompt reads it unchanged.
@@ -321,24 +479,65 @@ ret(`const r = $('Package Draft').first().json;
 const c = r.critique;
 const feedback = r.passed ? '' : 'Critic chấm ' + c.score + '/10. Vấn đề: ' + c.issues.join('; ') + '. Hướng sửa: ' + c.suggestion;
 return [{json: {...r, feedback}}];`);
-chain('Start', draft, critic, pkg, 'Return');
+const PD = "$('Package Draft').first().json";
+const logCritique = logEvent('Ghi sự kiện: kết quả chấm', {about: 'Critic Agent',
+  message: `'Critic chấm ' + ${PD}.critique.score + '/10 lượt ' + ${PD}.attempt + (${PD}.critique.sensitive ? ' · nhạy cảm' : '') + (${PD}.passed ? ' → chuyển người duyệt' : ' → viết lại')`});
+chain('Start', draft, critic, pkg, logCritique, 'Return');
 attachModels(critic, criticParser);
 
-// ─── 05 · Người duyệt kịch bản ──────────────────────────────────────────────────
+// ─── 05 · Người duyệt kịch bản (Hảo) ────────────────────────────────────────────
 // The Wait node pauses this sub-workflow and the orchestrator with it; Kinora resumes it through resumeUrl.
+// Every rejection sends 00 back to the writer, so rewrites are capped: each one costs Gemini quota.
+const MAX_WRITE_ATTEMPTS = 8;
 flow('approval');
 start();
-const saveScript = desk('Save Script', 'artifact', "={{ JSON.stringify({name: 'script', data: Object.assign({title: $('Start').first().json.data.script.title, critique: $('Start').first().json.data.critique}, {script: $('Start').first().json.data.script.scenes.map(s => ({type: s.type, text: s.narration}))})}) }}");
+const prepareReview = node('Chuẩn bị bản duyệt', 'n8n-nodes-base.code', 2, {jsCode: `// Builds script.json and checks the draft before a person is asked to read it.
+const d = $('Start').first().json.data || {};
+const scenes = d.script && Array.isArray(d.script.scenes) ? d.script.scenes : [];
+if (!scenes.length || scenes.some((s) => typeof s.narration !== 'string' || !s.narration.trim())) throw new Error('Kịch bản gửi duyệt trống hoặc có cảnh thiếu lời đọc.');
+const words = scenes.reduce((n, s) => n + s.narration.trim().split(/\\s+/).length, 0);
+const attempt = Number.isInteger(d.attempt) && d.attempt > 0 ? d.attempt : 1;
+const score = d.critique && typeof d.critique.score === 'number' ? d.critique.score : null;
+return [{json: {
+  artifact: {title: d.script.title, critique: d.critique, script: scenes.map((s) => ({type: s.type, text: s.narration}))},
+  attempt, scenes: scenes.length, words, score,
+}}];`});
+const P = "$('Chuẩn bị bản duyệt').first().json";
+const saveScript = desk('Save Script', 'artifact', `={{ JSON.stringify({name: 'script', data: ${P}.artifact}) }}`);
+const logAsked = logEvent('Ghi sự kiện: gửi duyệt', {about: 'Request Human Approval',
+  message: `'Lượt viết ' + ${P}.attempt + ': gửi ' + ${P}.scenes + ' cảnh, ' + ${P}.words + ' từ chờ duyệt' + (${P}.score === null ? '' : ' · Critic ' + ${P}.score + '/10')`});
 const askApproval = desk('Request Human Approval', 'approval', "={{ JSON.stringify({resumeUrl: $execution.resumeUrl, script: $('Start').first().json.data.script, critic: $('Start').first().json.data.critique}) }}");
 const waitApproval = node('Wait for Approval', 'n8n-nodes-base.wait', 1.1, {
   resume: 'webhook', httpMethod: 'POST', limitWait: true, limitType: 'afterTimeInterval', resumeAmount: "={{ Math.max(30, $('Start').first().json.job.options.duration / 30) }}", resumeUnit: 'minutes', options: {},
 }, {webhookId: 'motion-agent-approval'});
-ret(`if (!$json.body) throw new Error('Hết thời gian chờ duyệt kịch bản.');
-const approved = $json.body.decision === 'approve';
-return [{json: {approved, feedback: approved ? '' : 'Người duyệt yêu cầu: ' + ($json.body.feedback || 'viết lại hấp dẫn và chính xác hơn')}}];`);
-chain('Start', saveScript, askApproval, waitApproval, 'Return');
+// The Wait node ends with Kinora's {decision, feedback} as body, or without a body when its time limit passed.
+const readDecision = node('Đọc quyết định', 'n8n-nodes-base.code', 2, {jsCode: `const body = $json.body;
+const attempt = $('Chuẩn bị bản duyệt').first().json.attempt;
+const note = body && typeof body.feedback === 'string' ? body.feedback.trim().slice(0, 2000) : '';
+let outcome = !body ? 'timeout' : body.decision === 'approve' ? 'approve' : 'reject';
+if (outcome === 'reject' && attempt >= ${MAX_WRITE_ATTEMPTS}) outcome = 'too-many';
+const approved = outcome === 'approve';
+return [{json: {outcome, approved, attempt, note, feedback: approved ? '' : 'Người duyệt yêu cầu: ' + (note || 'viết lại hấp dẫn và chính xác hơn')}}];`});
+const D = "$('Đọc quyết định').first().json";
+const decision = switchOn('Quyết định của người duyệt', `${D}.outcome`, [['approve', 'Duyệt'], ['reject', 'Viết lại'], ['timeout', 'Hết giờ'], ['too-many', 'Quá số lượt']]);
+const logApproved = logEvent('Ghi sự kiện: đã duyệt', {about: 'Wait for Approval', message: `'Người duyệt đã duyệt kịch bản lượt ' + ${D}.attempt`});
+const logRewrite = logEvent('Ghi sự kiện: yêu cầu viết lại', {level: 'warn', about: 'Wait for Approval', row: 200,
+  message: `'Người duyệt yêu cầu viết lại lượt ' + ${D}.attempt + ': ' + (${D}.note || '(không ghi chú)')`});
+const logTimeout = logEvent('Ghi sự kiện: hết giờ duyệt', {level: 'error', about: 'Wait for Approval', row: 400,
+  message: "'Hết thời gian chờ duyệt kịch bản (' + Math.max(30, $('Start').first().json.job.options.duration / 30) + ' phút)'"});
+const stopTimeout = stopWith('Dừng: hết giờ duyệt', 'Hết thời gian chờ duyệt kịch bản.', "''", 400);
+const logTooMany = logEvent('Ghi sự kiện: quá số lượt viết', {level: 'error', about: 'Wait for Approval', row: 600,
+  message: `'Người duyệt từ chối lượt ' + ${D}.attempt + ', đã tới giới hạn ${MAX_WRITE_ATTEMPTS} lượt viết'`});
+const stopTooMany = stopWith('Dừng: quá số lượt viết', 'Đã tới giới hạn lượt viết lại: ', `'đã viết ' + ${D}.attempt + ' lượt (tối đa ${MAX_WRITE_ATTEMPTS}) mà người duyệt vẫn yêu cầu viết lại. Tạo lượt chạy mới với yêu cầu rõ hơn.'`, 600);
+ret(`const d = $('Đọc quyết định').first().json;
+return [{json: {approved: d.approved, feedback: d.feedback}}];`);
+chain('Start', prepareReview, saveScript, logAsked, askApproval, waitApproval, readDecision, decision);
+link(decision, logApproved, {output: 0}); link(decision, logRewrite, {output: 1});
+link(decision, logTimeout, {output: 2}); link(decision, logTooMany, {output: 3});
+link(logApproved, 'Return'); link(logRewrite, 'Return');
+chain(logTimeout, stopTimeout); chain(logTooMany, stopTooMany);
 
-// ─── 06 · Giọng đọc: Gemini TTS ─────────────────────────────────────────────────
+// ─── 06 · Giọng đọc: Gemini TTS (Lâm) ───────────────────────────────────────────
 flow('voice');
 start();
 const rAudio = report('Report: Audio', 'audio', 55, "'Gemini TTS đang đọc kịch bản'");
@@ -373,6 +572,8 @@ const tts = ttsCall('Gemini TTS', 'gemini-3.1-flash-tts-preview', {onError: 'con
 const hasAudio = ifTrue('Has Audio?', "Boolean($json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data)");
 const ttsFallback = ttsCall('Gemini TTS (fallback)', 'gemini-3.8-flash-lite-tts', {row: 300});
 const saveVoice = desk('Save Voice', 'voice', "={{ JSON.stringify({part: $('Audio Parts').first(1).json.index, audioBase64: $json.candidates[0].content.parts[0].inlineData.data, mimeType: $json.candidates[0].content.parts[0].inlineData.mimeType}) }}");
+const logVoice = logEvent('Ghi sự kiện: đã đọc xong', {about: 'Save Voice',
+  message: "'Giọng ' + $('Start').first().json.job.options.voice + ': ' + $('Split Audio').all().length + ' phần audio, ' + ($('Start').first().json.data.doneParts || []).length + ' phần có sẵn từ lượt trước'"});
 ret(`return [{json: {parts: $('Split Audio').all().length}}];`);
 chain('Start', rAudio, splitAudio, audioParts);
 link(audioParts, partSaved, {output: 1});
@@ -382,9 +583,9 @@ link(tts, ttsFallback, {output: 1});
 link(hasAudio, ttsFallback, {output: 1});
 link(ttsFallback, saveVoice);
 chain(hasAudio, saveVoice, audioParts);
-link(audioParts, 'Return');
+link(audioParts, logVoice); chain(logVoice, 'Return');
 
-// ─── 07 · Phụ đề & timeline: Groq Whisper STT ───────────────────────────────────
+// ─── 07 · Phụ đề & timeline: Groq Whisper STT (Lâm) ─────────────────────────────
 flow('captions');
 start();
 const rStt = report('Report: Transcribe', 'transcribe', 65, "'Groq Whisper đang lấy word timestamps'");
@@ -415,17 +616,47 @@ const stt = node('Groq Whisper STT', 'n8n-nodes-base.httpRequest', 4.2, {
 const saveTimeline = desk('Save Timeline', 'timeline', "={{ JSON.stringify(Object.assign({}, $json, {part: $('Transcribe Parts').first(1).json.index})) }}");
 const finalizeAudio = desk('Join Audio & Timeline', 'audio-finalize', "={{ JSON.stringify({count: $('Start').first().json.data.parts}) }}");
 current.nodes.find(n => n.name === finalizeAudio).parameters.options.timeout = 600000;
-ret(`return [{json: {timeline: $json}}];`);
+const TL = "$('Join Audio & Timeline').first().json";
+const logTimeline = logEvent('Ghi sự kiện: đã ghép timeline', {about: 'Join Audio & Timeline',
+  message: `'Ghép ' + $('Start').first().json.data.parts + ' phần: ' + Number(${TL}.duration).toFixed(1) + ' giây, ' + (${TL}.words || []).length + ' từ có mốc thời gian'`});
+ret(`return [{json: {timeline: $('Join Audio & Timeline').first().json}}];`);
 chain('Start', rStt, splitTranscribe, transcribeParts);
 link(transcribeParts, partTranscribed, {output: 1});
 link(partTranscribed, transcribeParts, {output: 0});
 link(partTranscribed, getVoice, {output: 1});
 chain(getVoice, stt, saveTimeline, transcribeParts);
-link(transcribeParts, finalizeAudio); chain(finalizeAudio, 'Return');
+link(transcribeParts, finalizeAudio); chain(finalizeAudio, logTimeline, 'Return');
 
-// ─── 08 · Căn thời gian cảnh ────────────────────────────────────────────────────
+// ─── 08 · Căn thời gian cảnh (Duy) ──────────────────────────────────────────────
 flow('timing');
 start();
+const checkTranscript = node('Kiểm tra transcript', 'n8n-nodes-base.code', 2, {jsCode: `// Whisper output and script must be usable before any scene is placed.
+const d = $('Start').first().json.data || {};
+const scenes = d.script && Array.isArray(d.script.scenes) ? d.script.scenes : [];
+const t = d.timeline || {};
+const words = Array.isArray(t.words) ? t.words : [];
+const errors = [], warnings = [];
+if (!scenes.length) errors.push('Kịch bản không có cảnh nào');
+const empty = scenes.map((s, i) => (typeof s.narration === 'string' && s.narration.trim() ? -1 : i)).filter((i) => i >= 0);
+if (empty.length) errors.push('Cảnh ' + empty.map((i) => i + 1).join(', ') + ' thiếu lời đọc');
+if (!words.length) errors.push('STT không trả về word timestamps');
+const broken = words.filter((w) => !Number.isFinite(w.start) || !Number.isFinite(w.end) || w.end < w.start).length;
+if (broken) errors.push(broken + ' từ trong timeline thiếu mốc thời gian hợp lệ');
+let backwards = 0;
+for (let i = 1; i < words.length; i++) if (words[i].start < words[i - 1].start) backwards++;
+if (backwards) warnings.push(backwards + ' từ có mốc thời gian lùi lại so với từ trước');
+const scriptWords = scenes.reduce((n, s) => n + (typeof s.narration === 'string' ? s.narration.trim().split(/\\s+/).filter(Boolean).length : 0), 0);
+// Whisper splits and merges words differently, but a large gap means audio is missing or extra.
+const ratio = scriptWords ? words.length / scriptWords : 0;
+if (words.length && scriptWords && (ratio < 0.6 || ratio > 1.6)) warnings.push('Whisper nghe được ' + words.length + ' từ, kịch bản có ' + scriptWords + ' từ: căn cảnh có thể lệch');
+const duration = Number(t.duration) || (words.length ? words[words.length - 1].end : 0);
+if (words.length && !(duration > 0)) errors.push('Timeline không có thời lượng');
+return [{json: {errors, warnings, stats: {scenes: scenes.length, scriptWords, heardWords: words.length, duration}}}];`});
+const TC = "$('Kiểm tra transcript').first().json";
+const transcriptOk = ifTrue('Transcript dùng được?', `${TC}.errors.length === 0`);
+const logBadTranscript = logEvent('Ghi sự kiện: transcript lỗi', {level: 'error', about: 'Kiểm tra transcript', row: 260,
+  message: `'Không căn được thời gian cảnh: ' + ${TC}.errors.join('; ')`});
+const stopBadTranscript = stopWith('Dừng: transcript lỗi', 'Không căn được thời gian cảnh: ', `${TC}.errors.join('; ')`, 260);
 const timing = node('Compute Scene Timing', 'n8n-nodes-base.code', 2, {jsCode: `// Align script scenes to spoken audio. Each scene starts at the word where its
 // narration is heard: its first four words are looked up in Whisper's word list
 // near where the word counts put them (STT writes numbers and names differently,
@@ -465,12 +696,59 @@ const timed = scenes.map((s, i) => {
   const durationFrames = (i < scenes.length - 1 ? starts[i + 1] : end) - startFrame;
   return {...s, startFrame, durationFrames, audioSegment: {start: startFrame / FPS, end: (startFrame + durationFrames) / FPS, text: s.narration}};
 });
-if (timed.some((s) => s.durationFrames < 15)) throw new Error('Có cảnh quá ngắn sau khi căn timing');
 return [{json: {scenes: timed, totalFrames: end, duration}}];`});
-ret(`return [{json: {scenes: $json.scenes, totalFrames: $json.totalFrames, duration: $json.duration}}];`);
-chain('Start', timing, 'Return');
+// Scenes shorter than 1.2 s flash by; borrow frames from a neighbour that stays long enough.
+const MIN_FRAMES = 36, HARD_MIN = 15, LONG_FRAMES = 20 * 30;
+const adjust = node('Điều chỉnh cảnh ngắn/dài', 'n8n-nodes-base.code', 2, {jsCode: `const FPS = 30, MIN = ${MIN_FRAMES}, HARD_MIN = ${HARD_MIN}, LONG = ${LONG_FRAMES};
+const timed = $('Compute Scene Timing').first().json;
+const scenes = timed.scenes.map((s) => ({...s}));
+const adjusted = [];
+for (let i = 0; i < scenes.length; i++) {
+  const s = scenes[i];
+  if (s.durationFrames >= MIN) continue;
+  const before = s.durationFrames, need = MIN - before;
+  const prev = scenes[i - 1], next = scenes[i + 1];
+  const slackPrev = prev ? Math.max(0, prev.durationFrames - MIN) : 0;
+  const slackNext = next ? Math.max(0, next.durationFrames - MIN) : 0;
+  // Take from the neighbour with more room first, then the other one.
+  let fromPrev = 0, fromNext = 0;
+  if (slackPrev >= slackNext) { fromPrev = Math.min(need, slackPrev); fromNext = Math.min(need - fromPrev, slackNext); }
+  else { fromNext = Math.min(need, slackNext); fromPrev = Math.min(need - fromNext, slackPrev); }
+  if (fromPrev) { prev.durationFrames -= fromPrev; s.startFrame -= fromPrev; s.durationFrames += fromPrev; }
+  if (fromNext) { next.startFrame += fromNext; next.durationFrames -= fromNext; s.durationFrames += fromNext; }
+  if (fromPrev || fromNext) adjusted.push('cảnh ' + (i + 1) + ': ' + (before / FPS).toFixed(1) + 's → ' + (s.durationFrames / FPS).toFixed(1) + 's');
+}
+for (const s of scenes) s.audioSegment = {...s.audioSegment, start: s.startFrame / FPS, end: (s.startFrame + s.durationFrames) / FPS};
+const tooShort = scenes.map((s, i) => (s.durationFrames < HARD_MIN ? 'cảnh ' + (i + 1) + ' (' + s.durationFrames + ' khung hình)' : '')).filter(Boolean);
+const long = scenes.map((s, i) => (s.durationFrames > LONG ? 'cảnh ' + (i + 1) + ' dài ' + Math.round(s.durationFrames / FPS) + 's' : '')).filter(Boolean);
+// Moving a boundary never changes the total: scenes stay back to back.
+let cursor = 0;
+for (const s of scenes) { if (s.startFrame !== cursor) throw new Error('Căn thời gian làm cảnh không liền nhau'); cursor += s.durationFrames; }
+if (cursor !== timed.totalFrames) throw new Error('Tổng khung hình thay đổi sau khi điều chỉnh');
+return [{json: {scenes, totalFrames: timed.totalFrames, duration: timed.duration, adjusted, tooShort, long}}];`});
+const AD = "$('Điều chỉnh cảnh ngắn/dài').first().json";
+const stillShort = ifTrue('Còn cảnh quá ngắn?', `${AD}.tooShort.length > 0`);
+const logTooShort = logEvent('Ghi sự kiện: cảnh quá ngắn', {level: 'error', about: 'Điều chỉnh cảnh ngắn/dài', row: -220,
+  message: `'Có cảnh quá ngắn sau khi căn timing: ' + ${AD}.tooShort.join(', ')`});
+const stopTooShort = stopWith('Dừng: cảnh quá ngắn', 'Có cảnh quá ngắn sau khi căn timing: ', `${AD}.tooShort.join(', ')`, -220);
+const needsNote = ifTrue('Có cảnh phải chỉnh?', `${AD}.adjusted.length + ${AD}.long.length + ${TC}.warnings.length > 0`);
+const logAdjusted = logEvent('Ghi sự kiện: cảnh đã chỉnh', {level: 'warn', about: 'Điều chỉnh cảnh ngắn/dài', row: 220,
+  message: `[${AD}.adjusted.length ? 'Đã nới ' + ${AD}.adjusted.join(', ') : '', ${AD}.long.length ? 'Cảnh dài, hình đứng yên lâu: ' + ${AD}.long.join(', ') : '', ${TC}.warnings.join('; ')].filter(Boolean).join(' · ')`});
+const logTimed = logEvent('Ghi sự kiện: đã căn thời gian', {about: 'Compute Scene Timing',
+  message: `'Căn ' + ${AD}.scenes.length + ' cảnh vào ' + Number(${AD}.duration).toFixed(1) + ' giây audio (' + ${AD}.totalFrames + ' khung hình)'`});
+ret(`const t = $('Điều chỉnh cảnh ngắn/dài').first().json;
+return [{json: {scenes: t.scenes, totalFrames: t.totalFrames, duration: t.duration}}];`);
+chain('Start', checkTranscript, transcriptOk);
+link(transcriptOk, logBadTranscript, {output: 1}); chain(logBadTranscript, stopBadTranscript);
+link(transcriptOk, timing, {output: 0});
+chain(timing, adjust, stillShort);
+link(stillShort, logTooShort, {output: 0}); chain(logTooShort, stopTooShort);
+link(stillShort, needsNote, {output: 1});
+link(needsNote, logAdjusted, {output: 0}); link(logAdjusted, logTimed);
+link(needsNote, logTimed, {output: 1});
+chain(logTimed, 'Return');
 
-// ─── 10 · Director → dữ liệu hình cho từng cảnh ─────────────────────────────────
+// ─── 10 · Director → dữ liệu hình cho từng cảnh (Duy) ───────────────────────────
 flow('director');
 start();
 const rSpec = report('Report: Director', 'spec', 75, "'Director Agent đang thiết kế từng cảnh'");
@@ -684,29 +962,78 @@ const directorParser = parser('Visual Schema', {
     kicker: described('Chỉ cảnh đầu: chủ đề 1–3 từ làm nhãn trên mọi cảnh'),
   }}}},
 }, 300);
-ret(`return [{json: {visuals: $json.output.scenes}}];`);
+const CV = "$('Collect Visuals').first().json.output.scenes";
+const logVisuals = logEvent('Ghi sự kiện: đã thiết kế cảnh', {about: 'Director Agent',
+  message: `'Director thiết kế ' + ${CV}.length + ' cảnh: ' + Object.entries(${CV}.reduce((n, v) => Object.assign(n, {[v.kind]: (n[v.kind] || 0) + 1}), {})).map((e) => e[0] + ' ×' + e[1]).join(', ')`});
+ret(`return [{json: {visuals: $('Collect Visuals').first().json.output.scenes}}];`);
 chain('Start', rSpec, splitVisuals, visualParts);
 link(visualParts, director, {output: 1}); link(director, visualParts);
-link(visualParts, collectVisuals); chain(collectVisuals, 'Return');
+link(visualParts, collectVisuals); chain(collectVisuals, logVisuals, 'Return');
 // The Director decides what every scene looks like, so it gets the stronger free Flash model.
 // Its own daily quota is smaller; on 429/503 it falls back to the shared Flash Lite model.
 attachModels(director, directorParser, ['Gemini 3.6 Flash (Director)', 'models/gemini-3.6-flash'], ['Gemini 3.5 Flash Lite', 'models/gemini-3.5-flash-lite']);
 
-// ─── 09 · Ảnh minh hoạ ──────────────────────────────────────────────────────────
+// ─── 09 · Ảnh minh hoạ (Duy) ────────────────────────────────────────────────────
 flow('media');
 start();
-// Images for "image" scenes; a failed search only leaves those scenes without a picture.
 // One picture per scene that shows words (diagram scenes draw their own); the first and last scenes always get one.
-// Scenes naming a real person ("person") go to the Media Agent, which searches for a real photo and never draws one;
-// it can take several Gemini calls per person, hence the longer timeout.
-const fetchMedia = desk('Fetch Media', 'media', "={{ JSON.stringify({queries: $('Start').first().json.data.visuals.map((v, i, all) => (i === 0 || i === all.length - 1 || ['image', 'photo', 'rank', 'myth', 'quote', 'stat', 'quiz', 'title'].includes(v.kind)) && (v.imagePrompt || v.imageQuery || v.person || v.source) ? {scene: i, query: v.imageQuery || '', prompt: v.imagePrompt || '', person: v.person || '', page: v.source || ''} : null).filter(Boolean)}) }}", {onError: 'continueRegularOutput', timeout: 240000});
-// A failed search leaves media empty; those scenes then render without a picture.
-ret(`return [{json: {media: $json.media || {}}}];`);
-chain('Start', fetchMedia, 'Return');
+// Scenes naming a real person ("person") go to the Media Agent, which searches for a real photo and never draws one.
+// The same selection feeds the count below and the request, so they cannot disagree.
+const MEDIA_QUERIES = "$('Start').first().json.data.visuals.map((v, i, all) => (i === 0 || i === all.length - 1 || ['image', 'photo', 'rank', 'myth', 'quote', 'stat', 'quiz', 'title'].includes(v.kind)) && (v.imagePrompt || v.imageQuery || v.person || v.source) ? {scene: i, query: v.imageQuery || '', prompt: v.imagePrompt || '', person: v.person || '', page: v.source || ''} : null).filter(Boolean)";
+const pickScenes = node('Chọn cảnh cần ảnh', 'n8n-nodes-base.code', 2, {jsCode: `const visuals = $('Start').first().json.data.visuals;
+if (!Array.isArray(visuals) || !visuals.length) throw new Error('Director không trả về cảnh nào để tìm ảnh.');
+const queries = ${MEDIA_QUERIES};
+const count = (test) => queries.filter(test).length;
+return [{json: {queries, scenes: visuals.length, needed: queries.length,
+  persons: count((q) => q.person), pages: count((q) => q.page), photos: count((q) => !q.person && !q.page && q.query), drawn: count((q) => !q.person && !q.page && !q.query)}}];`});
+const PK = "$('Chọn cảnh cần ảnh').first().json";
+const needsMedia = ifTrue('Có cảnh cần ảnh?', `${PK}.needed > 0`);
+const logNoMedia = logEvent('Ghi sự kiện: không cần ảnh', {about: 'Chọn cảnh cần ảnh', row: 260,
+  message: `'Không cảnh nào trong ' + ${PK}.scenes + ' cảnh cần ảnh (sơ đồ, công thức, biểu đồ tự vẽ)'`});
+// The search can take minutes (several Gemini calls per real person), so Studio says what it is waiting for.
+const rMedia = report('Báo tiến độ: tìm ảnh', 'spec', 80, `'Đang tìm ảnh cho ' + ${PK}.needed + '/' + ${PK}.scenes + ' cảnh' + (${PK}.persons ? ' (' + ${PK}.persons + ' ảnh người thật)' : '')`);
+const fetchMedia = desk('Fetch Media', 'media', `={{ JSON.stringify({queries: ${MEDIA_QUERIES}}) }}`, {onError: 'continueRegularOutput', timeout: 240000});
+// A failed search leaves media empty; those scenes then render without a picture (their fallback icons or text).
+const checkMedia = node('Kiểm tra ảnh từng cảnh', 'n8n-nodes-base.code', 2, {jsCode: `const r = $('Fetch Media').first().json;
+const queries = $('Chọn cảnh cần ảnh').first().json.queries;
+const failed = Boolean(r.error);
+const media = !failed && r.media && typeof r.media === 'object' ? r.media : {};
+const missing = queries.map((q) => q.scene).filter((scene) => !media[scene]);
+const error = failed ? String(r.error.message || r.error).slice(0, 300) : '';
+return [{json: {media, failed, error, found: queries.length - missing.length, needed: queries.length, missing, misses: Array.isArray(r.misses) ? r.misses.slice(0, 10) : []}}];`});
+const CM = "$('Kiểm tra ảnh từng cảnh').first().json";
+const anyMissing = ifTrue('Có cảnh thiếu ảnh?', `${CM}.missing.length > 0`);
+const logMissing = logEvent('Ghi sự kiện: cảnh thiếu ảnh', {level: 'warn', about: 'Fetch Media', row: 220,
+  message: `(${CM}.failed ? 'Không gọi được dịch vụ ảnh (' + ${CM}.error + '). ' : '') + 'Thiếu ảnh ' + ${CM}.missing.length + '/' + ${CM}.needed + ' cảnh (cảnh ' + ${CM}.missing.map((i) => i + 1).join(', ') + '), các cảnh đó dựng không có ảnh' + (${CM}.misses.length ? ': ' + ${CM}.misses.join('; ') : '')`});
+const logFound = logEvent('Ghi sự kiện: đủ ảnh', {about: 'Fetch Media', message: `'Đủ ảnh cho ' + ${CM}.found + '/' + ${CM}.needed + ' cảnh cần ảnh'`});
+ret(`const checked = $('Kiểm tra ảnh từng cảnh');
+return [{json: {media: checked.isExecuted ? checked.first().json.media : {}}}];`);
+chain('Start', pickScenes, needsMedia);
+link(needsMedia, rMedia, {output: 0}); chain(rMedia, fetchMedia, checkMedia, anyMissing);
+link(anyMissing, logMissing, {output: 0}); link(anyMissing, logFound, {output: 1});
+link(needsMedia, logNoMedia, {output: 1});
+for (const end of [logMissing, logFound, logNoMedia]) link(end, 'Return');
 
-// ─── 11 · Dựng spec ─────────────────────────────────────────────────────────────
+// ─── 11 · Dựng spec (Khang) ─────────────────────────────────────────────────────
 flow('spec');
 start();
+// The three earlier stages must agree on the scenes before they are combined.
+const checkInputs = node('Kiểm tra dữ liệu đầu vào', 'n8n-nodes-base.code', 2, {jsCode: `const d = $('Start').first().json.data || {};
+const job = $('Start').first().json.job || {};
+const errors = [];
+const scenes = d.timing && Array.isArray(d.timing.scenes) ? d.timing.scenes : null;
+if (!scenes || !scenes.length) errors.push('08 Căn thời gian cảnh không trả về cảnh nào');
+if (!Array.isArray(d.visuals)) errors.push('10 Director không trả về danh sách cảnh');
+if (scenes && Array.isArray(d.visuals) && d.visuals.length !== scenes.length) errors.push('Director trả về ' + d.visuals.length + ' cảnh, cần ' + scenes.length);
+if (d.media !== undefined && d.media !== null && typeof d.media !== 'object') errors.push('09 Ảnh minh hoạ trả về media không phải object');
+if (scenes && !(Number.isInteger(d.timing.totalFrames) && d.timing.totalFrames > 0)) errors.push('totalFrames không hợp lệ');
+if (!job.options || !['9:16', '16:9', '1:1'].includes(job.options.aspect)) errors.push('Khung hình của job không hợp lệ');
+return [{json: {errors}}];`});
+const CI = "$('Kiểm tra dữ liệu đầu vào').first().json";
+const inputsOk = ifTrue('Đầu vào khớp nhau?', `${CI}.errors.length === 0`);
+const logBadInputs = logEvent('Ghi sự kiện: đầu vào không khớp', {level: 'error', about: 'Kiểm tra dữ liệu đầu vào', row: 260,
+  message: `'Không dựng được spec: ' + ${CI}.errors.join('; ')`});
+const stopBadInputs = stopWith('Dừng: đầu vào không khớp', 'Không dựng được spec: ', `${CI}.errors.join('; ')`, 260);
 const sceneSource = buildScene.toString();
 if (sceneSource.includes('`') || sceneSource.includes('${')) throw new Error('buildScene is inlined into a template literal; keep backticks out of it.');
 const assemble = node('Assemble & Validate Spec', 'n8n-nodes-base.code', 2, {jsCode: `// Deterministic assembly: the model only supplies wording and data; frames,
@@ -727,15 +1054,40 @@ const [width, height] = sizes[job.options.aspect].map((v) => Math.round((v * k) 
 const spec = {templateId: job.templateId, slug: job.slug, fps: 30, width: 1080, height: 1920, totalFrames: timing.totalFrames,
   output: {aspect: job.options.aspect, quality: job.options.quality, width, height, voice: job.options.voice},
   video: {title: $('Start').first().json.data.title, date: job.today, ...(kicker ? {kicker} : {}), bgMusic: job.options.music ? 'assets/news/music/news-ambient-01.mp3' : null, sfx: job.templateId.startsWith('motion/')}, scenes};
-let cursor = 0;
-for (const s of scenes) { if (s.startFrame !== cursor) throw new Error('Spec timing không liên tục'); cursor += s.durationFrames; }
-if (cursor !== spec.totalFrames) throw new Error('totalFrames không khớp');
+// Timing continuity and every scene's data are checked by the next node, with Kinora's own rules.
 return [{json: {spec}}];`});
-const saveSpec = desk('Save Spec', 'artifact', "={{ JSON.stringify({name: 'spec', data: $json.spec}) }}");
+// Kinora checks the spec again before rendering (scripts/ui-pipeline.mjs validateAutoSpec). Running the
+// same check here stops a broken spec before it is saved, with the full list of problems.
+const inline = (fn) => { const src = fn.toString(); if (!src.startsWith(`function ${fn.name}(`)) throw new Error(`${fn.name} must be a plain function to inline it.`); return src; };
+const checkSpec = node('Kiểm tra spec', 'n8n-nodes-base.code', 2, {jsCode: `// Generated from scripts/ui-pipeline.mjs validateAutoSpec and scripts/ui-motion.mjs validateMotionVisual (edit them there).
+const MOTION_KINDS = ${JSON.stringify(MOTION_KINDS)};
+const TRACE_ALGORITHMS = ${JSON.stringify(TRACE_ALGORITHMS)};
+const MOTION_TEMPLATES = ${JSON.stringify(MOTION_TEMPLATES)};
+const AGENT_TEMPLATES = ${JSON.stringify(AGENT_TEMPLATES)};
+${inline(validateMotionVisual)}
+${inline(validateAutoSpec)}
+const spec = $('Assemble & Validate Spec').first().json.spec;
+const errors = validateAutoSpec(spec, $('Start').first().json.job.slug);
+const kinds = {};
+for (const scene of spec.scenes || []) { const kind = (scene.motion && scene.motion.kind) || scene.type; kinds[kind] = (kinds[kind] || 0) + 1; }
+return [{json: {errors, scenes: (spec.scenes || []).length, seconds: Math.round(spec.totalFrames / spec.fps), kinds}}];`});
+const CS = "$('Kiểm tra spec').first().json";
+const specOk = ifTrue('Spec hợp lệ?', `${CS}.errors.length === 0`);
+const logBadSpec = logEvent('Ghi sự kiện: spec lỗi', {level: 'error', about: 'Kiểm tra spec', row: 260,
+  message: `'Spec không hợp lệ (' + ${CS}.errors.length + ' lỗi): ' + ${CS}.errors.slice(0, 10).join('; ')`});
+const stopBadSpec = stopWith('Dừng: spec không hợp lệ', 'Spec không hợp lệ: ', `${CS}.errors.slice(0, 10).join('; ') + (${CS}.errors.length > 10 ? ' (và ' + (${CS}.errors.length - 10) + ' lỗi khác)' : '')`, 260);
+const saveSpec = desk('Save Spec', 'artifact', "={{ JSON.stringify({name: 'spec', data: $('Assemble & Validate Spec').first().json.spec}) }}");
+const logSpec = logEvent('Ghi sự kiện: đã lưu spec', {about: 'Save Spec',
+  message: `'Lưu spec.json: ' + ${CS}.scenes + ' cảnh, ' + ${CS}.seconds + ' giây · ' + Object.entries(${CS}.kinds).map((e) => e[0] + ' ×' + e[1]).join(', ')`});
 ret(`return [{json: {slug: $('Assemble & Validate Spec').first().json.spec.slug}}];`);
-chain('Start', assemble, saveSpec, 'Return');
+chain('Start', checkInputs, inputsOk);
+link(inputsOk, logBadInputs, {output: 1}); chain(logBadInputs, stopBadInputs);
+link(inputsOk, assemble, {output: 0});
+chain(assemble, checkSpec, specOk);
+link(specOk, logBadSpec, {output: 1}); chain(logBadSpec, stopBadSpec);
+link(specOk, saveSpec, {output: 0}); chain(saveSpec, logSpec, 'Return');
 
-// ─── 12 · Render ────────────────────────────────────────────────────────────────
+// ─── 12 · Render (Khang) ────────────────────────────────────────────────────────
 flow('render');
 start();
 const startRender = desk('Start Render', 'render', '={{ JSON.stringify({}) }}');
@@ -749,29 +1101,133 @@ const stillRendering = ifTrue('Still Rendering?', "$json.render.status === 'runn
 const renderOk = ifTrue('Render Passed?', "$json.render.status === 'passed'", 300);
 // Marks the job passed (a separate status field so the stage report stays generic).
 const done = report('Report: Video Ready', 'render', 100, "'Video hoàn tất'", 'passed');
-const renderFail = node('Render Failed', 'n8n-nodes-base.stopAndError', 1, {errorMessage: "={{ 'Render lỗi: ' + ($json.render.error || ($json.render.status === 'running' ? 'quá thời gian chờ render' : 'không rõ')) }}"}, {row: 300});
+const RS = "$('Read Render Status').last().json.render";
+const renderError = `(${RS}.error || (${RS}.status === 'running' ? 'quá thời gian chờ render' : 'không rõ'))`;
+const logRendered = logEvent('Ghi sự kiện: video hoàn tất', {about: 'Read Render Status',
+  message: "'Video hoàn tất: ' + ($('Read Render Status').last().json.outputUrl || $('Start').first().json.job.slug)"});
+const logRenderFailed = logEvent('Ghi sự kiện: render lỗi', {level: 'error', about: 'Read Render Status', row: 300, message: `'Render lỗi: ' + ${renderError}`});
+const renderFail = stopWith('Render Failed', 'Render lỗi: ', renderError, 300);
 ret(`return [{json: {status: 'passed'}}];`);
 chain('Start', startRender, waitRender, renderStatus, stillRendering);
 link(stillRendering, waitRender, {output: 0});
 link(stillRendering, renderOk, {output: 1});
 link(renderOk, done, {output: 0});
-link(renderOk, renderFail, {output: 1});
-chain(done, 'Return');
+link(renderOk, logRenderFailed, {output: 1}); chain(logRenderFailed, renderFail);
+chain(done, logRendered, 'Return');
 
-// ─── 14 · Báo tiến độ ───────────────────────────────────────────────────────────
+// ─── 14 · Báo tiến độ (Khang) ───────────────────────────────────────────────────
 flow('progress');
 start();
+// Default % of each Kinora stage, used when a caller gives none (scripts/ui-generation.mjs GENERATION_STAGES).
+const STAGE_PROGRESS = {setup: 5, planner: 15, teller: 30, review: 45, audio: 55, transcribe: 65, spec: 75, render: 90};
+if (GENERATION_STAGES.some((stage) => !(stage in STAGE_PROGRESS))) throw new Error('STAGE_PROGRESS must cover every Kinora stage.');
+const normalise = node('Chuẩn hoá tiến độ', 'n8n-nodes-base.code', 2, {jsCode: `// Kinora ignores unknown stages and statuses; drop them here and say so in the event log.
+const STAGE_PROGRESS = ${JSON.stringify(STAGE_PROGRESS)};
+const STATUSES = ['running', 'passed', 'failed'];
+const job = $('Start').first().json.job || {};
+const d = $('Start').first().json.data || {};
+const warnings = [];
+const payload = {};
+if (typeof d.stage === 'string' && d.stage in STAGE_PROGRESS) payload.stage = d.stage;
+else if (d.stage !== undefined) warnings.push('stage "' + d.stage + '" không có trong Kinora, bỏ qua');
+if (typeof d.progress === 'number' && Number.isFinite(d.progress)) {
+  payload.progress = Math.max(0, Math.min(100, Math.round(d.progress)));
+  if (payload.progress !== d.progress) warnings.push('progress ' + d.progress + ' đã làm tròn về ' + payload.progress);
+} else if (payload.stage) payload.progress = STAGE_PROGRESS[payload.stage];
+if (d.status !== undefined && d.status !== null) {
+  if (STATUSES.includes(d.status)) payload.status = d.status;
+  else warnings.push('status "' + d.status + '" không hợp lệ, bỏ qua');
+}
+if (payload.status === 'passed') payload.progress = 100;
+const message = typeof d.message === 'string' ? d.message.replace(/\\s+/g, ' ').trim().slice(0, 500) : '';
+if (message) payload.message = message;
+// Without the job's callback and runner token Kinora would refuse the call (403), so it is not sent.
+const missing = ['callbackUrl', 'runnerToken'].filter((k) => typeof job[k] !== 'string' || !job[k]);
+const reason = missing.length ? 'thiếu ' + missing.join(', ') : !Object.keys(payload).length ? 'báo cáo trống' : '';
+return [{json: {payload, warnings, canSend: !reason, reason}}];`});
+const N = "$('Chuẩn hoá tiến độ').first().json";
+const canSend = ifTrue('Đủ thông tin để gửi?', `${N}.canSend`);
+const logSkipped = logEvent('Ghi sự kiện: bỏ qua báo cáo', {level: 'warn', stage: {expr: `${N}.payload.stage || null`}, about: 'Chuẩn hoá tiến độ',
+  message: `'Không gửi tiến độ: ' + ${N}.reason`, row: 260});
 const sendProgress = node('Send Progress', 'n8n-nodes-base.httpRequest', 4.2, {
   method: 'POST', url: `={{ ${JOB}.callbackUrl }}`,
   sendHeaders: true, headerParameters: deskHeaders,
   sendBody: true, specifyBody: 'json',
-  jsonBody: `={{ JSON.stringify(${DATA}) }}`,
+  jsonBody: `={{ JSON.stringify(${N}.payload) }}`,
   options: {timeout: 10000},
 }, {onError: 'continueRegularOutput'});
-ret(`return [{json: {ok: !$json.error}}];`);
-chain('Start', sendProgress, 'Return');
+// Kinora down, or the job already ended (409): the error item comes out of the regular output.
+const delivered = ifTrue('Kinora đã nhận?', "!$('Send Progress').first().json.error");
+const progressText = `(${N}.payload.progress === undefined ? '–' : ${N}.payload.progress) + '% · ' + (${N}.payload.message || '') + (${N}.payload.status ? ' · ' + ${N}.payload.status : '') + (${N}.warnings.length ? ' (' + ${N}.warnings.join('; ') + ')' : '')`;
+const logSent = logEvent('Ghi sự kiện: đã báo tiến độ', {level: 'info', stage: {expr: `${N}.payload.stage || null`}, about: 'Send Progress', message: progressText});
+const logRefusedProgress = logEvent('Ghi sự kiện: Kinora không nhận', {level: 'warn', stage: {expr: `${N}.payload.stage || null`}, about: 'Send Progress',
+  message: `'Kinora không nhận tiến độ ' + ${progressText} + ': ' + (($('Send Progress').first().json.error || {}).message || 'không rõ')`, row: 260});
+ret(`// ok: Kinora accepted the report (callers never stop on false).
+const sent = $('Send Progress').isExecuted && !$('Send Progress').first().json.error;
+return [{json: {ok: Boolean(sent)}}];`);
+chain('Start', normalise, canSend);
+link(canSend, sendProgress, {output: 0}); chain(sendProgress, delivered);
+link(delivered, logSent, {output: 0}); link(delivered, logRefusedProgress, {output: 1});
+link(canSend, logSkipped, {output: 1});
+for (const end of [logSent, logRefusedProgress, logSkipped]) link(end, 'Return');
 
-// ─── 00 · Điều phối ─────────────────────────────────────────────────────────────
+// ─── 13 · Xử lý lỗi (Hảo) ───────────────────────────────────────────────────────
+// Error Workflow of 00: n8n runs it when 00 fails, which happens whenever a sub-workflow fails.
+// It has no job context, so Kinora's URL is fixed at build time (DESK) and events carry no job_id.
+flow('errors');
+const onError = node('On Pipeline Error', 'n8n-nodes-base.errorTrigger', 1, {});
+// Classes, checked in order. "stopped" are this pipeline's own Stop and Error nodes ("Dừng: …").
+const ERROR_CLASSES = [
+  ['quota', 'Hết quota / quá nhiều yêu cầu', 'Đợi vài phút hoặc thêm khoá API trong Studio; các node AI tự chuyển sang model dự phòng khi còn quota.'],
+  ['timeout', 'Quá thời gian', 'Dịch vụ phản hồi chậm: thử lại; nếu là chờ duyệt thì tạo lượt mới khi sẵn sàng duyệt.'],
+  ['kinora', 'Kinora từ chối', 'Job đã kết thúc, bị huỷ hoặc runner token không còn đúng; không cần làm gì thêm với lượt chạy này.'],
+  ['stopped', 'Dừng có chủ đích', 'Một bước kiểm tra của pipeline đã dừng với lý do ở trên; sửa yêu cầu hoặc dữ liệu rồi chạy lại.'],
+  ['node', 'Lỗi node n8n', 'Mở execution trong n8n, tìm node lỗi đầu tiên.'],
+];
+const classify = node('Phân loại lỗi', 'n8n-nodes-base.code', 2, {jsCode: `const CLASSES = ${JSON.stringify(ERROR_CLASSES)};
+// Messages of the pipeline's own "Dừng: …" nodes (collected from 01–12 at build time).
+const STOPS = ${JSON.stringify(STOP_PREFIXES)};
+const e = $json.execution || {};
+const err = e.error || {};
+const node = String(e.lastNodeExecuted || (err.node && err.node.name) || '');
+const message = String(err.message || err.description || 'không rõ');
+const text = (message + ' ' + (err.description || '') + ' ' + (err.name || '')).toLowerCase();
+const http = Number(err.httpCode || (err.context && err.context.httpCode) || (text.match(/\\b(4\\d\\d|5\\d\\d)\\b/) || [])[1] || 0);
+let kind = 'node';
+if (http === 429 || /quota|rate.?limit|too many requests|resource_exhausted|resource exhausted/.test(text)) kind = 'quota';
+else if (/timeout|timed out|etimedout|econnaborted|hết thời gian|quá thời gian/.test(text)) kind = 'timeout';
+// Kinora answers 403 (runner token) and 409 (job ended or cancelled); a 403 from Gemini is not Kinora's.
+else if (http === 409 || /runner token|job đã kết thúc|job không tồn tại/.test(text)) kind = 'kinora';
+else if (STOPS.some((prefix) => message.startsWith(prefix))) kind = 'stopped';
+const [, label, hint] = CLASSES.find((c) => c[0] === kind);
+return [{json: {executionId: String(e.id || ''), workflow: ($json.workflow && $json.workflow.name) || '', node, message, http, kind, label, hint, mode: e.mode || ''}}];`});
+const E = "$('Phân loại lỗi').first().json";
+// Same request and payload as before the split: Kinora finds the job by the orchestrator's execution id.
+const markFailed = node('Mark Job Failed', 'n8n-nodes-base.httpRequest', 4.2, {
+  method: 'POST', url: `${DESK}/api/n8n/execution-failed`, sendBody: true, specifyBody: 'json',
+  jsonBody: `={{ JSON.stringify({executionId: ${E}.executionId, node: ${E}.node, message: ${E}.message}) }}`,
+  options: {timeout: 10000},
+}, {retryOnFail: true, maxTries: 3, waitBetweenTries: 3000, onError: 'continueRegularOutput'});
+const told = ifTrue('Kinora đã ghi nhận?', "!$('Mark Job Failed').first().json.error");
+// 404: the run failed before its first pipeline call, so Kinora never linked it (01 refuses a job itself).
+const logUntold = logEvent('Ghi sự kiện: không báo được Kinora', {level: 'warn', job: null, about: 'Mark Job Failed', row: 220,
+  message: `'Kinora không nhận báo lỗi của execution ' + ${E}.executionId + ': ' + (($('Mark Job Failed').first().json.error || {}).message || 'không rõ')`});
+const byKind = switchOn('Theo loại lỗi', `${E}.kind`, ERROR_CLASSES.map(([key, label]) => [key, label]));
+const eventText = `'[' + ${E}.label + '] ' + ${E}.workflow + ' · node "' + ${E}.node + '" · execution ' + ${E}.executionId + ': ' + ${E}.message + ' → ' + ${E}.hint`;
+const failedNode = {expr: `${E}.node || null`};
+const kindLogs = [
+  logEvent('Ghi sự kiện: hết quota', {level: 'error', job: null, about: failedNode, message: eventText}),
+  logEvent('Ghi sự kiện: quá thời gian', {level: 'error', job: null, about: failedNode, message: eventText, row: 200}),
+  logEvent('Ghi sự kiện: Kinora từ chối', {level: 'warn', job: null, about: failedNode, message: eventText, row: 400}),
+  logEvent('Ghi sự kiện: dừng có chủ đích', {level: 'warn', job: null, about: failedNode, message: eventText, row: 600}),
+  logEvent('Ghi sự kiện: lỗi node n8n', {level: 'error', job: null, about: failedNode, message: eventText, row: 800}),
+];
+chain(onError, classify, markFailed, told);
+link(told, byKind, {output: 0});
+link(told, logUntold, {output: 1}); link(logUntold, byKind);
+kindLogs.forEach((name, i) => link(byKind, name, {output: i}));
+
+// ─── 00 · Điều phối (Hảo) ───────────────────────────────────────────────────────
 flow('main');
 const J = `$('${FLOW.intake.call}').first().json.job`;
 const trigger = node('Motion Desk Trigger', 'n8n-nodes-base.webhook', 2, {
@@ -793,7 +1249,7 @@ return [{json: {plan, feedback: $json.feedback || '', attempt}}];`});
 const write = callFlow(FLOW.write.call, FLOW.write, '({plan: $json.plan, feedback: $json.feedback, attempt: $json.attempt})', J);
 const review = callFlow(FLOW.review.call, FLOW.review, "({plan: $('Prepare Writer Input').last().json.plan, script: $json.script, wordCount: $json.wordCount, lengthWarning: $json.lengthWarning, attempt: $('Prepare Writer Input').last().json.attempt})", J);
 const gate = ifTrue('Quality Gate', '$json.passed');
-const approval = callFlow(FLOW.approval.call, FLOW.approval, '({script: $json.script, critique: $json.critique})', J);
+const approval = callFlow(FLOW.approval.call, FLOW.approval, '({script: $json.script, critique: $json.critique, attempt: $json.attempt})', J);
 const approved = ifTrue('Approved?', '$json.approved');
 // Both the normal path and a resumed run enter the voice step through
 // "Script For Audio", so later calls never reference a node a resumed run skipped.
@@ -831,12 +1287,15 @@ const subNodesOf = (wf) => {
   }
   return sub;
 };
-/** The steps inside a sub-workflow, in run order, e.g. "Save Context → Research & Plan Agent (+ Wikipedia) → Save Plan". */
+/** The node a workflow starts from: Start for sub-workflows, the trigger for 00 and 13. */
+const rootOf = (wf) => wf.nodes.find((n) => n.name === 'Start')?.name
+  || wf.nodes.find((n) => /trigger$/i.test(n.type) || n.type === 'n8n-nodes-base.webhook').name;
+const mainEdges = (wf, name) => (wf.connections[name]?.main || []).flat().map((edge) => edge.node);
 /** Main (non AI sub-node, non note) nodes of a workflow in the order they run, Start and Return left out. */
 const runOrder = (wf) => {
   const sub = subNodesOf(wf);
-  // Walk the main connections from Start so the list follows the order the steps run in.
-  const order = [], queue = ['Start'];
+  // Walk the main connections from the start so the list follows the order the steps run in.
+  const order = [], queue = [rootOf(wf)];
   while (queue.length) {
     const name = queue.shift();
     if (order.includes(name)) continue;
@@ -849,6 +1308,7 @@ const runOrder = (wf) => {
   const steps = wf.nodes.filter((n) => n.type !== 'n8n-nodes-base.stickyNote' && !sub.has(n.name)).map((n) => n.name);
   return [...order, ...steps.filter((name) => !order.includes(name))].filter((name) => steps.includes(name) && !['Start', 'Return'].includes(name));
 };
+/** The steps inside a sub-workflow, in run order, e.g. "Save Context → Research & Plan Agent (+ Wikipedia) → Save Plan". */
 const stepsOf = (key) => {
   const wf = built.find((w) => w.key === key);
   const sub = subNodesOf(wf);
@@ -857,6 +1317,77 @@ const stepsOf = (key) => {
     return name + (tools.length ? ` (+ ${tools.join(', ')})` : '');
   }).join(' → ');
 };
+/**
+ * Column and vertical offset of every main node: the column is the longest path from the start
+ * (loop-back edges ignored), the offset is the node's branch row; two nodes never share a spot.
+ */
+const graphPlace = (wf) => {
+  const sub = subNodesOf(wf);
+  const root = rootOf(wf);
+  const back = new Set(), seen = new Set(), stack = new Set(), post = [];
+  const visit = (name) => {
+    seen.add(name); stack.add(name);
+    for (const next of mainEdges(wf, name)) {
+      if (stack.has(next)) back.add(`${name}→${next}`);
+      else if (!seen.has(next)) visit(next);
+    }
+    stack.delete(name); post.push(name);
+  };
+  visit(root);
+  const main = wf.nodes.filter((n) => n.type !== 'n8n-nodes-base.stickyNote' && !sub.has(n.name)).map((n) => n.name);
+  const order = [...post.reverse(), ...main.filter((name) => !seen.has(name))];
+  const col = {};
+  for (const name of order) {
+    col[name] ??= 0;
+    for (const next of mainEdges(wf, name)) if (!back.has(`${name}→${next}`)) col[next] = Math.max(col[next] ?? 0, col[name] + 1);
+  }
+  const taken = new Set(), y = {};
+  for (const name of order) {
+    let offset = wf.rows[name] || 0;
+    while (taken.has(`${col[name]}:${offset}`)) offset += offset < 0 ? -200 : 200;
+    taken.add(`${col[name]}:${offset}`);
+    y[name] = offset;
+  }
+  return {col, y, order};
+};
+
+// Kinora endpoints a workflow calls, read from its HTTP nodes.
+const apisOf = (wf) => [...new Set(wf.nodes.filter((n) => n.type === 'n8n-nodes-base.httpRequest').map((n) => {
+  const url = String(n.parameters.url);
+  const action = url.match(/pipelineUrl \}\}\/([a-z-]+)/);
+  if (action) return `/api/pipeline/:job/${action[1]}`;
+  if (url.includes('callbackUrl')) return '/api/generation/:job/event';
+  return url.slice(DESK.length).split('/').slice(0, 4).join('/');
+}))];
+const callsOf = (wf) => [...new Set(wf.nodes.filter((n) => n.type === 'n8n-nodes-base.executeWorkflow').map((n) => n.parameters.workflowId.value))]
+  .map((id) => Object.values(FLOW).find((f) => f.id === id));
+const callersOf = (wf) => {
+  if (wf.key === 'main') return 'Kinora Studio, qua webhook motion-agent-generate.';
+  if (wf.key === 'errors') return 'n8n tự chạy khi 00 Điều phối lỗi (settings.errorWorkflow của 00).';
+  return built.filter((caller) => caller !== wf).map((caller) => {
+    const via = caller.nodes.filter((n) => n.type === 'n8n-nodes-base.executeWorkflow' && n.parameters.workflowId.value === wf.id).map((n) => `"${n.name}"`);
+    return via.length ? `${caller.no} ${caller.title} (${via.join(', ')})` : null;
+  }).filter(Boolean).join('; ') + '.';
+};
+const eventNodes = (wf) => wf.nodes.filter((n) => n.type === 'n8n-nodes-base.postgres');
+/** The note at the top-left of a canvas: owner, purpose, contract, callers, callees, event log. */
+const aboutOf = (wf) => {
+  const calls = callsOf(wf).map((f) => `${f.no} ${f.title}`);
+  const apis = apisOf(wf);
+  const events = eventNodes(wf).length;
+  return [
+    `## ${wf.name}`,
+    `**Phụ trách:** ${wf.owner} · mã luồng \`${wf.code}\` · ID \`${wf.id}\``,
+    `**Mục đích:** ${wf.purpose}`,
+    `**Vào:** ${wf.input}`,
+    `**Ra:** ${wf.output}`,
+    `**Được gọi bởi:** ${callersOf(wf)}`,
+    `**Gọi tới:** ${[calls.length ? `luồng ${calls.join(', ')}` : '', apis.length ? `API Kinora ${apis.join(', ')}` : ''].filter(Boolean).join('; ') || 'không gọi luồng hay API nào'}.`,
+    events ? `**Ghi sự kiện:** ${events} node Postgres → bảng \`pipeline_events\` (workflow = \`${wf.code}\`, owner = ${wf.owner}); cơ sở dữ liệu lỗi hay chưa cấu hình thì node đó bỏ qua, luồng vẫn chạy.` : '',
+  ].filter(Boolean).join('\n\n');
+};
+/** Generous height of a sticky note for its text (about 8.5 px per character, 24 px per line). */
+const noteHeight = (content, width) => 60 + content.split('\n').reduce((h, line) => h + (line ? 24 * Math.ceil(line.length * 8.5 / (width - 40)) : 16), 0);
 
 // The orchestrator reads like the old single canvas: five boxes in run order. Each box lists the
 // steps inside the sub-workflows it calls, and every call shows its owner under the node.
@@ -871,15 +1402,22 @@ const BOX_W = 1300, GAP = 120;
 const layoutMain = (wf) => {
   const flowByCall = Object.fromEntries(Object.entries(FLOW).map(([key, f]) => [f.call, {...f, key}]));
   const notes = [];
-  let rowTop = 0, rowHeight = 0;
+  // Who owns what, plus the two workflows that are not on this canvas (13 runs on error, 14 is called from inside the others).
+  const roster = '| Luồng | Phụ trách |\n|---|---|\n' + Object.values(FLOW).map((f) => `| ${f.no} ${f.title} | ${f.owner} |`).join('\n');
+  const about = `${aboutOf(wf)}\n\nKhông nằm trên canvas này: **13 Xử lý lỗi** chạy khi một luồng lỗi; **14 Báo tiến độ** được các luồng gọi để báo % về Studio. Bấm đúp một node luồng con để mở luồng đó.\n\n${roster}`;
+  const aboutHeight = noteHeight(about, BOX_W) + 200;
+  // The note about the workflow sits at the top-left, the five boxes below it.
+  notes.push({id: randomUUID(), name: 'About', type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: [0, 0],
+    parameters: {width: 2 * BOX_W + GAP, height: aboutHeight, color: OWNERS[wf.owner], content: about}});
+  let rowTop = aboutHeight + GAP, rowHeight = 0;
   BOXES.forEach((box, i) => {
     const column = i < 3 ? i : i - 3;
     if (i === 3) { rowTop += rowHeight + GAP; rowHeight = 0; }
     const x = column * (BOX_W + GAP);
     const calls = box.rows.flat().filter((name) => name && flowByCall[name]);
     const lines = calls.map((name) => { const f = flowByCall[name]; return `**${f.no} ${f.title}** · _${f.owner}_\n${stepsOf(f.key)}`; });
-    // Room for the step lists (about 110 characters per line) above the nodes.
-    const textHeight = 70 + lines.reduce((h, line) => h + 26 * Math.ceil(line.length / 110) + 18, 0);
+    // Room for the step lists above the nodes.
+    const textHeight = noteHeight(`## ${box.title}\n${lines.join('\n\n')}`, BOX_W) + 30;
     const height = textHeight + box.rows.length * 190 + 40;
     rowHeight = Math.max(rowHeight, height);
     box.rows.forEach((names, row) => names.forEach((name, col) => {
@@ -895,35 +1433,35 @@ const layoutMain = (wf) => {
   const placed = new Set(BOXES.flatMap((b) => b.rows.flat()).filter(Boolean));
   const missing = wf.nodes.filter((n) => !placed.has(n.name)).map((n) => n.name);
   if (missing.length) throw new Error('Orchestrator nodes outside the boxes: ' + missing.join(', '));
-  // Who owns what, plus the two workflows that are not on this canvas (13 runs on error, 14 is called from inside the others).
-  const roster = '| Luồng | Phụ trách |\n|---|---|\n' + Object.values(FLOW).map((f) => `| ${f.no} ${f.title} | ${f.owner} |`).join('\n');
-  notes.push({id: randomUUID(), name: 'About', type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: [2 * (BOX_W + GAP), rowTop],
-    parameters: {width: BOX_W, height: rowHeight, color: 1, content: `## ${wf.name}\n**Phụ trách:** ${wf.owner}\n\n${wf.description}\n\nKhông nằm trên canvas này: **13 Xử lý lỗi** chạy khi một luồng lỗi; **14 Báo tiến độ** được các luồng gọi để báo % về Studio. Bấm đúp một node luồng con để mở luồng đó.\n\n${roster}`}});
   wf.nodes.unshift(...notes);
 };
 
-// Main nodes run left to right in build order; AI sub-nodes (models, parsers, tools) sit under
-// the node they serve. A sticky note names the workflow, its owner and its contract.
+// Main nodes run left to right by column, branches on rows below or above; AI sub-nodes (models,
+// parsers, tools) sit under the node they serve. The note at the top-left names the workflow,
+// its owner and its contract.
+const STEP_X = 260;
 const layout = (wf) => {
   if (wf.key === 'main') return layoutMain(wf);
   const subNodes = subNodesOf(wf);
-  let x = 0;
+  const {col, y} = graphPlace(wf);
+  const columns = Math.max(...Object.values(col)) + 1;
+  const width = Math.min(1500, Math.max(1000, columns * STEP_X));
+  const content = aboutOf(wf);
+  const height = noteHeight(content, width);
+  const above = Math.max(0, -Math.min(...Object.values(y)));
+  const base = height + 120 + above;
+  for (const n of wf.nodes) if (n.name in col) n.position = [col[n.name] * STEP_X, base + y[n.name]];
   const below = {};
-  for (const n of wf.nodes) {
-    if (subNodes.has(n.name)) continue;
-    n.position = [x, 300]; x += 260;
-  }
   for (const n of wf.nodes) {
     if (!subNodes.has(n.name)) continue;
     let parent = subNodes.get(n.name);
     while (subNodes.has(parent)) parent = subNodes.get(parent);
     const p = wf.nodes.find((m) => m.name === parent).position;
     below[parent] = (below[parent] || 0) + 1;
-    n.position = [p[0] - 220 + below[parent] * 150, 540 + (below[parent] % 2) * 120];
+    n.position = [p[0] - 220 + below[parent] * 150, p[1] + 240 + (below[parent] % 2) * 120];
   }
-  wf.nodes.unshift({id: randomUUID(), name: 'About', type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: [-60, -40],
-    parameters: {width: Math.max(900, x + 80), height: 260, color: 5,
-      content: `## ${wf.name}\n**Phụ trách:** ${wf.owner}\n\n${wf.description}`}});
+  wf.nodes.unshift({id: randomUUID(), name: 'About', type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: [-60, 0],
+    parameters: {width, height, color: OWNERS[wf.owner], content}});
 };
 
 // n8n ends an expression at the first "}}" (and a stored "} }" comes back as
@@ -938,76 +1476,84 @@ const assertBraces = (node, value) => {
 };
 for (const wf of built) for (const n of wf.nodes) assertBraces(`${wf.name} → ${n.name}`, n.parameters);
 
+// Tags: one per member and "kinora", so the n8n workflow list can be filtered by owner.
+// n8n import matches tags by name and creates the missing ones.
+const tagsOf = (owner) => [{name: 'kinora'}, ...(owner ? [{name: owner}] : [])];
 const workflows = built.map((wf) => {
   layout(wf);
   const settings = wf.key === 'main'
     ? {executionOrder: 'v1', errorWorkflow: FLOW.errors.id, saveManualExecutions: true, executionTimeout: 86400}
+    : wf.key === 'errors' ? {executionOrder: 'v1'}
     // Sub-workflows report failures through the orchestrator, which fails with them and runs 13.
-    : {executionOrder: 'v1', saveManualExecutions: true, callerPolicy: 'workflowsFromSameOwner'};
-  return {file: wf.file, json: {id: wf.id, name: wf.name, description: wf.description, active: wf.key === 'main', nodes: wf.nodes, connections: wf.connections, settings, pinData: {}, tags: []}};
+      : {executionOrder: 'v1', saveManualExecutions: true, callerPolicy: 'workflowsFromSameOwner'};
+  return {file: wf.file, json: {id: wf.id, name: wf.name, description: wf.description, active: wf.key === 'main', nodes: wf.nodes, connections: wf.connections, settings, pinData: {}, tags: tagsOf(wf.owner)}};
 });
 
-// ─── 13 · Xử lý lỗi ─────────────────────────────────────────────────────────────
-const errorWorkflow = {
-  id: FLOW.errors.id, name: FLOW.errors.name, description: FLOW.errors.description, active: false,
-  nodes: [
-    {id: randomUUID(), name: 'On Pipeline Error', type: 'n8n-nodes-base.errorTrigger', typeVersion: 1, position: [0, 0], parameters: {}},
-    {id: randomUUID(), name: 'Mark Job Failed', type: 'n8n-nodes-base.httpRequest', typeVersion: 4.2, position: [260, 0], retryOnFail: true, maxTries: 3, waitBetweenTries: 3000, parameters: {
-      method: 'POST', url: `${DESK}/api/n8n/execution-failed`, sendBody: true, specifyBody: 'json',
-      jsonBody: "={{ JSON.stringify({executionId: String($json.execution.id), node: $json.execution.lastNodeExecuted, message: $json.execution.error.message}) }}",
-      options: {timeout: 10000},
-    }},
-  ],
-  connections: {'On Pipeline Error': {main: [[{node: 'Mark Job Failed', type: 'main', index: 0}]]}},
-  settings: {executionOrder: 'v1'}, pinData: {}, tags: [],
-};
-workflows.push({file: FLOW.errors.file, json: errorWorkflow});
-
 // ─── Toàn cảnh (view only) ────────────────────────────────────────────────────
-// Every step of every sub-workflow on one canvas, in five boxes in run order, like the single
-// workflow the team had before the split. It has no trigger and is never published: it is a map
-// for reading and presenting, generated from the real workflows so it cannot drift from them.
+// Every step of every workflow on one canvas, in five boxes in run order, like the single
+// workflow the team had before the split. Each workflow sits on a note in its owner's colour,
+// and a legend at the top names the five members and their three workflows. It has no trigger
+// and is never published: it is a map for reading and presenting, generated from the real
+// workflows so it cannot drift from them.
 const OVERVIEW = [
-  {title: '1 · Tiếp nhận & nghiên cứu', color: 4, flows: ['intake', 'research', 'progress']},
-  {title: '2 · Viết & kiểm duyệt', color: 5, flows: ['write', 'review']},
-  {title: '3 · Người duyệt kịch bản', color: 3, flows: ['approval']},
-  {title: '4 · Giọng đọc, phụ đề & thời gian', color: 6, flows: ['voice', 'captions', 'timing']},
-  {title: '5 · Dàn cảnh, ảnh, spec, render & lỗi', color: 7, flows: ['director', 'media', 'spec', 'render', 'errors']},
+  {title: '1 · Tiếp nhận & nghiên cứu', flows: ['intake', 'research', 'progress']},
+  {title: '2 · Viết & kiểm duyệt', flows: ['write', 'review']},
+  {title: '3 · Người duyệt kịch bản', flows: ['approval']},
+  {title: '4 · Giọng đọc, phụ đề & thời gian', flows: ['voice', 'captions', 'timing']},
+  {title: '5 · Dàn cảnh, ảnh, spec, render & lỗi', flows: ['director', 'media', 'spec', 'render', 'errors']},
 ];
 const RUN = ['intake', 'research', 'write', 'review', 'approval', 'voice', 'captions', 'timing', 'director', 'media', 'spec', 'render'];
 const overview = (() => {
-  const all = [...built, {key: 'errors', ...FLOW.errors, nodes: errorWorkflow.nodes, connections: errorWorkflow.connections}];
   const nodes = [], connections = {}, ends = {};
-  const STEP = 240, ROW = 430, PAD = 80, HEAD = 120;
-  let top = 0, rowHeight = 0, left = 0;
+  const STEP = 240, PAD = 80, HEAD = 120, LANE = 0.8;
+  const sticky = (name, position, width, height, color, content) => nodes.push({id: randomUUID(), name, type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position, parameters: {width, height, color, content}});
+  // Legend: one note per member, in the colour used for that member's workflows below.
+  const LEGEND_W = 560, LEGEND_H = 300;
+  Object.entries(OWNERS).forEach(([owner, color], i) => {
+    const owned = Object.values(FLOW).filter((f) => f.owner === owner);
+    sticky(`Owner ${owner}`, [i * (LEGEND_W + 40), 0], LEGEND_W, LEGEND_H, color,
+      `## ${owner}${owner === FLOW.main.owner ? ' (nhóm trưởng)' : ''}\n${owned.map((f) => `- **${f.no} ${f.title}** · ${built.find((w) => w.id === f.id).nodes.filter((n) => n.type !== 'n8n-nodes-base.stickyNote').length} node`).join('\n')}`);
+  });
+  let top = LEGEND_H + 120, rowHeight = 0, left = 0;
   OVERVIEW.forEach((box, b) => {
     if (b === 3) { top += rowHeight + 140; rowHeight = 0; left = 0; }
-    const wfs = box.flows.map((key) => all.find((w) => w.key === key));
+    const wfs = box.flows.map((key) => built.find((w) => w.key === key));
     // Agent and LLM chain nodes are drawn wider than the rest.
     const wide = (wf, name) => ['@n8n/n8n-nodes-langchain.agent', '@n8n/n8n-nodes-langchain.chainLlm'].includes(wf.nodes.find((n) => n.name === name)?.type);
-    // Review and approval rows end with the orchestrator's gate, the intake row starts with the webhook.
-    const columns = (wf) => runOrder(wf).reduce((x, name) => x + (wide(wf, name) ? 1.8 : 1), ['intake', 'review', 'approval'].includes(wf.key) ? 1 : 0);
-    const width = Math.max(...wfs.map(columns)) * STEP + 2 * PAD;
-    wfs.forEach((wf, r) => {
+    const plans = wfs.map((wf) => {
+      const {col, y} = graphPlace(wf);
+      const order = runOrder(wf);
+      const sub = subNodesOf(wf);
+      // Column widths, so a wide node pushes the columns after it to the right.
+      const widths = [];
+      for (const name of order) widths[col[name]] = Math.max(widths[col[name]] || 0, wide(wf, name) ? 1.8 : 1);
+      // The intake row starts with the webhook of 00; review and approval rows end with its gates.
+      const lead = wf.key === 'intake' ? 1 : 0;
+      const xs = [lead];
+      for (let c = 0; c < widths.length; c++) xs[c + 1] = xs[c] + (widths[c] || 0);
+      const lanes = order.map((name) => y[name] * LANE);
+      const minLane = Math.min(0, ...lanes), maxLane = Math.max(0, ...lanes);
+      const height = HEAD + (maxLane - minLane) + (sub.size ? 330 : 170);
+      const columns = xs[xs.length - 1] + (['review', 'approval'].includes(wf.key) ? 1 : 0);
+      return {wf, col, y, order, sub, widths, xs, minLane, height, columns};
+    });
+    const width = Math.max(...plans.map((p) => p.columns)) * STEP + 2 * PAD;
+    let rowTop = top + HEAD;
+    for (const {wf, col, y, order, sub, widths, xs, minLane, height} of plans) {
       const f = FLOW[wf.key];
       const rename = (name) => `${f.no} · ${name}`;
-      const sub = subNodesOf(wf);
-      const order = runOrder(wf);
-      const y = top + HEAD + r * ROW;
-      nodes.push({id: randomUUID(), name: `Flow ${f.no}`, type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: [left + 30, y - 50],
-        parameters: {width: width - 60, height: ROW - 30, color: box.color, content: `### ${f.no} ${f.title} · ${f.owner}`}});
+      sticky(`Flow ${f.no}`, [left + 30, rowTop - 50], width - 60, height - 30, OWNERS[f.owner], `### ${f.no} ${f.title} · ${f.owner}`);
       const placed = {};
-      let column = wf.key === 'intake' ? 1 : 0;
-      order.forEach((name) => {
-        const span = wide(wf, name) ? 1.8 : 1;
-        placed[name] = [left + PAD + (column + (span - 1) / 2) * STEP, y + 30];
-        column += span;
-      });
+      const baseY = rowTop + 30 - minLane;
+      for (const name of order) {
+        const c = col[name];
+        placed[name] = [left + PAD + (xs[c] + ((widths[c] || 1) - 1) / 2) * STEP, baseY + y[name] * LANE];
+      }
       const kids = {};
       for (const [child, parent] of sub) {
         let root = parent; while (sub.has(root)) root = sub.get(root);
         kids[root] = (kids[root] || 0) + 1;
-        const [px, py] = placed[root] || [left + PAD, y + 30];
+        const [px, py] = placed[root] || [left + PAD, baseY];
         // Models, parsers and tools fan out under their node in two staggered rows.
         const k = kids[root] - 1;
         placed[child] = [px - 150 + k * 125, py + 150 + (k % 2) * 90];
@@ -1023,20 +1569,22 @@ const overview = (() => {
           if (kept.some((edges) => edges.length)) (connections[rename(from)] ??= {})[type] = kept;
         }
       }
-      ends[wf.key] = order.length ? [rename(order[0]), rename(order[order.length - 1])] : null;
-    });
-    nodes.push({id: randomUUID(), name: `Box ${b + 1}`, type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: [left, top],
-      parameters: {width, height: HEAD + wfs.length * ROW, color: box.color, content: `## ${box.title}`}});
-    rowHeight = Math.max(rowHeight, HEAD + wfs.length * ROW);
+      // Where the next stage is entered from: the steps that hand over to Return.
+      const exits = order.filter((name) => mainEdges(wf, name).includes('Return'));
+      ends[wf.key] = order.length ? [rename(order[0]), (exits.length ? exits : [order[order.length - 1]]).map(rename)] : null;
+      rowTop += height;
+    }
+    sticky(`Box ${b + 1}`, [left, top], width, rowTop - top + 40, 7, `## ${box.title}`);
+    rowHeight = Math.max(rowHeight, rowTop - top + 40);
     left += width + 140;
   });
   // The orchestrator's own steps: the webhook, and the two gates that send a draft back to 03.
   const main = built.find((w) => w.key === 'main');
   const at = (name) => nodes.find((n) => n.name === name).position;
   const control = (name, after) => {
-    const [x, y] = at(after);
+    const x = Math.max(...after.map((n) => at(n)[0]));
     const copy = {...JSON.parse(JSON.stringify(main.nodes.find((n) => n.name === name))), id: randomUUID(), name: `00 · ${name}`,
-      position: [x + STEP, y], notes: FLOW.main.owner, notesInFlow: true};
+      position: [x + STEP, at(after[0])[1]], notes: FLOW.main.owner, notesInFlow: true};
     nodes.push(copy);
     return copy.name;
   };
@@ -1055,21 +1603,23 @@ const overview = (() => {
   // Arrows from the end of each stage to the start of the next, in the order 00 calls them;
   // after review and human approval the gates decide between going on and rewriting (03).
   for (let i = 0; i + 1 < RUN.length; i++) {
-    const [, last] = ends[RUN[i]], [first] = ends[RUN[i + 1]];
-    if (RUN[i] === 'review') { edge(last, gate); edge(gate, first, 0); edge(gate, ends.write[0], 1); continue; }
-    if (RUN[i] === 'approval') { edge(last, approvedGate); edge(approvedGate, first, 0); edge(approvedGate, ends.write[0], 1); continue; }
-    edge(last, first);
+    const [, lasts] = ends[RUN[i]], [first] = ends[RUN[i + 1]];
+    if (RUN[i] === 'review') { lasts.forEach((last) => edge(last, gate)); edge(gate, first, 0); edge(gate, ends.write[0], 1); continue; }
+    if (RUN[i] === 'approval') { lasts.forEach((last) => edge(last, approvedGate)); edge(approvedGate, first, 0); edge(approvedGate, ends.write[0], 1); continue; }
+    lasts.forEach((last) => edge(last, first));
   }
   // Copies must never answer the real webhook or resume a real Wait: fresh webhook IDs, and the
-  // trigger copy is disabled with a path of its own.
+  // webhook copy is disabled with a path of its own.
   for (const n of nodes) if (n.webhookId) n.webhookId = randomUUID();
-  Object.assign(nodes.find((n) => n.name === trigger), {disabled: true});
+  // The copy of 13's Error Trigger is disabled as well: the overview must never react to anything.
+  for (const n of nodes) if (/trigger$/i.test(n.type) || n.type === 'n8n-nodes-base.webhook') n.disabled = true;
   nodes.find((n) => n.name === trigger).parameters.path = 'kinora-overview-only';
-  // Notes behind nodes: n8n draws later nodes on top, so sticky notes go first.
-  nodes.sort((a, b) => (a.type === 'n8n-nodes-base.stickyNote' ? 0 : 1) - (b.type === 'n8n-nodes-base.stickyNote' ? 0 : 1) || (a.name.startsWith('Box') ? -1 : 0));
+  // Notes behind nodes: n8n draws later nodes on top, so sticky notes go first, the boxes first of all.
+  const rank = (n) => n.type !== 'n8n-nodes-base.stickyNote' ? 2 : n.name.startsWith('Box') ? 0 : 1;
+  nodes.sort((a, b) => rank(a) - rank(b));
   return {id: 'kinoraOverview', name: 'Kinora · Toàn cảnh (chỉ để xem)', active: false,
-    description: 'Bản đồ chỉ để xem: mọi bước của 14 luồng trên một canvas, chia 5 khung theo thứ tự chạy. Không chạy workflow này; pipeline thật bắt đầu ở 00 Điều phối.',
-    nodes, connections, settings: {executionOrder: 'v1'}, pinData: {}, tags: []};
+    description: 'Bản đồ chỉ để xem: mọi bước của 15 luồng trên một canvas, chia 5 khung theo thứ tự chạy, mỗi luồng tô màu người phụ trách (chú thích ở hàng đầu). Không chạy workflow này; pipeline thật bắt đầu ở 00 Điều phối.',
+    nodes, connections, settings: {executionOrder: 'v1'}, pinData: {}, tags: tagsOf(null)};
 })();
 workflows.push({file: 'motion-agent-overview.json', json: overview});
 

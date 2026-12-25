@@ -1,42 +1,922 @@
 {
   "id": "motionAgentErrors",
-  "name": "Kinora · 13 Xử lý lỗi",
-  "description": "Error Workflow của luồng điều phối: lượt chạy lỗi ở bất kỳ luồng con nào thì báo Kinora đánh dấu job lỗi.",
+  "name": "Kinora · 13 Xử lý lỗi — Hảo",
+  "description": "Error Workflow của 00 Điều phối: phân loại lỗi (hết quota/429, quá thời gian, Kinora từ chối, dừng có chủ đích, lỗi node n8n), báo Kinora đánh dấu job lỗi và ghi sự kiện theo từng loại. Vào: Dữ liệu Error Trigger của n8n: {execution: {id, lastNodeExecuted, error}, workflow}. Ra: Không trả dữ liệu.",
   "active": false,
   "nodes": [
     {
-      "id": "9ab67ab0-4de6-4612-bf8a-ce0399f70ead",
+      "id": "d4e01ddb-817e-42a0-b602-e6c1a46d775b",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        0
+      ],
+      "parameters": {
+        "width": 1500,
+        "height": 388,
+        "color": 3,
+        "content": "## Kinora · 13 Xử lý lỗi — Hảo\n\n**Phụ trách:** Hảo · mã luồng `13-errors` · ID `motionAgentErrors`\n\n**Mục đích:** Error Workflow của 00 Điều phối: phân loại lỗi (hết quota/429, quá thời gian, Kinora từ chối, dừng có chủ đích, lỗi node n8n), báo Kinora đánh dấu job lỗi và ghi sự kiện theo từng loại.\n\n**Vào:** Dữ liệu Error Trigger của n8n: {execution: {id, lastNodeExecuted, error}, workflow}.\n\n**Ra:** Không trả dữ liệu.\n\n**Được gọi bởi:** n8n tự chạy khi 00 Điều phối lỗi (settings.errorWorkflow của 00).\n\n**Gọi tới:** API Kinora /api/n8n/execution-failed.\n\n**Ghi sự kiện:** 6 node Postgres → bảng `pipeline_events` (workflow = `13-errors`, owner = Hảo); cơ sở dữ liệu lỗi hay chưa cấu hình thì node đó bỏ qua, luồng vẫn chạy."
+      }
+    },
+    {
+      "id": "c5e6d2c9-4ba6-4857-8dbf-8994e473a726",
       "name": "On Pipeline Error",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
         0,
-        0
+        508
       ],
       "parameters": {}
     },
     {
-      "id": "6a04fc6c-9081-42a7-9afc-bfb1fc6846c6",
+      "id": "74244231-a603-4c0e-a5a3-c714565b4182",
+      "name": "Phân loại lỗi",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        508
+      ],
+      "parameters": {
+        "jsCode": "const CLASSES = [[\"quota\",\"Hết quota / quá nhiều yêu cầu\",\"Đợi vài phút hoặc thêm khoá API trong Studio; các node AI tự chuyển sang model dự phòng khi còn quota.\"],[\"timeout\",\"Quá thời gian\",\"Dịch vụ phản hồi chậm: thử lại; nếu là chờ duyệt thì tạo lượt mới khi sẵn sàng duyệt.\"],[\"kinora\",\"Kinora từ chối\",\"Job đã kết thúc, bị huỷ hoặc runner token không còn đúng; không cần làm gì thêm với lượt chạy này.\"],[\"stopped\",\"Dừng có chủ đích\",\"Một bước kiểm tra của pipeline đã dừng với lý do ở trên; sửa yêu cầu hoặc dữ liệu rồi chạy lại.\"],[\"node\",\"Lỗi node n8n\",\"Mở execution trong n8n, tìm node lỗi đầu tiên.\"]];\n// Messages of the pipeline's own \"Dừng: …\" nodes (collected from 01–12 at build time).\nconst STOPS = [\"Yêu cầu không hợp lệ: \",\"Hết thời gian chờ duyệt kịch bản.\",\"Đã tới giới hạn lượt viết lại: \",\"Không căn được thời gian cảnh: \",\"Có cảnh quá ngắn sau khi căn timing: \",\"Không dựng được spec: \",\"Spec không hợp lệ: \",\"Render lỗi: \"];\nconst e = $json.execution || {};\nconst err = e.error || {};\nconst node = String(e.lastNodeExecuted || (err.node && err.node.name) || '');\nconst message = String(err.message || err.description || 'không rõ');\nconst text = (message + ' ' + (err.description || '') + ' ' + (err.name || '')).toLowerCase();\nconst http = Number(err.httpCode || (err.context && err.context.httpCode) || (text.match(/\\b(4\\d\\d|5\\d\\d)\\b/) || [])[1] || 0);\nlet kind = 'node';\nif (http === 429 || /quota|rate.?limit|too many requests|resource_exhausted|resource exhausted/.test(text)) kind = 'quota';\nelse if (/timeout|timed out|etimedout|econnaborted|hết thời gian|quá thời gian/.test(text)) kind = 'timeout';\n// Kinora answers 403 (runner token) and 409 (job ended or cancelled); a 403 from Gemini is not Kinora's.\nelse if (http === 409 || /runner token|job đã kết thúc|job không tồn tại/.test(text)) kind = 'kinora';\nelse if (STOPS.some((prefix) => message.startsWith(prefix))) kind = 'stopped';\nconst [, label, hint] = CLASSES.find((c) => c[0] === kind);\nreturn [{json: {executionId: String(e.id || ''), workflow: ($json.workflow && $json.workflow.name) || '', node, message, http, kind, label, hint, mode: e.mode || ''}}];"
+      }
+    },
+    {
+      "id": "5e87b863-1f83-4f07-aae3-eb317a465aa5",
       "name": "Mark Job Failed",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        260,
-        0
+        520,
+        508
       ],
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 3000,
       "parameters": {
         "method": "POST",
         "url": "http://127.0.0.1:4174/api/n8n/execution-failed",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({executionId: String($json.execution.id), node: $json.execution.lastNodeExecuted, message: $json.execution.error.message}) }}",
+        "jsonBody": "={{ JSON.stringify({executionId: $('Phân loại lỗi').first().json.executionId, node: $('Phân loại lỗi').first().json.node, message: $('Phân loại lỗi').first().json.message}) }}",
         "options": {
           "timeout": 10000
         }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "b75ccf8f-15cf-4ef4-bbb8-a6035f001700",
+      "name": "Kinora đã ghi nhận?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        508
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "578a49c4-ef44-4d73-9b49-dfe649e1d257",
+              "leftValue": "={{ !$('Mark Job Failed').first().json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       }
+    },
+    {
+      "id": "0bbca73e-d444-48c0-8089-63910523fe26",
+      "name": "Ghi sự kiện: không báo được Kinora",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1040,
+        728
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "workflow": "13-errors",
+            "owner": "Hảo",
+            "level": "warn",
+            "message": "={{ String('Kinora không nhận báo lỗi của execution ' + $('Phân loại lỗi').first().json.executionId + ': ' + (($('Mark Job Failed').first().json.error || {}).message || 'không rõ')).slice(0, 2000) }}",
+            "node": "Mark Job Failed"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "e69c9b38-c244-41d6-b07e-02171e41c2c0",
+      "name": "Theo loại lỗi",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1300,
+        508
+      ],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "26913178-f633-4f68-a075-aed9e9281320",
+                    "leftValue": "={{ $('Phân loại lỗi').first().json.kind }}",
+                    "rightValue": "quota",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Hết quota / quá nhiều yêu cầu"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4efd7398-094e-4b28-972b-e7c80f2d8696",
+                    "leftValue": "={{ $('Phân loại lỗi').first().json.kind }}",
+                    "rightValue": "timeout",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Quá thời gian"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "008aaf7d-e5c4-4951-90f3-06b937021d51",
+                    "leftValue": "={{ $('Phân loại lỗi').first().json.kind }}",
+                    "rightValue": "kinora",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Kinora từ chối"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7b9f6ef6-120a-4251-9066-3145f5380263",
+                    "leftValue": "={{ $('Phân loại lỗi').first().json.kind }}",
+                    "rightValue": "stopped",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Dừng có chủ đích"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "750c4abb-c949-4a1f-b255-486667a42402",
+                    "leftValue": "={{ $('Phân loại lỗi').first().json.kind }}",
+                    "rightValue": "node",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Lỗi node n8n"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "260aff42-07ad-4304-8c78-fc573ab92404",
+      "name": "Ghi sự kiện: hết quota",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1560,
+        508
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "workflow": "13-errors",
+            "owner": "Hảo",
+            "level": "error",
+            "message": "={{ String('[' + $('Phân loại lỗi').first().json.label + '] ' + $('Phân loại lỗi').first().json.workflow + ' · node \"' + $('Phân loại lỗi').first().json.node + '\" · execution ' + $('Phân loại lỗi').first().json.executionId + ': ' + $('Phân loại lỗi').first().json.message + ' → ' + $('Phân loại lỗi').first().json.hint).slice(0, 2000) }}",
+            "node": "={{ $('Phân loại lỗi').first().json.node || null }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "12d967ef-1556-45e6-9610-068211e07f6e",
+      "name": "Ghi sự kiện: quá thời gian",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1560,
+        708
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "workflow": "13-errors",
+            "owner": "Hảo",
+            "level": "error",
+            "message": "={{ String('[' + $('Phân loại lỗi').first().json.label + '] ' + $('Phân loại lỗi').first().json.workflow + ' · node \"' + $('Phân loại lỗi').first().json.node + '\" · execution ' + $('Phân loại lỗi').first().json.executionId + ': ' + $('Phân loại lỗi').first().json.message + ' → ' + $('Phân loại lỗi').first().json.hint).slice(0, 2000) }}",
+            "node": "={{ $('Phân loại lỗi').first().json.node || null }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "bc8fd3f9-40d0-43a2-bd67-398330cf531a",
+      "name": "Ghi sự kiện: Kinora từ chối",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1560,
+        908
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "workflow": "13-errors",
+            "owner": "Hảo",
+            "level": "warn",
+            "message": "={{ String('[' + $('Phân loại lỗi').first().json.label + '] ' + $('Phân loại lỗi').first().json.workflow + ' · node \"' + $('Phân loại lỗi').first().json.node + '\" · execution ' + $('Phân loại lỗi').first().json.executionId + ': ' + $('Phân loại lỗi').first().json.message + ' → ' + $('Phân loại lỗi').first().json.hint).slice(0, 2000) }}",
+            "node": "={{ $('Phân loại lỗi').first().json.node || null }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "88836a66-c6d7-429f-b495-aa100f94d445",
+      "name": "Ghi sự kiện: dừng có chủ đích",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1560,
+        1108
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "workflow": "13-errors",
+            "owner": "Hảo",
+            "level": "warn",
+            "message": "={{ String('[' + $('Phân loại lỗi').first().json.label + '] ' + $('Phân loại lỗi').first().json.workflow + ' · node \"' + $('Phân loại lỗi').first().json.node + '\" · execution ' + $('Phân loại lỗi').first().json.executionId + ': ' + $('Phân loại lỗi').first().json.message + ' → ' + $('Phân loại lỗi').first().json.hint).slice(0, 2000) }}",
+            "node": "={{ $('Phân loại lỗi').first().json.node || null }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "20ac4639-96e5-4973-89c4-4a85df767192",
+      "name": "Ghi sự kiện: lỗi node n8n",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1560,
+        1308
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "workflow": "13-errors",
+            "owner": "Hảo",
+            "level": "error",
+            "message": "={{ String('[' + $('Phân loại lỗi').first().json.label + '] ' + $('Phân loại lỗi').first().json.workflow + ' · node \"' + $('Phân loại lỗi').first().json.node + '\" · execution ' + $('Phân loại lỗi').first().json.executionId + ': ' + $('Phân loại lỗi').first().json.message + ' → ' + $('Phân loại lỗi').first().json.hint).slice(0, 2000) }}",
+            "node": "={{ $('Phân loại lỗi').first().json.node || null }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
     }
   ],
   "connections": {
@@ -44,7 +924,97 @@
       "main": [
         [
           {
+            "node": "Phân loại lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Phân loại lỗi": {
+      "main": [
+        [
+          {
             "node": "Mark Job Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Job Failed": {
+      "main": [
+        [
+          {
+            "node": "Kinora đã ghi nhận?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kinora đã ghi nhận?": {
+      "main": [
+        [
+          {
+            "node": "Theo loại lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: không báo được Kinora",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: không báo được Kinora": {
+      "main": [
+        [
+          {
+            "node": "Theo loại lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Theo loại lỗi": {
+      "main": [
+        [
+          {
+            "node": "Ghi sự kiện: hết quota",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: quá thời gian",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: Kinora từ chối",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: dừng có chủ đích",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: lỗi node n8n",
             "type": "main",
             "index": 0
           }
@@ -56,5 +1026,12 @@
     "executionOrder": "v1"
   },
   "pinData": {},
-  "tags": []
+  "tags": [
+    {
+      "name": "kinora"
+    },
+    {
+      "name": "Hảo"
+    }
+  ]
 }
