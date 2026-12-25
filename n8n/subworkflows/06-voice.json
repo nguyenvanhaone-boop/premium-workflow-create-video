@@ -1,33 +1,33 @@
 {
   "id": "kinora06Voice",
-  "name": "Kinora · 06 Giọng đọc",
-  "description": "Vào: data = {script, doneParts}. Chia lời đọc thành phần ≤ 180 từ, Gemini TTS (có model dự phòng) chỉ nhận lời đọc, không kèm câu hướng dẫn (để TTS không đọc to hướng dẫn), lưu voice từng phần, bỏ qua phần đã xong. Ra: {parts}.",
+  "name": "Kinora · 06 Giọng đọc — Lâm",
+  "description": "Chia lời đọc thành phần ≤ 180 từ, Gemini TTS (có model dự phòng) chỉ nhận lời đọc, lưu voice từng phần, bỏ qua phần đã có khi chạy tiếp. Vào: data = {script, doneParts}. Ra: {parts}: số phần audio.",
   "active": false,
   "nodes": [
     {
-      "id": "3343660e-5752-41f3-93d1-b993735972ad",
+      "id": "6453eca6-c29f-4eca-bc7c-67a382edcd8d",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -60,
-        -40
+        0
       ],
       "parameters": {
-        "width": 2940,
-        "height": 260,
+        "width": 1500,
+        "height": 364,
         "color": 5,
-        "content": "## Kinora · 06 Giọng đọc\n**Phụ trách:** Duy\n\nVào: data = {script, doneParts}. Chia lời đọc thành phần ≤ 180 từ, Gemini TTS (có model dự phòng) chỉ nhận lời đọc, không kèm câu hướng dẫn (để TTS không đọc to hướng dẫn), lưu voice từng phần, bỏ qua phần đã xong. Ra: {parts}."
+        "content": "## Kinora · 06 Giọng đọc — Lâm\n\n**Phụ trách:** Lâm · mã luồng `06-voice` · ID `kinora06Voice`\n\n**Mục đích:** Chia lời đọc thành phần ≤ 180 từ, Gemini TTS (có model dự phòng) chỉ nhận lời đọc, lưu voice từng phần, bỏ qua phần đã có khi chạy tiếp.\n\n**Vào:** data = {script, doneParts}.\n\n**Ra:** {parts}: số phần audio.\n\n**Được gọi bởi:** 00 Điều phối (\"06 Giọng đọc\").\n\n**Gọi tới:** luồng 14 Báo tiến độ; API Kinora /api/ai/gemini, /api/pipeline/:job/voice.\n\n**Ghi sự kiện:** 1 node Postgres → bảng `pipeline_events` (workflow = `06-voice`, owner = Lâm); cơ sở dữ liệu lỗi hay chưa cấu hình thì node đó bỏ qua, luồng vẫn chạy."
       }
     },
     {
-      "id": "aaca541b-76f6-4c3a-8e5d-ff2223ab2578",
+      "id": "527f9058-cc09-4ff2-a779-5fe3d2434f9a",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
         0,
-        300
+        484
       ],
       "parameters": {
         "workflowInputs": {
@@ -45,20 +45,20 @@
       }
     },
     {
-      "id": "0bd0b621-18b9-4672-8953-0ec0417ece30",
+      "id": "cd1ff2c9-1590-42dd-a3c9-e5e7c88dcebd",
       "name": "Report: Audio",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
         260,
-        300
+        484
       ],
       "parameters": {
         "workflowId": {
           "__rl": true,
           "mode": "id",
           "value": "kinora14Progress",
-          "cachedResultName": "Kinora · 14 Báo tiến độ"
+          "cachedResultName": "Kinora · 14 Báo tiến độ — Khang"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -97,26 +97,26 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "36885295-62f7-4c83-a65e-64c69a093acd",
+      "id": "ae99a2dd-5dde-4485-aa94-f8506d3e591e",
       "name": "Split Audio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         520,
-        300
+        484
       ],
       "parameters": {
         "jsCode": "\nconst scenes = $('Start').first().json.data.script.scenes;\nconst chunks = []; let words = [];\nfor (const scene of scenes) for (const word of scene.narration.trim().split(/\\s+/)) {\n  words.push(word);\n  if (words.length >= 140 && /[.!?…]$/.test(word) || words.length >= 180) { chunks.push(words.join(' ')); words = []; }\n}\nif (words.length) chunks.push(words.join(' '));\nreturn chunks.map((narration, index) => ({json: {index, count: chunks.length, narration}}));"
       }
     },
     {
-      "id": "53113298-0dcc-444c-be4a-25cb619def9e",
+      "id": "186fa306-b6b5-44dc-bcfb-5575efe01b4c",
       "name": "Audio Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
         780,
-        300
+        484
       ],
       "parameters": {
         "batchSize": 1,
@@ -124,13 +124,13 @@
       }
     },
     {
-      "id": "0f06951a-29b6-4b97-becb-51b7f5767325",
+      "id": "ef0eaff7-fb65-4b0d-abb5-808e1410e980",
       "name": "Part Already Saved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         1040,
-        300
+        484
       ],
       "parameters": {
         "conditions": {
@@ -142,7 +142,7 @@
           },
           "conditions": [
             {
-              "id": "4b4e848b-f34f-4de1-bd6a-61c49a92b210",
+              "id": "fe628e86-3da4-4264-a533-c752f8a91ebb",
               "leftValue": "={{ $('Start').first().json.data.doneParts.includes($('Audio Parts').first(1).json.index) }}",
               "rightValue": "",
               "operator": {
@@ -158,26 +158,26 @@
       }
     },
     {
-      "id": "4c44e798-2451-405f-82c3-249c4bb91d5c",
+      "id": "c16da047-f0df-492e-bbe6-2891597e31f4",
       "name": "Build TTS Request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1300,
-        300
+        484
       ],
       "parameters": {
         "jsCode": "const part = $('Audio Parts').first(1).json;\nconst voiceName = $('Start').first().json.job.options.voice;\nreturn [{json: {ttsRequest: {\n  // Only the narration: a spoken-style instruction in front of it was sometimes read aloud as part of the voice-over.\n  contents: [{parts: [{text: part.narration}]}],\n  generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName}}}},\n}}}];"
       }
     },
     {
-      "id": "cc56b74c-f669-4810-8d56-ae3620cfef24",
+      "id": "a1710231-df31-4be6-a675-eacd61e547f3",
       "name": "Gemini TTS",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         1560,
-        300
+        484
       ],
       "parameters": {
         "method": "POST",
@@ -203,13 +203,13 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "3f2d8863-d1bf-40be-a43d-51c6036312f2",
+      "id": "9de60498-ede7-4121-8e08-f0606baf4687",
       "name": "Has Audio?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         1820,
-        300
+        484
       ],
       "parameters": {
         "conditions": {
@@ -221,7 +221,7 @@
           },
           "conditions": [
             {
-              "id": "3615d06c-a912-4c84-a319-f5493a0d493c",
+              "id": "894f8d9d-cf9a-4f6b-b158-6cbefe9ecf18",
               "leftValue": "={{ Boolean($json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data) }}",
               "rightValue": "",
               "operator": {
@@ -237,13 +237,13 @@
       }
     },
     {
-      "id": "fb3152b2-39fa-4d3f-914c-71b0d08fcdd9",
+      "id": "4f73400c-b6a4-4221-b003-3328545e9d91",
       "name": "Gemini TTS (fallback)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         2080,
-        300
+        784
       ],
       "parameters": {
         "method": "POST",
@@ -268,13 +268,13 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "c4cccbbd-1c50-41f2-aa3a-b02bac7972ce",
+      "id": "de5ca98c-e46e-4b1c-9199-5c8374d6513e",
       "name": "Save Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         2340,
-        300
+        484
       ],
       "parameters": {
         "method": "POST",
@@ -304,13 +304,128 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "06dde2d7-93e4-47c3-99d1-1fabd36ea690",
+      "id": "6fe8ea8e-6686-491e-b36a-c2ae13080918",
+      "name": "Ghi sự kiện: đã đọc xong",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1040,
+        684
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "06-voice",
+            "owner": "Lâm",
+            "stage": "audio",
+            "level": "info",
+            "message": "={{ String('Giọng ' + $('Start').first().json.job.options.voice + ': ' + $('Split Audio').all().length + ' phần audio, ' + ($('Start').first().json.data.doneParts || []).length + ' phần có sẵn từ lượt trước').slice(0, 2000) }}",
+            "node": "Save Voice"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "0d8d03a4-b963-4d9f-82b3-f1ac2298841e",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2600,
-        300
+        1300,
+        684
       ],
       "parameters": {
         "jsCode": "return [{json: {parts: $('Split Audio').all().length}}];"
@@ -355,7 +470,7 @@
       "main": [
         [
           {
-            "node": "Return",
+            "node": "Ghi sự kiện: đã đọc xong",
             "type": "main",
             "index": 0
           }
@@ -455,6 +570,17 @@
           }
         ]
       ]
+    },
+    "Ghi sự kiện: đã đọc xong": {
+      "main": [
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -463,5 +589,12 @@
     "callerPolicy": "workflowsFromSameOwner"
   },
   "pinData": {},
-  "tags": []
+  "tags": [
+    {
+      "name": "kinora"
+    },
+    {
+      "name": "Lâm"
+    }
+  ]
 }

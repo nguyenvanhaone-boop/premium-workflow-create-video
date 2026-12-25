@@ -4,13 +4,28 @@ Tài liệu này giải thích cách Kinora biến một prompt tiếng Việt t
 
 ## 1. Workflow đang được dùng
 
-Pipeline gồm 15 workflow, đều sinh từ `n8n/build-motion-agent.mjs`:
+Pipeline gồm 15 workflow, đều sinh từ `n8n/build-motion-agent.mjs`. Mỗi thành viên phụ trách 3 luồng; tên workflow ghi người phụ trách (ví dụ `Kinora · 01 Tiếp nhận & kiểm tra — Thái`), mỗi workflow có tag `kinora` và tag tên người phụ trách, ghi chú ở góc trên bên trái canvas nêu mục đích, vào/ra, luồng nào gọi nó và nó gọi gì. Bảng đầy đủ (số node, vào/ra) và sơ đồ gọi nhau ở [`docs/PHAN-CONG-LUONG-N8N.md`](../docs/PHAN-CONG-LUONG-N8N.md).
 
-| Workflow | File | Vai trò |
-|---|---|---|
-| **Kinora · 00 Điều phối** | `motion-agent-workflow.json` | Nhận webhook `motion-agent-generate`, gọi các luồng con theo thứ tự, giữ vòng viết lại và nhánh chạy tiếp. ID vẫn là `motionAgentPipeline`. |
-| **Kinora · 01 … 12, 14** | `subworkflows/NN-*.json` | Mỗi luồng một chức năng: tiếp nhận, nghiên cứu, viết, kiểm duyệt, người duyệt, giọng đọc, phụ đề, căn thời gian, ảnh, Director, dựng spec, render, báo tiến độ. Bảng người phụ trách và vào/ra ở `docs/HOC-N8N-KINORA.md` mục 5. |
-| **Kinora · 13 Xử lý lỗi** | `motion-agent-error-workflow.json` | Error Workflow của luồng điều phối: luồng con nào lỗi thì luồng điều phối lỗi theo, luồng này đánh dấu job thất bại. ID vẫn là `motionAgentErrors`. |
+| Mã | Workflow | Phụ trách | File | Vai trò |
+|---|---|---|---|---|
+| 00 | **Điều phối** | Hảo | `motion-agent-workflow.json` | Nhận webhook `motion-agent-generate`, gọi các luồng con theo thứ tự, giữ vòng viết lại và nhánh chạy tiếp. ID vẫn là `motionAgentPipeline`. |
+| 01 | **Tiếp nhận & kiểm tra** | Thái | `subworkflows/01-intake.json` | Kiểm tra và chuẩn hoá yêu cầu; sai thì báo Kinora lý do rồi dừng. |
+| 02 | **Nghiên cứu & dàn ý** | Thái | `subworkflows/02-research.json` | Research & Plan Agent (Wikipedia), lưu `plan.json`. |
+| 03 | **Viết kịch bản** | Thái | `subworkflows/03-write.json` | Script Writer viết từng phần theo ngân sách số từ. |
+| 04 | **Kiểm duyệt** | Lâm | `subworkflows/04-review.json` | Critic Agent chấm điểm, cổng chất lượng. |
+| 05 | **Người duyệt kịch bản** | Hảo | `subworkflows/05-approval.json` | Chờ người duyệt; Switch duyệt / viết lại / hết giờ / quá 8 lượt viết. |
+| 06 | **Giọng đọc** | Lâm | `subworkflows/06-voice.json` | Gemini TTS từng phần, có model dự phòng. |
+| 07 | **Phụ đề & timeline** | Lâm | `subworkflows/07-captions.json` | Groq Whisper lấy mốc thời gian từng từ, ghép timeline. |
+| 08 | **Căn thời gian cảnh** | Duy | `subworkflows/08-timing.json` | Kiểm tra transcript, căn cảnh, nới cảnh quá ngắn, cảnh báo cảnh quá dài. |
+| 09 | **Ảnh minh hoạ** | Duy | `subworkflows/09-media.json` | Chọn cảnh cần ảnh, tìm ảnh, đếm cảnh thiếu ảnh. |
+| 10 | **Director** | Duy | `subworkflows/10-director.json` | Director Agent thiết kế dữ liệu hình từng cảnh. |
+| 11 | **Dựng spec** | Khang | `subworkflows/11-spec.json` | Ghép `spec.json`, kiểm tra bằng luật render của Kinora rồi mới lưu. |
+| 12 | **Render** | Khang | `subworkflows/12-render.json` | Render Remotion, hỏi trạng thái mỗi 5 giây. |
+| 13 | **Xử lý lỗi** | Hảo | `motion-agent-error-workflow.json` | Error Workflow của 00: phân loại lỗi, báo Kinora đánh dấu job thất bại, ghi sự kiện theo loại lỗi. ID vẫn là `motionAgentErrors`. |
+| 14 | **Báo tiến độ** | Khang | `subworkflows/14-progress.json` | Chuẩn hoá và gửi tiến độ về Studio; Kinora không nhận thì chỉ ghi cảnh báo. |
+| — | **Toàn cảnh (chỉ để xem)** | — | `motion-agent-overview.json` | Mọi bước của 15 luồng trên một canvas, tô màu theo người phụ trách. Chỉ import, không publish, không chạy. |
+
+Các luồng 01–14 ghi sự kiện vào bảng Postgres `pipeline_events` qua credential `kinoraPostgres` (tên `Kinora Postgres`). Node ghi sự kiện đặt **On Error → Continue**: chưa có cơ sở dữ liệu thì pipeline vẫn chạy như cũ. Chi tiết ở mục 3 của `docs/PHAN-CONG-LUONG-N8N.md`.
 
 `video-generation-workflow.json` là workflow orchestration cũ của Motion Desk. Nó chỉ khởi động một local Codex runner rồi polling trạng thái; các bước AI không chạy trong n8n. UI hiện tại gửi job vào webhook `motion-agent-generate`, vì vậy luồng chính cần dùng là **Kinora · Prompt to Video**.
 
@@ -76,7 +91,7 @@ Lưu ý theo code hiện tại: API chấp nhận nội dung tới 40.000 ký t�
 ### A. Nhận và kiểm tra job
 
 1. **Motion Desk Trigger** nhận webhook.
-2. **Validate Job Input** kiểm tra dữ liệu, chuẩn hóa options và tạo ngày hiện tại theo múi giờ `Asia/Ho_Chi_Minh`.
+2. **Validate Job Input** (luồng 01) kiểm tra dữ liệu (trường bắt buộc, brief ≥ 20 ký tự, template, URL, dữ liệu chạy tiếp), chuẩn hóa options (giá trị lạ → mặc định, kèm cảnh báo) và tạo ngày hiện tại theo múi giờ `Asia/Ho_Chi_Minh`. Yêu cầu sai thì **Báo Kinora: từ chối** gửi lý do về Studio ngay (không phải chờ 60 giây) rồi **Dừng: yêu cầu không hợp lệ**.
 3. **Save Context** lưu prompt vào `videos/<slug>/context.txt`.
 4. **Report: Planner** báo tiến độ 15% về `callbackUrl`.
 
@@ -97,8 +112,11 @@ Lưu ý theo code hiện tại: API chấp nhận nội dung tới 40.000 ký t�
 4. **Save Script** lưu `videos/<slug>/script/script.json` và critique.
 5. **Request Human Approval** gửi script lên dashboard.
 6. **Wait for Approval** tạm dừng execution tối đa 30 phút với video ngắn và tối đa 120 phút với video dài.
+   - **Quyết định của người duyệt** (Switch) rẽ 4 nhánh, nhánh nào cũng ghi sự kiện:
    - Approve: tiếp tục tạo audio.
    - Reject: nhận feedback rồi quay lại **Prepare Writer Input**, chạy Writer và Critic lần nữa. Dàn ý nghiên cứu ban đầu được giữ lại.
+   - Hết giờ chờ: dừng với lỗi "Hết thời gian chờ duyệt kịch bản."
+   - Reject ở lượt viết thứ 8 trở đi: dừng với lỗi "Đã tới giới hạn lượt viết lại", vì mỗi lần viết lại tốn quota Gemini.
 
 Motion Desk giữ `$execution.resumeUrl` phía server. Khi bạn duyệt, UI gọi `POST /api/generation/<jobId>/approval`; server chuyển `{decision, feedback}` tới URL đó để đánh thức Wait node. Nhánh **Human Feedback** có kiểm tra thiếu body để báo hết thời gian chờ.
 
@@ -110,18 +128,19 @@ Motion Desk giữ `$execution.resumeUrl` phía server. Khi bạn duyệt, UI g�
 4. **Save Voice** gửi base64 về Motion Desk; server chuyển PCM/WAV thành `public/<slug>/voice.mp3` bằng FFmpeg.
 5. **Groq Whisper STT** nhận file audio và trả về segment + word timestamps.
 6. **Save Timeline** lưu `public/<slug>/timeline.json`.
-7. **Compute Scene Timing** phân bổ thời lượng cảnh theo số từ trong narration và timestamp của Whisper ở 30 FPS. Cảnh dưới 15 frame sẽ làm pipeline fail để tránh cảnh quá ngắn.
+7. Luồng 08: **Kiểm tra transcript** dừng khi Whisper không trả về mốc thời gian dùng được; **Compute Scene Timing** đặt mỗi cảnh vào chỗ lời đọc của nó ở 30 FPS; **Điều chỉnh cảnh ngắn/dài** nới cảnh dưới 1,2 giây bằng khung hình của cảnh bên cạnh và cảnh báo cảnh trên 20 giây. Cảnh vẫn dưới 15 frame sau khi nới thì pipeline dừng.
 
 ### E. Thiết kế hình ảnh và render
 
 1. **Director Agent** tạo headline, text, badge, tags và stat cho từng cảnh; không tự quyết định frame.
 2. **Assemble & Validate Spec** ghép dữ liệu model với timing, template, aspect ratio, chất lượng và nhạc nền.
-3. **Save Spec** lưu `videos/<slug>/spec.json`.
-4. **Start Render** gọi Motion Desk để chạy Remotion `SpecVideo`.
-5. **Wait 5s → Read Render Status** polling mỗi 5 giây.
-6. Nếu `render.status == running`, tiếp tục polling.
-7. Nếu `passed`, **Report: Video Ready** gửi `status: passed` và tiến độ 100%. URL MP4 được trả trong **Read Render Status**, dạng `/api/projects/<slug>/media/output/video.mp4`.
-8. Nếu `failed`, node **Render Failed** dừng execution.
+3. **Kiểm tra spec** chạy đúng luật `validateAutoSpec` mà Kinora dùng trước khi render; spec sai thì dừng với danh sách lỗi, không lưu.
+4. **Save Spec** lưu `videos/<slug>/spec.json`.
+5. **Start Render** gọi Motion Desk để chạy Remotion `SpecVideo`.
+6. **Wait 5s → Read Render Status** polling mỗi 5 giây.
+7. Nếu `render.status == running`, tiếp tục polling.
+8. Nếu `passed`, **Report: Video Ready** gửi `status: passed` và tiến độ 100%. URL MP4 được trả trong **Read Render Status**, dạng `/api/projects/<slug>/media/output/video.mp4`.
+9. Nếu `failed`, node **Render Failed** dừng execution.
 
 ## 5. Artifact được tạo
 
@@ -207,11 +226,11 @@ Script build sẽ tạo lại `motion-agent-workflow.json`, `motion-agent-error-
 
 ## 9. Tiến độ, retry và xử lý lỗi
 
-Các node Report gửi mốc tiến độ (Planner 15%, Writer 30%, Audio 55%, Transcribe 65%, Director 75%, hoàn tất 100%). Đây là mốc theo giai đoạn, không phải phần trăm thời gian còn lại. Trạng thái job và stage là hai thứ khác nhau: lúc chờ duyệt, job vẫn `running` nhưng stage là `review`.
+Các node Report gửi mốc tiến độ qua luồng 14 (đã nhận yêu cầu 5%, Planner 15%, Writer 30%, Audio 55%, Transcribe 65%, Director 75%, tìm ảnh 80%, hoàn tất 100%); thiếu % thì 14 lấy % mặc định của stage. Đây là mốc theo giai đoạn, không phải phần trăm thời gian còn lại. Trạng thái job và stage là hai thứ khác nhau: lúc chờ duyệt, job vẫn `running` nhưng stage là `review`.
 
 Các request lưu artifact, TTS/STT và đọc render được cấu hình tối đa 3 lần thử, chờ 5 giây giữa các lần. Các node Report được phép tiếp tục khi callback lỗi và không có cấu hình retry này. Agent dùng model fallback; parser có model sửa JSON; TTS có nhánh fallback riêng. STT hiện chỉ gọi Groq, không có nhánh provider dự phòng.
 
-Lỗi không được xử lý trong workflow chính kích hoạt **Kinora · Error Handler**: lấy `executionId`, node cuối và message rồi gửi về API để đánh dấu job `failed`. Callback lỗi thử tối đa 3 lần, cách nhau 3 giây. Cơ chế này cần UI server còn hoạt động và job đã được liên kết với execution; lỗi trước request pipeline đầu tiên có thể chưa tìm được job. Backend có thêm timeout 60 giây nếu n8n nhận webhook nhưng chưa gọi pipeline API.
+Lỗi không được xử lý trong workflow chính kích hoạt **13 Xử lý lỗi**: **Phân loại lỗi** xếp lỗi vào một trong năm loại (hết quota/429, quá thời gian, Kinora từ chối, dừng có chủ đích ở các node `Dừng: …`, lỗi node n8n), **Mark Job Failed** gửi `executionId`, node cuối và message về API để đánh dấu job `failed` (payload giữ nguyên), rồi **Theo loại lỗi** ghi một sự kiện riêng cho từng loại vào `pipeline_events`. Callback lỗi thử tối đa 3 lần, cách nhau 3 giây. Cơ chế này cần UI server còn hoạt động và job đã được liên kết với execution; lỗi trước request pipeline đầu tiên có thể chưa tìm được job. Backend có thêm timeout 60 giây nếu n8n nhận webhook nhưng chưa gọi pipeline API.
 
 Để kiểm tra Error Workflow, dùng luồng được kích hoạt qua webhook; Error Trigger không chạy cho execution chạy tay trong editor. URL callback của Error Handler hiện cố định ở `http://127.0.0.1:4182`; nếu đổi port hoặc chuyển n8n sang container/máy khác, cần sửa cả URL này và địa chỉ callback mà backend gửi.
 

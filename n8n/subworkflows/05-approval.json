@@ -1,33 +1,33 @@
 {
   "id": "kinora05Approval",
-  "name": "Kinora · 05 Người duyệt kịch bản",
-  "description": "Vào: data = {script, critique}. Lưu script.json, gửi yêu cầu duyệt cho Kinora rồi chờ (tối thiểu 30 phút). Ra: {approved, feedback}; hết giờ thì báo lỗi.",
+  "name": "Kinora · 05 Người duyệt kịch bản — Hảo",
+  "description": "Lưu script.json, gửi kịch bản cho Kinora rồi chờ người duyệt (Wait, tối thiểu 30 phút). Rẽ 4 nhánh: duyệt, yêu cầu viết lại, hết giờ chờ (dừng), quá số lượt viết (dừng). Vào: data = {script, critique, attempt}. Ra: {approved, feedback}.",
   "active": false,
   "nodes": [
     {
-      "id": "1b5464f4-4260-4666-8258-53e31bda41db",
+      "id": "899d2751-5ea3-4188-b2d5-9b43f4e79ba1",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -60,
-        -40
+        0
       ],
       "parameters": {
-        "width": 1380,
-        "height": 260,
-        "color": 5,
-        "content": "## Kinora · 05 Người duyệt kịch bản\n**Phụ trách:** Hảo\n\nVào: data = {script, critique}. Lưu script.json, gửi yêu cầu duyệt cho Kinora rồi chờ (tối thiểu 30 phút). Ra: {approved, feedback}; hết giờ thì báo lỗi."
+        "width": 1500,
+        "height": 388,
+        "color": 3,
+        "content": "## Kinora · 05 Người duyệt kịch bản — Hảo\n\n**Phụ trách:** Hảo · mã luồng `05-approval` · ID `kinora05Approval`\n\n**Mục đích:** Lưu script.json, gửi kịch bản cho Kinora rồi chờ người duyệt (Wait, tối thiểu 30 phút). Rẽ 4 nhánh: duyệt, yêu cầu viết lại, hết giờ chờ (dừng), quá số lượt viết (dừng).\n\n**Vào:** data = {script, critique, attempt}.\n\n**Ra:** {approved, feedback}.\n\n**Được gọi bởi:** 00 Điều phối (\"05 Người duyệt kịch bản\").\n\n**Gọi tới:** API Kinora /api/pipeline/:job/artifact, /api/pipeline/:job/approval.\n\n**Ghi sự kiện:** 5 node Postgres → bảng `pipeline_events` (workflow = `05-approval`, owner = Hảo); cơ sở dữ liệu lỗi hay chưa cấu hình thì node đó bỏ qua, luồng vẫn chạy."
       }
     },
     {
-      "id": "d3524eeb-2bc1-4531-8e79-23a7379e0a16",
+      "id": "08ce7c21-ed55-4d8d-9468-1bea962bc355",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
         0,
-        300
+        508
       ],
       "parameters": {
         "workflowInputs": {
@@ -45,13 +45,26 @@
       }
     },
     {
-      "id": "4f8a5685-14e6-46f6-8c94-4b3f1c3a42c1",
+      "id": "de22175b-07ae-4798-b1de-06357bc04955",
+      "name": "Chuẩn bị bản duyệt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        508
+      ],
+      "parameters": {
+        "jsCode": "// Builds script.json and checks the draft before a person is asked to read it.\nconst d = $('Start').first().json.data || {};\nconst scenes = d.script && Array.isArray(d.script.scenes) ? d.script.scenes : [];\nif (!scenes.length || scenes.some((s) => typeof s.narration !== 'string' || !s.narration.trim())) throw new Error('Kịch bản gửi duyệt trống hoặc có cảnh thiếu lời đọc.');\nconst words = scenes.reduce((n, s) => n + s.narration.trim().split(/\\s+/).length, 0);\nconst attempt = Number.isInteger(d.attempt) && d.attempt > 0 ? d.attempt : 1;\nconst score = d.critique && typeof d.critique.score === 'number' ? d.critique.score : null;\nreturn [{json: {\n  artifact: {title: d.script.title, critique: d.critique, script: scenes.map((s) => ({type: s.type, text: s.narration}))},\n  attempt, scenes: scenes.length, words, score,\n}}];"
+      }
+    },
+    {
+      "id": "ad4d10c2-94b3-4e5d-89eb-df5fd02067b9",
       "name": "Save Script",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        260,
-        300
+        520,
+        508
       ],
       "parameters": {
         "method": "POST",
@@ -71,7 +84,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({name: 'script', data: Object.assign({title: $('Start').first().json.data.script.title, critique: $('Start').first().json.data.critique}, {script: $('Start').first().json.data.script.scenes.map(s => ({type: s.type, text: s.narration}))})}) }}",
+        "jsonBody": "={{ JSON.stringify({name: 'script', data: $('Chuẩn bị bản duyệt').first().json.artifact}) }}",
         "options": {
           "timeout": 60000
         }
@@ -81,13 +94,128 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "bb0b1659-3731-402a-864a-9dd90938769b",
+      "id": "b62be250-e7a6-4295-a751-4417310bf6bb",
+      "name": "Ghi sự kiện: gửi duyệt",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        780,
+        508
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "05-approval",
+            "owner": "Hảo",
+            "stage": "review",
+            "level": "info",
+            "message": "={{ String('Lượt viết ' + $('Chuẩn bị bản duyệt').first().json.attempt + ': gửi ' + $('Chuẩn bị bản duyệt').first().json.scenes + ' cảnh, ' + $('Chuẩn bị bản duyệt').first().json.words + ' từ chờ duyệt' + ($('Chuẩn bị bản duyệt').first().json.score === null ? '' : ' · Critic ' + $('Chuẩn bị bản duyệt').first().json.score + '/10')).slice(0, 2000) }}",
+            "node": "Request Human Approval"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "93e99d59-4ce5-48a8-858a-d6987e9fe3b3",
       "name": "Request Human Approval",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        520,
-        300
+        1040,
+        508
       ],
       "parameters": {
         "method": "POST",
@@ -117,13 +245,13 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "2fcaefbd-a53e-4429-9541-9b4b17630e43",
+      "id": "5bc86bf1-c520-4d52-96fd-37683c7cc29b",
       "name": "Wait for Approval",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        780,
-        300
+        1300,
+        508
       ],
       "parameters": {
         "resume": "webhook",
@@ -137,21 +265,647 @@
       "webhookId": "motion-agent-approval"
     },
     {
-      "id": "637e0ac5-ff3b-40a5-a5c4-4549635c8ed3",
+      "id": "b70df4d8-1464-4203-b657-0d68fdd2461e",
+      "name": "Đọc quyết định",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        508
+      ],
+      "parameters": {
+        "jsCode": "const body = $json.body;\nconst attempt = $('Chuẩn bị bản duyệt').first().json.attempt;\nconst note = body && typeof body.feedback === 'string' ? body.feedback.trim().slice(0, 2000) : '';\nlet outcome = !body ? 'timeout' : body.decision === 'approve' ? 'approve' : 'reject';\nif (outcome === 'reject' && attempt >= 8) outcome = 'too-many';\nconst approved = outcome === 'approve';\nreturn [{json: {outcome, approved, attempt, note, feedback: approved ? '' : 'Người duyệt yêu cầu: ' + (note || 'viết lại hấp dẫn và chính xác hơn')}}];"
+      }
+    },
+    {
+      "id": "c7a791c0-2508-4ff3-8521-ba69571ff42a",
+      "name": "Quyết định của người duyệt",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1820,
+        508
+      ],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c0a21460-6ec5-4cc6-82aa-5816b3a25ff9",
+                    "leftValue": "={{ $('Đọc quyết định').first().json.outcome }}",
+                    "rightValue": "approve",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Duyệt"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c028d0f1-a0c3-4a16-8124-b4aafa3a0b30",
+                    "leftValue": "={{ $('Đọc quyết định').first().json.outcome }}",
+                    "rightValue": "reject",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Viết lại"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e977b149-1eab-4470-b1c7-012157f5ad4f",
+                    "leftValue": "={{ $('Đọc quyết định').first().json.outcome }}",
+                    "rightValue": "timeout",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Hết giờ"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9765079b-25d1-460c-99f0-25b0d9ecd8b4",
+                    "leftValue": "={{ $('Đọc quyết định').first().json.outcome }}",
+                    "rightValue": "too-many",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Quá số lượt"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "0da595f0-4a51-4756-8f3a-b37a8f5daba3",
+      "name": "Ghi sự kiện: đã duyệt",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2080,
+        508
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "05-approval",
+            "owner": "Hảo",
+            "stage": "review",
+            "level": "info",
+            "message": "={{ String('Người duyệt đã duyệt kịch bản lượt ' + $('Đọc quyết định').first().json.attempt).slice(0, 2000) }}",
+            "node": "Wait for Approval"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "38514a4c-8674-416a-80b4-2a938af047b2",
+      "name": "Ghi sự kiện: yêu cầu viết lại",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2080,
+        708
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "05-approval",
+            "owner": "Hảo",
+            "stage": "review",
+            "level": "warn",
+            "message": "={{ String('Người duyệt yêu cầu viết lại lượt ' + $('Đọc quyết định').first().json.attempt + ': ' + ($('Đọc quyết định').first().json.note || '(không ghi chú)')).slice(0, 2000) }}",
+            "node": "Wait for Approval"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "08df85e9-3123-49b6-a112-8f991df2d071",
+      "name": "Ghi sự kiện: hết giờ duyệt",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2080,
+        908
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "05-approval",
+            "owner": "Hảo",
+            "stage": "review",
+            "level": "error",
+            "message": "={{ String('Hết thời gian chờ duyệt kịch bản (' + Math.max(30, $('Start').first().json.job.options.duration / 30) + ' phút)').slice(0, 2000) }}",
+            "node": "Wait for Approval"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "563eb1c5-776b-4f44-a4b4-bc1ce187a190",
+      "name": "Dừng: hết giờ duyệt",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2340,
+        908
+      ],
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "={{ 'Hết thời gian chờ duyệt kịch bản.' + '' }}"
+      }
+    },
+    {
+      "id": "93bf9240-8e5b-4910-9750-4959361936f6",
+      "name": "Ghi sự kiện: quá số lượt viết",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2080,
+        1108
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "05-approval",
+            "owner": "Hảo",
+            "stage": "review",
+            "level": "error",
+            "message": "={{ String('Người duyệt từ chối lượt ' + $('Đọc quyết định').first().json.attempt + ', đã tới giới hạn 8 lượt viết').slice(0, 2000) }}",
+            "node": "Wait for Approval"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "74df9ea1-8ffc-4c6e-a538-670d35f8169b",
+      "name": "Dừng: quá số lượt viết",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2340,
+        1108
+      ],
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "={{ 'Đã tới giới hạn lượt viết lại: ' + 'đã viết ' + $('Đọc quyết định').first().json.attempt + ' lượt (tối đa 8) mà người duyệt vẫn yêu cầu viết lại. Tạo lượt chạy mới với yêu cầu rõ hơn.' }}"
+      }
+    },
+    {
+      "id": "0d0e94d3-1c9a-4765-86b8-8e706e3863e3",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1040,
-        300
+        2340,
+        508
       ],
       "parameters": {
-        "jsCode": "if (!$json.body) throw new Error('Hết thời gian chờ duyệt kịch bản.');\nconst approved = $json.body.decision === 'approve';\nreturn [{json: {approved, feedback: approved ? '' : 'Người duyệt yêu cầu: ' + ($json.body.feedback || 'viết lại hấp dẫn và chính xác hơn')}}];"
+        "jsCode": "const d = $('Đọc quyết định').first().json;\nreturn [{json: {approved: d.approved, feedback: d.feedback}}];"
       }
     }
   ],
   "connections": {
     "Start": {
+      "main": [
+        [
+          {
+            "node": "Chuẩn bị bản duyệt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chuẩn bị bản duyệt": {
       "main": [
         [
           {
@@ -163,6 +917,17 @@
       ]
     },
     "Save Script": {
+      "main": [
+        [
+          {
+            "node": "Ghi sự kiện: gửi duyệt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: gửi duyệt": {
       "main": [
         [
           {
@@ -188,7 +953,94 @@
       "main": [
         [
           {
+            "node": "Đọc quyết định",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Đọc quyết định": {
+      "main": [
+        [
+          {
+            "node": "Quyết định của người duyệt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quyết định của người duyệt": {
+      "main": [
+        [
+          {
+            "node": "Ghi sự kiện: đã duyệt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: yêu cầu viết lại",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: hết giờ duyệt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: quá số lượt viết",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: đã duyệt": {
+      "main": [
+        [
+          {
             "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: yêu cầu viết lại": {
+      "main": [
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: hết giờ duyệt": {
+      "main": [
+        [
+          {
+            "node": "Dừng: hết giờ duyệt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: quá số lượt viết": {
+      "main": [
+        [
+          {
+            "node": "Dừng: quá số lượt viết",
             "type": "main",
             "index": 0
           }
@@ -202,5 +1054,12 @@
     "callerPolicy": "workflowsFromSameOwner"
   },
   "pinData": {},
-  "tags": []
+  "tags": [
+    {
+      "name": "kinora"
+    },
+    {
+      "name": "Hảo"
+    }
+  ]
 }

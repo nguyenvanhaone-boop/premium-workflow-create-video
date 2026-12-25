@@ -1,33 +1,33 @@
 {
   "id": "kinora01Intake",
-  "name": "Kinora · 01 Tiếp nhận & kiểm tra",
-  "description": "Vào: data = {body: yêu cầu từ Kinora, executionId}. Ra: {job} — hồ sơ job đã kiểm tra (slug, template, tuỳ chọn, số phần, số từ) dùng cho mọi luồng sau.",
+  "name": "Kinora · 01 Tiếp nhận & kiểm tra — Thái",
+  "description": "Kiểm tra yêu cầu trước khi tốn lượt gọi model: trường bắt buộc, độ dài brief, template, URL, tuỳ chọn và dữ liệu chạy tiếp. Chuẩn hoá tuỳ chọn (giá trị lạ → mặc định, có cảnh báo). Sai thì báo Kinora lý do rồi dừng. Vào: data = {body: yêu cầu webhook từ Kinora, executionId}. Ra: {job}: hồ sơ job đã kiểm tra (slug, template, options, chapters, minWords–maxWords, today, executionId) dùng cho mọi luồng sau.",
   "active": false,
   "nodes": [
     {
-      "id": "54b806f6-c63a-4e81-9f66-3824d3958ddc",
+      "id": "22b944d0-0160-431c-a530-3b70cd442f61",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -60,
-        -40
+        0
       ],
       "parameters": {
-        "width": 900,
-        "height": 260,
-        "color": 5,
-        "content": "## Kinora · 01 Tiếp nhận & kiểm tra\n**Phụ trách:** Thái\n\nVào: data = {body: yêu cầu từ Kinora, executionId}. Ra: {job} — hồ sơ job đã kiểm tra (slug, template, tuỳ chọn, số phần, số từ) dùng cho mọi luồng sau."
+        "width": 1500,
+        "height": 388,
+        "color": 4,
+        "content": "## Kinora · 01 Tiếp nhận & kiểm tra — Thái\n\n**Phụ trách:** Thái · mã luồng `01-intake` · ID `kinora01Intake`\n\n**Mục đích:** Kiểm tra yêu cầu trước khi tốn lượt gọi model: trường bắt buộc, độ dài brief, template, URL, tuỳ chọn và dữ liệu chạy tiếp. Chuẩn hoá tuỳ chọn (giá trị lạ → mặc định, có cảnh báo). Sai thì báo Kinora lý do rồi dừng.\n\n**Vào:** data = {body: yêu cầu webhook từ Kinora, executionId}.\n\n**Ra:** {job}: hồ sơ job đã kiểm tra (slug, template, options, chapters, minWords–maxWords, today, executionId) dùng cho mọi luồng sau.\n\n**Được gọi bởi:** 00 Điều phối (\"01 Tiếp nhận & kiểm tra\").\n\n**Gọi tới:** luồng 14 Báo tiến độ.\n\n**Ghi sự kiện:** 3 node Postgres → bảng `pipeline_events` (workflow = `01-intake`, owner = Thái); cơ sở dữ liệu lỗi hay chưa cấu hình thì node đó bỏ qua, luồng vẫn chạy."
       }
     },
     {
-      "id": "b9de1a49-68e8-49ee-80f7-99ac60fff74b",
+      "id": "916fbed1-399c-4e84-9c51-0c86fb221020",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
         0,
-        300
+        708
       ],
       "parameters": {
         "workflowInputs": {
@@ -45,29 +45,560 @@
       }
     },
     {
-      "id": "954009fb-57a2-4911-bb3a-61262fb63612",
+      "id": "4c224087-28e6-4e77-9fb1-e3621c6938da",
       "name": "Validate Job Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         260,
-        300
+        708
       ],
       "parameters": {
-        "jsCode": "// Reject malformed jobs early so no model call is wasted.\n// data is what the orchestrator received from Kinora (the webhook body) plus its own execution id.\nconst input = $json.data || {};\nconst b = input.body ?? input;\nconst required = ['jobId', 'slug', 'content', 'templateId', 'pipelineUrl', 'callbackUrl', 'runnerToken'];\nconst missing = required.filter((k) => typeof b[k] !== 'string' || !b[k].trim());\nif (missing.length) throw new Error('Thiếu trường: ' + missing.join(', '));\nif (!/^[a-z0-9-]+$/.test(b.slug)) throw new Error('Slug không hợp lệ');\nconst content = b.content.trim();\nif (content.length > 8000) throw new Error('Content tối đa 8.000 ký tự (8000); đã nhận ' + content.length + ' ký tự sau khi loại bỏ khoảng trắng đầu/cuối.');\nconst today = $now.setZone('Asia/Ho_Chi_Minh').toFormat('dd/LL/yyyy');\n// Output options chosen in Kinora Studio (already validated server-side; defaults keep old clients working).\nconst o = b.options || {};\nconst duration = [30,45,60,120,180,300,600,900,1200,1800,2700,3600].includes(o.duration) ? o.duration : 45;\nconst words = [Math.round(duration * 2.35), Math.round(duration * 2.85)];\nconst options = {aspect: o.aspect || '9:16', quality: o.quality || '1080p', voice: o.voice || 'Achird', music: o.music !== false, duration, chapters: Math.ceil(duration / 60), minWords: words[0], maxWords: words[1]};\n// executionId: the orchestrator run Kinora links this job to; sub-workflows report it, not their own.\nreturn [{json: {...b, content, today, options, executionId: String(input.executionId || '')}}];"
+        "jsCode": "// Reject malformed jobs early so no model call is wasted.\n// data is what the orchestrator received from Kinora (the webhook body) plus its own execution id.\nconst input = $json.data || {};\nconst b = input.body ?? input;\nconst errors = [], warnings = [];\nconst text = (k) => typeof b[k] === 'string' ? b[k].trim() : '';\nconst required = ['jobId', 'slug', 'content', 'templateId', 'pipelineUrl', 'callbackUrl', 'runnerToken'];\nconst missing = required.filter((k) => !text(k));\nif (missing.length) errors.push('Thiếu trường: ' + missing.join(', '));\nif (text('slug') && !/^[a-z0-9-]+$/.test(b.slug)) errors.push('Slug không hợp lệ');\nfor (const k of ['pipelineUrl', 'callbackUrl']) if (text(k) && !/^https?:\\/\\/[^\\s]+$/.test(b[k])) errors.push(k + ' phải là địa chỉ http(s)');\nconst templates = [\"news/tech-dark\",\"news/tech-light\",\"news/current-affairs-dark\",\"news/current-affairs-light\",\"news/health-briefing-light\",\"motion/paper\",\"motion/night\",\"motion/lecture\",\"motion/lecture-light\",\"motion/pop\",\"motion/magazine\",\"motion/cinema\",\"motion/cinema-light\",\"motion/calm\",\"motion/podcast\",\"motion/finance\",\"motion/finance-dark\",\"motion/sports\",\"motion/travel\",\"motion/auto\",\"motion/estate\",\"motion/beauty\",\"motion/product\",\"motion/whiteboard\",\"motion/atlas\",\"motion/versus\",\"motion/space\"];\nif (text('templateId') && !templates.includes(b.templateId)) errors.push('Template chưa hỗ trợ pipeline n8n: ' + b.templateId);\n// A resumed run carries the approved script and the audio parts already saved (Kinora \"Chạy tiếp\").\nconst resume = b.resume;\nif (resume !== undefined && resume !== null) {\n  const scenes = resume.script && resume.script.scenes;\n  if (!Array.isArray(scenes) || !scenes.length || scenes.some((s) => !s || typeof s.narration !== 'string' || !s.narration.trim())) errors.push('Dữ liệu chạy tiếp thiếu kịch bản đã duyệt (cảnh nào cũng cần lời đọc)');\n  if (resume.doneParts !== undefined && !(Array.isArray(resume.doneParts) && resume.doneParts.every((n) => Number.isInteger(n) && n >= 0))) errors.push('doneParts phải là danh sách số phần audio đã có');\n}\nconst content = text('content');\n// Kinora asks for 20 characters; a resumed run skips research, so its brief is only kept for the record.\nif (content && !resume && content.length < 20) errors.push('Content cần ít nhất 20 ký tự để tạo video; đã nhận ' + content.length + ' ký tự.');\nif (content.length > 8000) errors.push('Content tối đa 8.000 ký tự (8000); đã nhận ' + content.length + ' ký tự sau khi loại bỏ khoảng trắng đầu/cuối.');\nconst executionId = String(input.executionId || '');\nif (errors.length) return [{json: {jobId: text('jobId'), slug: text('slug'), callbackUrl: text('callbackUrl'), runnerToken: text('runnerToken'), executionId, intakeCheck: {errors, warnings}}}];\nconst today = $now.setZone('Asia/Ho_Chi_Minh').toFormat('dd/LL/yyyy');\n// Output options chosen in Kinora Studio (already validated server-side): an unknown value falls back\n// to the default with a warning, a missing one silently, so old clients keep working.\nconst o = b.options || {};\nconst allowed = {\"aspect\":[\"9:16\",\"16:9\",\"1:1\"],\"quality\":[\"720p\",\"1080p\"],\"voice\":[\"Achird\",\"Charon\",\"Kore\",\"Puck\",\"Aoede\",\"Sulafat\",\"Despina\",\"Zephyr\",\"Orus\",\"Iapetus\"],\"duration\":[30,45,60,120,180,300,600,900,1200,1800,2700,3600]};\nconst defaults = {aspect: '9:16', quality: '1080p', voice: 'Achird', duration: 45};\nconst pick = (key) => {\n  if (o[key] === undefined || o[key] === null || o[key] === '') return defaults[key];\n  if (allowed[key].includes(o[key])) return o[key];\n  warnings.push(key + ' \"' + o[key] + '\" không hợp lệ, dùng ' + defaults[key]);\n  return defaults[key];\n};\nconst duration = pick('duration');\nconst words = [Math.round(duration * 2.35), Math.round(duration * 2.85)];\nconst options = {aspect: pick('aspect'), quality: pick('quality'), voice: pick('voice'), music: o.music !== false, duration, chapters: Math.ceil(duration / 60), minWords: words[0], maxWords: words[1]};\n// executionId: the orchestrator run Kinora links this job to; sub-workflows report it, not their own.\nreturn [{json: {...b, content, today, options, executionId, intakeCheck: {errors, warnings}}}];"
       }
     },
     {
-      "id": "37793cb2-c855-4ef4-9a30-51ccd82d5ade",
+      "id": "dcf5d911-0c70-48f1-ae2f-d8e0a6d8abe3",
+      "name": "Yêu cầu hợp lệ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        708
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b49635f8-6a4b-4945-95ba-5c1cf2ad7e46",
+              "leftValue": "={{ $('Validate Job Input').first().json.intakeCheck.errors.length === 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ee293356-5a7f-489b-8124-6cb20aed153e",
+      "name": "Ghi sự kiện: từ chối yêu cầu",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        780,
+        968
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Validate Job Input').first().json.jobId || null }}",
+            "workflow": "01-intake",
+            "owner": "Thái",
+            "stage": "setup",
+            "level": "error",
+            "message": "={{ String('Từ chối job ' + ($('Validate Job Input').first().json.slug || '?') + ': ' + $('Validate Job Input').first().json.intakeCheck.errors.join('; ')).slice(0, 2000) }}",
+            "node": "Validate Job Input"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "9439f450-1716-47b8-81e3-3e9a8453b905",
+      "name": "Báo Kinora: từ chối",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        968
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora14Progress",
+          "cachedResultName": "Kinora · 14 Báo tiến độ — Khang"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ $('Validate Job Input').first().json }}",
+            "data": "={{ ({stage: 'setup', progress: 0, message: 'Yêu cầu không hợp lệ: ' + $('Validate Job Input').first().json.intakeCheck.errors.join('; '), status: 'failed'}) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "3b4e639a-a644-4b81-8c28-d27d2e8b36f1",
+      "name": "Dừng: yêu cầu không hợp lệ",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        968
+      ],
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "={{ 'Yêu cầu không hợp lệ: ' + $('Validate Job Input').first().json.intakeCheck.errors.join('; ') }}"
+      }
+    },
+    {
+      "id": "9d196432-04ef-4dee-bee5-32b3cbec24fe",
+      "name": "Có cảnh báo tuỳ chọn?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        708
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d5e0e4fa-1714-46ad-80c2-0bfaa9f72139",
+              "leftValue": "={{ $('Validate Job Input').first().json.intakeCheck.warnings.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b64e7d06-650d-4f7e-883d-5d6476b33141",
+      "name": "Ghi sự kiện: cảnh báo tuỳ chọn",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1040,
+        508
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Validate Job Input').first().json.jobId || null }}",
+            "workflow": "01-intake",
+            "owner": "Thái",
+            "stage": "setup",
+            "level": "warn",
+            "message": "={{ String('Tuỳ chọn đã thay bằng mặc định: ' + $('Validate Job Input').first().json.intakeCheck.warnings.join('; ')).slice(0, 2000) }}",
+            "node": "Validate Job Input"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "2e3e4607-e086-4cca-8483-1e4f990e266e",
+      "name": "Ghi sự kiện: nhận job",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1300,
+        708
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Validate Job Input').first().json.jobId || null }}",
+            "workflow": "01-intake",
+            "owner": "Thái",
+            "stage": "setup",
+            "level": "info",
+            "message": "={{ String('Nhận job ' + $('Validate Job Input').first().json.slug + ' · ' + $('Validate Job Input').first().json.templateId + ' · ' + $('Validate Job Input').first().json.options.duration + ' giây · ' + $('Validate Job Input').first().json.options.aspect + ($('Validate Job Input').first().json.resume ? ' · chạy tiếp từ giọng đọc' : '')).slice(0, 2000) }}",
+            "node": "Validate Job Input"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "5c945032-4ff2-4aca-a15e-da3191bc3be6",
+      "name": "Báo tiến độ: đã nhận yêu cầu",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1560,
+        708
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora14Progress",
+          "cachedResultName": "Kinora · 14 Báo tiến độ — Khang"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ $('Validate Job Input').first().json }}",
+            "data": "={{ ({stage: $('Validate Job Input').first().json.resume ? 'audio' : 'setup', progress: 5, message: 'Đã kiểm tra yêu cầu' + ($('Validate Job Input').first().json.intakeCheck.warnings.length ? ' (' + $('Validate Job Input').first().json.intakeCheck.warnings.join('; ') + ')' : '')}) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "38c8b5cf-66b7-4686-bd63-4778fcad88c6",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        520,
-        300
+        1820,
+        708
       ],
       "parameters": {
-        "jsCode": "return [{json: {job: $json}}];"
+        "jsCode": "// The check result stays inside this workflow; the job profile goes to every later stage.\nconst {intakeCheck, ...job} = $('Validate Job Input').first().json;\nreturn [{json: {job}}];"
       }
     }
   ],
@@ -87,6 +618,97 @@
       "main": [
         [
           {
+            "node": "Yêu cầu hợp lệ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yêu cầu hợp lệ?": {
+      "main": [
+        [
+          {
+            "node": "Có cảnh báo tuỳ chọn?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: từ chối yêu cầu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: từ chối yêu cầu": {
+      "main": [
+        [
+          {
+            "node": "Báo Kinora: từ chối",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Báo Kinora: từ chối": {
+      "main": [
+        [
+          {
+            "node": "Dừng: yêu cầu không hợp lệ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Có cảnh báo tuỳ chọn?": {
+      "main": [
+        [
+          {
+            "node": "Ghi sự kiện: cảnh báo tuỳ chọn",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: nhận job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: cảnh báo tuỳ chọn": {
+      "main": [
+        [
+          {
+            "node": "Ghi sự kiện: nhận job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: nhận job": {
+      "main": [
+        [
+          {
+            "node": "Báo tiến độ: đã nhận yêu cầu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Báo tiến độ: đã nhận yêu cầu": {
+      "main": [
+        [
+          {
             "node": "Return",
             "type": "main",
             "index": 0
@@ -101,5 +723,12 @@
     "callerPolicy": "workflowsFromSameOwner"
   },
   "pinData": {},
-  "tags": []
+  "tags": [
+    {
+      "name": "kinora"
+    },
+    {
+      "name": "Thái"
+    }
+  ]
 }

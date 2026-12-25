@@ -1,33 +1,33 @@
 {
   "id": "kinora11Spec",
-  "name": "Kinora · 11 Dựng spec",
-  "description": "Vào: data = {timing, visuals, media, title}. buildScene ghép dữ liệu thành spec.json hợp lệ và lưu: tính đỉnh hình vuông trên cạnh, thu lưới sơ đồ vừa hình, đổi công thức kiểu LaTeX sang Unicode, sửa dữ liệu hỏng hoặc lùi về thẻ tiêu đề. Ra: {slug}.",
+  "name": "Kinora · 11 Dựng spec — Khang",
+  "description": "Kiểm tra dữ liệu ba bước trước, buildScene ghép thành spec.json, kiểm tra spec bằng đúng luật Kinora dùng lúc render rồi mới lưu; sai thì dừng với danh sách lỗi dễ đọc. Vào: data = {timing, visuals, media, title}. Ra: {slug}.",
   "active": false,
   "nodes": [
     {
-      "id": "06ed555a-cf18-4fc3-bd5a-f51733ea9cbc",
+      "id": "e87a67ac-5e8e-4762-904b-8694869f2850",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -60,
-        -40
+        0
       ],
       "parameters": {
-        "width": 1120,
-        "height": 260,
-        "color": 5,
-        "content": "## Kinora · 11 Dựng spec\n**Phụ trách:** Lâm\n\nVào: data = {timing, visuals, media, title}. buildScene ghép dữ liệu thành spec.json hợp lệ và lưu: tính đỉnh hình vuông trên cạnh, thu lưới sơ đồ vừa hình, đổi công thức kiểu LaTeX sang Unicode, sửa dữ liệu hỏng hoặc lùi về thẻ tiêu đề. Ra: {slug}."
+        "width": 1500,
+        "height": 388,
+        "color": 2,
+        "content": "## Kinora · 11 Dựng spec — Khang\n\n**Phụ trách:** Khang · mã luồng `11-spec` · ID `kinora11Spec`\n\n**Mục đích:** Kiểm tra dữ liệu ba bước trước, buildScene ghép thành spec.json, kiểm tra spec bằng đúng luật Kinora dùng lúc render rồi mới lưu; sai thì dừng với danh sách lỗi dễ đọc.\n\n**Vào:** data = {timing, visuals, media, title}.\n\n**Ra:** {slug}.\n\n**Được gọi bởi:** 00 Điều phối (\"11 Dựng spec\").\n\n**Gọi tới:** API Kinora /api/pipeline/:job/artifact.\n\n**Ghi sự kiện:** 3 node Postgres → bảng `pipeline_events` (workflow = `11-spec`, owner = Khang); cơ sở dữ liệu lỗi hay chưa cấu hình thì node đó bỏ qua, luồng vẫn chạy."
       }
     },
     {
-      "id": "672b8f90-ca62-4e90-81fa-19f0b03003d0",
+      "id": "254b34d3-6299-41ee-9656-f7d49dc17ef7",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
         0,
-        300
+        508
       ],
       "parameters": {
         "workflowInputs": {
@@ -45,26 +45,378 @@
       }
     },
     {
-      "id": "68a4a977-0b76-4e3a-a47c-0b5ce362aeda",
-      "name": "Assemble & Validate Spec",
+      "id": "463257a5-f3b8-4973-953a-e1b639270e74",
+      "name": "Kiểm tra dữ liệu đầu vào",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         260,
-        300
+        508
       ],
       "parameters": {
-        "jsCode": "// Deterministic assembly: the model only supplies wording and data; frames,\n// template and structure come from code so the renderer always receives a valid spec.\n// buildScene is generated from scripts/ui-motion.mjs (edit it there).\nconst buildScene = function buildScene(base, v, media, templateId, today) {\n  // Small models now and then slip in another script (e.g. \"Sô-cô-لا\"); the fonts only cover\n  // Latin and Vietnamese, so anything else is dropped rather than drawn as missing glyphs.\n  // Greek letters, sub/superscripts (pᵢ, d₁) and maths operators (≥, −) stay for diagrams and formulas.\n  const clean = (x) => x.replace(/[^\\u0009-\\u024F\\u0300-\\u036F\\u0370-\\u03FF\\u1D00-\\u1D7F\\u1E00-\\u1EFF\\u2000-\\u206F\\u2070-\\u209F\\u20A0-\\u20CF\\u2190-\\u21FF\\u2200-\\u22FF\\u00B0\\u00D7]/g, '');\n  const str = (x, max) => (typeof x === 'string' ? clean(x).replace(/\\s+/g, ' ').trim().slice(0, max) : '');\n  // Models slip into LaTeX despite the rules: p_i, p_{i+1}, x^2, \\Delta, \\cdot become the Unicode the fonts draw.\n  // A sub- or superscript with a character Unicode has no small form for is left as written.\n  const SUB = {'0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', '+': '₊', '-': '₋', '−': '₋', '=': '₌', '(': '₍', ')': '₎',\n    a: 'ₐ', e: 'ₑ', o: 'ₒ', x: 'ₓ', h: 'ₕ', k: 'ₖ', l: 'ₗ', m: 'ₘ', n: 'ₙ', p: 'ₚ', s: 'ₛ', t: 'ₜ', i: 'ᵢ', r: 'ᵣ', u: 'ᵤ', v: 'ᵥ'};\n  const SUP = {'0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻', '−': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', n: 'ⁿ', i: 'ⁱ'};\n  const TEX = {Delta: 'Δ', delta: 'δ', alpha: 'α', beta: 'β', gamma: 'γ', theta: 'θ', lambda: 'λ', pi: 'π', sigma: 'σ', Sigma: 'Σ', omega: 'ω', cdot: '·', times: '×', div: '÷', pm: '±',\n    leq: '≤', le: '≤', geq: '≥', ge: '≥', neq: '≠', ne: '≠', approx: '≈', infty: '∞', sqrt: '√', to: '→', rightarrow: '→', Rightarrow: '⇒', sum: '∑', in: '∈'};\n  const small = (map) => (whole, braced, single) => {\n    const body = braced === undefined ? single : braced.replace(/\\s+/g, '');\n    return [...body].every((c) => map[c]) ? [...body].map((c) => map[c]).join('') : whole;\n  };\n  // A space after a letter command only ends the command in LaTeX (\"\\\\Delta y\" is Δy); operators keep theirs.\n  const math = (x) => x.replace(/\\\\([A-Za-z]+)( ?)/g, (whole, name, space) => (TEX[name] ? TEX[name] + (/^[A-Za-z]/.test(name) && TEX[name].toLowerCase() !== TEX[name].toUpperCase() ? '' : space) : whole))\n    .replace(/_(?:\\{([^{}]{1,8})\\}|([0-9a-z+\\-−=()]))/g, small(SUB)).replace(/\\^(?:\\{([^{}]{1,8})\\}|([0-9n+\\-−=()]))/g, small(SUP));\n  const expr = (x, max) => (typeof x === 'string' ? str(math(x), max) : '');\n  // Prefix and suffix keep a leading space (\" triệu\") but not a trailing one.\n  const affix = (x, max) => (typeof x === 'string' ? clean(x).replace(/\\s+/g, ' ').trimEnd().slice(0, max) : '');\n  const list = (x, max) => (Array.isArray(x) ? x.slice(0, max) : []);\n  const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);\n  const raw = str(v.headline, 120) || str(v.text, 120) || 'Kinora';\n  // \"AI viết {kịch bản}\": braces mark the accent phrase in news templates and the highlight in motion ones.\n  const plain = raw.replace(/[{}]/g, '');\n  const brace = (raw.match(/\\{([^}]+)\\}/) || [])[1];\n  const text = str(v.text, 220);\n  const cue = (x) => (str(x, 40) ? {cue: str(x, 40)} : {});\n  // A found portrait is cropped from the top, where the face is.\n  // Credits are filtered like any text, so an author written in another script (\"TV10 (티비텐)\") leaves empty brackets\n  // and dangling separators behind; tidy them up.\n  const credit = str(media && media.credit, 80).replace(/\\(\\s*\\)/g, '').replace(/(\\s*·\\s*)+/g, ' · ').replace(/^\\s*·\\s*|\\s*·\\s*$/g, '').trim();\n  const image = media && media.src ? {src: media.src, credit: credit || 'Wikimedia Commons', ...(media.focus === 'top' ? {focus: 'top'} : {})} : null;\n  const person = str(v.person, 60);\n  const value = num(v.value);\n\n  if (templateId.startsWith('motion/')) {\n    // The page or slide the scene's point comes from; the lecture look prints it under the scene.\n    if (str(v.source, 80)) base = {...base, source: str(v.source, 80)};\n    const icon = str(v.icon, 30) ? {icon: str(v.icon, 30)} : {};\n    // Scenes made of words carry the fetched picture beside them; diagrams draw their own.\n    const pic = image ? {image} : {};\n    const title = {kind: 'title', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {sub: text} : {}), ...icon, ...pic};\n    // In a countdown the last entry (\"thứ nhất\") is the closing scene, so it keeps its rank card.\n    const rank = num(v.rank);\n    if (base.type === 'ending' && v.kind === 'rank' && rank !== null && rank >= 1 && rank <= 10) return {...base, motion: {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(num(v.total) || rank))), ...(text ? {detail: text} : {}), ...icon, ...pic}};\n    if (base.type === 'ending') return {...base, motion: {kind: 'ending', headline: plain, ...(text ? {sub: text} : {}), ...icon, ...pic}};\n    // A full-frame photo for a real person, place or event; without one the scene becomes a title card.\n    const photo = image ? {kind: 'photo', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {caption: text} : {}), ...(person ? {person} : {}), image} : null;\n    if (base.type === 'hook') return {...base, motion: image && v.kind === 'image' ? {kind: 'image', headline: plain, caption: text, image} : (v.kind === 'photo' && photo) || title};\n    const items = list(v.items, 6).map((item) => ({...item, label: str(item && item.label, 60)})).filter((item) => item.label);\n    let motion = null;\n    switch (v.kind) {\n      case 'steps': if (items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.detail, 90) ? {detail: str(i.detail, 90)} : {}), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;\n      case 'icons': if (items.length >= 2) motion = {kind: 'icons', headline: plain, items: items.map((i) => ({icon: str(i.icon, 30) || 'Sparkles', label: i.label, ...cue(i.cue)}))}; break;\n      case 'timeline': if (items.length >= 2) motion = {kind: 'timeline', headline: plain, items: items.map((i) => ({when: str(i.when, 24) || '—', label: i.label, ...cue(i.cue)}))}; break;\n      case 'stat': {\n        // A prefix is a sign or currency (\"$\", \"~\", \"≈\"), never a word; a suffix is a unit (\"%\", \" mg\", \" triệu\", \"/10\"),\n        // never a second number written into the text (\"Cạnh 3 và 4\" came out as \"Cạnh3 và 4\").\n        const prefix = affix(v.prefix, 6), suffix = affix(v.suffix, 16);\n        const fix = {...(prefix && !/[A-Za-zÀ-ỹ]{3}/.test(prefix) ? {prefix} : {}), ...(suffix && !/\\s\\S*\\d/.test(suffix) ? {suffix} : {})};\n        if (value !== null) motion = {kind: 'stat', headline: plain, value, ...fix, label: str(v.label, 80) || text, ...(str(v.context, 100) ? {context: str(v.context, 100)} : {}), ...pic};\n        break;\n      }\n      case 'quote': if (str(v.quote, 220) || text) motion = {kind: 'quote', text: str(v.quote, 220) || text, ...(str(v.author, 60) ? {author: str(v.author, 60)} : {}), ...(str(v.highlight, 60) ? {highlight: str(v.highlight, 60)} : {}), ...pic}; break;\n      case 'image': motion = image ? {kind: 'image', headline: plain, ...(text ? {caption: text} : {}), image} : null; break;\n      case 'photo': motion = photo; break;\n      case 'chart': {\n        const points = list(v.points, 8).map((p) => ({label: str(p && p.label, 30), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);\n        if (points.length >= 2) motion = {kind: 'chart', headline: plain, chart: v.chart === 'line' ? 'line' : 'bar', ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {}), points};\n        break;\n      }\n      case 'compare': {\n        const side = (s) => ({label: str(s && s.label, 40), items: list(s && s.items, 5).map((x) => str(x, 70)).filter(Boolean)});\n        const left = side(v.left), right = side(v.right);\n        if (left.label && right.label && left.items.length && right.items.length) motion = {kind: 'compare', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), left, right};\n        break;\n      }\n      case 'flow': if (items.length >= 2) motion = {kind: 'flow', headline: plain, layout: v.layout === 'cycle' ? 'cycle' : 'line', items: items.slice(0, 6).map((i) => ({label: str(i.label, 40), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;\n      case 'sort': {\n        // Example numbers for the animation (not facts): whole numbers 1–99, and never already in order.\n        const values = list(v.values, 8).map(num).filter((x) => x !== null).map((x) => Math.min(99, Math.max(1, Math.round(Math.abs(x)))));\n        if (values.every((x, i) => i === 0 || values[i - 1] <= x)) values.reverse();\n        const algorithm = ['bubble', 'selection', 'insertion'].includes(v.algorithm) ? v.algorithm : 'bubble';\n        if (values.length >= 4 && new Set(values).size > 1) motion = {kind: 'sort', headline: plain, algorithm, values};\n        break;\n      }\n      case 'diagram': {\n        // Geometry on a w×h grid with y pointing up. Broken elements are dropped.\n        const size = (x, fallback) => Math.min(12, Math.max(1, Math.round(num(x) || fallback)));\n        const w = size(v.grid && v.grid.w, 6), h = size(v.grid && v.grid.h, 4);\n        const raw = (p) => (Array.isArray(p) && p.length === 2 && num(p[0]) !== null && num(p[1]) !== null\n          ? [Math.min(50, Math.max(-50, Math.round(p[0] * 100) / 100)), Math.min(50, Math.max(-50, Math.round(p[1] * 100) / 100))] : null);\n        const same = (a, b) => a[0] === b[0] && a[1] === b[1];\n        const area = (pts) => Math.abs(pts.reduce((sum, p, k) => { const q = pts[(k + 1) % pts.length]; return sum + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;\n        let shapes = list(v.items, 12).map((i) => {\n          if (!i || typeof i !== 'object') return null;\n          const label = expr(i.label, 24);\n          const extra = {...(label ? {label} : {}), ...(['ink', 'accent', 'accent2', 'muted'].includes(i.tone) ? {tone: i.tone} : {}), ...cue(i.cue)};\n          if (['point', 'cell', 'text'].includes(i.type)) {\n            const at = raw(i.at);\n            if (!at || (i.type === 'text' && !label)) return null;\n            return {type: i.type, at, ...(i.type === 'cell' && ['fill', 'outline'].includes(i.style) ? {style: i.style} : {}), ...extra};\n          }\n          if (['line', 'arrow', 'measure', 'box', 'square'].includes(i.type)) {\n            const from = raw(i.from), to = raw(i.to);\n            if (!from || !to || same(from, to) || (i.type === 'box' && (from[0] === to[0] || from[1] === to[1]))) return null;\n            return {type: i.type, from, to, ...(i.type === 'line' && i.dashed === true ? {dashed: true} : {}), ...extra};\n          }\n          if (i.type === 'polygon') {\n            const points = list(i.points, 6).map(raw).filter(Boolean);\n            return points.length >= 3 && area(points) > 0.01 ? {type: 'polygon', points, ...extra} : null;\n          }\n          return null;\n        }).filter(Boolean);\n        // A square is asked for by one edge: the server works out its corners, on the side away from the\n        // other shapes (the triangle whose sides carry squares), so the model never computes rotated corners.\n        const corners = shapes.filter((i) => i.type === 'polygon').flatMap((i) => i.points);\n        const inside = corners.length ? [corners.reduce((a, p) => a + p[0], 0) / corners.length, corners.reduce((a, p) => a + p[1], 0) / corners.length] : null;\n        shapes = shapes.map((i) => {\n          if (i.type !== 'square') return i;\n          const {from: a, to: b, type, ...rest} = i;\n          let n = [a[1] - b[1], b[0] - a[0]];\n          if (inside && (inside[0] - (a[0] + b[0]) / 2) * n[0] + (inside[1] - (a[1] + b[1]) / 2) * n[1] > 0) n = [-n[0], -n[1]];\n          return {type: 'polygon', points: [a, b, [b[0] + n[0], b[1] + n[1]], [a[0] + n[0], a[1] + n[1]]], ...rest};\n        });\n        const coords = (i) => (i.points || [i.at, i.from, i.to].filter(Boolean));\n        const move = (f) => shapes.map((i) => i.points ? {...i, points: i.points.map(f)} : {...i, ...(i.at ? {at: f(i.at)} : {}), ...(i.from ? {from: f(i.from), to: f(i.to)} : {})});\n        const round = (p) => [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100];\n        if (shapes.some((i) => i.type === 'polygon')) {\n          // Shapes may reach below zero (a square under a triangle): shift everything onto the grid, shrinking it to 12 cells if needed.\n          const all = shapes.flatMap(coords);\n          const dx = Math.max(0, -Math.floor(Math.min(...all.map((p) => p[0])))), dy = Math.max(0, -Math.floor(Math.min(...all.map((p) => p[1]))));\n          const span = Math.max(...all.map((p) => Math.max(p[0] + dx, p[1] + dy)));\n          const k = span > 12 ? 12 / span : 1;\n          shapes = move((p) => round([(p[0] + dx) * k, (p[1] + dy) * k]));\n        }\n        // The Director often asks for more cells than it draws on, which leaves half the grid empty: fit it to the drawing,\n        // and grow it when the shapes reach past it.\n        const reach = (k) => Math.max(...shapes.flatMap((i) => coords(i).map((p) => p[k])));\n        // Only shapes grow it; a stray point far off is clamped to the edge as before.\n        const grows = shapes.some((i) => i.type === 'polygon');\n        const fit = (k, given) => (!shapes.length ? given : grows && reach(k) > given ? Math.min(12, Math.ceil(reach(k))) : Math.min(given, Math.max(2, Math.ceil(reach(k)) + 1)));\n        const fitW = fit(0, w), fitH = fit(1, h);\n        // Anything still off the grid is kept just past its edge.\n        shapes = move((p) => [Math.min(fitW + 0.5, Math.max(-0.5, p[0])), Math.min(fitH + 0.5, Math.max(-0.5, p[1]))]);\n        if (shapes.length >= 2) motion = {kind: 'diagram', headline: plain, grid: {w: fitW, h: fitH, ...(v.grid && v.grid.lines === false ? {lines: false} : {})}, ...(v.axes === true ? {axes: true} : {}),\n          items: shapes, ...(str(v.text, 90) ? {note: str(v.text, 90)} : {}), ...cue(v.cue)};\n        break;\n      }\n      case 'formula': {\n        // A derivation line by line; maths stays plain Unicode text.\n        const lines = list(v.lines, 6).map((l) => ({expr: expr(l && l.expr, 60), ...(expr(l && l.note, 60) ? {note: expr(l.note, 60)} : {}), ...cue(l && l.cue)})).filter((l) => l.expr);\n        const result = v.result && expr(v.result.expr, 50) ? {expr: expr(v.result.expr, 50), ...(str(v.result.label, 40) ? {label: str(v.result.label, 40)} : {}), ...cue(v.result.cue)} : null;\n        // At least two things to show: two lines, or a line and its boxed result.\n        if (lines.length >= 1 && lines.length + (result ? 1 : 0) >= 2) motion = {kind: 'formula', headline: plain, lines, ...(result ? {result} : {})};\n        break;\n      }\n      case 'rule': {\n        const cases = list(v.cases, 3).map((c) => ({when: expr(c && c.when, 30), then: expr(c && c.then, 40), ...(expr(c && c.detail, 60) ? {detail: expr(c.detail, 60)} : {}), ...cue(c && c.cue)})).filter((c) => c.when && c.then);\n        if (cases.length >= 2) motion = {kind: 'rule', headline: plain, ...(str(v.subject, 70) ? {subject: str(v.subject, 70)} : {}), cases};\n        break;\n      }\n      case 'trace': {\n        // Example inputs (not facts) for a run the renderer computes itself; repaired so every algorithm has something to show.\n        const algorithm = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence', 'bresenham'].includes(v.algorithm) ? v.algorithm : null;\n        const word = (x, max) => (typeof x === 'string' ? x.toLowerCase().replace(/[^a-z]/g, '').slice(0, max) : '');\n        if (algorithm === 'bresenham') {\n          // A line [x0, y0, x1, y1] going right with slope 0–1, at most 8 columns long, so the grid stays readable.\n          const ends = list(v.values, 4).map(num).filter((x) => x !== null).map(Math.round);\n          let [x0, y0, x1, y1] = ends.length === 4 ? ends : [0, 0, 7, 3];\n          if (x1 < x0) [x0, y0, x1, y1] = [x1, y1, x0, y0];\n          x0 = Math.min(4, Math.max(0, x0)); y0 = Math.min(4, Math.max(0, y0));\n          const dx = Math.min(8, Math.max(2, x1 - x0)), dy = Math.min(dx, Math.max(0, y1 - y0));\n          motion = {kind: 'trace', headline: plain, algorithm, values: [x0, y0, x0 + dx, y0 + dy]};\n          break;\n        }\n        if (algorithm === 'is-subsequence') {\n          const s = word(v.s, 5), t = word(v.t, 8);\n          if (s.length >= 2 && t.length >= Math.max(4, s.length)) motion = {kind: 'trace', headline: plain, algorithm, s, t};\n          break;\n        }\n        let values = list(v.values, 8).map(num).filter((x) => x !== null).map((x) => Math.min(99, Math.max(1, Math.round(Math.abs(x)))));\n        if (!algorithm || values.length < 4) break;\n        if (algorithm === 'binary-search' || algorithm === 'two-sum') values = values.filter((x, i) => values.indexOf(x) === i).sort((a, b) => a - b);\n        if (algorithm === 'bubble-sort' && values.every((x, i) => i === 0 || values[i - 1] <= x)) values.reverse();\n        if (values.length < 4) break;\n        let target = num(v.target);\n        if (algorithm === 'binary-search' || algorithm === 'linear-search') target = target !== null ? Math.round(target) : values[Math.floor(values.length * 0.6)];\n        if (algorithm === 'two-sum') target = target !== null ? Math.round(target) : values[1] + values[values.length - 2];\n        motion = {kind: 'trace', headline: plain, algorithm, values, ...(target !== null ? {target} : {})};\n        break;\n      }\n      case 'quiz': {\n        const options = list(v.options, 4).map((x) => str(x, 50)).filter(Boolean);\n        const answer = num(v.answer);\n        if (options.length >= 2 && answer !== null && answer >= 0 && answer < options.length) motion = {kind: 'quiz', headline: plain, options, answer: Math.round(answer), ...(str(v.explain, 120) || text ? {explain: str(v.explain, 120) || text} : {}), ...cue(v.cue), ...pic};\n        break;\n      }\n      case 'rank': {\n        const rank = num(v.rank), total = num(v.total);\n        if (rank !== null && rank >= 1 && rank <= 10) motion = {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(total || rank))), ...(text ? {detail: text} : {}), ...icon, ...pic};\n        break;\n      }\n      case 'myth': {\n        const myth = str(v.myth, 140) || plain, truth = str(v.truth, 200) || text;\n        if (myth && truth) motion = {kind: 'myth', myth, truth, verdict: ['false', 'true', 'partly'].includes(v.verdict) ? v.verdict : 'false', ...cue(v.cue), ...pic};\n        break;\n      }\n      case 'map': {\n        const countries = list(v.countries, 8).map((c) => ({name: str(c && c.name, 60), ...(str(c && c.label, 30) ? {label: str(c.label, 30)} : {})})).filter((c) => c.name);\n        if (countries.length) motion = {kind: 'map', headline: plain, countries, ...(text ? {note: text} : {})};\n        break;\n      }\n    }\n    // A body scene the Director could not fill still gets a picture when it named items: steps, else icons.\n    if (!motion && items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))};\n    return {...base, motion: motion || title};\n  }\n\n  // News templates: the original text cards, plus a stat, chart, comparison or image when the Director gives one.\n  const badge = {type: v.badge || (base.type === 'ending' ? 'ending' : 'update'), date: today};\n  const tags = list(v.tags, 3).map((t) => str(t, 30)).filter(Boolean);\n  const illustration = {type: v.illustration === 'scanline' ? 'scanline' : 'none'};\n  if (base.type === 'hook') return {...base, illustration, hook: {badge, headline: raw, lead: text, tags}};\n  if (base.type === 'ending') return {...base, illustration, ending: {headline: raw, body: text}};\n  const body = {badge, headline: raw, body: text, tags};\n  if (value !== null && (v.kind === 'stat' || !v.kind)) body.stat = {value, suffix: affix(v.suffix, 16), label: str(v.label, 80)};\n  if (v.kind === 'chart') {\n    const bars = list(v.points, 6).map((p) => ({label: str(p && p.label, 24), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);\n    if (bars.length >= 2) body.chart = {bars, ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {})};\n  }\n  if (v.kind === 'compare' && v.left && v.right) {\n    const items = (s) => list(s.items, 4).map((x) => str(x, 60)).filter(Boolean);\n    if (str(v.left.label, 30) && str(v.right.label, 30) && items(v.left).length && items(v.right).length) {\n      body.compare = {leftLabel: str(v.left.label, 30), leftItems: items(v.left), rightLabel: str(v.right.label, 30), rightItems: items(v.right)};\n    }\n  }\n  if (v.kind === 'image' && image) body.image = {src: image.src, credit: image.credit, mediaType: 'ẢNH'};\n  return {...base, illustration, body};\n};\nconst job = $('Start').first().json.job;\nconst timing = $('Start').first().json.data.timing;\nconst visuals = $('Start').first().json.data.visuals;\nconst media = $('Start').first().json.data.media || {};\nif (visuals.length !== timing.scenes.length) throw new Error('Director trả về ' + visuals.length + ' cảnh, cần ' + timing.scenes.length);\nconst scenes = timing.scenes.map((s, i) => buildScene({type: s.type, startFrame: s.startFrame, durationFrames: s.durationFrames, audioSegment: s.audioSegment}, visuals[i] || {}, media[i] || null, job.templateId, job.today));\n// Topic label for the lecture look, from the Director's first scene.\nconst kicker = typeof visuals[0].kicker === 'string' ? visuals[0].kicker.replace(/\\s+/g, ' ').trim().slice(0, 24) : '';\nconst sizes = {'9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080]};\nconst k = job.options.quality === '720p' ? 2 / 3 : 1;\nconst [width, height] = sizes[job.options.aspect].map((v) => Math.round((v * k) / 2) * 2);\nconst spec = {templateId: job.templateId, slug: job.slug, fps: 30, width: 1080, height: 1920, totalFrames: timing.totalFrames,\n  output: {aspect: job.options.aspect, quality: job.options.quality, width, height, voice: job.options.voice},\n  video: {title: $('Start').first().json.data.title, date: job.today, ...(kicker ? {kicker} : {}), bgMusic: job.options.music ? 'assets/news/music/news-ambient-01.mp3' : null, sfx: job.templateId.startsWith('motion/')}, scenes};\nlet cursor = 0;\nfor (const s of scenes) { if (s.startFrame !== cursor) throw new Error('Spec timing không liên tục'); cursor += s.durationFrames; }\nif (cursor !== spec.totalFrames) throw new Error('totalFrames không khớp');\nreturn [{json: {spec}}];"
+        "jsCode": "const d = $('Start').first().json.data || {};\nconst job = $('Start').first().json.job || {};\nconst errors = [];\nconst scenes = d.timing && Array.isArray(d.timing.scenes) ? d.timing.scenes : null;\nif (!scenes || !scenes.length) errors.push('08 Căn thời gian cảnh không trả về cảnh nào');\nif (!Array.isArray(d.visuals)) errors.push('10 Director không trả về danh sách cảnh');\nif (scenes && Array.isArray(d.visuals) && d.visuals.length !== scenes.length) errors.push('Director trả về ' + d.visuals.length + ' cảnh, cần ' + scenes.length);\nif (d.media !== undefined && d.media !== null && typeof d.media !== 'object') errors.push('09 Ảnh minh hoạ trả về media không phải object');\nif (scenes && !(Number.isInteger(d.timing.totalFrames) && d.timing.totalFrames > 0)) errors.push('totalFrames không hợp lệ');\nif (!job.options || !['9:16', '16:9', '1:1'].includes(job.options.aspect)) errors.push('Khung hình của job không hợp lệ');\nreturn [{json: {errors}}];"
       }
     },
     {
-      "id": "be2dcd9e-cf25-4ebb-affc-9a06c56f91d3",
+      "id": "bbad96a0-bba5-4866-8bce-bf234638f88b",
+      "name": "Đầu vào khớp nhau?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        508
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1737a9bf-a440-46b3-bc17-0dc54fd6ba7c",
+              "leftValue": "={{ $('Kiểm tra dữ liệu đầu vào').first().json.errors.length === 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f26be35c-27a4-462c-bf86-b8708e2671a0",
+      "name": "Ghi sự kiện: đầu vào không khớp",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        780,
+        768
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "11-spec",
+            "owner": "Khang",
+            "stage": "spec",
+            "level": "error",
+            "message": "={{ String('Không dựng được spec: ' + $('Kiểm tra dữ liệu đầu vào').first().json.errors.join('; ')).slice(0, 2000) }}",
+            "node": "Kiểm tra dữ liệu đầu vào"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "c3fb73d0-0a05-49e0-8c59-41f44aff54a4",
+      "name": "Dừng: đầu vào không khớp",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        768
+      ],
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "={{ 'Không dựng được spec: ' + $('Kiểm tra dữ liệu đầu vào').first().json.errors.join('; ') }}"
+      }
+    },
+    {
+      "id": "b1e08012-223b-42ee-be23-661975edf83d",
+      "name": "Assemble & Validate Spec",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        508
+      ],
+      "parameters": {
+        "jsCode": "// Deterministic assembly: the model only supplies wording and data; frames,\n// template and structure come from code so the renderer always receives a valid spec.\n// buildScene is generated from scripts/ui-motion.mjs (edit it there).\nconst buildScene = function buildScene(base, v, media, templateId, today) {\n  // Small models now and then slip in another script (e.g. \"Sô-cô-لا\"); the fonts only cover\n  // Latin and Vietnamese, so anything else is dropped rather than drawn as missing glyphs.\n  // Greek letters, sub/superscripts (pᵢ, d₁) and maths operators (≥, −) stay for diagrams and formulas.\n  const clean = (x) => x.replace(/[^\\u0009-\\u024F\\u0300-\\u036F\\u0370-\\u03FF\\u1D00-\\u1D7F\\u1E00-\\u1EFF\\u2000-\\u206F\\u2070-\\u209F\\u20A0-\\u20CF\\u2190-\\u21FF\\u2200-\\u22FF\\u00B0\\u00D7]/g, '');\n  const str = (x, max) => (typeof x === 'string' ? clean(x).replace(/\\s+/g, ' ').trim().slice(0, max) : '');\n  // Models slip into LaTeX despite the rules: p_i, p_{i+1}, x^2, \\Delta, \\cdot become the Unicode the fonts draw.\n  // A sub- or superscript with a character Unicode has no small form for is left as written.\n  const SUB = {'0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', '+': '₊', '-': '₋', '−': '₋', '=': '₌', '(': '₍', ')': '₎',\n    a: 'ₐ', e: 'ₑ', o: 'ₒ', x: 'ₓ', h: 'ₕ', k: 'ₖ', l: 'ₗ', m: 'ₘ', n: 'ₙ', p: 'ₚ', s: 'ₛ', t: 'ₜ', i: 'ᵢ', r: 'ᵣ', u: 'ᵤ', v: 'ᵥ'};\n  const SUP = {'0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻', '−': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', n: 'ⁿ', i: 'ⁱ'};\n  const TEX = {Delta: 'Δ', delta: 'δ', alpha: 'α', beta: 'β', gamma: 'γ', theta: 'θ', lambda: 'λ', pi: 'π', sigma: 'σ', Sigma: 'Σ', omega: 'ω', cdot: '·', times: '×', div: '÷', pm: '±',\n    leq: '≤', le: '≤', geq: '≥', ge: '≥', neq: '≠', ne: '≠', approx: '≈', infty: '∞', sqrt: '√', to: '→', rightarrow: '→', Rightarrow: '⇒', sum: '∑', in: '∈'};\n  const small = (map) => (whole, braced, single) => {\n    const body = braced === undefined ? single : braced.replace(/\\s+/g, '');\n    return [...body].every((c) => map[c]) ? [...body].map((c) => map[c]).join('') : whole;\n  };\n  // A space after a letter command only ends the command in LaTeX (\"\\\\Delta y\" is Δy); operators keep theirs.\n  const math = (x) => x.replace(/\\\\([A-Za-z]+)( ?)/g, (whole, name, space) => (TEX[name] ? TEX[name] + (/^[A-Za-z]/.test(name) && TEX[name].toLowerCase() !== TEX[name].toUpperCase() ? '' : space) : whole))\n    .replace(/_(?:\\{([^{}]{1,8})\\}|([0-9a-z+\\-−=()]))/g, small(SUB)).replace(/\\^(?:\\{([^{}]{1,8})\\}|([0-9n+\\-−=()]))/g, small(SUP));\n  const expr = (x, max) => (typeof x === 'string' ? str(math(x), max) : '');\n  // Prefix and suffix keep a leading space (\" triệu\") but not a trailing one.\n  const affix = (x, max) => (typeof x === 'string' ? clean(x).replace(/\\s+/g, ' ').trimEnd().slice(0, max) : '');\n  const list = (x, max) => (Array.isArray(x) ? x.slice(0, max) : []);\n  const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);\n  const raw = str(v.headline, 120) || str(v.text, 120) || 'Kinora';\n  // \"AI viết {kịch bản}\": braces mark the accent phrase in news templates and the highlight in motion ones.\n  const plain = raw.replace(/[{}]/g, '');\n  const brace = (raw.match(/\\{([^}]+)\\}/) || [])[1];\n  const text = str(v.text, 220);\n  const cue = (x) => (str(x, 40) ? {cue: str(x, 40)} : {});\n  // A found portrait is cropped from the top, where the face is.\n  // Credits are filtered like any text, so an author written in another script (\"TV10 (티비텐)\") leaves empty brackets\n  // and dangling separators behind; tidy them up.\n  const credit = str(media && media.credit, 80).replace(/\\(\\s*\\)/g, '').replace(/(\\s*·\\s*)+/g, ' · ').replace(/^\\s*·\\s*|\\s*·\\s*$/g, '').trim();\n  const image = media && media.src ? {src: media.src, credit: credit || 'Wikimedia Commons', ...(media.focus === 'top' ? {focus: 'top'} : {})} : null;\n  const person = str(v.person, 60);\n  const value = num(v.value);\n\n  if (templateId.startsWith('motion/')) {\n    // The page or slide the scene's point comes from; the lecture look prints it under the scene.\n    if (str(v.source, 80)) base = {...base, source: str(v.source, 80)};\n    const icon = str(v.icon, 30) ? {icon: str(v.icon, 30)} : {};\n    // Scenes made of words carry the fetched picture beside them; diagrams draw their own.\n    const pic = image ? {image} : {};\n    const title = {kind: 'title', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {sub: text} : {}), ...icon, ...pic};\n    // In a countdown the last entry (\"thứ nhất\") is the closing scene, so it keeps its rank card.\n    const rank = num(v.rank);\n    if (base.type === 'ending' && v.kind === 'rank' && rank !== null && rank >= 1 && rank <= 10) return {...base, motion: {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(num(v.total) || rank))), ...(text ? {detail: text} : {}), ...icon, ...pic}};\n    if (base.type === 'ending') return {...base, motion: {kind: 'ending', headline: plain, ...(text ? {sub: text} : {}), ...icon, ...pic}};\n    // A full-frame photo for a real person, place or event; without one the scene becomes a title card.\n    const photo = image ? {kind: 'photo', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), ...(text ? {caption: text} : {}), ...(person ? {person} : {}), image} : null;\n    if (base.type === 'hook') return {...base, motion: image && v.kind === 'image' ? {kind: 'image', headline: plain, caption: text, image} : (v.kind === 'photo' && photo) || title};\n    const items = list(v.items, 6).map((item) => ({...item, label: str(item && item.label, 60)})).filter((item) => item.label);\n    let motion = null;\n    switch (v.kind) {\n      case 'steps': if (items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.detail, 90) ? {detail: str(i.detail, 90)} : {}), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;\n      case 'icons': if (items.length >= 2) motion = {kind: 'icons', headline: plain, items: items.map((i) => ({icon: str(i.icon, 30) || 'Sparkles', label: i.label, ...cue(i.cue)}))}; break;\n      case 'timeline': if (items.length >= 2) motion = {kind: 'timeline', headline: plain, items: items.map((i) => ({when: str(i.when, 24) || '—', label: i.label, ...cue(i.cue)}))}; break;\n      case 'stat': {\n        // A prefix is a sign or currency (\"$\", \"~\", \"≈\"), never a word; a suffix is a unit (\"%\", \" mg\", \" triệu\", \"/10\"),\n        // never a second number written into the text (\"Cạnh 3 và 4\" came out as \"Cạnh3 và 4\").\n        const prefix = affix(v.prefix, 6), suffix = affix(v.suffix, 16);\n        const fix = {...(prefix && !/[A-Za-zÀ-ỹ]{3}/.test(prefix) ? {prefix} : {}), ...(suffix && !/\\s\\S*\\d/.test(suffix) ? {suffix} : {})};\n        if (value !== null) motion = {kind: 'stat', headline: plain, value, ...fix, label: str(v.label, 80) || text, ...(str(v.context, 100) ? {context: str(v.context, 100)} : {}), ...pic};\n        break;\n      }\n      case 'quote': if (str(v.quote, 220) || text) motion = {kind: 'quote', text: str(v.quote, 220) || text, ...(str(v.author, 60) ? {author: str(v.author, 60)} : {}), ...(str(v.highlight, 60) ? {highlight: str(v.highlight, 60)} : {}), ...pic}; break;\n      case 'image': motion = image ? {kind: 'image', headline: plain, ...(text ? {caption: text} : {}), image} : null; break;\n      case 'photo': motion = photo; break;\n      case 'chart': {\n        const points = list(v.points, 8).map((p) => ({label: str(p && p.label, 30), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);\n        if (points.length >= 2) motion = {kind: 'chart', headline: plain, chart: v.chart === 'line' ? 'line' : 'bar', ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {}), points};\n        break;\n      }\n      case 'compare': {\n        const side = (s) => ({label: str(s && s.label, 40), items: list(s && s.items, 5).map((x) => str(x, 70)).filter(Boolean)});\n        const left = side(v.left), right = side(v.right);\n        if (left.label && right.label && left.items.length && right.items.length) motion = {kind: 'compare', headline: plain, ...(str(v.highlight, 60) || brace ? {highlight: str(v.highlight, 60) || brace} : {}), left, right};\n        break;\n      }\n      case 'flow': if (items.length >= 2) motion = {kind: 'flow', headline: plain, layout: v.layout === 'cycle' ? 'cycle' : 'line', items: items.slice(0, 6).map((i) => ({label: str(i.label, 40), ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))}; break;\n      case 'sort': {\n        // Example numbers for the animation (not facts): whole numbers 1–99, and never already in order.\n        const values = list(v.values, 8).map(num).filter((x) => x !== null).map((x) => Math.min(99, Math.max(1, Math.round(Math.abs(x)))));\n        if (values.every((x, i) => i === 0 || values[i - 1] <= x)) values.reverse();\n        const algorithm = ['bubble', 'selection', 'insertion'].includes(v.algorithm) ? v.algorithm : 'bubble';\n        if (values.length >= 4 && new Set(values).size > 1) motion = {kind: 'sort', headline: plain, algorithm, values};\n        break;\n      }\n      case 'diagram': {\n        // Geometry on a w×h grid with y pointing up. Broken elements are dropped.\n        const size = (x, fallback) => Math.min(12, Math.max(1, Math.round(num(x) || fallback)));\n        const w = size(v.grid && v.grid.w, 6), h = size(v.grid && v.grid.h, 4);\n        const raw = (p) => (Array.isArray(p) && p.length === 2 && num(p[0]) !== null && num(p[1]) !== null\n          ? [Math.min(50, Math.max(-50, Math.round(p[0] * 100) / 100)), Math.min(50, Math.max(-50, Math.round(p[1] * 100) / 100))] : null);\n        const same = (a, b) => a[0] === b[0] && a[1] === b[1];\n        const area = (pts) => Math.abs(pts.reduce((sum, p, k) => { const q = pts[(k + 1) % pts.length]; return sum + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;\n        let shapes = list(v.items, 12).map((i) => {\n          if (!i || typeof i !== 'object') return null;\n          const label = expr(i.label, 24);\n          const extra = {...(label ? {label} : {}), ...(['ink', 'accent', 'accent2', 'muted'].includes(i.tone) ? {tone: i.tone} : {}), ...cue(i.cue)};\n          if (['point', 'cell', 'text'].includes(i.type)) {\n            const at = raw(i.at);\n            if (!at || (i.type === 'text' && !label)) return null;\n            return {type: i.type, at, ...(i.type === 'cell' && ['fill', 'outline'].includes(i.style) ? {style: i.style} : {}), ...extra};\n          }\n          if (['line', 'arrow', 'measure', 'box', 'square'].includes(i.type)) {\n            const from = raw(i.from), to = raw(i.to);\n            if (!from || !to || same(from, to) || (i.type === 'box' && (from[0] === to[0] || from[1] === to[1]))) return null;\n            return {type: i.type, from, to, ...(i.type === 'line' && i.dashed === true ? {dashed: true} : {}), ...extra};\n          }\n          if (i.type === 'polygon') {\n            const points = list(i.points, 6).map(raw).filter(Boolean);\n            return points.length >= 3 && area(points) > 0.01 ? {type: 'polygon', points, ...extra} : null;\n          }\n          return null;\n        }).filter(Boolean);\n        // A square is asked for by one edge: the server works out its corners, on the side away from the\n        // other shapes (the triangle whose sides carry squares), so the model never computes rotated corners.\n        const corners = shapes.filter((i) => i.type === 'polygon').flatMap((i) => i.points);\n        const inside = corners.length ? [corners.reduce((a, p) => a + p[0], 0) / corners.length, corners.reduce((a, p) => a + p[1], 0) / corners.length] : null;\n        shapes = shapes.map((i) => {\n          if (i.type !== 'square') return i;\n          const {from: a, to: b, type, ...rest} = i;\n          let n = [a[1] - b[1], b[0] - a[0]];\n          if (inside && (inside[0] - (a[0] + b[0]) / 2) * n[0] + (inside[1] - (a[1] + b[1]) / 2) * n[1] > 0) n = [-n[0], -n[1]];\n          return {type: 'polygon', points: [a, b, [b[0] + n[0], b[1] + n[1]], [a[0] + n[0], a[1] + n[1]]], ...rest};\n        });\n        const coords = (i) => (i.points || [i.at, i.from, i.to].filter(Boolean));\n        const move = (f) => shapes.map((i) => i.points ? {...i, points: i.points.map(f)} : {...i, ...(i.at ? {at: f(i.at)} : {}), ...(i.from ? {from: f(i.from), to: f(i.to)} : {})});\n        const round = (p) => [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100];\n        if (shapes.some((i) => i.type === 'polygon')) {\n          // Shapes may reach below zero (a square under a triangle): shift everything onto the grid, shrinking it to 12 cells if needed.\n          const all = shapes.flatMap(coords);\n          const dx = Math.max(0, -Math.floor(Math.min(...all.map((p) => p[0])))), dy = Math.max(0, -Math.floor(Math.min(...all.map((p) => p[1]))));\n          const span = Math.max(...all.map((p) => Math.max(p[0] + dx, p[1] + dy)));\n          const k = span > 12 ? 12 / span : 1;\n          shapes = move((p) => round([(p[0] + dx) * k, (p[1] + dy) * k]));\n        }\n        // The Director often asks for more cells than it draws on, which leaves half the grid empty: fit it to the drawing,\n        // and grow it when the shapes reach past it.\n        const reach = (k) => Math.max(...shapes.flatMap((i) => coords(i).map((p) => p[k])));\n        // Only shapes grow it; a stray point far off is clamped to the edge as before.\n        const grows = shapes.some((i) => i.type === 'polygon');\n        const fit = (k, given) => (!shapes.length ? given : grows && reach(k) > given ? Math.min(12, Math.ceil(reach(k))) : Math.min(given, Math.max(2, Math.ceil(reach(k)) + 1)));\n        const fitW = fit(0, w), fitH = fit(1, h);\n        // Anything still off the grid is kept just past its edge.\n        shapes = move((p) => [Math.min(fitW + 0.5, Math.max(-0.5, p[0])), Math.min(fitH + 0.5, Math.max(-0.5, p[1]))]);\n        if (shapes.length >= 2) motion = {kind: 'diagram', headline: plain, grid: {w: fitW, h: fitH, ...(v.grid && v.grid.lines === false ? {lines: false} : {})}, ...(v.axes === true ? {axes: true} : {}),\n          items: shapes, ...(str(v.text, 90) ? {note: str(v.text, 90)} : {}), ...cue(v.cue)};\n        break;\n      }\n      case 'formula': {\n        // A derivation line by line; maths stays plain Unicode text.\n        const lines = list(v.lines, 6).map((l) => ({expr: expr(l && l.expr, 60), ...(expr(l && l.note, 60) ? {note: expr(l.note, 60)} : {}), ...cue(l && l.cue)})).filter((l) => l.expr);\n        const result = v.result && expr(v.result.expr, 50) ? {expr: expr(v.result.expr, 50), ...(str(v.result.label, 40) ? {label: str(v.result.label, 40)} : {}), ...cue(v.result.cue)} : null;\n        // At least two things to show: two lines, or a line and its boxed result.\n        if (lines.length >= 1 && lines.length + (result ? 1 : 0) >= 2) motion = {kind: 'formula', headline: plain, lines, ...(result ? {result} : {})};\n        break;\n      }\n      case 'rule': {\n        const cases = list(v.cases, 3).map((c) => ({when: expr(c && c.when, 30), then: expr(c && c.then, 40), ...(expr(c && c.detail, 60) ? {detail: expr(c.detail, 60)} : {}), ...cue(c && c.cue)})).filter((c) => c.when && c.then);\n        if (cases.length >= 2) motion = {kind: 'rule', headline: plain, ...(str(v.subject, 70) ? {subject: str(v.subject, 70)} : {}), cases};\n        break;\n      }\n      case 'trace': {\n        // Example inputs (not facts) for a run the renderer computes itself; repaired so every algorithm has something to show.\n        const algorithm = ['linear-search', 'binary-search', 'find-max', 'two-sum', 'reverse', 'bubble-sort', 'is-subsequence', 'bresenham'].includes(v.algorithm) ? v.algorithm : null;\n        const word = (x, max) => (typeof x === 'string' ? x.toLowerCase().replace(/[^a-z]/g, '').slice(0, max) : '');\n        if (algorithm === 'bresenham') {\n          // A line [x0, y0, x1, y1] going right with slope 0–1, at most 8 columns long, so the grid stays readable.\n          const ends = list(v.values, 4).map(num).filter((x) => x !== null).map(Math.round);\n          let [x0, y0, x1, y1] = ends.length === 4 ? ends : [0, 0, 7, 3];\n          if (x1 < x0) [x0, y0, x1, y1] = [x1, y1, x0, y0];\n          x0 = Math.min(4, Math.max(0, x0)); y0 = Math.min(4, Math.max(0, y0));\n          const dx = Math.min(8, Math.max(2, x1 - x0)), dy = Math.min(dx, Math.max(0, y1 - y0));\n          motion = {kind: 'trace', headline: plain, algorithm, values: [x0, y0, x0 + dx, y0 + dy]};\n          break;\n        }\n        if (algorithm === 'is-subsequence') {\n          const s = word(v.s, 5), t = word(v.t, 8);\n          if (s.length >= 2 && t.length >= Math.max(4, s.length)) motion = {kind: 'trace', headline: plain, algorithm, s, t};\n          break;\n        }\n        let values = list(v.values, 8).map(num).filter((x) => x !== null).map((x) => Math.min(99, Math.max(1, Math.round(Math.abs(x)))));\n        if (!algorithm || values.length < 4) break;\n        if (algorithm === 'binary-search' || algorithm === 'two-sum') values = values.filter((x, i) => values.indexOf(x) === i).sort((a, b) => a - b);\n        if (algorithm === 'bubble-sort' && values.every((x, i) => i === 0 || values[i - 1] <= x)) values.reverse();\n        if (values.length < 4) break;\n        let target = num(v.target);\n        if (algorithm === 'binary-search' || algorithm === 'linear-search') target = target !== null ? Math.round(target) : values[Math.floor(values.length * 0.6)];\n        if (algorithm === 'two-sum') target = target !== null ? Math.round(target) : values[1] + values[values.length - 2];\n        motion = {kind: 'trace', headline: plain, algorithm, values, ...(target !== null ? {target} : {})};\n        break;\n      }\n      case 'quiz': {\n        const options = list(v.options, 4).map((x) => str(x, 50)).filter(Boolean);\n        const answer = num(v.answer);\n        if (options.length >= 2 && answer !== null && answer >= 0 && answer < options.length) motion = {kind: 'quiz', headline: plain, options, answer: Math.round(answer), ...(str(v.explain, 120) || text ? {explain: str(v.explain, 120) || text} : {}), ...cue(v.cue), ...pic};\n        break;\n      }\n      case 'rank': {\n        const rank = num(v.rank), total = num(v.total);\n        if (rank !== null && rank >= 1 && rank <= 10) motion = {kind: 'rank', headline: plain, rank: Math.round(rank), total: Math.min(10, Math.max(Math.round(rank), Math.round(total || rank))), ...(text ? {detail: text} : {}), ...icon, ...pic};\n        break;\n      }\n      case 'myth': {\n        const myth = str(v.myth, 140) || plain, truth = str(v.truth, 200) || text;\n        if (myth && truth) motion = {kind: 'myth', myth, truth, verdict: ['false', 'true', 'partly'].includes(v.verdict) ? v.verdict : 'false', ...cue(v.cue), ...pic};\n        break;\n      }\n      case 'map': {\n        const countries = list(v.countries, 8).map((c) => ({name: str(c && c.name, 60), ...(str(c && c.label, 30) ? {label: str(c.label, 30)} : {})})).filter((c) => c.name);\n        if (countries.length) motion = {kind: 'map', headline: plain, countries, ...(text ? {note: text} : {})};\n        break;\n      }\n    }\n    // A body scene the Director could not fill still gets a picture when it named items: steps, else icons.\n    if (!motion && items.length >= 2) motion = {kind: 'steps', headline: plain, items: items.slice(0, 5).map((i) => ({label: i.label, ...(str(i.icon, 30) ? {icon: str(i.icon, 30)} : {}), ...cue(i.cue)}))};\n    return {...base, motion: motion || title};\n  }\n\n  // News templates: the original text cards, plus a stat, chart, comparison or image when the Director gives one.\n  const badge = {type: v.badge || (base.type === 'ending' ? 'ending' : 'update'), date: today};\n  const tags = list(v.tags, 3).map((t) => str(t, 30)).filter(Boolean);\n  const illustration = {type: v.illustration === 'scanline' ? 'scanline' : 'none'};\n  if (base.type === 'hook') return {...base, illustration, hook: {badge, headline: raw, lead: text, tags}};\n  if (base.type === 'ending') return {...base, illustration, ending: {headline: raw, body: text}};\n  const body = {badge, headline: raw, body: text, tags};\n  if (value !== null && (v.kind === 'stat' || !v.kind)) body.stat = {value, suffix: affix(v.suffix, 16), label: str(v.label, 80)};\n  if (v.kind === 'chart') {\n    const bars = list(v.points, 6).map((p) => ({label: str(p && p.label, 24), value: num(p && p.value)})).filter((p) => p.label && p.value !== null);\n    if (bars.length >= 2) body.chart = {bars, ...(str(v.unit, 16) ? {unit: str(v.unit, 16)} : {})};\n  }\n  if (v.kind === 'compare' && v.left && v.right) {\n    const items = (s) => list(s.items, 4).map((x) => str(x, 60)).filter(Boolean);\n    if (str(v.left.label, 30) && str(v.right.label, 30) && items(v.left).length && items(v.right).length) {\n      body.compare = {leftLabel: str(v.left.label, 30), leftItems: items(v.left), rightLabel: str(v.right.label, 30), rightItems: items(v.right)};\n    }\n  }\n  if (v.kind === 'image' && image) body.image = {src: image.src, credit: image.credit, mediaType: 'ẢNH'};\n  return {...base, illustration, body};\n};\nconst job = $('Start').first().json.job;\nconst timing = $('Start').first().json.data.timing;\nconst visuals = $('Start').first().json.data.visuals;\nconst media = $('Start').first().json.data.media || {};\nif (visuals.length !== timing.scenes.length) throw new Error('Director trả về ' + visuals.length + ' cảnh, cần ' + timing.scenes.length);\nconst scenes = timing.scenes.map((s, i) => buildScene({type: s.type, startFrame: s.startFrame, durationFrames: s.durationFrames, audioSegment: s.audioSegment}, visuals[i] || {}, media[i] || null, job.templateId, job.today));\n// Topic label for the lecture look, from the Director's first scene.\nconst kicker = typeof visuals[0].kicker === 'string' ? visuals[0].kicker.replace(/\\s+/g, ' ').trim().slice(0, 24) : '';\nconst sizes = {'9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080]};\nconst k = job.options.quality === '720p' ? 2 / 3 : 1;\nconst [width, height] = sizes[job.options.aspect].map((v) => Math.round((v * k) / 2) * 2);\nconst spec = {templateId: job.templateId, slug: job.slug, fps: 30, width: 1080, height: 1920, totalFrames: timing.totalFrames,\n  output: {aspect: job.options.aspect, quality: job.options.quality, width, height, voice: job.options.voice},\n  video: {title: $('Start').first().json.data.title, date: job.today, ...(kicker ? {kicker} : {}), bgMusic: job.options.music ? 'assets/news/music/news-ambient-01.mp3' : null, sfx: job.templateId.startsWith('motion/')}, scenes};\n// Timing continuity and every scene's data are checked by the next node, with Kinora's own rules.\nreturn [{json: {spec}}];"
+      }
+    },
+    {
+      "id": "2fa2138c-5f84-418b-80da-c01336086a3a",
+      "name": "Kiểm tra spec",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        508
+      ],
+      "parameters": {
+        "jsCode": "// Generated from scripts/ui-pipeline.mjs validateAutoSpec and scripts/ui-motion.mjs validateMotionVisual (edit them there).\nconst MOTION_KINDS = [\"title\",\"steps\",\"icons\",\"stat\",\"quote\",\"image\",\"photo\",\"ending\",\"chart\",\"map\",\"compare\",\"timeline\",\"flow\",\"sort\",\"trace\",\"quiz\",\"rank\",\"myth\",\"diagram\",\"formula\",\"rule\"];\nconst TRACE_ALGORITHMS = [\"linear-search\",\"binary-search\",\"find-max\",\"two-sum\",\"reverse\",\"bubble-sort\",\"is-subsequence\",\"bresenham\"];\nconst MOTION_TEMPLATES = [\"motion/paper\",\"motion/night\",\"motion/lecture\",\"motion/lecture-light\",\"motion/pop\",\"motion/magazine\",\"motion/cinema\",\"motion/cinema-light\",\"motion/calm\",\"motion/podcast\",\"motion/finance\",\"motion/finance-dark\",\"motion/sports\",\"motion/travel\",\"motion/auto\",\"motion/estate\",\"motion/beauty\",\"motion/product\",\"motion/whiteboard\",\"motion/atlas\",\"motion/versus\",\"motion/space\"];\nconst AGENT_TEMPLATES = [\"news/tech-dark\",\"news/tech-light\",\"news/current-affairs-dark\",\"news/current-affairs-light\",\"news/health-briefing-light\",\"motion/paper\",\"motion/night\",\"motion/lecture\",\"motion/lecture-light\",\"motion/pop\",\"motion/magazine\",\"motion/cinema\",\"motion/cinema-light\",\"motion/calm\",\"motion/podcast\",\"motion/finance\",\"motion/finance-dark\",\"motion/sports\",\"motion/travel\",\"motion/auto\",\"motion/estate\",\"motion/beauty\",\"motion/product\",\"motion/whiteboard\",\"motion/atlas\",\"motion/versus\",\"motion/space\"];\nfunction validateMotionVisual(m) {\n  if (!m || typeof m !== 'object') return ['thiếu motion'];\n  if (!MOTION_KINDS.includes(m.kind)) return [`motion.kind không hợp lệ: ${m.kind}`];\n  const errors = [];\n  const text = (x) => typeof x === 'string' && x.trim().length > 0;\n  const items = (min, max) => Array.isArray(m.items) && m.items.length >= min && m.items.length <= max;\n  if (!['quote', 'myth'].includes(m.kind) && !text(m.headline)) errors.push('thiếu headline');\n  if (m.kind === 'steps' && !(items(2, 5) && m.items.every((i) => text(i.label)))) errors.push('steps cần 2–5 bước có label');\n  if (m.kind === 'icons' && !(items(2, 6) && m.items.every((i) => text(i.label) && text(i.icon)))) errors.push('icons cần 2–6 mục có icon và label');\n  if (m.kind === 'timeline' && !(items(2, 6) && m.items.every((i) => text(i.when) && text(i.label)))) errors.push('timeline cần 2–6 mốc có when và label');\n  if (m.kind === 'stat' && !(Number.isFinite(m.value) && text(m.label))) errors.push('stat cần value là số và label');\n  if (m.kind === 'quote' && !text(m.text)) errors.push('quote cần text');\n  if (m.image && !(text(m.image.src) && text(m.image.credit))) errors.push('ảnh cần src và credit');\n  if (m.kind === 'chart' && !(['bar', 'line'].includes(m.chart) && Array.isArray(m.points) && m.points.length >= 2 && m.points.length <= 8 && m.points.every((p) => text(p.label) && Number.isFinite(p.value)))) errors.push('chart cần bar|line và 2–8 điểm số');\n  if (m.kind === 'compare' && !(m.left && m.right && text(m.left.label) && text(m.right.label) && m.left.items?.length && m.right.items?.length)) errors.push('compare cần hai bên có label và items');\n  if (m.kind === 'flow' && !(['line', 'cycle'].includes(m.layout) && items(2, 6) && m.items.every((i) => text(i.label)))) errors.push('flow cần layout line|cycle và 2–6 khối có label');\n  if (m.kind === 'sort' && !(['bubble', 'selection', 'insertion'].includes(m.algorithm) && Array.isArray(m.values) && m.values.length >= 4 && m.values.length <= 8 && m.values.every(Number.isFinite))) errors.push('sort cần thuật toán bubble|selection|insertion và 4–8 số');\n  if (m.kind === 'trace' && !(TRACE_ALGORITHMS.includes(m.algorithm) && (m.algorithm === 'is-subsequence'\n    ? text(m.s) && text(m.t)\n    : Array.isArray(m.values) && m.values.length >= 4 && m.values.length <= 8 && m.values.every(Number.isFinite)))) errors.push('trace cần thuật toán hợp lệ và 4–8 số (hoặc s, t cho is-subsequence)');\n  if (m.kind === 'quiz' && !(Array.isArray(m.options) && m.options.length >= 2 && m.options.length <= 4 && m.options.every(text) && Number.isInteger(m.answer) && m.answer >= 0 && m.answer < m.options.length)) errors.push('quiz cần 2–4 đáp án và answer là vị trí đáp án đúng');\n  if (m.kind === 'rank' && !(Number.isInteger(m.rank) && Number.isInteger(m.total) && m.rank >= 1 && m.rank <= m.total && m.total <= 10)) errors.push('rank cần rank 1–total và total ≤ 10');\n  if (m.kind === 'myth' && !(text(m.myth) && text(m.truth) && ['false', 'true', 'partly'].includes(m.verdict))) errors.push('myth cần myth, truth và verdict false|true|partly');\n  if (m.kind === 'map' && !(Array.isArray(m.countries) && m.countries.length >= 1 && m.countries.every((c) => text(c.name)))) errors.push('map cần ít nhất 1 quốc gia');\n  if (m.kind === 'formula' && !(Array.isArray(m.lines) && m.lines.length >= 1 && m.lines.length <= 6 && m.lines.every((l) => text(l.expr)) && (m.result === undefined || text(m.result.expr)))) errors.push('formula cần 1–6 dòng có expr');\n  if (m.kind === 'rule' && !(Array.isArray(m.cases) && m.cases.length >= 2 && m.cases.length <= 3 && m.cases.every((c) => text(c.when) && text(c.then)))) errors.push('rule cần 2–3 nhánh có when và then');\n  if (m.kind === 'diagram') {\n    const spot = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);\n    const size = (x) => Number.isInteger(x) && x >= 1 && x <= 12;\n    const shape = (i) => (['point', 'cell'].includes(i.type) && spot(i.at)) || (i.type === 'text' && spot(i.at) && text(i.label))\n      || (['line', 'arrow', 'measure', 'box'].includes(i.type) && spot(i.from) && spot(i.to))\n      || (i.type === 'polygon' && Array.isArray(i.points) && i.points.length >= 3 && i.points.length <= 6 && i.points.every(spot));\n    if (!(m.grid && size(m.grid.w) && size(m.grid.h) && items(1, 12) && m.items.every(shape))) errors.push('diagram cần grid w, h 1–12 và 1–12 phần tử có toạ độ hợp lệ');\n  }\n  return errors;\n}\nfunction validateAutoSpec(spec, slug) {\n  const errors = [];\n  if (!spec || typeof spec !== 'object') return ['Spec không phải object.'];\n  if (!AGENT_TEMPLATES.includes(spec.templateId)) errors.push(`templateId phải thuộc: ${AGENT_TEMPLATES.join(', ')}`);\n  if (spec.slug !== slug) errors.push('slug không khớp job.');\n  if (!Array.isArray(spec.scenes) || spec.scenes.length < 2) errors.push('Cần ít nhất 2 scene.');\n  let cursor = 0;\n  for (const [i, scene] of (spec.scenes || []).entries()) {\n    if (!['hook', 'body', 'ending'].includes(scene.type)) errors.push(`scene ${i}: type không hợp lệ`);\n    if (MOTION_TEMPLATES.includes(spec.templateId)) for (const problem of validateMotionVisual(scene.motion)) errors.push(`scene ${i}: ${problem}`);\n    else if (!scene[scene.type]) errors.push(`scene ${i}: thiếu object ${scene.type}`);\n    if (scene.illustration !== undefined && !['none', 'scanline'].includes(scene.illustration?.type)) errors.push(`scene ${i}: illustration không hợp lệ`);\n    if (scene.source !== undefined && (typeof scene.source !== 'string' || !scene.source || scene.source.length > 80)) errors.push(`scene ${i}: source phải là chuỗi 1–80 ký tự`);\n    if (!Number.isInteger(scene.durationFrames) || scene.durationFrames < 1) errors.push(`scene ${i}: durationFrames không hợp lệ`);\n    if (scene.startFrame !== cursor) errors.push(`scene ${i}: startFrame phải là ${cursor}`);\n    cursor += scene.durationFrames || 0;\n  }\n  if (spec.totalFrames !== cursor) errors.push(`totalFrames phải bằng ${cursor}`);\n  return errors;\n}\nconst spec = $('Assemble & Validate Spec').first().json.spec;\nconst errors = validateAutoSpec(spec, $('Start').first().json.job.slug);\nconst kinds = {};\nfor (const scene of spec.scenes || []) { const kind = (scene.motion && scene.motion.kind) || scene.type; kinds[kind] = (kinds[kind] || 0) + 1; }\nreturn [{json: {errors, scenes: (spec.scenes || []).length, seconds: Math.round(spec.totalFrames / spec.fps), kinds}}];"
+      }
+    },
+    {
+      "id": "421ef877-2b23-4e6c-9f07-89b3d288fb77",
+      "name": "Spec hợp lệ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1300,
+        508
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "be91d061-975e-4f81-bd18-389ff99dfc04",
+              "leftValue": "={{ $('Kiểm tra spec').first().json.errors.length === 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6935c366-0449-4784-9ac8-371c35d6718e",
+      "name": "Ghi sự kiện: spec lỗi",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1560,
+        768
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "11-spec",
+            "owner": "Khang",
+            "stage": "spec",
+            "level": "error",
+            "message": "={{ String('Spec không hợp lệ (' + $('Kiểm tra spec').first().json.errors.length + ' lỗi): ' + $('Kiểm tra spec').first().json.errors.slice(0, 10).join('; ')).slice(0, 2000) }}",
+            "node": "Kiểm tra spec"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "b0d38847-b738-45de-833a-9cfa5bc2e1b0",
+      "name": "Dừng: spec không hợp lệ",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1820,
+        768
+      ],
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "={{ 'Spec không hợp lệ: ' + $('Kiểm tra spec').first().json.errors.slice(0, 10).join('; ') + ($('Kiểm tra spec').first().json.errors.length > 10 ? ' (và ' + ($('Kiểm tra spec').first().json.errors.length - 10) + ' lỗi khác)' : '') }}"
+      }
+    },
+    {
+      "id": "c4279842-7800-481a-8509-fdacb8485020",
       "name": "Save Spec",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        520,
-        300
+        1560,
+        508
       ],
       "parameters": {
         "method": "POST",
@@ -84,7 +436,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({name: 'spec', data: $json.spec}) }}",
+        "jsonBody": "={{ JSON.stringify({name: 'spec', data: $('Assemble & Validate Spec').first().json.spec}) }}",
         "options": {
           "timeout": 60000
         }
@@ -94,13 +446,128 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "8e36fdec-539f-4ce8-97fa-64d69cb393ac",
+      "id": "fb5f0372-4acd-413c-8063-fc1765ce550b",
+      "name": "Ghi sự kiện: đã lưu spec",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1820,
+        508
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "11-spec",
+            "owner": "Khang",
+            "stage": "spec",
+            "level": "info",
+            "message": "={{ String('Lưu spec.json: ' + $('Kiểm tra spec').first().json.scenes + ' cảnh, ' + $('Kiểm tra spec').first().json.seconds + ' giây · ' + Object.entries($('Kiểm tra spec').first().json.kinds).map((e) => e[0] + ' ×' + e[1]).join(', ')).slice(0, 2000) }}",
+            "node": "Save Spec"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "d06f37f6-e6a5-4f47-b703-0cb502865a80",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        780,
-        300
+        2080,
+        508
       ],
       "parameters": {
         "jsCode": "return [{json: {slug: $('Assemble & Validate Spec').first().json.spec.slug}}];"
@@ -112,7 +579,47 @@
       "main": [
         [
           {
+            "node": "Kiểm tra dữ liệu đầu vào",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kiểm tra dữ liệu đầu vào": {
+      "main": [
+        [
+          {
+            "node": "Đầu vào khớp nhau?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Đầu vào khớp nhau?": {
+      "main": [
+        [
+          {
             "node": "Assemble & Validate Spec",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: đầu vào không khớp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: đầu vào không khớp": {
+      "main": [
+        [
+          {
+            "node": "Dừng: đầu vào không khớp",
             "type": "main",
             "index": 0
           }
@@ -123,7 +630,47 @@
       "main": [
         [
           {
+            "node": "Kiểm tra spec",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kiểm tra spec": {
+      "main": [
+        [
+          {
+            "node": "Spec hợp lệ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Spec hợp lệ?": {
+      "main": [
+        [
+          {
             "node": "Save Spec",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: spec lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: spec lỗi": {
+      "main": [
+        [
+          {
+            "node": "Dừng: spec không hợp lệ",
             "type": "main",
             "index": 0
           }
@@ -131,6 +678,17 @@
       ]
     },
     "Save Spec": {
+      "main": [
+        [
+          {
+            "node": "Ghi sự kiện: đã lưu spec",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: đã lưu spec": {
       "main": [
         [
           {
@@ -148,5 +706,12 @@
     "callerPolicy": "workflowsFromSameOwner"
   },
   "pinData": {},
-  "tags": []
+  "tags": [
+    {
+      "name": "kinora"
+    },
+    {
+      "name": "Khang"
+    }
+  ]
 }

@@ -1,33 +1,33 @@
 {
   "id": "kinora04Review",
-  "name": "Kinora · 04 Kiểm duyệt",
-  "description": "Vào: data = {plan, script, wordCount, lengthWarning, attempt}. Critic chấm điểm, cổng chất lượng. Ra: {script, critique, attempt, passed, feedback}.",
+  "name": "Kinora · 04 Kiểm duyệt — Lâm",
+  "description": "Critic Agent chấm kịch bản 0–10 (chính xác, hook, mạch lạc, độ dài, nhạy cảm); cổng chất lượng quyết định viết lại hay chuyển người duyệt. Vào: data = {plan, script, wordCount, lengthWarning, attempt}. Ra: {script, critique, attempt, passed, feedback}.",
   "active": false,
   "nodes": [
     {
-      "id": "5b5175d8-d12e-4d9a-aca9-50be872fdaea",
+      "id": "cbc75849-940b-4155-8fc1-b318204ea7de",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -60,
-        -40
+        0
       ],
       "parameters": {
-        "width": 1380,
-        "height": 260,
+        "width": 1500,
+        "height": 364,
         "color": 5,
-        "content": "## Kinora · 04 Kiểm duyệt\n**Phụ trách:** Khang\n\nVào: data = {plan, script, wordCount, lengthWarning, attempt}. Critic chấm điểm, cổng chất lượng. Ra: {script, critique, attempt, passed, feedback}."
+        "content": "## Kinora · 04 Kiểm duyệt — Lâm\n\n**Phụ trách:** Lâm · mã luồng `04-review` · ID `kinora04Review`\n\n**Mục đích:** Critic Agent chấm kịch bản 0–10 (chính xác, hook, mạch lạc, độ dài, nhạy cảm); cổng chất lượng quyết định viết lại hay chuyển người duyệt.\n\n**Vào:** data = {plan, script, wordCount, lengthWarning, attempt}.\n\n**Ra:** {script, critique, attempt, passed, feedback}.\n\n**Được gọi bởi:** 00 Điều phối (\"04 Kiểm duyệt\").\n\n**Gọi tới:** không gọi luồng hay API nào.\n\n**Ghi sự kiện:** 1 node Postgres → bảng `pipeline_events` (workflow = `04-review`, owner = Lâm); cơ sở dữ liệu lỗi hay chưa cấu hình thì node đó bỏ qua, luồng vẫn chạy."
       }
     },
     {
-      "id": "c254146f-fe50-4099-aff4-d9d7301fd3fa",
+      "id": "12675054-43b4-4a83-95a8-72d091f67188",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
         0,
-        300
+        484
       ],
       "parameters": {
         "workflowInputs": {
@@ -45,26 +45,26 @@
       }
     },
     {
-      "id": "cd41acb8-13fb-4690-a96f-e5e8d1d2354c",
+      "id": "eab90865-4531-4d21-aab3-5f044a6dc7ae",
       "name": "Draft For Review",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         260,
-        300
+        484
       ],
       "parameters": {
         "jsCode": "const d = $('Start').first().json.data;\nreturn [{json: {output: d.script, wordCount: d.wordCount, lengthWarning: d.lengthWarning}}];"
       }
     },
     {
-      "id": "d6ec97cd-e22c-4620-8664-f7c83f8b14dd",
+      "id": "b9d10efd-af26-4764-864f-f6f6ebaed361",
       "name": "Critic Agent",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
         520,
-        300
+        484
       ],
       "parameters": {
         "promptType": "define",
@@ -77,13 +77,13 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "92d93ace-96e1-4dd8-b874-38922daebcf8",
+      "id": "9fa60c09-a943-4b6f-abe1-7a0f7c21885f",
       "name": "Critique Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
         450,
-        660
+        844
       ],
       "parameters": {
         "schemaType": "manual",
@@ -92,39 +92,154 @@
       }
     },
     {
-      "id": "d641ed9e-beb9-4f6b-bc33-4d19d9931906",
+      "id": "f8cff9a8-0837-443e-974d-71219ca27117",
       "name": "Package Draft",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         780,
-        300
+        484
       ],
       "parameters": {
         "jsCode": "const script = $('Draft For Review').first().json.output;\nconst collected = $('Draft For Review').first().json;\nconst critique = {...$json.output, issues: [...$json.output.issues]};\nif (collected.lengthWarning) critique.issues.unshift(collected.lengthWarning);\nconst attempt = $('Start').first().json.data.attempt;\n// Accept when the critic is satisfied, or stop retrying after 2 drafts and let the human decide.\nconst passed = (critique.score >= 7 && !critique.sensitive && !collected.lengthWarning) || attempt >= 2;\nreturn [{json: {script, critique, attempt, passed}}];"
       }
     },
     {
-      "id": "1ce54e2e-853b-4880-8c60-ed0e2a3ee3cc",
+      "id": "26d8e3e6-fad3-4c4e-b2e7-b4d5ae63bca3",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1040,
-        300
+        1300,
+        484
       ],
       "parameters": {
         "jsCode": "const r = $('Package Draft').first().json;\nconst c = r.critique;\nconst feedback = r.passed ? '' : 'Critic chấm ' + c.score + '/10. Vấn đề: ' + c.issues.join('; ') + '. Hướng sửa: ' + c.suggestion;\nreturn [{json: {...r, feedback}}];"
       }
     },
     {
-      "id": "a9460c18-46d3-4b1f-99bb-0f8b6a520c0f",
+      "id": "69ea8d9e-cab2-4d09-b774-1c1e6755306f",
+      "name": "Ghi sự kiện: kết quả chấm",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1040,
+        484
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "04-review",
+            "owner": "Lâm",
+            "stage": "review",
+            "level": "info",
+            "message": "={{ String('Critic chấm ' + $('Package Draft').first().json.critique.score + '/10 lượt ' + $('Package Draft').first().json.attempt + ($('Package Draft').first().json.critique.sensitive ? ' · nhạy cảm' : '') + ($('Package Draft').first().json.passed ? ' → chuyển người duyệt' : ' → viết lại')).slice(0, 2000) }}",
+            "node": "Critic Agent"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "d7aa45f4-2ff7-4bb4-995b-4a6dd006dd88",
       "name": "Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
       "position": [
         600,
-        540
+        724
       ],
       "parameters": {
         "modelName": "models/gemini-3.5-flash-lite",
@@ -140,13 +255,13 @@
       }
     },
     {
-      "id": "b438c05b-9e78-4652-9310-e8089a0cf077",
+      "id": "c988e2b5-facb-43c2-836a-dfaef8f9f2b2",
       "name": "Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
       "position": [
         750,
-        660
+        844
       ],
       "parameters": {
         "modelName": "models/gemini-3.1-flash-lite",
@@ -162,13 +277,13 @@
       }
     },
     {
-      "id": "14082fe4-dbc0-4fcf-8f22-9dcb1aba4379",
+      "id": "25e09387-3b39-4fd9-b688-71fc2aea2d36",
       "name": "Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
       "position": [
         900,
-        540
+        724
       ],
       "parameters": {
         "modelName": "models/gemini-flash-lite-latest",
@@ -219,6 +334,17 @@
       ]
     },
     "Package Draft": {
+      "main": [
+        [
+          {
+            "node": "Ghi sự kiện: kết quả chấm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: kết quả chấm": {
       "main": [
         [
           {
@@ -280,5 +406,12 @@
     "callerPolicy": "workflowsFromSameOwner"
   },
   "pinData": {},
-  "tags": []
+  "tags": [
+    {
+      "name": "kinora"
+    },
+    {
+      "name": "Lâm"
+    }
+  ]
 }

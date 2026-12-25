@@ -311,7 +311,13 @@ describe('sub-workflows', () => {
     while (main.connections[name]) { name = main.connections[name].main[0][0].node; order.push(name); }
     expect(order).toEqual(['06 Giọng đọc', '07 Phụ đề & timeline', '08 Căn thời gian cảnh', '10 Director', '09 Ảnh minh hoạ', '11 Dựng spec', '12 Render']);
     const validate = new Function('$json', '$now', nodesOf('kinora01Intake')['Validate Job Input'].parameters.jsCode);
-    const intake = validate({data: {executionId: '42', body: {jobId: 'j', slug: 'demo', content: 'Nội dung', templateId: 'news/tech-dark', pipelineUrl: 'p', callbackUrl: 'c', runnerToken: 't'}}}, {setZone: () => ({toFormat: () => '31/10/2026'})});
-    expect(intake[0].json).toMatchObject({slug: 'demo', executionId: '42', today: '31/10/2026'});
+    const body = {jobId: 'j', slug: 'demo', content: 'Nội dung đủ dài cho một video', templateId: 'news/tech-dark', pipelineUrl: 'http://127.0.0.1:4174/api/pipeline/j', callbackUrl: 'http://127.0.0.1:4174/api/generation/j/event', runnerToken: 't'};
+    const now = {setZone: () => ({toFormat: () => '31/10/2026'})};
+    const intake = validate({data: {executionId: '42', body}}, now);
+    expect(intake[0].json).toMatchObject({slug: 'demo', executionId: '42', today: '31/10/2026', intakeCheck: {errors: []}});
+    // A short brief or a relative callback is refused with every reason, and keeps what 01 needs to tell Kinora.
+    const refused = validate({data: {executionId: '42', body: {...body, content: 'Nội dung', callbackUrl: 'c'}}}, now)[0].json;
+    expect(refused.intakeCheck.errors).toEqual(['callbackUrl phải là địa chỉ http(s)', 'Content cần ít nhất 20 ký tự để tạo video; đã nhận 8 ký tự.']);
+    expect(refused).toMatchObject({jobId: 'j', runnerToken: 't'});
   });
 });
