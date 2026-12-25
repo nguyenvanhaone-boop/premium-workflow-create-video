@@ -29,11 +29,11 @@ credential và execution của n8n nằm trong database `n8n`; cả hai ở Dock
 
 ## Các service · Services
 
-8 service, 5 image (`kinora-ui`, `n8nio/n8n:2.40.7`, `postgres:16-alpine`, `redis:7-alpine`, `adminer:4`):
+8 service, 5 image (`kinora-ui`, `n8nio/n8n:2.40.7`, `postgres:17-alpine`, `redis:7-alpine`, `adminer:4`):
 
 | Service | Image | Vai trò |
 |---|---|---|
-| `postgres` | `postgres:16-alpine` | Database `n8n` (user `n8n`) và `kinora` (user `kinora`). Lần đầu chạy, `docker/postgres/init/01-kinora.sh` tạo 2 database và các bảng trong `docker/postgres/kinora-schema.sql` |
+| `postgres` | `postgres:17-alpine` | Database `n8n` (user `n8n`) và `kinora` (user `kinora`). Lần đầu chạy, `docker/postgres/init/01-kinora.sh` tạo 2 database và các bảng trong `docker/postgres/kinora-schema.sql` |
 | `redis` | `redis:7-alpine` | Hàng đợi execution của n8n (Bull) |
 | `setup` | `kinora-ui` | Chạy một lần: sinh workflow cho mạng Docker (Error Workflow gọi `http://ui:4174`) và ghi credential từ `.env` (kể cả **Kinora Postgres**) |
 | `n8n-import` | `n8nio/n8n` | Chạy một lần, sau khi Postgres sẵn sàng: import credential + workflow vào database `n8n`, rồi xoá file credential tạm |
