@@ -5,7 +5,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "466a180a-53a5-41da-9107-32b20a366304",
+      "id": "71f39254-0eb4-4f78-b373-8e15ff93d558",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "4dcfb916-6c4c-4735-9cf4-e88d9c18863d",
+      "id": "fcb84e8c-9f92-4a4c-a159-5e85daeb9885",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "b9967414-1438-41f6-808c-20b1014c1bdc",
+      "id": "9995a13e-7dfa-4515-b21e-11dc8d99d36a",
       "name": "Start Render",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -81,7 +81,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "2bcddff4-5ff9-442c-92a5-358386e795d5",
+      "id": "a1b93fd8-f079-44da-a478-bdcc3b77b318",
       "name": "Wait 5s",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -97,7 +97,7 @@
       "webhookId": "motion-agent-render-wait"
     },
     {
-      "id": "01db3e9a-4bf6-4e52-8ac8-5e053e6dc8b5",
+      "id": "c4a22cc4-bd01-4f82-a1aa-9fe808611ae6",
       "name": "Read Render Status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -128,7 +128,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "f0fc58e4-f07f-4775-a896-4e1cc5871fc9",
+      "id": "d1fa8206-c908-4fe4-9cda-5f7b87b3d4c9",
       "name": "Still Rendering?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -146,8 +146,8 @@
           },
           "conditions": [
             {
-              "id": "0d77c6be-05a7-44b9-a069-9e4a64bb9df5",
-              "leftValue": "={{ $json.render.status === 'running' && $runIndex < Math.ceil(Math.max(600, $('Start').first().json.job.options.duration * 5) / 5) + 60 }}",
+              "id": "b909de35-ce73-445b-be95-2c5a83aea78f",
+              "leftValue": "={{ $json.render.status === 'running' && $runIndex < Math.ceil(Math.max(1200, $('Start').first().json.job.options.duration * 10) / 5) + 120 }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -162,7 +162,7 @@
       }
     },
     {
-      "id": "24113dbd-f2e2-422d-b6c2-186d261cb9b5",
+      "id": "0da8302e-806c-4eea-8fe7-0318bdbf6892",
       "name": "Render Passed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -180,7 +180,7 @@
           },
           "conditions": [
             {
-              "id": "758fc2a9-aee9-4d1d-b432-9e1bf7d363f3",
+              "id": "d9cfb96a-5db8-4b1a-af36-937d50deb21a",
               "leftValue": "={{ $json.render.status === 'passed' }}",
               "rightValue": "",
               "operator": {
@@ -196,7 +196,7 @@
       }
     },
     {
-      "id": "17909bab-fd19-416e-a3c3-ebb89a0bc2b0",
+      "id": "398db739-0a31-4952-aea0-e0d70b2ff825",
       "name": "Report: Video Ready",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -248,7 +248,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "6e75147e-fac1-4fd1-97d1-8e343483a875",
+      "id": "91098beb-2dd7-478c-97ec-ce76df3d0566",
       "name": "Ghi sự kiện: video hoàn tất",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -363,7 +363,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "41d1a539-2847-4309-bfaa-4e6fd64fd57a",
+      "id": "9814fada-4c0c-43d6-9cb3-5d3eae0b0066",
       "name": "Ghi sự kiện: render lỗi",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -478,7 +478,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "8aed646e-3c25-4e36-b74b-b558c132f36c",
+      "id": "72c38f91-cbf6-4292-874a-aae6052f94c6",
       "name": "Render Failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -492,7 +492,7 @@
       }
     },
     {
-      "id": "114a5119-3511-4009-9ab0-ade149ba5889",
+      "id": "708a373c-6b6f-4f92-8de1-7aafc1a6e643",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,

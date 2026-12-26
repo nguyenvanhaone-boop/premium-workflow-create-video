@@ -5,7 +5,7 @@
   "description": "Bản đồ chỉ để xem: mọi bước của 15 luồng trên một canvas, chia 5 khung theo thứ tự chạy, mỗi luồng tô màu người phụ trách (chú thích ở hàng đầu). Không chạy workflow này; pipeline thật bắt đầu ở 00 Điều phối.",
   "nodes": [
     {
-      "id": "51e0a194-6203-4b09-a080-db9f04b954d7",
+      "id": "83dd5bb7-3aa2-4a47-b2f9-91e7e8c7f306",
       "name": "Box 1",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": "3cfd2ee9-b351-49c9-b90b-93cffd7d7805",
+      "id": "4053e82a-e2cc-4113-9c40-0a3683f4cadd",
       "name": "Box 2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "id": "0364b322-a60a-4cf0-9737-9172db2f3a5e",
+      "id": "6e19e5d4-3632-4afa-a67d-d26129acce5c",
       "name": "Box 3",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -53,7 +53,7 @@
       }
     },
     {
-      "id": "52cb260b-53a0-4365-8b51-e3747b116061",
+      "id": "959ec810-ec42-447c-ad5f-0870b7e565e2",
       "name": "Box 4",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -69,7 +69,7 @@
       }
     },
     {
-      "id": "bc699330-3798-4c04-a429-dbd2f7a9c8d4",
+      "id": "489a36b1-8fe3-4cc7-9e62-57f867a06b7a",
       "name": "Box 5",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -85,7 +85,7 @@
       }
     },
     {
-      "id": "568d2e8d-7ee5-421f-abb0-5792431c56bd",
+      "id": "60f0c30c-aaa5-4f5c-bbfa-97d348b06190",
       "name": "Owner Hảo",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -101,7 +101,7 @@
       }
     },
     {
-      "id": "dbf49de0-4cf8-4345-ac75-a7f358996bca",
+      "id": "51b13f10-2b37-4aaa-afd0-bd643e1d056d",
       "name": "Owner Thái",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -117,7 +117,7 @@
       }
     },
     {
-      "id": "2a966eca-9e18-409e-9d26-3c1458cbf3af",
+      "id": "59c830ff-9c46-4798-b3e9-3de222d304f7",
       "name": "Owner Lâm",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -133,7 +133,7 @@
       }
     },
     {
-      "id": "3b5edc30-763f-40fa-8749-20f3f3444cde",
+      "id": "540d2ef4-e2cc-42cc-8059-f9845f75f025",
       "name": "Owner Duy",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -149,7 +149,7 @@
       }
     },
     {
-      "id": "8d7d20d4-0314-4111-8991-377bbb09f02a",
+      "id": "52f85d9d-8687-4b91-9c53-6f1a9ab6ddf9",
       "name": "Owner Khang",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -165,7 +165,7 @@
       }
     },
     {
-      "id": "e58fc1fe-b1f6-4cdf-9637-ee23a87b5dfa",
+      "id": "0b3dff5f-67c4-48c0-a361-0694c05892f1",
       "name": "Flow 01",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -181,7 +181,7 @@
       }
     },
     {
-      "id": "b1c73d28-0280-46aa-b28d-95f92320ddd7",
+      "id": "9b7d7768-2dc6-4b46-834d-fa7671b40a11",
       "name": "Flow 02",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -197,7 +197,7 @@
       }
     },
     {
-      "id": "24233d8d-161f-4a87-91b0-fbf2e08719ea",
+      "id": "79dfcd54-7da4-4f1a-9ebf-685c4e9cfdcc",
       "name": "Flow 14",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -213,7 +213,7 @@
       }
     },
     {
-      "id": "1e911d31-9ba4-45c4-bd84-ea52222b5fe8",
+      "id": "cd889d1a-476c-4118-95cd-153249d67ac1",
       "name": "Flow 03",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -229,7 +229,7 @@
       }
     },
     {
-      "id": "080451d7-505f-4263-a53c-4274a3e3a5e2",
+      "id": "1dfcf01d-4f78-4d6e-95be-1e19e91a5375",
       "name": "Flow 04",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -245,7 +245,7 @@
       }
     },
     {
-      "id": "1bca39da-4a23-4041-b09f-efd3293ef9fe",
+      "id": "336a0165-ffa9-4f56-925d-0ebc7d79505e",
       "name": "Flow 05",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -261,7 +261,7 @@
       }
     },
     {
-      "id": "cec47e7c-f19b-4006-b417-ddfe68fa1b31",
+      "id": "882c8d8c-1540-4e1f-9363-fcebe98f41d9",
       "name": "Flow 06",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -277,7 +277,7 @@
       }
     },
     {
-      "id": "2a05acce-4ca1-4bec-a2eb-6f5d2743ac26",
+      "id": "4cc481c4-8ca5-4431-a582-fcf166e12f26",
       "name": "Flow 07",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -293,7 +293,7 @@
       }
     },
     {
-      "id": "83c2f2f9-ab75-4d72-a4ab-7c7eb0a9330d",
+      "id": "5ea34390-4acd-429a-9156-31e8f24a2521",
       "name": "Flow 08",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -309,7 +309,7 @@
       }
     },
     {
-      "id": "3bee9052-10f6-4e47-ae29-a0376636a7c4",
+      "id": "ec5b4a14-b710-4a3a-a3aa-72c8a715888c",
       "name": "Flow 10",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -325,7 +325,7 @@
       }
     },
     {
-      "id": "9ab11237-8475-443d-989f-b9b93b11560b",
+      "id": "03cbe5f1-d8be-495d-8113-53b6aeafadd3",
       "name": "Flow 09",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -341,7 +341,7 @@
       }
     },
     {
-      "id": "20125475-e436-4d58-8d73-d2cc167cc2d1",
+      "id": "e0b8a340-e43b-4734-81fa-f9e6761a67bc",
       "name": "Flow 11",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -357,7 +357,7 @@
       }
     },
     {
-      "id": "6bb55dd4-06bc-4f3b-839a-8b44b7228ee7",
+      "id": "37c3d140-ebd7-412b-9e58-68ee7b3eb7ad",
       "name": "Flow 12",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -373,7 +373,7 @@
       }
     },
     {
-      "id": "d92aa0e0-83ce-4658-8192-293c70a105c9",
+      "id": "dc3e65c0-33cb-4747-8332-fe963ab53be7",
       "name": "Flow 13",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -389,7 +389,7 @@
       }
     },
     {
-      "id": "d1d4ed49-b78e-49e6-97f2-5d21d382a25e",
+      "id": "c4b4c02c-3a09-4652-9aa4-f2472bbf022f",
       "name": "01 · Validate Job Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -404,7 +404,7 @@
       "notesInFlow": true
     },
     {
-      "id": "5135deb7-957c-4f59-98e6-0d6ff1ca928d",
+      "id": "4e7c2230-3fed-48f7-bf30-d2741c1bf1a6",
       "name": "01 · Yêu cầu hợp lệ?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -422,7 +422,7 @@
           },
           "conditions": [
             {
-              "id": "b49635f8-6a4b-4945-95ba-5c1cf2ad7e46",
+              "id": "e82d47e9-b211-4916-9c3d-63b413453404",
               "leftValue": "={{ $('Validate Job Input').first().json.intakeCheck.errors.length === 0 }}",
               "rightValue": "",
               "operator": {
@@ -440,7 +440,7 @@
       "notesInFlow": true
     },
     {
-      "id": "97429506-58ba-4e1d-8e67-5fbca74bd9b1",
+      "id": "80fdf16c-8c2d-4b88-8ea0-a6d72d1b7113",
       "name": "01 · Ghi sự kiện: từ chối yêu cầu",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -557,7 +557,7 @@
       "notesInFlow": true
     },
     {
-      "id": "20a7ad68-93a2-4d23-a988-f239ca89fb46",
+      "id": "8143b927-5781-47c2-86d7-a63a36a39750",
       "name": "01 · Báo Kinora: từ chối",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -611,7 +611,7 @@
       "notesInFlow": true
     },
     {
-      "id": "d928d114-039a-4898-b062-8b8b85efa35e",
+      "id": "ce9d9264-891f-45e6-a77e-e52de6438efb",
       "name": "01 · Dừng: yêu cầu không hợp lệ",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -627,7 +627,7 @@
       "notesInFlow": true
     },
     {
-      "id": "c62c38e4-3db0-4922-b74f-65099106b460",
+      "id": "a08189a1-b117-4c7e-b75e-fd440b351863",
       "name": "01 · Có cảnh báo tuỳ chọn?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -645,7 +645,7 @@
           },
           "conditions": [
             {
-              "id": "d5e0e4fa-1714-46ad-80c2-0bfaa9f72139",
+              "id": "8ea81ec1-40ec-403c-9b78-b2c55bf2b0dc",
               "leftValue": "={{ $('Validate Job Input').first().json.intakeCheck.warnings.length > 0 }}",
               "rightValue": "",
               "operator": {
@@ -663,7 +663,7 @@
       "notesInFlow": true
     },
     {
-      "id": "41ea2f74-4692-405e-b53d-13e003a902aa",
+      "id": "f973aac0-659b-4945-9294-3364205d8f1b",
       "name": "01 · Ghi sự kiện: cảnh báo tuỳ chọn",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -780,7 +780,7 @@
       "notesInFlow": true
     },
     {
-      "id": "ece77a4e-a4d7-45fe-9542-d1d5311624b2",
+      "id": "29e4b9c7-0981-4be5-b7fb-cfde01a8e36d",
       "name": "01 · Ghi sự kiện: nhận job",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -897,7 +897,7 @@
       "notesInFlow": true
     },
     {
-      "id": "df060543-16e8-4a7d-8d1f-369bd8b39578",
+      "id": "fa83e7af-fc11-4593-92cb-7820fc5b8c02",
       "name": "01 · Báo tiến độ: đã nhận yêu cầu",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -951,7 +951,7 @@
       "notesInFlow": true
     },
     {
-      "id": "4c1ca1ca-9659-40e3-98eb-923999f68eb4",
+      "id": "3d7ecd6a-6e79-4102-a554-bc9dfc1da501",
       "name": "02 · Save Context",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -989,7 +989,7 @@
       "notesInFlow": true
     },
     {
-      "id": "1750047a-fc63-4123-8fa6-0a7cf6fbe533",
+      "id": "e56ff929-6cf4-452f-a4d2-5dec53e1d7d9",
       "name": "02 · Report: Planner",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1043,7 +1043,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7672e685-4a80-4eb5-b3d1-6bb67b3d7512",
+      "id": "56363679-2ca1-4146-9572-455e957948d2",
       "name": "02 · Research & Plan Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
@@ -1068,7 +1068,7 @@
       "notesInFlow": true
     },
     {
-      "id": "297f267b-4f11-48c9-abf7-6447d4f55a36",
+      "id": "a257c7e5-1edb-48fe-8a3c-61c6b09d0275",
       "name": "02 · Plan Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -1085,7 +1085,7 @@
       "notesInFlow": true
     },
     {
-      "id": "15713f49-423a-42f7-a69d-462b00bd97d2",
+      "id": "e6fc1098-58b7-4aeb-b8ad-a272705a7e9b",
       "name": "02 · Wikipedia",
       "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
       "typeVersion": 1,
@@ -1098,7 +1098,7 @@
       "notesInFlow": true
     },
     {
-      "id": "5f268ec1-3e13-4ed6-9b47-ca7049f7a482",
+      "id": "e78ef0fa-1a21-4f3a-9333-a60f9b51249f",
       "name": "02 · Save Plan",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1136,7 +1136,7 @@
       "notesInFlow": true
     },
     {
-      "id": "334fe614-b222-436e-a3b8-8780a44da6d9",
+      "id": "37b5f996-1a00-4433-8c81-508ac89f1834",
       "name": "02 · Ghi sự kiện: đã lập dàn ý",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -1253,7 +1253,7 @@
       "notesInFlow": true
     },
     {
-      "id": "afaf1fb3-baed-4375-b68e-05075869c3a9",
+      "id": "25ef996f-38f2-4e1b-9f42-22f756821a39",
       "name": "02 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -1277,7 +1277,7 @@
       "notesInFlow": true
     },
     {
-      "id": "95135297-3d72-45a1-862d-dff99c9867c0",
+      "id": "4a0a3a1c-4d52-4b9a-a656-ddfe48cba2cc",
       "name": "02 · Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -1301,7 +1301,7 @@
       "notesInFlow": true
     },
     {
-      "id": "65a6a932-8da5-401a-95da-ac062cc281e7",
+      "id": "55cb6a43-b8d2-4f3d-b08b-0dc8fd0bf47a",
       "name": "02 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -1325,7 +1325,7 @@
       "notesInFlow": true
     },
     {
-      "id": "d16f0d96-7da7-4242-b3b0-134ca7e7f97b",
+      "id": "97eccb6f-d059-4678-a469-e2536767b6ab",
       "name": "14 · Chuẩn hoá tiến độ",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1340,7 +1340,7 @@
       "notesInFlow": true
     },
     {
-      "id": "09a05301-c611-4eec-b08e-e81159dd6c34",
+      "id": "9cd3b2e1-3f6b-44be-a435-f254d0f936f1",
       "name": "14 · Đủ thông tin để gửi?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1358,7 +1358,7 @@
           },
           "conditions": [
             {
-              "id": "94f1d760-58ef-4a57-8a98-693ca98f2f3f",
+              "id": "1f2b9c0f-8f76-4ba8-949f-5d74bd33814b",
               "leftValue": "={{ $('Chuẩn hoá tiến độ').first().json.canSend }}",
               "rightValue": "",
               "operator": {
@@ -1376,7 +1376,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e773fb96-5b2b-4ebd-a607-74d604198dfc",
+      "id": "b1690419-06ea-4915-893a-5b0cf5edee23",
       "name": "14 · Ghi sự kiện: bỏ qua báo cáo",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -1493,7 +1493,7 @@
       "notesInFlow": true
     },
     {
-      "id": "dbebcb74-dec8-4146-9e15-995d040311c2",
+      "id": "65582beb-ea5e-478a-94cb-61cbf8b38851",
       "name": "14 · Send Progress",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1529,7 +1529,7 @@
       "notesInFlow": true
     },
     {
-      "id": "24acf5db-2dae-49fa-90b1-486c6671da4b",
+      "id": "23b2ccf2-0d94-4602-8a5c-a77792f9f8ff",
       "name": "14 · Kinora đã nhận?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1547,7 +1547,7 @@
           },
           "conditions": [
             {
-              "id": "f29e1176-3306-45d1-ae15-0558038c6acb",
+              "id": "9a51cf20-fa9b-4a08-ba54-ef75d247487c",
               "leftValue": "={{ !$('Send Progress').first().json.error }}",
               "rightValue": "",
               "operator": {
@@ -1565,7 +1565,7 @@
       "notesInFlow": true
     },
     {
-      "id": "c3d50e14-1293-42a5-b274-94a9f717aaa2",
+      "id": "86fedb18-9d39-41b6-bd55-722684207f12",
       "name": "14 · Ghi sự kiện: đã báo tiến độ",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -1682,7 +1682,7 @@
       "notesInFlow": true
     },
     {
-      "id": "69eb115b-7628-4e76-8b66-287d4d3f2c72",
+      "id": "a98d43d6-d90d-4ec5-b08b-1dd440ad746a",
       "name": "14 · Ghi sự kiện: Kinora không nhận",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -1799,7 +1799,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7bc98cef-e192-4661-b56c-44320281560c",
+      "id": "ac508731-9b36-456e-ab8e-661119f91a0b",
       "name": "03 · Report: Writer",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1853,7 +1853,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e1ab7aff-f3b3-4736-8452-57cb5621eab6",
+      "id": "29afd411-930c-4a6c-ad4a-f0f85496c5f2",
       "name": "03 · Split Writing Plan",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1868,7 +1868,7 @@
       "notesInFlow": true
     },
     {
-      "id": "751a6c40-52c6-47fa-b055-44f1dab60abf",
+      "id": "53d055fe-98f2-411b-b8d6-b2f34e2f03d7",
       "name": "03 · Writer Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -1886,7 +1886,7 @@
       "notesInFlow": true
     },
     {
-      "id": "37142b02-64b1-4f84-b3cb-9c0737353ef4",
+      "id": "e899f781-c97a-4272-ab99-c062ed63fe7b",
       "name": "03 · Collect Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1901,7 +1901,7 @@
       "notesInFlow": true
     },
     {
-      "id": "83c41c84-11e3-4c74-a008-a49060fc7bd1",
+      "id": "dc2c0eb1-1656-4d8e-be3a-fb1446973ccb",
       "name": "03 · Script Writer",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -1922,7 +1922,7 @@
       "notesInFlow": true
     },
     {
-      "id": "eca34c33-1733-41e1-b87c-a64afad547d3",
+      "id": "16e807ff-e530-4d94-8890-17f1fa5c04bc",
       "name": "03 · Script Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -1939,7 +1939,7 @@
       "notesInFlow": true
     },
     {
-      "id": "73e56e92-ead7-45d1-8faf-ca269f13c4c0",
+      "id": "b97b32c5-ca28-4bb9-9ee4-91a570e2862a",
       "name": "03 · Ghi sự kiện: đã viết kịch bản",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -2056,7 +2056,7 @@
       "notesInFlow": true
     },
     {
-      "id": "eec4dcf1-13e2-4d64-9f9e-b4c4459dbbe1",
+      "id": "528dbacc-e07d-4d7f-afbb-c4d53070233f",
       "name": "03 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -2080,7 +2080,7 @@
       "notesInFlow": true
     },
     {
-      "id": "0c26c1ce-4882-4674-a300-a2aa5b72fd03",
+      "id": "249ab26f-6d39-4016-b613-024e6fbb832e",
       "name": "03 · Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -2104,7 +2104,7 @@
       "notesInFlow": true
     },
     {
-      "id": "b16694ad-8849-4dc1-b0ac-5272c015b31b",
+      "id": "3d2db5c0-8592-4866-bc6b-7941916a02c9",
       "name": "03 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -2128,7 +2128,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7df8fe87-579a-4dd5-9c0e-f48938998270",
+      "id": "a615fb61-6681-4c3d-a529-804ca0c06570",
       "name": "04 · Draft For Review",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2143,7 +2143,7 @@
       "notesInFlow": true
     },
     {
-      "id": "4b71e92f-4ba2-4d64-a352-e11ff82ccc45",
+      "id": "e4838742-6da6-4cfc-b57d-d85c4b0563d9",
       "name": "04 · Critic Agent",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -2164,7 +2164,7 @@
       "notesInFlow": true
     },
     {
-      "id": "857821ef-c0f3-4aca-9883-268aa2168f33",
+      "id": "d13e37d2-a1c2-4bc6-99f8-30c9b9486232",
       "name": "04 · Critique Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -2181,7 +2181,7 @@
       "notesInFlow": true
     },
     {
-      "id": "5c3b1ca2-bd5c-4202-b8fa-2613d2f7eeb5",
+      "id": "3ad0f353-937e-4398-b9b2-8df7a5a19ba9",
       "name": "04 · Package Draft",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2196,7 +2196,7 @@
       "notesInFlow": true
     },
     {
-      "id": "b0de2a88-85b7-49fa-8b01-124ebb1966ee",
+      "id": "7c2ce5d5-410e-4021-ab5e-b845220ff6e5",
       "name": "04 · Ghi sự kiện: kết quả chấm",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -2313,7 +2313,7 @@
       "notesInFlow": true
     },
     {
-      "id": "15042999-9635-4d0e-a215-d208ced5e269",
+      "id": "24c20cf4-91b8-40be-975d-2ef36c450f96",
       "name": "04 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -2337,7 +2337,7 @@
       "notesInFlow": true
     },
     {
-      "id": "8f860595-6326-4676-b8e5-147429a44e90",
+      "id": "ee717669-3f77-4296-b1f6-6a984cbe1af2",
       "name": "04 · Gemini 3.1 Flash Lite (fallback)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -2361,7 +2361,7 @@
       "notesInFlow": true
     },
     {
-      "id": "9f0b32c0-9f37-4a0b-96c2-e41ca2bfb038",
+      "id": "b2f91381-00f2-4461-8e96-2d08d0663df0",
       "name": "04 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -2385,7 +2385,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e186a36b-057b-4f62-a5c2-bd60b115b53c",
+      "id": "78e18983-e53b-44a1-9b2f-6df9d3a9bbfd",
       "name": "05 · Chuẩn bị bản duyệt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2400,7 +2400,7 @@
       "notesInFlow": true
     },
     {
-      "id": "4db638df-b04e-4930-8bef-cf0a318b4b0e",
+      "id": "00a86f95-9808-4479-a837-cdc7f1c48255",
       "name": "05 · Save Script",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -2438,7 +2438,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e8ad2c0b-053e-4d55-8780-4892e9b89fb2",
+      "id": "7c4e85a1-9ffb-4e70-8ad5-696cbbb8fb24",
       "name": "05 · Ghi sự kiện: gửi duyệt",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -2555,7 +2555,7 @@
       "notesInFlow": true
     },
     {
-      "id": "54e23742-5271-45c9-aa1f-d09fd08a1d5d",
+      "id": "ce40a8a6-d7c3-4228-8154-1a46651b10f7",
       "name": "05 · Request Human Approval",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -2593,7 +2593,7 @@
       "notesInFlow": true
     },
     {
-      "id": "f4e91cb6-dafc-4c51-87f2-62c109fc6c7c",
+      "id": "b5b80a86-bdc0-4fe7-a599-1ad6c3ce7e52",
       "name": "05 · Wait for Approval",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -2610,12 +2610,12 @@
         "resumeUnit": "minutes",
         "options": {}
       },
-      "webhookId": "454034ec-dca4-469d-b535-b22775de9b2e",
+      "webhookId": "2d4deb0e-7693-4bf2-80be-98e0f66a8dd3",
       "notes": "Hảo",
       "notesInFlow": true
     },
     {
-      "id": "2c3ef00a-cfc6-418c-87e1-49cd3cf17f2f",
+      "id": "e77fb7c3-e886-417b-92ce-634fc24f975f",
       "name": "05 · Đọc quyết định",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2630,7 +2630,7 @@
       "notesInFlow": true
     },
     {
-      "id": "21be9aee-6a9a-4877-a680-bbd31b8fe62d",
+      "id": "5b27037c-85d6-47fb-b0e4-60d1e1deed06",
       "name": "05 · Quyết định của người duyệt",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -2652,7 +2652,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "c0a21460-6ec5-4cc6-82aa-5816b3a25ff9",
+                    "id": "431d746a-ec3b-4ad0-b7dd-492c171164b3",
                     "leftValue": "={{ $('Đọc quyết định').first().json.outcome }}",
                     "rightValue": "approve",
                     "operator": {
@@ -2676,7 +2676,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "c028d0f1-a0c3-4a16-8124-b4aafa3a0b30",
+                    "id": "a3ee0c08-27ae-41a2-8362-6db0b0682f89",
                     "leftValue": "={{ $('Đọc quyết định').first().json.outcome }}",
                     "rightValue": "reject",
                     "operator": {
@@ -2700,7 +2700,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "e977b149-1eab-4470-b1c7-012157f5ad4f",
+                    "id": "24106094-259a-4ee0-956d-79dbd9750d52",
                     "leftValue": "={{ $('Đọc quyết định').first().json.outcome }}",
                     "rightValue": "timeout",
                     "operator": {
@@ -2724,7 +2724,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "9765079b-25d1-460c-99f0-25b0d9ecd8b4",
+                    "id": "5678c8e2-2c21-4870-8428-5368b270e02f",
                     "leftValue": "={{ $('Đọc quyết định').first().json.outcome }}",
                     "rightValue": "too-many",
                     "operator": {
@@ -2746,7 +2746,7 @@
       "notesInFlow": true
     },
     {
-      "id": "10a9b33d-d772-456f-b79b-29e2e8218767",
+      "id": "3cca4775-cfb7-4607-a1cd-abde1b954cba",
       "name": "05 · Ghi sự kiện: đã duyệt",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -2863,7 +2863,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7e23c787-08c9-48e4-80e8-89a42b3da6a5",
+      "id": "34bb4b4b-aa74-417f-813d-b0090f08d364",
       "name": "05 · Ghi sự kiện: yêu cầu viết lại",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -2980,7 +2980,7 @@
       "notesInFlow": true
     },
     {
-      "id": "67a8a962-3d2c-4b56-830b-8924ba7c6fa3",
+      "id": "0202dad3-435d-4774-8608-89f5ed8d01bb",
       "name": "05 · Ghi sự kiện: hết giờ duyệt",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -3097,7 +3097,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e63b198d-eb94-4102-b49f-a8adff9a5182",
+      "id": "438fb9fb-db1a-4dc5-9301-b8057abb2987",
       "name": "05 · Dừng: hết giờ duyệt",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -3113,7 +3113,7 @@
       "notesInFlow": true
     },
     {
-      "id": "9f0a6c9e-f26a-4732-b7ea-08e8ac91279c",
+      "id": "52c35b42-e59b-48bb-a62f-c1f3a0fccd14",
       "name": "05 · Ghi sự kiện: quá số lượt viết",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -3230,7 +3230,7 @@
       "notesInFlow": true
     },
     {
-      "id": "2825e678-1e72-4969-af5f-beef5187e5d5",
+      "id": "c6db93d7-9423-4ce9-bb70-99c6dd0819d7",
       "name": "05 · Dừng: quá số lượt viết",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -3246,7 +3246,7 @@
       "notesInFlow": true
     },
     {
-      "id": "2710cdf4-4d28-45c9-b459-20ef89b6baa7",
+      "id": "a947b17e-96c4-40b7-9bde-6b05fd321cc5",
       "name": "06 · Report: Audio",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -3300,7 +3300,7 @@
       "notesInFlow": true
     },
     {
-      "id": "f5128325-0ae9-46bc-8257-847794c5ee04",
+      "id": "2992b87b-2036-4a14-b410-5170e541df82",
       "name": "06 · Split Audio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -3315,7 +3315,7 @@
       "notesInFlow": true
     },
     {
-      "id": "86ea43c6-94f3-40f6-988e-75bac4687981",
+      "id": "edb9b1d5-b754-4116-8391-47d1ec8280cd",
       "name": "06 · Audio Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -3331,7 +3331,7 @@
       "notesInFlow": true
     },
     {
-      "id": "ca2a6434-4c26-4264-a98c-c050deb7b356",
+      "id": "b2d6f123-ee56-4161-b01c-e23a639b7748",
       "name": "06 · Part Already Saved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -3349,7 +3349,7 @@
           },
           "conditions": [
             {
-              "id": "fe628e86-3da4-4264-a533-c752f8a91ebb",
+              "id": "25b7aa4c-cdfd-45fc-93b8-f247e8ba5aeb",
               "leftValue": "={{ $('Start').first().json.data.doneParts.includes($('Audio Parts').first(1).json.index) }}",
               "rightValue": "",
               "operator": {
@@ -3367,7 +3367,7 @@
       "notesInFlow": true
     },
     {
-      "id": "0a6fe4f0-4b42-4f61-8d1c-d0538bb32887",
+      "id": "c4fd780a-c3b8-4301-8742-5bac8ab43789",
       "name": "06 · Build TTS Request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -3382,7 +3382,7 @@
       "notesInFlow": true
     },
     {
-      "id": "b4632505-3fca-4824-9c98-68d36bd3e37e",
+      "id": "d96c9c8a-5910-41c1-b2e2-5f0f2bec2e97",
       "name": "06 · Gemini TTS",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -3416,7 +3416,7 @@
       "notesInFlow": true
     },
     {
-      "id": "15111ee2-3d14-45ba-bbc9-63072fca9913",
+      "id": "6c8d9976-e688-41ab-b65b-ea0f802033b7",
       "name": "06 · Has Audio?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -3434,7 +3434,7 @@
           },
           "conditions": [
             {
-              "id": "894f8d9d-cf9a-4f6b-b158-6cbefe9ecf18",
+              "id": "c7b60752-42bd-4ac1-a6df-17344b4e6f2a",
               "leftValue": "={{ Boolean($json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data) }}",
               "rightValue": "",
               "operator": {
@@ -3452,7 +3452,7 @@
       "notesInFlow": true
     },
     {
-      "id": "a7f24b66-6cdb-4f5c-838c-4a2c39e0d2fc",
+      "id": "b783b125-a93d-4277-b0e9-08d16eb783d2",
       "name": "06 · Gemini TTS (fallback)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -3485,7 +3485,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7b09b2cf-ced9-4d86-aa5b-1890526bd9d2",
+      "id": "f9df19d9-1327-40f2-9e43-15345039dbc3",
       "name": "06 · Save Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -3523,7 +3523,7 @@
       "notesInFlow": true
     },
     {
-      "id": "06762b56-d5af-48d8-91c4-9b956778056d",
+      "id": "79398cba-0fac-461b-bed0-a2915cb9b104",
       "name": "06 · Ghi sự kiện: đã đọc xong",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -3640,7 +3640,7 @@
       "notesInFlow": true
     },
     {
-      "id": "9ba779fc-f1b8-40eb-9120-29a6920ba157",
+      "id": "28b0e3e9-3c93-45b1-8ad2-379e806aa361",
       "name": "07 · Report: Transcribe",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -3694,7 +3694,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e98a733a-44f0-4c79-9614-40134c8b90a3",
+      "id": "984df3d2-47a1-437e-afb5-288becb9018e",
       "name": "07 · Split Transcribe Parts",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -3709,7 +3709,7 @@
       "notesInFlow": true
     },
     {
-      "id": "6c32613e-a8fe-49d7-bcb2-729fabef3ebd",
+      "id": "e5bfcb01-8146-4c01-9e9d-bd9caf0dc617",
       "name": "07 · Transcribe Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -3725,7 +3725,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7adfa3bf-fa6e-42a9-bab0-f56de4278495",
+      "id": "a043b7ba-f866-4a54-ba87-03d4540030aa",
       "name": "07 · Part Already Transcribed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -3743,7 +3743,7 @@
           },
           "conditions": [
             {
-              "id": "683213f2-1eb7-4fe5-ade2-ccad0aa7c7b7",
+              "id": "b5e2089c-c9de-4c69-a698-e026c5c37f4d",
               "leftValue": "={{ $('Start').first().json.data.doneParts.includes($('Transcribe Parts').first(1).json.index) }}",
               "rightValue": "",
               "operator": {
@@ -3761,7 +3761,7 @@
       "notesInFlow": true
     },
     {
-      "id": "019b8ccb-68ac-4ad0-81ce-8ad1051c48e3",
+      "id": "51f4a2f1-4c73-4fd4-b4a7-c13dffdf83f9",
       "name": "07 · Download Voice",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -3801,7 +3801,7 @@
       "notesInFlow": true
     },
     {
-      "id": "5037eb52-266b-4173-9935-0e9eb5527e23",
+      "id": "62a79649-3cf2-4fd0-afd9-3e162316b243",
       "name": "07 · Groq Whisper STT",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -3862,7 +3862,7 @@
       "notesInFlow": true
     },
     {
-      "id": "203142e2-c5c7-4337-be8a-c4618bb402b9",
+      "id": "41620c02-3306-4e14-ad2c-e0c393d6235f",
       "name": "07 · Save Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -3900,7 +3900,7 @@
       "notesInFlow": true
     },
     {
-      "id": "21e77de1-a2fa-4960-a8e9-94c1e10f64e0",
+      "id": "21994ee4-9c23-4a01-ae00-92137603a9e2",
       "name": "07 · Join Audio & Timeline",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -3938,7 +3938,7 @@
       "notesInFlow": true
     },
     {
-      "id": "ec2b34dd-938d-4c0b-84b4-7a9052dc04ee",
+      "id": "8ff89c25-239c-4b71-972a-e7607d343b12",
       "name": "07 · Ghi sự kiện: đã ghép timeline",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -4055,7 +4055,7 @@
       "notesInFlow": true
     },
     {
-      "id": "42e98172-1b97-4aa8-9706-2785d5d8a9db",
+      "id": "ca2ecfae-dc48-47b1-b553-abfefb00ac17",
       "name": "08 · Kiểm tra transcript",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -4070,7 +4070,7 @@
       "notesInFlow": true
     },
     {
-      "id": "953ebf5b-0300-457e-ae46-5165557bb318",
+      "id": "da1db1da-5c7b-425c-853e-536a7916581f",
       "name": "08 · Transcript dùng được?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -4088,7 +4088,7 @@
           },
           "conditions": [
             {
-              "id": "4f1ecb35-a60a-4d16-924c-9f1cd9349e1f",
+              "id": "389aaf87-6633-490d-9e21-a9faf232cc69",
               "leftValue": "={{ $('Kiểm tra transcript').first().json.errors.length === 0 }}",
               "rightValue": "",
               "operator": {
@@ -4106,7 +4106,7 @@
       "notesInFlow": true
     },
     {
-      "id": "04a5f6e5-2a2a-4a33-9059-8e1b95091e02",
+      "id": "f8118aac-5114-4b7b-8373-51376e3dc2f6",
       "name": "08 · Ghi sự kiện: transcript lỗi",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -4223,7 +4223,7 @@
       "notesInFlow": true
     },
     {
-      "id": "2a960fbe-fe31-4b93-b3be-de9105ba3df1",
+      "id": "f17d6b0e-1561-47d0-ac27-8a78db47e671",
       "name": "08 · Dừng: transcript lỗi",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -4239,7 +4239,7 @@
       "notesInFlow": true
     },
     {
-      "id": "98ecf275-bb86-4907-9c7b-e2476a5937d3",
+      "id": "727986c5-6575-46b6-8340-a5f56913b865",
       "name": "08 · Compute Scene Timing",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -4254,7 +4254,7 @@
       "notesInFlow": true
     },
     {
-      "id": "01587cea-0522-4f23-89df-5330b0a7d942",
+      "id": "f74474e9-75a8-4ac9-b45e-126993d9a8dc",
       "name": "08 · Điều chỉnh cảnh ngắn/dài",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -4269,7 +4269,7 @@
       "notesInFlow": true
     },
     {
-      "id": "57e9aab2-d3a1-45e9-ad43-4a639596b5a0",
+      "id": "3a3387b8-cb79-4467-8212-4ebf6adaffd2",
       "name": "08 · Còn cảnh quá ngắn?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -4287,7 +4287,7 @@
           },
           "conditions": [
             {
-              "id": "64f6673c-107f-4ca1-9246-583c31ef8987",
+              "id": "d9c160f1-28e1-4b18-a7be-480cc39c7d20",
               "leftValue": "={{ $('Điều chỉnh cảnh ngắn/dài').first().json.tooShort.length > 0 }}",
               "rightValue": "",
               "operator": {
@@ -4305,7 +4305,7 @@
       "notesInFlow": true
     },
     {
-      "id": "ee5a4785-3ff3-4e2c-86f4-5e81c01cdcaf",
+      "id": "364361df-9cf7-4fb9-8fec-2dfca4610624",
       "name": "08 · Ghi sự kiện: cảnh quá ngắn",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -4422,7 +4422,7 @@
       "notesInFlow": true
     },
     {
-      "id": "b01cd302-8c00-41b2-902b-8d1fdd52ee24",
+      "id": "0d3e5289-d787-4cc6-bb41-131a13a5d444",
       "name": "08 · Dừng: cảnh quá ngắn",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -4438,7 +4438,7 @@
       "notesInFlow": true
     },
     {
-      "id": "29ac70c4-a799-4481-8e47-03082793a5b4",
+      "id": "0032fbec-c3de-4353-886b-6bc634d3f190",
       "name": "08 · Có cảnh phải chỉnh?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -4456,7 +4456,7 @@
           },
           "conditions": [
             {
-              "id": "e109f1f6-2d37-4046-b6eb-de79b8453987",
+              "id": "5a74ed7c-bf20-4e85-9806-77cbe31bac77",
               "leftValue": "={{ $('Điều chỉnh cảnh ngắn/dài').first().json.adjusted.length + $('Điều chỉnh cảnh ngắn/dài').first().json.long.length + $('Kiểm tra transcript').first().json.warnings.length > 0 }}",
               "rightValue": "",
               "operator": {
@@ -4474,7 +4474,7 @@
       "notesInFlow": true
     },
     {
-      "id": "a8b25f6b-a251-47b6-bc39-95a14b071eec",
+      "id": "83c23d8d-f0c5-4793-8d31-f83baf350e2e",
       "name": "08 · Ghi sự kiện: cảnh đã chỉnh",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -4591,7 +4591,7 @@
       "notesInFlow": true
     },
     {
-      "id": "59d932f2-c301-43c0-9f8f-01b2a44f370e",
+      "id": "77ea5a49-f90f-4b4b-b884-0b78c1ae89cc",
       "name": "08 · Ghi sự kiện: đã căn thời gian",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -4708,7 +4708,7 @@
       "notesInFlow": true
     },
     {
-      "id": "a59776aa-3a61-46f7-97ca-932d958f1e81",
+      "id": "40c81de9-c3e5-48a1-a847-4de7c0282698",
       "name": "10 · Report: Director",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -4762,7 +4762,7 @@
       "notesInFlow": true
     },
     {
-      "id": "43b25778-1d17-44d8-8e8e-958fbdcc813d",
+      "id": "c375af67-39ff-4a5b-815a-611e179055b3",
       "name": "10 · Split Visual Scenes",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -4777,7 +4777,7 @@
       "notesInFlow": true
     },
     {
-      "id": "3c4cca27-ac14-460e-8992-e676b0af432b",
+      "id": "a008b827-a78e-4635-8772-95c07d122de5",
       "name": "10 · Visual Parts",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -4793,7 +4793,7 @@
       "notesInFlow": true
     },
     {
-      "id": "adae19ef-da74-4967-9b44-91e9e21540dd",
+      "id": "b3fe6d0a-5b83-4cb0-a209-21061aa6ccab",
       "name": "10 · Collect Visuals",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -4808,7 +4808,7 @@
       "notesInFlow": true
     },
     {
-      "id": "218e4a1d-fce4-48b6-ac07-b3eea5352587",
+      "id": "2038ad7b-f977-481b-848e-3ffed2094c6e",
       "name": "10 · Director Agent",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
@@ -4829,7 +4829,7 @@
       "notesInFlow": true
     },
     {
-      "id": "b89cf63e-0728-4acc-9936-3bf0676c1d0d",
+      "id": "11f4e320-3756-4a68-9f4f-8b4fa928a646",
       "name": "10 · Visual Schema",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -4846,7 +4846,7 @@
       "notesInFlow": true
     },
     {
-      "id": "54c22d32-dc87-4eb3-bdc4-228bea6f638b",
+      "id": "e33c2585-ea65-4049-88ed-3dd10ba25a12",
       "name": "10 · Ghi sự kiện: đã thiết kế cảnh",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -4963,7 +4963,7 @@
       "notesInFlow": true
     },
     {
-      "id": "148e5f99-faef-4621-a817-dcdc04ff29ff",
+      "id": "62eeffb9-72d1-446d-9258-bc1558ded57f",
       "name": "10 · Gemini 3.6 Flash (Director)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -4987,7 +4987,7 @@
       "notesInFlow": true
     },
     {
-      "id": "034396a9-68c9-48d1-9b41-b4218043af00",
+      "id": "55a17c8b-ce29-40bc-897e-354df60916f6",
       "name": "10 · Gemini 3.5 Flash Lite",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -5011,7 +5011,7 @@
       "notesInFlow": true
     },
     {
-      "id": "8bba1b13-67f7-4ee7-b37b-820f077e0681",
+      "id": "9ce3fe57-a44d-41bf-b714-7f27c6a808d9",
       "name": "10 · Gemini Flash Lite (JSON fixer)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -5035,7 +5035,7 @@
       "notesInFlow": true
     },
     {
-      "id": "0ac635ee-5039-4c9c-b5ad-8b05482a2a1a",
+      "id": "e77a6bf1-05ad-41fe-b501-47cbf5b155dc",
       "name": "09 · Chọn cảnh cần ảnh",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -5050,7 +5050,7 @@
       "notesInFlow": true
     },
     {
-      "id": "49629eab-a82a-4f33-bf4e-db9d5bad62e5",
+      "id": "c60c2ae3-e41a-4b8a-b1af-06d6b3440208",
       "name": "09 · Có cảnh cần ảnh?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -5068,7 +5068,7 @@
           },
           "conditions": [
             {
-              "id": "7248c28a-3ccc-428c-a2b0-c7691e2a1173",
+              "id": "c633effc-e80e-468c-928e-05373df50397",
               "leftValue": "={{ $('Chọn cảnh cần ảnh').first().json.needed > 0 }}",
               "rightValue": "",
               "operator": {
@@ -5086,7 +5086,7 @@
       "notesInFlow": true
     },
     {
-      "id": "c34c9baa-e44c-434f-9908-fabc187e0770",
+      "id": "de10d991-40c3-4656-a1e0-4d22e3cbc00e",
       "name": "09 · Ghi sự kiện: không cần ảnh",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -5203,7 +5203,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e736b2f9-4b2d-4fb5-9854-cef7e5bf3eec",
+      "id": "741935fe-931f-4993-b7b3-b6c4b40346e4",
       "name": "09 · Báo tiến độ: tìm ảnh",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -5257,7 +5257,7 @@
       "notesInFlow": true
     },
     {
-      "id": "a9c822d2-2bf1-40a0-97ee-271f78cc5d9f",
+      "id": "84f76fc4-0ec2-4000-9676-05dbca18c7eb",
       "name": "09 · Fetch Media",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -5296,7 +5296,7 @@
       "notesInFlow": true
     },
     {
-      "id": "f6753178-303b-4cd0-a0c1-8b3b042cd0a6",
+      "id": "d577726d-eaba-493a-9134-129e980efad7",
       "name": "09 · Kiểm tra ảnh từng cảnh",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -5311,7 +5311,7 @@
       "notesInFlow": true
     },
     {
-      "id": "b7ec79d1-6309-4bee-bd2a-01433330ca5a",
+      "id": "bc7b1961-8237-4331-91f1-fac80a61045b",
       "name": "09 · Có cảnh thiếu ảnh?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -5329,7 +5329,7 @@
           },
           "conditions": [
             {
-              "id": "235747b1-3456-4c71-9a75-1ecb75f42b44",
+              "id": "4e5272f3-74c5-4924-b453-8e6efbf5ebea",
               "leftValue": "={{ $('Kiểm tra ảnh từng cảnh').first().json.missing.length > 0 }}",
               "rightValue": "",
               "operator": {
@@ -5347,7 +5347,7 @@
       "notesInFlow": true
     },
     {
-      "id": "265ef02a-de99-41a8-be14-f4487ac954a5",
+      "id": "3dfd8707-f828-4b8d-81bb-09adf17d4e27",
       "name": "09 · Ghi sự kiện: cảnh thiếu ảnh",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -5464,7 +5464,7 @@
       "notesInFlow": true
     },
     {
-      "id": "2cc04a5a-0d3d-4f95-a26b-b2e13daa5e3b",
+      "id": "2b5a0b47-c642-42b3-be71-335234f70651",
       "name": "09 · Ghi sự kiện: đủ ảnh",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -5581,7 +5581,7 @@
       "notesInFlow": true
     },
     {
-      "id": "97112b09-8642-44a1-9b62-17ea8eaf1f2b",
+      "id": "37cd9372-13b0-4cfa-9c5a-87ebed04a42d",
       "name": "11 · Kiểm tra dữ liệu đầu vào",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -5596,7 +5596,7 @@
       "notesInFlow": true
     },
     {
-      "id": "f0ca4a52-4555-452e-aad4-611ccb8a5702",
+      "id": "f790463d-a021-41a2-bb15-8460c63b2eb8",
       "name": "11 · Đầu vào khớp nhau?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -5614,7 +5614,7 @@
           },
           "conditions": [
             {
-              "id": "1737a9bf-a440-46b3-bc17-0dc54fd6ba7c",
+              "id": "c20e7415-8ae1-48fe-b862-b0c4b45611f8",
               "leftValue": "={{ $('Kiểm tra dữ liệu đầu vào').first().json.errors.length === 0 }}",
               "rightValue": "",
               "operator": {
@@ -5632,7 +5632,7 @@
       "notesInFlow": true
     },
     {
-      "id": "49ed9169-3a97-4bb0-8a83-72bb52bc7b02",
+      "id": "906107b6-76b9-48ea-8bc8-7d9b5364fb6e",
       "name": "11 · Ghi sự kiện: đầu vào không khớp",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -5749,7 +5749,7 @@
       "notesInFlow": true
     },
     {
-      "id": "efa19dd1-ae0b-4e15-9899-8d8f0de3cc37",
+      "id": "a5c3a489-21e2-46b0-ad78-79cb12372b89",
       "name": "11 · Dừng: đầu vào không khớp",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -5765,7 +5765,7 @@
       "notesInFlow": true
     },
     {
-      "id": "f8055a39-50fb-4ae3-8d81-aa8c25411060",
+      "id": "920dafe3-eb9a-482e-8357-946336134ed4",
       "name": "11 · Assemble & Validate Spec",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -5780,7 +5780,7 @@
       "notesInFlow": true
     },
     {
-      "id": "dd8df6de-69d0-4d6f-9c52-47625cf7f9d5",
+      "id": "1a3d123c-8a29-459b-8e89-95b62f1386cf",
       "name": "11 · Kiểm tra spec",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -5795,7 +5795,7 @@
       "notesInFlow": true
     },
     {
-      "id": "fec831ad-3a20-47a0-8bd0-0676470b35a0",
+      "id": "1a2a760b-8660-4c8e-b7cf-c47002984e2e",
       "name": "11 · Spec hợp lệ?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -5813,7 +5813,7 @@
           },
           "conditions": [
             {
-              "id": "be91d061-975e-4f81-bd18-389ff99dfc04",
+              "id": "e795ee3c-2b50-4cdd-a93a-a24ec090a4c3",
               "leftValue": "={{ $('Kiểm tra spec').first().json.errors.length === 0 }}",
               "rightValue": "",
               "operator": {
@@ -5831,7 +5831,7 @@
       "notesInFlow": true
     },
     {
-      "id": "db6c93e7-3575-4568-a743-5d343bb1e6cb",
+      "id": "c29b2875-361e-4d5b-bfb3-58182f32bda2",
       "name": "11 · Ghi sự kiện: spec lỗi",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -5948,7 +5948,7 @@
       "notesInFlow": true
     },
     {
-      "id": "aa09c532-8959-496c-9b8d-25ebdb093a7e",
+      "id": "d2906ec7-b0a3-4a5d-85aa-f95d24dd2155",
       "name": "11 · Dừng: spec không hợp lệ",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -5964,7 +5964,7 @@
       "notesInFlow": true
     },
     {
-      "id": "a408b49e-4031-4d50-bfe5-ddff9e4f00af",
+      "id": "d8813ee2-78bd-4bb4-83b1-bfa3c16028b1",
       "name": "11 · Save Spec",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -6002,7 +6002,7 @@
       "notesInFlow": true
     },
     {
-      "id": "c065c53c-eace-42f9-b27e-cf1f76cdf25f",
+      "id": "e621cd61-52cf-451f-a27b-20cc83fa1327",
       "name": "11 · Ghi sự kiện: đã lưu spec",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -6119,7 +6119,7 @@
       "notesInFlow": true
     },
     {
-      "id": "887ff243-5dc1-402d-a181-1f51e25d5375",
+      "id": "8029fd48-ce0e-4688-8b1c-ffc5a3df5445",
       "name": "12 · Start Render",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -6157,7 +6157,7 @@
       "notesInFlow": true
     },
     {
-      "id": "ed68a4ff-e066-4f1f-8f78-3c9c6ca63221",
+      "id": "c03cc0ab-d8bc-44b8-99ec-1077cbfa4efd",
       "name": "12 · Wait 5s",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -6170,12 +6170,12 @@
         "amount": 5,
         "unit": "seconds"
       },
-      "webhookId": "5f3fab87-e2dd-4b91-9d2e-13300b83a8b5",
+      "webhookId": "9fc3c5de-90e3-4c71-ae4a-5411a6020f97",
       "notes": "Khang",
       "notesInFlow": true
     },
     {
-      "id": "1678eda1-dd6c-437e-b736-5d562fa92659",
+      "id": "cc7369c5-6565-4ae4-b14e-094bd4a8eede",
       "name": "12 · Read Render Status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -6208,7 +6208,7 @@
       "notesInFlow": true
     },
     {
-      "id": "18d68378-a188-4141-9ee6-23fe10573f83",
+      "id": "6ef4aa62-54f6-4cae-9efd-7d9ca6ccacc0",
       "name": "12 · Still Rendering?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -6226,8 +6226,8 @@
           },
           "conditions": [
             {
-              "id": "0d77c6be-05a7-44b9-a069-9e4a64bb9df5",
-              "leftValue": "={{ $json.render.status === 'running' && $runIndex < Math.ceil(Math.max(600, $('Start').first().json.job.options.duration * 5) / 5) + 60 }}",
+              "id": "b909de35-ce73-445b-be95-2c5a83aea78f",
+              "leftValue": "={{ $json.render.status === 'running' && $runIndex < Math.ceil(Math.max(1200, $('Start').first().json.job.options.duration * 10) / 5) + 120 }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -6244,7 +6244,7 @@
       "notesInFlow": true
     },
     {
-      "id": "5ff94e8f-2290-4048-9a74-a50204f61d44",
+      "id": "a4f0553f-c84c-4aa5-8195-74d75f20b5ad",
       "name": "12 · Render Passed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -6262,7 +6262,7 @@
           },
           "conditions": [
             {
-              "id": "758fc2a9-aee9-4d1d-b432-9e1bf7d363f3",
+              "id": "d9cfb96a-5db8-4b1a-af36-937d50deb21a",
               "leftValue": "={{ $json.render.status === 'passed' }}",
               "rightValue": "",
               "operator": {
@@ -6280,7 +6280,7 @@
       "notesInFlow": true
     },
     {
-      "id": "46d5b358-7f00-4f1e-9716-a166479a8536",
+      "id": "b827acf8-d823-4b18-a330-ce86bc3c99ff",
       "name": "12 · Report: Video Ready",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -6334,7 +6334,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7b52cf14-572e-4979-ad09-71bd16a24550",
+      "id": "8992fd1d-0e98-44b9-8e0c-04d160b432ed",
       "name": "12 · Ghi sự kiện: video hoàn tất",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -6451,7 +6451,7 @@
       "notesInFlow": true
     },
     {
-      "id": "66763aa4-67e9-471b-9aac-0135a7f3a129",
+      "id": "961336aa-9cf3-4b99-96bf-1d66141a7e06",
       "name": "12 · Ghi sự kiện: render lỗi",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -6568,7 +6568,7 @@
       "notesInFlow": true
     },
     {
-      "id": "d41063d6-1a47-4a87-9495-0e6add66866b",
+      "id": "e041d6ad-3f91-4724-a8a7-844a043bb96b",
       "name": "12 · Render Failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -6584,7 +6584,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7ea5e7ae-e9ee-4d58-9555-135623e074b7",
+      "id": "d7819981-3f2a-4b74-abe8-381834466803",
       "name": "13 · On Pipeline Error",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
@@ -6598,7 +6598,7 @@
       "disabled": true
     },
     {
-      "id": "7e9bffad-e5c6-4d9d-a702-d1b4bfd03e78",
+      "id": "5e609768-c010-435d-80e0-aac3161e7e6f",
       "name": "13 · Phân loại lỗi",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -6613,7 +6613,7 @@
       "notesInFlow": true
     },
     {
-      "id": "7043e881-53ed-42dc-8d85-ce24608bf16d",
+      "id": "baacdf11-6b16-4efb-a05a-3d8166dc9764",
       "name": "13 · Mark Job Failed",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -6639,7 +6639,7 @@
       "notesInFlow": true
     },
     {
-      "id": "24d2a38b-7ca9-4881-87da-32fd5dabbea3",
+      "id": "27a32706-c0f8-4a1a-8534-75f1b9ff7b1f",
       "name": "13 · Kinora đã ghi nhận?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -6657,7 +6657,7 @@
           },
           "conditions": [
             {
-              "id": "578a49c4-ef44-4d73-9b49-dfe649e1d257",
+              "id": "f541a218-8ff3-486f-8d51-c777c14169e6",
               "leftValue": "={{ !$('Mark Job Failed').first().json.error }}",
               "rightValue": "",
               "operator": {
@@ -6675,7 +6675,7 @@
       "notesInFlow": true
     },
     {
-      "id": "e1505e49-c648-44d8-a157-df8ec213e828",
+      "id": "2309137a-ca08-4f56-a0d7-0c078a3f5079",
       "name": "13 · Ghi sự kiện: không báo được Kinora",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -6790,7 +6790,7 @@
       "notesInFlow": true
     },
     {
-      "id": "5bafbda5-e2c5-4edd-8459-557604e65701",
+      "id": "76e9304c-b7f4-43b9-bbf6-1234563e900e",
       "name": "13 · Theo loại lỗi",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -6812,7 +6812,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "26913178-f633-4f68-a075-aed9e9281320",
+                    "id": "2ebfda4c-6e55-4081-858d-1822d373192c",
                     "leftValue": "={{ $('Phân loại lỗi').first().json.kind }}",
                     "rightValue": "quota",
                     "operator": {
@@ -6836,7 +6836,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "4efd7398-094e-4b28-972b-e7c80f2d8696",
+                    "id": "65db2203-e53c-455c-badd-f5d8479b378d",
                     "leftValue": "={{ $('Phân loại lỗi').first().json.kind }}",
                     "rightValue": "timeout",
                     "operator": {
@@ -6860,7 +6860,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "008aaf7d-e5c4-4951-90f3-06b937021d51",
+                    "id": "aa9f731b-9ab5-4b25-9069-233b69603291",
                     "leftValue": "={{ $('Phân loại lỗi').first().json.kind }}",
                     "rightValue": "kinora",
                     "operator": {
@@ -6884,7 +6884,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "7b9f6ef6-120a-4251-9066-3145f5380263",
+                    "id": "bc3ed4b5-9740-4c5e-a9ac-cf0745b842a4",
                     "leftValue": "={{ $('Phân loại lỗi').first().json.kind }}",
                     "rightValue": "stopped",
                     "operator": {
@@ -6908,7 +6908,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "750c4abb-c949-4a1f-b255-486667a42402",
+                    "id": "09089bf8-afd2-478e-b7e2-0e49ef6f5e36",
                     "leftValue": "={{ $('Phân loại lỗi').first().json.kind }}",
                     "rightValue": "node",
                     "operator": {
@@ -6930,7 +6930,7 @@
       "notesInFlow": true
     },
     {
-      "id": "03349b74-3b4b-45fd-a3e1-de6a62b405ba",
+      "id": "03f49b1a-c728-465e-9402-89e5394014f7",
       "name": "13 · Ghi sự kiện: hết quota",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -7045,7 +7045,7 @@
       "notesInFlow": true
     },
     {
-      "id": "34f840e1-d981-45c5-ba53-ce8465215939",
+      "id": "43a7ba17-2d50-42c4-81d7-eb386f1cafbd",
       "name": "13 · Ghi sự kiện: quá thời gian",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -7160,7 +7160,7 @@
       "notesInFlow": true
     },
     {
-      "id": "054682ba-bc4d-4732-8523-3faeb9f6b794",
+      "id": "070038a5-b49c-49b9-84de-b8a30064ecbc",
       "name": "13 · Ghi sự kiện: Kinora từ chối",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -7275,7 +7275,7 @@
       "notesInFlow": true
     },
     {
-      "id": "61935240-367c-4971-998b-d6390bdc16af",
+      "id": "79203da2-0f8f-4378-8c45-3f2be9a4b08d",
       "name": "13 · Ghi sự kiện: dừng có chủ đích",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -7390,7 +7390,7 @@
       "notesInFlow": true
     },
     {
-      "id": "f94ee3f5-bd3e-482c-8448-667c618b3e31",
+      "id": "1b06466c-a448-4399-8506-97ceaa24afb9",
       "name": "13 · Ghi sự kiện: lỗi node n8n",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -7505,7 +7505,7 @@
       "notesInFlow": true
     },
     {
-      "id": "1d6a945e-376f-4384-97c9-df4062a83a7d",
+      "id": "0c7a939f-aee3-47d2-9d55-ab0e251687a7",
       "name": "00 · Motion Desk Trigger",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -7520,7 +7520,7 @@
         "authentication": "headerAuth",
         "options": {}
       },
-      "webhookId": "d49aa88a-e797-44ab-bf49-2a4dcab8b8dd",
+      "webhookId": "94e1ae5e-7aa2-48ef-8cf0-a1ceeb36b5b2",
       "credentials": {
         "httpHeaderAuth": {
           "id": "motionWebhookAuth",
@@ -7532,7 +7532,7 @@
       "disabled": true
     },
     {
-      "id": "2c2a0702-88ef-4ab1-8438-5bcdba87efdc",
+      "id": "33d7488a-b661-400f-9c79-9e394d40620e",
       "name": "00 · Quality Gate",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -7550,7 +7550,7 @@
           },
           "conditions": [
             {
-              "id": "8a5813f8-fc81-4ad1-aa15-74e89c2d64f2",
+              "id": "5b78a20a-5077-4326-a8d1-91d169c9aad3",
               "leftValue": "={{ $json.passed }}",
               "rightValue": "",
               "operator": {
@@ -7568,7 +7568,7 @@
       "notesInFlow": true
     },
     {
-      "id": "ca21458a-00ae-424a-92c1-ced089cf78c4",
+      "id": "55b7b0f2-6156-481b-a92e-e0b3f0c220b2",
       "name": "00 · Approved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -7586,7 +7586,7 @@
           },
           "conditions": [
             {
-              "id": "eb35f034-761e-4155-8e28-93199dd8c6bf",
+              "id": "0c688f2e-f4ed-43f6-b218-33a5a0a8fc49",
               "leftValue": "={{ $json.approved }}",
               "rightValue": "",
               "operator": {
