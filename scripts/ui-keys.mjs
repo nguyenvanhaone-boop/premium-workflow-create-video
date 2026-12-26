@@ -159,8 +159,9 @@ export async function openKeyStore(file, {secret}) {
   const info = await stat(file).catch(() => null);
   const data = info ? JSON.parse(await readFile(file, 'utf8')) : {keys: []};
   if (!Array.isArray(data.keys)) throw new Error('Invalid key store');
-  // Status of the .env keys lives only in memory: they are not ours to store.
-  const envStatus = new Map();
+  // Status of the .env keys (never the keys themselves: only their ends, counts and limits) is
+  // kept too, so quota bars survive a restart. A different .env key starts from nothing (see view()).
+  data.env ||= {};
   let pending = Promise.resolve(), timer = null;
   const persist = (soon = false) => {
     const write = () => { timer = null; const snapshot = JSON.stringify(data, null, 2); pending = pending.catch(() => {}).then(async () => { await mkdir(path.dirname(file), {recursive: true}); await writeFile(file + '.tmp', snapshot, {mode: 0o600}); await rename(file + '.tmp', file); }); return pending; };
@@ -170,8 +171,7 @@ export async function openKeyStore(file, {secret}) {
   };
   const statusOf = (provider, id) => {
     if (id !== 'env') return data.keys.find((k) => k.provider === provider && k.id === id);
-    if (!envStatus.has(provider)) envStatus.set(provider, {rest: {}});
-    return envStatus.get(provider);
+    return (data.env[provider] ||= {rest: {}});
   };
 
   // A key sealed with another KINORA_WEBHOOK_SECRET cannot be opened: it is skipped (and shown as such)
@@ -200,7 +200,7 @@ export async function openKeyStore(file, {secret}) {
         k.lastError = {at: now.toISOString(), status: outcome.status, kind: outcome.kind, scope, message: String(outcome.message || '').slice(0, 200)};
         if (outcome.until) k.rest[outcome.kind === 'invalid' ? '*' : scope] = outcome.until.getTime();
       }
-      if (id !== 'env') persist(true);
+      persist(true);
     },
     /** Adds to a key's usage today (requests, tokens) for one model; a new day starts from zero. */
     count(provider, id, scope, {requests = 0, tokens = 0}, now = new Date()) {
@@ -210,7 +210,7 @@ export async function openKeyStore(file, {secret}) {
       if (k.usage?.day !== day) k.usage = {day, models: {}};
       const m = (k.usage.models[scope] ||= {requests: 0, tokens: 0});
       m.requests += requests; m.tokens += tokens;
-      if (id !== 'env') persist(true);
+      persist(true);
     },
     resting(provider, id, scope = '*', now = Date.now()) { const k = statusOf(provider, id); return Math.max(k?.rest?.[scope] || 0, k?.rest?.['*'] || 0) > now; },
     has(provider) { return data.keys.some((k) => k.provider === provider && !k.disabled && readable(k)); },
@@ -272,6 +272,12 @@ export async function openKeyStore(file, {secret}) {
       };
       return Object.entries(PROVIDERS).map(([id, p]) => {
         const envKey = env[p.env[0]]?.trim();
+        // Stored status belongs to the .env key whose ends it recorded; a new key starts clean.
+        if (envKey && envKey !== POOL_PLACEHOLDER) {
+          const seen = data.env[id]?.hint;
+          if (seen && seen !== mask(envKey)) data.env[id] = {rest: {}, hint: mask(envKey)};
+          else (data.env[id] ||= {rest: {}}).hint = mask(envKey);
+        }
         const fromEnv = envKey && envKey !== POOL_PLACEHOLDER ? {...row({...statusOf(id, 'env'), label: 'Từ file .env', hint: mask(envKey)}, 'env', id), env: true} : null;
         return {id, label: p.label, use: p.use, get: p.get, needsAccount: id === 'cloudflare',
           keys: [...data.keys.filter((k) => k.provider === id).map((k) => row(k, k.id, id)), ...(fromEnv ? [fromEnv] : [])]};
@@ -396,7 +402,9 @@ export async function testKey(provider, {key, account}, fetchImpl = globalThis.f
   }[provider];
   try {
     const response = await fetchImpl(call[0], {headers: call[1], signal: AbortSignal.timeout(15000)});
-    if (response.ok) return {ok: true};
+    // Some providers (Pexels, Unsplash) send their limits even on this cheap call.
+    const rates = readRateHeaders(response.headers);
+    if (response.ok) return {ok: true, rates};
     const text = await response.text().catch(() => '');
     const verdict = classifyFailure(provider, response.status, text, response.headers);
     return {ok: false, status: response.status, kind: verdict?.kind || 'error', until: verdict?.until, message: verdict?.kind === 'quota' ? 'Khoá đúng nhưng đang hết lượt dùng.' : verdict?.kind === 'invalid' ? 'Nhà cung cấp từ chối khoá này.' : `Lỗi ${response.status}.`};
@@ -441,7 +449,8 @@ export function createKeysApi({store, env = process.env, fetchImpl = globalThis.
       if (!k?.key && store.view(env).find((p) => p.id === provider)?.keys.some((row) => row.id === id && row.unreadable)) return send(res, 409, {error: 'Khoá này không giải mã được (KINORA_WEBHOOK_SECRET đã đổi). Xoá rồi thêm lại khoá.'});
       if (!k?.key) return send(res, 404, {error: 'Không tìm thấy khoá.'});
       const result = await testKey(provider, k, fetchImpl);
-      store.report(provider, id, '*', result.ok ? {ok: true} : {status: result.status, kind: result.kind, until: result.until, message: result.message});
+      store.report(provider, id, '*', result.ok ? {ok: true, rates: result.rates} : {status: result.status, kind: result.kind, until: result.until, message: result.message});
+      delete result.rates;
       delete result.until;
       if (result.ok && id !== 'env') await store.update(provider, id, {clear: true});
       return send(res, 200, {test: result, ...all()});
