@@ -7,7 +7,10 @@ import {api, postJson} from './api';
 type KeyRow = {
   id: string; label: string; hint: string; account?: string; disabled: boolean; unreadable?: boolean; env?: boolean; addedAt?: string; addedBy?: string;
   lastOkAt?: string; lastError?: {at: string; status?: number; kind?: string; scope?: string; message?: string}; uses: number; resting: {scope: string; until: string}[];
+  meters?: Meter[];
 };
+/** What is left of one limit: from the provider's headers, or Gemini usage counted by Kinora (kind "model"). */
+type Meter = {kind: string; feature?: string; model?: string; limit?: number; remaining?: number; used?: number; tokens?: number; period?: string; resetAt?: string; at?: string};
 type Provider = {id: string; label: string; use: string; get: string; needsAccount: boolean; keys: KeyRow[]};
 type Test = {ok: boolean; kind?: string; message?: string};
 type Settings = {chat: 'gemini' | 'openai'; chatModel?: string};
@@ -24,6 +27,38 @@ function status(key: KeyRow, first: boolean) {
   if (refused) return {tone: 'bad', text: 'Bị từ chối'};
   if (key.resting.length) return {tone: 'rest', text: `Hết lượt ${key.resting.map((r) => model(r.scope)).join(', ')} · đến ${clock(key.resting[0].until)}`};
   return first ? {tone: 'ok', text: 'Đang dùng'} : {tone: 'idle', text: 'Dự phòng'};
+}
+
+const number = (n: number) => n.toLocaleString('vi-VN');
+const FEATURES: Record<string, string> = {whisper: 'Whisper (nghe giọng đọc)', chat: 'Chat (gợi ý, viết)', tts: 'Đọc lời', image: 'Tạo ảnh'};
+const UNITS: Record<string, string> = {requests: 'lượt gọi', tokens: 'token', 'audio-seconds': 'giây audio'};
+const until = (iso?: string) => {
+  if (!iso) return '';
+  const ms = Date.parse(iso) - Date.now();
+  if (ms <= 0) return '';
+  if (ms < 90_000) return ` · đầy lại sau ${Math.max(1, Math.round(ms / 1000))} giây`;
+  if (ms < 90 * 60_000) return ` · đầy lại sau ${Math.round(ms / 60_000)} phút`;
+  return ` · reset ${clock(iso)}`;
+};
+
+/** One limit as a bar: green while more than half is left, gold under half, red under a fifth. */
+function QuotaBar({meter}: {meter: Meter}) {
+  const unit = meter.kind === 'model' ? 'lượt gọi' : UNITS[meter.kind] || meter.kind.replace(/-/g, ' ');
+  const per = meter.period ? ` mỗi ${meter.period}` : '';
+  const known = meter.limit !== undefined && meter.remaining !== undefined;
+  const share = known ? Math.max(0, Math.min(1, meter.remaining! / meter.limit!)) : meter.remaining === 0 ? 0 : null;
+  const tone = share === null ? 'unknown' : share > .5 ? 'ok' : share > .2 ? 'low' : 'bad';
+  const name = meter.model ? <span className="mono">{meter.model}</span> : meter.feature ? <span>{FEATURES[meter.feature] || meter.feature}</span> : null;
+  const text = known
+    ? <>Còn <strong>{number(meter.remaining!)}</strong> / {number(meter.limit!)} {unit}{per}</>
+    : meter.remaining === 0 ? <>Hết lượt hôm nay</>
+    : <>Đã dùng <strong>{number(meter.used || 0)}</strong> {unit} hôm nay · chưa biết giới hạn</>;
+  return <div className={`quota ${tone}`} title={meter.at ? `Cập nhật ${clock(meter.at)} từ phản hồi gần nhất của nhà cung cấp` : undefined}>
+    <div className="quota-text">{name}{name && ' · '}{text}{meter.tokens ? ` · ${number(meter.tokens)} token` : ''}<span className="muted">{until(meter.resetAt)}</span></div>
+    <div className="quota-track" role="meter" aria-valuemin={0} aria-valuemax={meter.limit || 0} aria-valuenow={meter.remaining ?? 0} aria-label={`${meter.model || unit} còn lại`}>
+      <span style={{width: share === null ? '100%' : `${Math.round(share * 100)}%`}}/>
+    </div>
+  </div>;
 }
 
 export function Keys() {
@@ -55,7 +90,7 @@ export function Keys() {
   }
 
   return <div className="keys">
-    <p className="keys-lead">Kinora dùng khoá trên cùng trước. Khoá nào hết lượt sẽ tự nghỉ đến giờ reset (Gemini: 15:00 giờ Việt Nam) và video đang làm chuyển ngay sang khoá kế tiếp, không cần khởi động lại. Khoá trong file <span className="mono">.env</span> luôn được thử sau cùng. Khoá được mã hoá trên máy chủ và không bao giờ hiện lại đầy đủ.</p>
+    <p className="keys-lead">Thanh dưới mỗi khoá cho biết còn bao nhiêu lượt: Groq, OpenAI, Pexels và Unsplash tự báo con số này trong mỗi phản hồi; Gemini không báo, nên Kinora tự đếm lượt gọi và token từ 15:00 mỗi ngày (giờ reset) và biết giới hạn của từng model khi khoá hết lượt lần đầu. Kinora dùng khoá trên cùng trước. Khoá nào hết lượt sẽ tự nghỉ đến giờ reset (Gemini: 15:00 giờ Việt Nam) và video đang làm chuyển ngay sang khoá kế tiếp, không cần khởi động lại. Khoá trong file <span className="mono">.env</span> luôn được thử sau cùng. Khoá được mã hoá trên máy chủ và không bao giờ hiện lại đầy đủ.</p>
     {error && <p className="alert" role="alert"><CircleAlert size={16}/><span>{error}</span></p>}
     {providers && (() => {
       const hasOpenAI = providers.find((p) => p.id === 'openai')?.keys.some((k) => !k.disabled && !k.unreadable);
@@ -95,6 +130,7 @@ export function Keys() {
                   <strong>{k.label}</strong>
                   <small className="mono">{k.hint}{k.account && ` · tài khoản ${k.account}`}</small>
                   <small className="muted">{k.env ? 'Đặt trong .env trên máy chủ' : `Thêm bởi @${k.addedBy || '?'}${k.addedAt ? ` · ${clock(k.addedAt)}` : ''}`}{k.uses ? ` · ${k.uses} lượt gọi thành công` : ''}{k.lastOkAt ? ` · gần nhất ${clock(k.lastOkAt)}` : ''}</small>
+                  {Boolean(k.meters?.length) && <div className="quota-list">{k.meters!.map((m) => <QuotaBar key={`${m.feature || ''}-${m.kind}-${m.model || ''}`} meter={m}/>)}</div>}
                   {k.lastError && <small className="key-error">Lỗi gần nhất {clock(k.lastError.at)}{k.lastError.scope && k.lastError.scope !== '*' ? ` (${k.lastError.scope})` : ''}: {k.lastError.message || k.lastError.status}</small>}
                 </span>
                 <span className={`key-status ${s.tone}`}>{s.text}</span>

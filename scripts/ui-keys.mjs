@@ -61,6 +61,68 @@ export function providerOf(url) {
   return Object.keys(PROVIDERS).find((id) => href.startsWith(PROVIDERS[id].origin + '/') && (id !== 'cloudflare' || /\/accounts\/[^/]+\/ai\//.test(href))) || null;
 }
 
+/**
+ * Rate-limit headers (x-ratelimit-limit|remaining|reset[-dimension]) as Groq, OpenAI, Pexels and
+ * Unsplash send them, read into {dimension: {limit, remaining, resetAt, at}}. Gemini sends none.
+ */
+export function readRateHeaders(headers, now = new Date()) {
+  const dims = {};
+  for (const [name, value] of headers?.entries?.() || []) {
+    const m = name.toLowerCase().match(/^x-ratelimit-(limit|remaining|reset)(?:-([a-z-]+))?$/);
+    if (!m) continue;
+    const dim = (dims[m[2] || 'requests'] ||= {});
+    if (m[1] === 'reset') { const at = resetTime(value, now); if (at) dim.resetAt = at.toISOString(); }
+    else if (Number.isFinite(Number(value)) && value !== '') dim[m[1]] = Number(value);
+  }
+  return Object.fromEntries(Object.entries(dims).filter(([, d]) => Number.isFinite(d.limit) && Number.isFinite(d.remaining) && d.limit > 0)
+    .map(([dim, d]) => [dim, {...d, at: now.toISOString()}]));
+}
+
+/** "2m59.56s", "6ms", "1h0m", seconds, or a Unix time (Pexels) → the moment the limit resets. */
+export function resetTime(value, now = new Date()) {
+  const text = String(value || '').trim();
+  if (/^\d+(\.\d+)?$/.test(text)) { const n = Number(text); return new Date(n > 1e9 ? n * 1000 : now.getTime() + n * 1000); }
+  let ms = 0, matched = false;
+  for (const [, n, unit] of text.matchAll(/(\d+(?:\.\d+)?)(ms|h|m|s)/g)) { matched = true; ms += Number(n) * {ms: 1, s: 1000, m: MINUTE, h: 60 * MINUTE}[unit]; }
+  return matched ? new Date(now.getTime() + ms) : null;
+}
+
+/** Gemini's 429 names the quota it hit; a per-day one carries its size ("quotaValue"). */
+export function geminiDailyLimit(text) {
+  let body;
+  try { body = JSON.parse(String(text || '')); } catch { return null; }
+  // Violations sit under error.details[].violations[]; walk the whole body so a changed layout still works.
+  const found = [];
+  const walk = (value) => {
+    if (Array.isArray(value)) value.forEach(walk);
+    else if (value && typeof value === 'object') {
+      if (/PerDay/.test(String(value.quotaId || '')) && Number(value.quotaValue) > 0) found.push(Number(value.quotaValue));
+      Object.values(value).forEach(walk);
+    }
+  };
+  walk(body);
+  return found.length ? Math.min(...found) : null;
+}
+
+/** The day a usage count belongs to: Gemini quotas reset at midnight Pacific, the others at midnight UTC. */
+const quotaDay = (provider, now) => new Intl.DateTimeFormat('en-CA', {timeZone: provider === 'gemini' ? 'America/Los_Angeles' : 'UTC'}).format(now);
+
+/** How long each provider's header limits last, as each documents them (Groq: requests per day, tokens per minute). */
+const PERIODS = {groq: {requests: 'ngày', tokens: 'phút'}, openai: {requests: 'phút', tokens: 'phút'}, pexels: {requests: 'tháng'}, unsplash: {requests: 'giờ'}};
+
+/**
+ * What a call is for, so header limits of different models are kept apart (Groq limits each model
+ * on its own; Kinora uses one model per endpoint): "whisper", "chat", "image"…, or "*".
+ */
+export function featureOf(url) {
+  const path = new URL(String(url)).pathname;
+  if (/\/audio\/(transcriptions|translations)$/.test(path)) return 'whisper';
+  if (/\/audio\/speech$/.test(path)) return 'tts';
+  if (/\/chat\/completions$|\/responses$/.test(path)) return 'chat';
+  if (/\/images\//.test(path)) return 'image';
+  return '*';
+}
+
 /** Rate-limit scope: Gemini quotas are per model. */
 const scopeOf = (provider, url) => (provider === 'gemini' && String(url).match(/\/models\/([^/:?]+)/)?.[1]) || '*';
 
@@ -129,11 +191,25 @@ export async function openKeyStore(file, {secret}) {
       const k = statusOf(provider, id);
       if (!k) return;
       k.rest ||= {};
-      if (outcome.ok) { k.lastOkAt = now.toISOString(); k.uses = (k.uses || 0) + 1; delete k.rest[scope]; }
-      else {
+      if (outcome.rates && Object.keys(outcome.rates).length) k.rates = {...k.rates, [outcome.feature || '*']: outcome.rates};
+      if (outcome.dailyLimit) k.dailyLimit = {...k.dailyLimit, [scope]: outcome.dailyLimit};
+      if (outcome.ok) {
+        k.lastOkAt = now.toISOString(); k.uses = (k.uses || 0) + 1; delete k.rest[scope];
+        this.count(provider, id, scope, {requests: 1}, now);
+      } else {
         k.lastError = {at: now.toISOString(), status: outcome.status, kind: outcome.kind, scope, message: String(outcome.message || '').slice(0, 200)};
         if (outcome.until) k.rest[outcome.kind === 'invalid' ? '*' : scope] = outcome.until.getTime();
       }
+      if (id !== 'env') persist(true);
+    },
+    /** Adds to a key's usage today (requests, tokens) for one model; a new day starts from zero. */
+    count(provider, id, scope, {requests = 0, tokens = 0}, now = new Date()) {
+      const k = statusOf(provider, id);
+      if (!k) return;
+      const day = quotaDay(provider, now);
+      if (k.usage?.day !== day) k.usage = {day, models: {}};
+      const m = (k.usage.models[scope] ||= {requests: 0, tokens: 0});
+      m.requests += requests; m.tokens += tokens;
       if (id !== 'env') persist(true);
     },
     resting(provider, id, scope = '*', now = Date.now()) { const k = statusOf(provider, id); return Math.max(k?.rest?.[scope] || 0, k?.rest?.['*'] || 0) > now; },
@@ -171,13 +247,34 @@ export async function openKeyStore(file, {secret}) {
     },
     /** What the admin page shows: never the key, only its first and last characters. */
     view(env = process.env, now = Date.now()) {
-      const row = (k, id) => ({id, label: k.label, hint: k.hint, account: k.account ? mask(k.account) : undefined, disabled: Boolean(k.disabled), unreadable: id !== 'env' && !readable(k), addedAt: k.addedAt, addedBy: k.addedBy,
-        lastOkAt: k.lastOkAt, lastError: k.lastError, uses: k.uses || 0, resting: Object.entries(k.rest || {}).filter(([, until]) => until > now).map(([scope, until]) => ({scope, until: new Date(until).toISOString()}))});
+      const row = (k, id, provider) => ({id, label: k.label, hint: k.hint, account: k.account ? mask(k.account) : undefined, disabled: Boolean(k.disabled), unreadable: id !== 'env' && !readable(k), addedAt: k.addedAt, addedBy: k.addedBy,
+        lastOkAt: k.lastOkAt, lastError: k.lastError, uses: k.uses || 0, resting: Object.entries(k.rest || {}).filter(([, until]) => until > now).map(([scope, until]) => ({scope, until: new Date(until).toISOString()})),
+        meters: meters(provider, k)});
+      // What is left of each limit: from the provider's own headers, or (Gemini, which sends none)
+      // counted here since the daily reset, against the daily limit learned from its first 429.
+      const meters = (provider, k) => {
+        const out = Object.entries(k.rates || {}).flatMap(([feature, dims]) => Object.entries(dims).map(([dim, r]) => {
+          const reset = r.resetAt && Date.parse(r.resetAt) <= now;
+          return {kind: dim, feature: feature === '*' ? undefined : feature, limit: r.limit, remaining: reset ? r.limit : Math.min(r.remaining, r.limit), period: PERIODS[provider]?.[dim], resetAt: reset ? undefined : r.resetAt, at: r.at};
+        }));
+        if (provider === 'gemini') {
+          const today = k.usage?.day === quotaDay('gemini', new Date(now)) ? k.usage.models : {};
+          const models = new Set([...Object.keys(today), ...Object.keys(k.dailyLimit || {})]);
+          const resetAt = nextMidnight(new Date(now), 'America/Los_Angeles').toISOString();
+          for (const model of [...models].filter((m) => m !== '*').sort()) {
+            const used = today[model] || {requests: 0, tokens: 0};
+            const limit = k.dailyLimit?.[model];
+            const resting = Math.max(k.rest?.[model] || 0, k.rest?.['*'] || 0) > now;
+            out.push({kind: 'model', model, used: used.requests, tokens: used.tokens, limit, remaining: resting ? 0 : limit ? Math.max(0, limit - used.requests) : undefined, period: 'ngày', resetAt});
+          }
+        }
+        return out;
+      };
       return Object.entries(PROVIDERS).map(([id, p]) => {
         const envKey = env[p.env[0]]?.trim();
-        const fromEnv = envKey && envKey !== POOL_PLACEHOLDER ? {...row({...statusOf(id, 'env'), label: 'Từ file .env', hint: mask(envKey)}, 'env'), env: true} : null;
+        const fromEnv = envKey && envKey !== POOL_PLACEHOLDER ? {...row({...statusOf(id, 'env'), label: 'Từ file .env', hint: mask(envKey)}, 'env', id), env: true} : null;
         return {id, label: p.label, use: p.use, get: p.get, needsAccount: id === 'cloudflare',
-          keys: [...data.keys.filter((k) => k.provider === id).map((k) => row(k, k.id)), ...(fromEnv ? [fromEnv] : [])]};
+          keys: [...data.keys.filter((k) => k.provider === id).map((k) => row(k, k.id, id)), ...(fromEnv ? [fromEnv] : [])]};
       });
     },
     /** Studio-wide AI choices: `chat` is 'gemini' (default) or 'openai' for the script agents, `chatModel` the OpenAI model. */
@@ -225,11 +322,21 @@ export function createKeyedFetch(store, fetchImpl = globalThis.fetch, {now = () 
     for (const k of order) {
       const signed = signWith(provider, input, headers, k);
       const response = await fetchImpl(signed.url, {...init, headers: signed.headers});
-      if (response.ok) { store.report(provider, k.id, scope, {ok: true}, now()); return response; }
+      const rates = readRateHeaders(response.headers, now());
+      const feature = featureOf(input);
+      if (response.ok) {
+        store.report(provider, k.id, scope, {ok: true, rates, feature}, now());
+        // Gemini reports tokens only in the body (the last usageMetadata of a stream); read a copy.
+        if (provider === 'gemini') response.clone().text().then((text) => {
+          const tokens = Number([...text.matchAll(/"totalTokenCount":\s*(\d+)/g)].at(-1)?.[1]);
+          if (tokens > 0) store.count(provider, k.id, scope, {tokens}, now());
+        }).catch(() => {});
+        return response;
+      }
       const text = await response.clone().text().catch(() => '');
       const verdict = classifyFailure(provider, response.status, text, response.headers, now());
       if (!verdict) return response;
-      store.report(provider, k.id, scope, {status: response.status, kind: verdict.kind, until: verdict.until, message: text.replace(/\s+/g, ' ').slice(0, 200)}, now());
+      store.report(provider, k.id, scope, {status: response.status, kind: verdict.kind, until: verdict.until, rates, feature, dailyLimit: provider === 'gemini' ? geminiDailyLimit(text) : null, message: text.replace(/\s+/g, ' ').slice(0, 200)}, now());
       last = response;
       if (once) break;
     }

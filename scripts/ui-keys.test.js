@@ -3,7 +3,7 @@ import {mkdtemp, readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {Readable} from 'node:stream';
-import {POOL_PLACEHOLDER, classifyFailure, keyShapeError, createAiProxy, createKeyedFetch, createKeysApi, nextMidnight, openKeyStore, syncEnv} from './ui-keys.mjs';
+import {POOL_PLACEHOLDER, classifyFailure, geminiDailyLimit, keyShapeError, createAiProxy, createKeyedFetch, createKeysApi, nextMidnight, openKeyStore, readRateHeaders, resetTime, syncEnv} from './ui-keys.mjs';
 import {requiredRole} from './ui-auth.mjs';
 
 const KEY_A = 'AIzaSyA-first-key-00000000000000000001'; // 39 characters, like a real key
@@ -180,5 +180,66 @@ describe('Khoá API', () => {
     await keys.add('gemini', {key: KEY_A});
     syncEnv(keys, env, original);
     expect(env).toMatchObject({GEMINI_API_KEY: POOL_PLACEHOLDER, GROQ_API_KEY: 'gsk_env'});
+  });
+});
+
+describe('thanh hạn mức của khoá', () => {
+  const NOW = new Date('2026-12-26T03:00:00Z');
+  const GROQ = 'https://api.groq.com/openai/v1/chat/completions';
+  const GROQ_KEY = 'gsk_' + 'a'.repeat(40);
+
+  it('reads Groq, OpenAI and Pexels rate-limit headers', () => {
+    const groq = new Headers({'x-ratelimit-limit-requests': '1000', 'x-ratelimit-remaining-requests': '812', 'x-ratelimit-reset-requests': '2m59.56s',
+      'x-ratelimit-limit-tokens': '6000', 'x-ratelimit-remaining-tokens': '5400', 'x-ratelimit-reset-tokens': '7.66s'});
+    expect(readRateHeaders(groq, NOW)).toEqual({
+      requests: {limit: 1000, remaining: 812, resetAt: '2026-12-26T03:02:59.560Z', at: NOW.toISOString()},
+      tokens: {limit: 6000, remaining: 5400, resetAt: '2026-12-26T03:00:07.660Z', at: NOW.toISOString()},
+    });
+    // Pexels: no dimension, reset as a Unix time.
+    expect(readRateHeaders(new Headers({'X-Ratelimit-Limit': '20000', 'X-Ratelimit-Remaining': '19990', 'X-Ratelimit-Reset': '1798800000'}), NOW).requests)
+      .toEqual({limit: 20000, remaining: 19990, resetAt: new Date(1798800000 * 1000).toISOString(), at: NOW.toISOString()});
+    expect(readRateHeaders(new Headers({'content-type': 'application/json'}), NOW)).toEqual({});
+    expect(resetTime('6ms', NOW).getTime() - NOW.getTime()).toBe(6);
+    expect(resetTime('1h2m', NOW).getTime() - NOW.getTime()).toBe(62 * 60_000);
+    expect(resetTime('soon', NOW)).toBeNull();
+  });
+
+  it('shows what is left of a Groq key from its last answer, full again once the limit reset', async () => {
+    const keys = await store();
+    await keys.add('groq', {label: 'Lâm', key: GROQ_KEY}, 'hao');
+    const headers = {'x-ratelimit-limit-requests': '1000', 'x-ratelimit-remaining-requests': '812', 'x-ratelimit-reset-requests': '2m', 'x-ratelimit-limit-tokens': '6000', 'x-ratelimit-remaining-tokens': '0', 'x-ratelimit-reset-tokens': '10s'};
+    const keyed = createKeyedFetch(keys, async () => answer(200, {}, headers), {now: () => NOW});
+    await keyed(GROQ, {method: 'POST', body: '{}'});
+    const meters = (at) => keys.view({}, at).find((p) => p.id === 'groq').keys[0].meters;
+    expect(meters(NOW.getTime())).toEqual([
+      expect.objectContaining({kind: 'requests', feature: 'chat', limit: 1000, remaining: 812, period: 'ngày'}),
+      expect.objectContaining({kind: 'tokens', feature: 'chat', limit: 6000, remaining: 0, period: 'phút'}),
+    ]);
+    // 30 s later the per-minute tokens are back.
+    expect(meters(NOW.getTime() + 30_000)[1]).toMatchObject({kind: 'tokens', remaining: 6000, resetAt: undefined});
+    // Whisper is limited on its own: its numbers never overwrite the chat ones.
+    await keyed('https://api.groq.com/openai/v1/audio/transcriptions', {method: 'POST', body: 'audio'});
+    expect(meters(NOW.getTime()).map((m) => `${m.feature}:${m.kind}`)).toEqual(['chat:requests', 'chat:tokens', 'whisper:requests', 'whisper:tokens']);
+  });
+
+  it('counts Gemini calls and tokens per model, and learns the daily limit from the first 429', async () => {
+    const keys = await store();
+    await keys.add('gemini', {label: 'Thái', key: KEY_A}, 'hao');
+    let reply = () => answer(200, {candidates: [], usageMetadata: {promptTokenCount: 900, totalTokenCount: 1200}});
+    const keyed = createKeyedFetch(keys, async () => reply(), {now: () => NOW});
+    await keyed(GEMINI, {method: 'POST', body: '{}'});
+    await keyed(GEMINI, {method: 'POST', body: '{}'});
+    await new Promise((r) => setTimeout(r, 20)); // tokens are read from a copy of the body
+    const gemini = () => keys.view({}, NOW.getTime()).find((p) => p.id === 'gemini').keys[0].meters;
+    expect(gemini()).toEqual([expect.objectContaining({kind: 'model', model: 'gemini-3.5-flash-lite', used: 2, tokens: 2400, limit: undefined, remaining: undefined, period: 'ngày'})]);
+    const exhausted = {error: {code: 429, status: 'RESOURCE_EXHAUSTED', details: [{'@type': 'type.googleapis.com/google.rpc.QuotaFailure', violations: [{quotaMetric: 'generativelanguage.googleapis.com/generate_content_free_tier_requests', quotaId: 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', quotaDimensions: {model: 'gemini-3.5-flash-lite'}, quotaValue: '1000'}]}]}};
+    expect(geminiDailyLimit(JSON.stringify(exhausted))).toBe(1000);
+    expect(geminiDailyLimit(JSON.stringify(DAILY))).toBeNull();
+    reply = () => answer(429, exhausted);
+    await keyed(GEMINI, {method: 'POST', body: '{}'});
+    expect(gemini()[0]).toMatchObject({used: 2, limit: 1000, remaining: 0});
+    // Next Pacific day: the count starts again, the limit is remembered.
+    const tomorrow = new Date('2026-12-27T09:00:00Z').getTime();
+    expect(keys.view({}, tomorrow).find((p) => p.id === 'gemini').keys[0].meters[0]).toMatchObject({used: 0, limit: 1000, remaining: 1000});
   });
 });
