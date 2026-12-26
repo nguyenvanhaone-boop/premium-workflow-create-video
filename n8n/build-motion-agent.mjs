@@ -1112,9 +1112,9 @@ const waitRender = node('Wait 5s', 'n8n-nodes-base.wait', 1.1, {resume: 'timeInt
 const renderStatus = node('Read Render Status', 'n8n-nodes-base.httpRequest', 4.2, {
   method: 'GET', url: `={{ ${JOB}.pipelineUrl }}/render`, sendHeaders: true, headerParameters: deskHeaders, options: {},
 }, retry);
-// Backstop for the server's render timeout (scripts/ui-pipeline.mjs, 4× length):
-// give up after 5× the requested length plus 5 minutes of 5-second polls.
-const stillRendering = ifTrue('Still Rendering?', "$json.render.status === 'running' && $runIndex < Math.ceil(Math.max(600, $('Start').first().json.job.options.duration * 5) / 5) + 60");
+// Backstop for the server's render timeout (scripts/ui-pipeline.mjs, 8× length, at least 20
+// minutes): give up after 10× the requested length (at least 20 minutes) plus 10 minutes of 5-second polls.
+const stillRendering = ifTrue('Still Rendering?', "$json.render.status === 'running' && $runIndex < Math.ceil(Math.max(1200, $('Start').first().json.job.options.duration * 10) / 5) + 120");
 const renderOk = ifTrue('Render Passed?', "$json.render.status === 'passed'", 300);
 // Marks the job passed (a separate status field so the stage report stays generic).
 const done = report('Report: Video Ready', 'render', 100, "'Video hoàn tất'", 'passed');

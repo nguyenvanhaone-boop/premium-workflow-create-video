@@ -137,6 +137,16 @@ describe('long video workflow', () => {
     expect(() => partIndex('../secret')).toThrow();
     expect(() => mergeTimelines([{...part, duration: NaN}])).toThrow();
   });
+  it('clamps a last word Whisper places slightly after the end of its part', () => {
+    // Production case: part 3 decoded to 27.00 s, Whisper ended the last word at 27.32 s.
+    const late = {duration: 27, words: [{word: 'a', start: 26.8, end: 27.32}], segments: [{text: 'a', start: 26, end: 27.4}]};
+    const merged = mergeTimelines([{duration: 43.36, words: [{word: 'b', start: 0, end: 43.02}]}, late]);
+    expect(merged.words.at(-1)).toEqual({word: 'a', start: 43.36 + 26.8, end: 43.36 + 27});
+    expect(merged.segments.at(-1).end).toBeCloseTo(70.36);
+    expect(merged.duration).toBeCloseTo(70.36);
+    // A transcript that runs well past its audio still fails: it belongs to another part.
+    expect(() => mergeTimelines([{...late, words: [{word: 'a', start: 20, end: 29}]}])).toThrow('Invalid part timestamp');
+  });
   it('joins real audio parts and keeps their timestamps after encoding', async () => {
     const root = await mkdtemp(path.join(tmpdir(), 'kinora-audio-'));
     try {
