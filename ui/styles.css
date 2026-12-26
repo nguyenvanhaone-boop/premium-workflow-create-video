@@ -588,6 +588,16 @@ button.run-row:hover, .run.open > .run-row { background: var(--ground-2); }
 .key-name small { font-size: 12.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
 .key-name .muted { color: var(--ink-3); }
 .key-error { color: #F6C3B8 !important; white-space: nowrap; }
+.quota-list { display: grid; gap: 6px; margin: 6px 0 2px; max-width: 520px; }
+.quota { display: grid; gap: 4px; }
+.quota-text { font-size: 12.5px; color: var(--ink-2); }
+.quota-text strong { color: var(--ink); font-weight: 600; }
+.quota-text .muted { color: var(--ink-3); }
+.quota-track { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.quota-track span { display: block; height: 100%; border-radius: inherit; background: var(--green); transition: width .3s ease; }
+.quota.low .quota-track span { background: var(--gold); }
+.quota.bad .quota-track span { background: var(--red); }
+.quota.unknown .quota-track span { background: repeating-linear-gradient(90deg, var(--line-2) 0 6px, transparent 6px 12px); }
 .key-status { padding: 4px 10px; border-radius: 999px; font-size: 12.5px; white-space: nowrap; border: 1px solid var(--line-2); color: var(--ink-2); }
 .key-status.ok { color: var(--green); border-color: rgba(156, 199, 158, .45); }
 .key-status.rest { color: var(--gold); border-color: rgba(242, 180, 46, .45); background: var(--gold-soft); }
