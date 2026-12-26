@@ -7,13 +7,21 @@ export function partIndex(index) {
   return String(index).padStart(4, '0');
 }
 
+/**
+ * How far past the end of its audio a transcript timestamp may fall. Whisper often places the
+ * last word a few tenths of a second after the audio ends (27.32 s on a 27.00 s part was seen in
+ * production); such stamps are clamped to the part's end. Further off, the transcript does not
+ * belong to this audio and the merge fails.
+ */
+export const STAMP_OVERSHOOT = 1.5;
+
 export function mergeTimelines(parts) {
   let offset = 0;
   const words = [], segments = [];
   for (const part of parts) {
     if (!Number.isFinite(part.duration) || part.duration <= 0 || !part.words?.length) throw new Error('Invalid audio part duration or timestamps');
     const shift = (item) => {
-      if (!Number.isFinite(item.start) || !Number.isFinite(item.end) || item.start < 0 || item.end < item.start || item.end > part.duration + 0.25) throw new Error('Invalid part timestamp');
+      if (!Number.isFinite(item.start) || !Number.isFinite(item.end) || item.start < 0 || item.end < item.start || item.start > part.duration + STAMP_OVERSHOOT || item.end > part.duration + STAMP_OVERSHOOT) throw new Error('Invalid part timestamp');
       return {...item, start: offset + Math.min(item.start, part.duration), end: offset + Math.min(item.end, part.duration)};
     };
     words.push(...part.words.map(shift));
