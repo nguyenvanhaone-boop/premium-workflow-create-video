@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {mkdtemp, rm} from 'node:fs/promises';
+import {mkdtemp, readFile, rm} from 'node:fs/promises';
 import {spawn} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
@@ -197,9 +197,12 @@ describe('workflow expressions', () => {
 });
 
 describe('render timeout', () => {
-  it('allows 4× the video length, at least 10 minutes, and honours RENDER_TIMEOUT_MS', () => {
-    expect(renderTimeoutMs({totalFrames: 45 * 30, fps: 30}, {})).toBe(10 * 60_000);
-    expect(renderTimeoutMs({totalFrames: 3600 * 30, fps: 30}, {})).toBe(4 * 3600_000);
+  it('allows 8× the video length, at least 20 minutes, and honours RENDER_TIMEOUT_MS', () => {
+    expect(renderTimeoutMs({totalFrames: 45 * 30, fps: 30}, {})).toBe(20 * 60_000);
+    // Production: 3354 frames (111.8 s) needed about 11 minutes.
+    expect(renderTimeoutMs({totalFrames: 3354, fps: 30}, {})).toBe(20 * 60_000);
+    expect(renderTimeoutMs({totalFrames: 600 * 30, fps: 30}, {})).toBe(80 * 60_000);
+    expect(renderTimeoutMs({totalFrames: 3600 * 30, fps: 30}, {})).toBe(8 * 3600_000);
     expect(renderTimeoutMs({totalFrames: 90, fps: 30}, {RENDER_TIMEOUT_MS: '1500'})).toBe(1500);
   });
 
@@ -219,6 +222,21 @@ describe('render timeout', () => {
     expect(job.child).toBeUndefined();
   });
 
+  it('kills the processes a render started too, like Remotion\'s Chrome', async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'kinora-render-'));
+    const pidFile = path.join(dir, 'grandchild.pid');
+    // The "render" starts a long-running grandchild (Chrome), then hangs.
+    const script = `const c = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], {stdio: 'ignore'}); require('fs').writeFileSync(${JSON.stringify(pidFile)}, String(c.pid)); setTimeout(() => {}, 60000);`;
+    const child = spawn(process.execPath, ['-e', script], {stdio: ['ignore', 'pipe', 'pipe'], detached: true});
+    try {
+      const render = await superviseRender(child, {render: {status: 'running'}}, path.join(dir, 'video.mp4'), 500);
+      expect(render.status).toBe('failed');
+      const grandchild = Number(await readFile(pidFile, 'utf8'));
+      await new Promise((r) => setTimeout(r, 100));
+      expect(() => process.kill(grandchild, 0)).toThrow();
+    } finally { await rm(dir, {recursive: true, force: true}); }
+  });
+
   it('passes when the process exits cleanly with a non-empty video', async () => {
     const {render} = await run("require('fs').writeFileSync(OUTPUT, 'mp4')", 10_000);
     expect(render).toMatchObject({status: 'passed', error: undefined});
@@ -236,11 +254,17 @@ describe('render wait loop', () => {
     const condition = nodesOf('kinora12Render')['Still Rendering?'].parameters.conditions.conditions[0].leftValue.replace(/^=\{\{|\}\}$/g, '');
     const check = (status, runIndex, duration) => new Function('$json', '$runIndex', '$', `return ${condition}`)({render: {status}}, runIndex, () => ({first: () => ({json: {job: {options: {duration}}}})}));
     expect(check('running', 0, 45)).toBe(true);
-    expect(check('running', 179, 45)).toBe(true);   // 600 s / 5 s + 60
-    expect(check('running', 180, 45)).toBe(false);
+    expect(check('running', 359, 45)).toBe(true);   // 1200 s / 5 s + 120
+    expect(check('running', 360, 45)).toBe(false);
     expect(check('passed', 0, 45)).toBe(false);
-    expect(check('running', 3659, 3600)).toBe(true); // 18000 s / 5 s + 60
-    expect(check('running', 3660, 3600)).toBe(false);
+    expect(check('running', 7319, 3600)).toBe(true); // 36000 s / 5 s + 120
+    expect(check('running', 7320, 3600)).toBe(false);
+    // Never gives up before the server's own limit (8× the actual length, at least 20 minutes),
+    // even when the video runs 20 % longer than requested.
+    for (const duration of [30, 45, 60, 180, 600, 3600]) {
+      const serverSeconds = renderTimeoutMs({totalFrames: duration * 1.2 * 30, fps: 30}, {}) / 1000;
+      expect(check('running', Math.ceil(serverSeconds / 5), duration), String(duration)).toBe(true);
+    }
   });
 });
 

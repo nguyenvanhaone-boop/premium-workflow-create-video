@@ -87,21 +87,36 @@ export function validateAutoSpec(spec, slug) {
   return errors;
 }
 
-/** Longest a render may run: 4× the video length, at least 10 minutes. Override with RENDER_TIMEOUT_MS. */
+/**
+ * Longest a render may run: 8× the video length, at least 20 minutes. Override with
+ * RENDER_TIMEOUT_MS. On the 4-thread production VM a 111-second 1080p video took about 6 minutes
+ * to draw and 5 more to encode (medium preset), past the old 4×/10-minute limit.
+ */
 export function renderTimeoutMs(spec, env = process.env) {
   if (Number(env.RENDER_TIMEOUT_MS) > 0) return Number(env.RENDER_TIMEOUT_MS);
   const seconds = (Number(spec?.totalFrames) || 0) / (Number(spec?.fps) || 30);
-  return Math.max(10 * 60_000, Math.ceil(seconds * 4) * 1000);
+  return Math.max(20 * 60_000, Math.ceil(seconds * 8) * 1000);
 }
 
 /**
  * Tracks a render process on job.render and kills it after timeoutMs, so a hung
  * Remotion cannot hold the one-job-at-a-time lock until n8n's 24-hour limit.
  */
+/**
+ * Kills a render and everything it started. Remotion runs Chrome as child processes; killing
+ * only the node process left Chrome running (seen in production, eating CPU for hours), so
+ * renders are spawned detached, as the leader of their own process group, and the whole group
+ * is killed.
+ */
+export function killRender(child, signal = 'SIGKILL') {
+  if (!child?.pid) return;
+  try { process.kill(-child.pid, signal); } catch { child.kill?.(signal); }
+}
+
 export function superviseRender(child, job, output, timeoutMs) {
   job.child = child;
   let timedOut = false;
-  const timer = setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, timeoutMs);
+  const timer = setTimeout(() => { timedOut = true; killRender(child); }, timeoutMs);
   timer.unref?.();
   child.once('error', error => {clearTimeout(timer); job.render = {...job.render, status: 'failed', error: error.message};});
   let tail = '';
@@ -111,6 +126,8 @@ export function superviseRender(child, job, output, timeoutMs) {
   return new Promise((resolve) => child.once('close', async (code) => {
     clearTimeout(timer);
     delete job.child;
+    // Chrome may outlive Remotion (crash, kill); never leave the group behind.
+    try { process.kill(-child.pid, 'SIGKILL'); } catch {}
     const ok = !timedOut && code === 0 && await stat(output).then((info) => info.size > 0).catch(() => false);
     const error = ok ? undefined : timedOut
       ? `Render quá thời gian (${Math.round(timeoutMs / 60_000)} phút) nên đã bị dừng.`
@@ -119,6 +136,10 @@ export function superviseRender(child, job, output, timeoutMs) {
     resolve(job.render);
   }));
 }
+
+// Encoding took almost as long as drawing the frames with x264's default "medium"; "veryfast"
+// encodes several times faster for a slightly larger file at the same CRF.
+const RENDER_X264_PRESET = 'veryfast';
 
 export async function startRender(root, slug, job) {
   const spec = JSON.parse(await readFile(path.join(root, ARTIFACTS.spec(slug)), 'utf8'));
@@ -134,7 +155,7 @@ export async function startRender(root, slug, job) {
   // The templates compose at 1080×1920; 720p renders the same composition at 2/3 scale.
   const scale = quality === '720p' ? 2 / 3 : 1;
   job.render = {status: 'running', startedAt: new Date().toISOString()};
-  const child = spawn(process.execPath, ['node_modules/@remotion/cli/remotion-cli.js', 'render', 'src/spec-video/index.ts', 'SpecVideo', output, `--props=${propsFile}`, '--codec=h264', '--audio-codec=aac', `--scale=${scale}`], {cwd: root, env: process.env, stdio: ['ignore', 'pipe', 'pipe']});
+  const child = spawn(process.execPath, ['node_modules/@remotion/cli/remotion-cli.js', 'render', 'src/spec-video/index.ts', 'SpecVideo', output, `--props=${propsFile}`, '--codec=h264', '--audio-codec=aac', `--x264-preset=${RENDER_X264_PRESET}`, `--scale=${scale}`], {cwd: root, env: process.env, stdio: ['ignore', 'pipe', 'pipe'], detached: true});
   void superviseRender(child, job, output, renderTimeoutMs(spec));
   return job.render;
 }

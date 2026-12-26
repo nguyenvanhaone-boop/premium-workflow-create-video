@@ -1,6 +1,6 @@
 import path from 'node:path';
 import {access, stat} from 'node:fs/promises';
-import {AGENT_TEMPLATES} from './ui-pipeline.mjs';
+import {AGENT_TEMPLATES, killRender} from './ui-pipeline.mjs';
 import {AUDIO_MODES, GENERATION_STAGES, isNonEmptyFile} from './ui-generation.mjs';
 import {body, json} from './ui-http.mjs';
 import {createProjects, jobView} from './ui-projects.mjs';
@@ -149,7 +149,7 @@ export function createApi({root, templates, validators, generationStore, getPort
 
   function shutdown() {
     for (const job of state.jobs) job.child?.kill('SIGTERM');
-    for (const job of state.generationJobs) job.child?.kill('SIGTERM');
+    for (const job of state.generationJobs) killRender(job.child, 'SIGTERM');
     return state.persist(true);
   }
 

@@ -2,7 +2,7 @@ import path from 'node:path';
 import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {publicJob} from './ui-job-store.mjs';
-import {AGENT_TEMPLATES, saveTimeline, saveVoice, startRender, writeArtifact} from './ui-pipeline.mjs';
+import {AGENT_TEMPLATES, killRender, saveTimeline, saveVoice, startRender, writeArtifact} from './ui-pipeline.mjs';
 import {finalizeAudio, partIndex} from './ui-long-video.mjs';
 import {GENERATION_STAGES, canResume, completedAudioParts, generationStageFromLog, generationEvidence, isN8nWebhook, nextAvailableGenerationSlug, validateGenerationInput} from './ui-generation.mjs';
 import {body, json, stream, stripAnsi} from './ui-http.mjs';
@@ -222,6 +222,8 @@ export function createGeneration({root, state, templates, getPort, n8nPort, defa
     if (job.approval?.status === 'pending') job.approval = {...job.approval, status: 'rejected', resumeUrl: ''};
     // A late callback from the old n8n execution must not move the job again.
     job.runnerToken = randomUUID();
+    // A cancelled job must not keep rendering (and holding the CPU) in the background.
+    if (job.child) killRender(job.child);
     appendGenerationLog(job, line);
     state.persist(true);
   }
