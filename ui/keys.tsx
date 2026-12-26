@@ -31,6 +31,12 @@ function status(key: KeyRow, first: boolean) {
 
 const number = (n: number) => n.toLocaleString('vi-VN');
 const FEATURES: Record<string, string> = {whisper: 'Whisper (nghe giọng đọc)', chat: 'Chat (gợi ý, viết)', tts: 'Đọc lời', image: 'Tạo ảnh'};
+/** Why a key has no bar yet, and what fills it. */
+const NO_METER: Record<string, string> = {
+  gemini: 'Chưa có lượt gọi nào hôm nay (từ 15:00). Thanh hiện khi Kinora dùng khoá này: tạo video, gợi ý, tìm ảnh người thật.',
+  groq: 'Chưa có số liệu: Groq chỉ báo hạn mức khi khoá thật sự được dùng (nghe giọng đọc của video, nhập giọng nói, gợi ý).',
+  cloudflare: 'Cloudflare không báo số lượt còn lại qua API; xem trên trang Workers AI của Cloudflare.',
+};
 const UNITS: Record<string, string> = {requests: 'lượt gọi', tokens: 'token', 'audio-seconds': 'giây audio'};
 const until = (iso?: string) => {
   if (!iso) return '';
@@ -131,6 +137,7 @@ export function Keys() {
                   <small className="mono">{k.hint}{k.account && ` · tài khoản ${k.account}`}</small>
                   <small className="muted">{k.env ? 'Đặt trong .env trên máy chủ' : `Thêm bởi @${k.addedBy || '?'}${k.addedAt ? ` · ${clock(k.addedAt)}` : ''}`}{k.uses ? ` · ${k.uses} lượt gọi thành công` : ''}{k.lastOkAt ? ` · gần nhất ${clock(k.lastOkAt)}` : ''}</small>
                   {Boolean(k.meters?.length) && <div className="quota-list">{k.meters!.map((m) => <QuotaBar key={`${m.feature || ''}-${m.kind}-${m.model || ''}`} meter={m}/>)}</div>}
+                  {!k.meters?.length && !k.disabled && !k.unreadable && <small className="muted quota-empty">{NO_METER[p.id] || 'Chưa có số liệu hạn mức: thanh hiện sau lượt gọi đầu tiên.'}</small>}
                   {k.lastError && <small className="key-error">Lỗi gần nhất {clock(k.lastError.at)}{k.lastError.scope && k.lastError.scope !== '*' ? ` (${k.lastError.scope})` : ''}: {k.lastError.message || k.lastError.status}</small>}
                 </span>
                 <span className={`key-status ${s.tone}`}>{s.text}</span>

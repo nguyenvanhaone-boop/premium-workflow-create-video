@@ -242,4 +242,36 @@ describe('thanh hạn mức của khoá', () => {
     const tomorrow = new Date('2026-12-27T09:00:00Z').getTime();
     expect(keys.view({}, tomorrow).find((p) => p.id === 'gemini').keys[0].meters[0]).toMatchObject({used: 0, limit: 1000, remaining: 1000});
   });
+
+  it('keeps the .env key counts across a restart, and starts clean for another .env key', async () => {
+    const file = path.join(await mkdtemp(path.join(tmpdir(), 'kinora-keys-')), 'keys.json');
+    const first = await openKeyStore(file, {secret: 'test-secret'});
+    const keyed = createKeyedFetch(first, async () => answer(200, {usageMetadata: {totalTokenCount: 50}}), {now: () => NOW});
+    await keyed(GEMINI, {method: 'POST', headers: {'x-goog-api-key': ENV_KEY}, body: '{}'});
+    await new Promise((r) => setTimeout(r, 20));
+    await first.flush();
+    expect(await readFile(file, 'utf8')).not.toContain(ENV_KEY);
+    const again = await openKeyStore(file, {secret: 'test-secret'});
+    const envRow = (store, key) => store.view({GEMINI_API_KEY: key}, NOW.getTime()).find((p) => p.id === 'gemini').keys.find((k) => k.env);
+    expect(envRow(again, ENV_KEY).meters[0]).toMatchObject({model: 'gemini-3.5-flash-lite', used: 1, tokens: 50});
+    expect(envRow(again, 'AIzaSyF-other-env-key-000000000004').meters).toEqual([]);
+  });
+
+  it('records the limits a test call reports (Unsplash sends them on any call)', async () => {
+    const keys = await store();
+    const unsplash = 'u'.repeat(43);
+    const fetchImpl = async () => answer(200, [], {'X-Ratelimit-Limit': '50', 'X-Ratelimit-Remaining': '47'});
+    const keysApi = createKeysApi({store: keys, env: {}, fetchImpl});
+    const call = (method, pathname, data) => new Promise((resolve) => {
+      const req = Readable.from(data ? [JSON.stringify(data)] : []); req.method = method;
+      const res = {writeHead(status) { this.status = status; }, end(text) { resolve({status: this.status, body: JSON.parse(text)}); }};
+      void keysApi(req, res, new URL(`http://x${pathname}`), {username: 'hao'});
+    });
+    const added = await call('POST', '/api/keys/unsplash', {label: 'Hảo', key: unsplash});
+    expect(added.status).toBe(201);
+    const tested = await call('POST', `/api/keys/unsplash/${added.body.id}/test`);
+    expect(tested.body.test).toEqual({ok: true});
+    const row = tested.body.providers.find((p) => p.id === 'unsplash').keys[0];
+    expect(row.meters).toEqual([expect.objectContaining({kind: 'requests', limit: 50, remaining: 47, period: 'giờ'})]);
+  });
 });
