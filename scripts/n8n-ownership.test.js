@@ -16,16 +16,19 @@ const OWNERSHIP = {
   kinora04Review: ['04', 'Lâm'], kinora06Voice: ['06', 'Lâm'], kinora07Captions: ['07', 'Lâm'],
   kinora08Timing: ['08', 'Duy'], kinora09Media: ['09', 'Duy'], kinora10Director: ['10', 'Duy'],
   kinora11Spec: ['11', 'Khang'], kinora12Render: ['12', 'Khang'], kinora14Progress: ['14', 'Khang'],
+  kinora15Ingest: ['15', 'Thái'],
 };
 const CODES = {
   motionAgentPipeline: '00-orchestrator', kinora01Intake: '01-intake', kinora02Research: '02-research', kinora03Write: '03-write',
   kinora04Review: '04-review', kinora05Approval: '05-approval', kinora06Voice: '06-voice', kinora07Captions: '07-captions',
   kinora08Timing: '08-timing', kinora09Media: '09-media', kinora10Director: '10-director', kinora11Spec: '11-spec',
-  kinora12Render: '12-render', motionAgentErrors: '13-errors', kinora14Progress: '14-progress',
+  kinora12Render: '12-render', motionAgentErrors: '13-errors', kinora14Progress: '14-progress', kinora15Ingest: '15-ingest',
 };
 const isNote = (n) => n.type === 'n8n-nodes-base.stickyNote';
 const steps = (w) => w.nodes.filter((n) => !isNote(n));
 const pgNodes = (w) => w.nodes.filter((n) => n.type === 'n8n-nodes-base.postgres');
+// Event-log nodes; the one other Postgres node is 15's fixed clean-up query (tested below).
+const logNodes = (w) => pgNodes(w).filter((n) => n.parameters.operation === 'insert');
 
 /** Runs a Code node with $json and named node outputs (refs), like n8n would. */
 const run = (id, name, refs = {}, json = {}) => new Function('$json', '$', nodesOf(id)[name].parameters.jsCode)(json, (ref) => {
@@ -34,11 +37,11 @@ const run = (id, name, refs = {}, json = {}) => new Function('$json', '$', nodes
 })[0].json;
 
 describe('workflow ownership', () => {
-  it('ships the 15 pipeline workflows with unchanged IDs, plus the view-only overview', () => {
+  it('ships the 16 pipeline workflows with unchanged IDs, plus the view-only overview', () => {
     expect(workflows.map((w) => w.id).sort()).toEqual(Object.keys(OWNERSHIP).sort());
     expect(overview.id).toBe('kinoraOverview');
     expect(overview.active).toBe(false);
-    // 00 is the only one active in the JSON; the import publishes every one of the 15.
+    // 00 is the only one active in the JSON; the import publishes every one of the 16.
     expect(workflows.filter((w) => w.active).map((w) => w.id)).toEqual(['motionAgentPipeline']);
     expect(overview.nodes.some((n) => /trigger/i.test(n.type) && !n.disabled)).toBe(false);
   });
@@ -59,11 +62,11 @@ describe('workflow ownership', () => {
     }
   });
 
-  it('gives each of the five members exactly three workflows', () => {
+  it('gives each of the five members at least three workflows', () => {
     const owned = {};
     for (const w of workflows) (owned[w.name.split(' — ')[1]] ??= []).push(w.name.match(/· (\d\d)/)[1]);
     for (const list of Object.values(owned)) list.sort();
-    expect(owned).toEqual({Hảo: ['00', '05', '13'], Thái: ['01', '02', '03'], Lâm: ['04', '06', '07'], Duy: ['08', '09', '10'], Khang: ['11', '12', '14']});
+    expect(owned).toEqual({Hảo: ['00', '05', '13'], Thái: ['01', '02', '03', '15'], Lâm: ['04', '06', '07'], Duy: ['08', '09', '10'], Khang: ['11', '12', '14']});
   });
 
   it('keeps every workflow substantial: at least 8 nodes besides sticky notes', () => {
@@ -76,7 +79,7 @@ describe('workflow ownership', () => {
       const legend = notes.find((n) => n.name === `Owner ${owner}`);
       expect(legend, owner).toBeDefined();
       const flows = notes.filter((n) => /^Flow \d\d$/.test(n.name) && n.parameters.content.endsWith(`· ${owner}`));
-      expect(flows.length, owner).toBe(owner === 'Hảo' ? 2 : 3); // 00 is drawn as the arrows and gates between the boxes
+      expect(flows.length, owner).toBe({Hảo: 2, Thái: 4}[owner] ?? 3); // 00 is drawn as the arrows and gates between the boxes
       for (const f of flows) expect(f.parameters.color, f.name).toBe(legend.parameters.color);
     }
   });
@@ -99,7 +102,7 @@ describe('event log in Postgres', () => {
   });
 
   it('only inserts into pipeline_events with parameters, and never stops a run when the database fails', () => {
-    const all = [...workflows, overview].flatMap((w) => pgNodes(w).map((n) => ({w, n})));
+    const all = [...workflows, overview].flatMap((w) => logNodes(w).map((n) => ({w, n})));
     expect(all.length).toBeGreaterThan(30);
     for (const {w, n} of all) {
       const where = `${w.name} → ${n.name}`;

@@ -1,0 +1,1004 @@
+{
+  "id": "kinora15Ingest",
+  "name": "Kinora · 15 Nạp tài liệu (RAG) — Thái",
+  "description": "RAG: lấy toàn văn tài liệu người dùng đính kèm từ Kinora, chia thành đoạn khoảng 1.200 ký tự, tạo embedding bằng Gemini và lưu vào bảng document_chunks (pgvector), gắn job_id để 02 chỉ tìm trong tài liệu của job này. Không có tài liệu thì bỏ qua; nạp lỗi thì chỉ ghi cảnh báo, 02 vẫn dùng bản rút gọn trong brief. Vào: job (data trống); job.documents = số file đính kèm. Ra: {documents, chunks}: số file đã đọc và số đoạn đã lưu.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "bef9b9d6-7fc8-4ea3-a3c5-a17c0b5faa23",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        0
+      ],
+      "parameters": {
+        "width": 1500,
+        "height": 388,
+        "color": 4,
+        "content": "## Kinora · 15 Nạp tài liệu (RAG) — Thái\n\n**Phụ trách:** Thái · mã luồng `15-ingest` · ID `kinora15Ingest`\n\n**Mục đích:** RAG: lấy toàn văn tài liệu người dùng đính kèm từ Kinora, chia thành đoạn khoảng 1.200 ký tự, tạo embedding bằng Gemini và lưu vào bảng document_chunks (pgvector), gắn job_id để 02 chỉ tìm trong tài liệu của job này. Không có tài liệu thì bỏ qua; nạp lỗi thì chỉ ghi cảnh báo, 02 vẫn dùng bản rút gọn trong brief.\n\n**Vào:** job (data trống); job.documents = số file đính kèm.\n\n**Ra:** {documents, chunks}: số file đã đọc và số đoạn đã lưu.\n\n**Được gọi bởi:** 00 Điều phối (\"15 Nạp tài liệu (RAG)\").\n\n**Gọi tới:** luồng 14 Báo tiến độ; API Kinora /api/pipeline/:job/documents.\n\n**Ghi sự kiện:** 5 node Postgres → bảng `pipeline_events` (workflow = `15-ingest`, owner = Thái); cơ sở dữ liệu lỗi hay chưa cấu hình thì node đó bỏ qua, luồng vẫn chạy."
+      }
+    },
+    {
+      "id": "ab7a3bb2-0418-4904-8329-1274db00ddc2",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        508
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "job",
+              "type": "object"
+            },
+            {
+              "name": "data",
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "be6f0958-e354-4ac5-bb6b-5278e297c979",
+      "name": "Có tài liệu đính kèm?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        508
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cffea6c1-fcff-4429-ad3e-9565d73ba830",
+              "leftValue": "={{ Number($('Start').first().json.job.documents) > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c7ebac53-ed02-4d41-b5ca-1fce7db2a1da",
+      "name": "Ghi sự kiện: không có tài liệu",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        520,
+        768
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "15-ingest",
+            "owner": "Thái",
+            "stage": "planner",
+            "level": "info",
+            "message": "={{ String('Job không đính kèm tài liệu, bỏ qua bước RAG').slice(0, 2000) }}",
+            "node": "Có tài liệu đính kèm?"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "239ae245-3031-40fe-9189-4f051f9bb874",
+      "name": "Báo tiến độ: nạp tài liệu",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        508
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kinora14Progress",
+          "cachedResultName": "Kinora · 14 Báo tiến độ — Khang"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job": "={{ $('Start').first().json.job }}",
+            "data": "={{ ({stage: 'planner', progress: 10, message: 'Đang đọc ' + $('Start').first().json.job.documents + ' tài liệu đính kèm (RAG)'}) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job",
+              "displayName": "job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "7816318e-8a22-4b64-aa8b-df663d75300e",
+      "name": "Lấy toàn văn tài liệu",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        508
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Start').first().json.job.pipelineUrl }}/documents",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-runner-token",
+              "value": "={{ $('Start').first().json.job.runnerToken }}"
+            },
+            {
+              "name": "x-n8n-execution",
+              "value": "={{ $('Start').first().json.job.executionId }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "a72d80a3-60e8-4a0e-995c-4641483dfd4c",
+      "name": "Tách từng file",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        508
+      ],
+      "parameters": {
+        "jsCode": "// One item per file with text; metadata travels with every chunk of that file.\nconst job = $('Start').first().json.job;\nconst indexedAt = new Date().toISOString();\nconst files = ($json.documents || []).filter((d) => d && typeof d.text === 'string' && d.text.trim());\nif (!files.length) return [{json: {empty: true}}];\nreturn files.map((d, i) => ({json: {jobId: job.jobId, file: String(d.name || 'file-' + (i + 1)).slice(0, 120), text: d.text, chars: d.text.length, indexedAt}}));"
+      }
+    },
+    {
+      "id": "ff361052-1b90-4c98-b2e7-2534cfd17609",
+      "name": "Có chữ để nạp?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1300,
+        508
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "61d85d0f-d78b-448f-a54b-590dfaca6c67",
+              "leftValue": "={{ !$json.empty }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a8a827e4-c38b-4ceb-9dce-2291e3462bd0",
+      "name": "Ghi sự kiện: tài liệu trống",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1560,
+        768
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "15-ingest",
+            "owner": "Thái",
+            "stage": "planner",
+            "level": "warn",
+            "message": "={{ String('Kinora không còn giữ chữ của tài liệu (Studio khởi động lại?), 02 dùng bản rút gọn trong brief').slice(0, 2000) }}",
+            "node": "Tách từng file"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "bd02a8c6-b541-4bd3-8664-e61a5873bb60",
+      "name": "Nạp vào pgvector",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.3,
+      "position": [
+        1560,
+        508
+      ],
+      "parameters": {
+        "mode": "insert",
+        "tableName": "document_chunks",
+        "embeddingBatchSize": 100,
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "c5041b2b-6839-42c8-b992-5454666f1355",
+      "name": "Gemini Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1490,
+        868
+      ],
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "motionGeminiPalm",
+          "name": "Gemini (Motion Agent)"
+        }
+      }
+    },
+    {
+      "id": "fb80db9f-2311-4560-9587-26aac296c93a",
+      "name": "Đọc nội dung file",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1640,
+        748
+      ],
+      "parameters": {
+        "dataType": "json",
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "job_id",
+                "value": "={{ $json.jobId }}"
+              },
+              {
+                "name": "file",
+                "value": "={{ $json.file }}"
+              },
+              {
+                "name": "indexed_at",
+                "value": "={{ $json.indexedAt }}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "ae3265b2-532c-4723-97bd-3ec31739f53b",
+      "name": "Chia đoạn 1.200 ký tự",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1790,
+        868
+      ],
+      "parameters": {
+        "chunkSize": 1200,
+        "chunkOverlap": 150,
+        "options": {}
+      }
+    },
+    {
+      "id": "4cabe760-d674-4857-8a5e-7b9e965ab111",
+      "name": "Dọn đoạn cũ hơn 7 ngày",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1820,
+        508
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM document_chunks WHERE (metadata->>'indexed_at')::timestamptz < now() - interval '7 days'",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "59226b4f-d913-4b08-9ff3-2cb757185515",
+      "name": "Ghi sự kiện: đã nạp tài liệu",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2080,
+        508
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "15-ingest",
+            "owner": "Thái",
+            "stage": "planner",
+            "level": "info",
+            "message": "={{ String('Nạp ' + $('Tách từng file').all().length + ' tài liệu (' + $('Tách từng file').all().map((i) => i.json.file).join(', ') + ') thành ' + $('Nạp vào pgvector').all().length + ' đoạn trong document_chunks').slice(0, 2000) }}",
+            "node": "Nạp vào pgvector"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "569c1ce3-e2cc-41fb-a763-4c41ed1d02c3",
+      "name": "Ghi sự kiện: nạp tài liệu lỗi",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1820,
+        768
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "pipeline_events",
+          "cachedResultName": "pipeline_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $('Start').first().json.job.jobId || null }}",
+            "workflow": "15-ingest",
+            "owner": "Thái",
+            "stage": "planner",
+            "level": "warn",
+            "message": "={{ String('Không nạp được tài liệu vào pgvector: ' + ($json.error?.message || $json.error || 'lỗi không rõ') + '. 02 dùng bản rút gọn trong brief').slice(0, 2000) }}",
+            "node": "Nạp vào pgvector"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "kinoraPostgres",
+          "name": "Kinora Postgres"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "911096ff-dde0-4091-9f25-333365f5d032",
+      "name": "Return",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2340,
+        508
+      ],
+      "parameters": {
+        "jsCode": "// Each branch ends here; count only what the run actually did.\nconst ran = (name) => $(name).isExecuted;\nconst files = ran('Tách từng file') ? $('Tách từng file').all().filter((i) => !i.json.empty).length : 0;\nconst chunks = ran('Dọn đoạn cũ hơn 7 ngày') ? $('Nạp vào pgvector').all().length : 0;\nreturn [{json: {documents: files, chunks}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Có tài liệu đính kèm?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Có tài liệu đính kèm?": {
+      "main": [
+        [
+          {
+            "node": "Báo tiến độ: nạp tài liệu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: không có tài liệu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Báo tiến độ: nạp tài liệu": {
+      "main": [
+        [
+          {
+            "node": "Lấy toàn văn tài liệu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lấy toàn văn tài liệu": {
+      "main": [
+        [
+          {
+            "node": "Tách từng file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tách từng file": {
+      "main": [
+        [
+          {
+            "node": "Có chữ để nạp?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Có chữ để nạp?": {
+      "main": [
+        [
+          {
+            "node": "Nạp vào pgvector",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: tài liệu trống",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nạp vào pgvector": {
+      "main": [
+        [
+          {
+            "node": "Dọn đoạn cũ hơn 7 ngày",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ghi sự kiện: nạp tài liệu lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dọn đoạn cũ hơn 7 ngày": {
+      "main": [
+        [
+          {
+            "node": "Ghi sự kiện: đã nạp tài liệu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: đã nạp tài liệu": {
+      "main": [
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: không có tài liệu": {
+      "main": [
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: tài liệu trống": {
+      "main": [
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi sự kiện: nạp tài liệu lỗi": {
+      "main": [
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Embeddings": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Nạp vào pgvector",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Đọc nội dung file": {
+      "ai_document": [
+        [
+          {
+            "node": "Nạp vào pgvector",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chia đoạn 1.200 ký tự": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Đọc nội dung file",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": [
+    {
+      "name": "kinora"
+    },
+    {
+      "name": "Thái"
+    }
+  ]
+}

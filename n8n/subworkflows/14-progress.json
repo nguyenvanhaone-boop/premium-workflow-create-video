@@ -5,7 +5,7 @@
   "active": false,
   "nodes": [
     {
-      "id": "15224ae3-fe87-49c5-973f-05aabb9f6932",
+      "id": "b7393d4e-1e6b-47b8-8824-5a115f834693",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -17,11 +17,11 @@
         "width": 1500,
         "height": 460,
         "color": 2,
-        "content": "## Kinora · 14 Báo tiến độ — Khang\n\n**Phụ trách:** Khang · mã luồng `14-progress` · ID `kinora14Progress`\n\n**Mục đích:** Kiểm tra và chuẩn hoá báo cáo tiến độ (stage hợp lệ, % theo stage nếu thiếu, status), gửi về Studio và ghi sự kiện. Kinora không nhận thì chỉ ghi cảnh báo, không bao giờ làm dừng pipeline.\n\n**Vào:** data = {stage, progress?, message, status?}.\n\n**Ra:** {ok}: Kinora đã nhận báo cáo hay chưa.\n\n**Được gọi bởi:** 01 Tiếp nhận & kiểm tra (\"Báo Kinora: từ chối\", \"Báo tiến độ: đã nhận yêu cầu\"); 02 Nghiên cứu & dàn ý (\"Report: Planner\"); 03 Viết kịch bản (\"Report: Writer\"); 06 Giọng đọc (\"Report: Audio\"); 07 Phụ đề & timeline (\"Report: Transcribe\"); 10 Director (\"Report: Director\"); 09 Ảnh minh hoạ (\"Báo tiến độ: tìm ảnh\"); 12 Render (\"Report: Video Ready\").\n\n**Gọi tới:** API Kinora /api/generation/:job/event.\n\n**Ghi sự kiện:** 3 node Postgres → bảng `pipeline_events` (workflow = `14-progress`, owner = Khang); cơ sở dữ liệu lỗi hay chưa cấu hình thì node đó bỏ qua, luồng vẫn chạy."
+        "content": "## Kinora · 14 Báo tiến độ — Khang\n\n**Phụ trách:** Khang · mã luồng `14-progress` · ID `kinora14Progress`\n\n**Mục đích:** Kiểm tra và chuẩn hoá báo cáo tiến độ (stage hợp lệ, % theo stage nếu thiếu, status), gửi về Studio và ghi sự kiện. Kinora không nhận thì chỉ ghi cảnh báo, không bao giờ làm dừng pipeline.\n\n**Vào:** data = {stage, progress?, message, status?}.\n\n**Ra:** {ok}: Kinora đã nhận báo cáo hay chưa.\n\n**Được gọi bởi:** 01 Tiếp nhận & kiểm tra (\"Báo Kinora: từ chối\", \"Báo tiến độ: đã nhận yêu cầu\"); 02 Nghiên cứu & dàn ý (\"Report: Planner\"); 03 Viết kịch bản (\"Report: Writer\"); 06 Giọng đọc (\"Report: Audio\"); 07 Phụ đề & timeline (\"Report: Transcribe\"); 10 Director (\"Report: Director\"); 09 Ảnh minh hoạ (\"Báo tiến độ: tìm ảnh\"); 12 Render (\"Report: Video Ready\"); 15 Nạp tài liệu (RAG) (\"Báo tiến độ: nạp tài liệu\").\n\n**Gọi tới:** API Kinora /api/generation/:job/event.\n\n**Ghi sự kiện:** 3 node Postgres → bảng `pipeline_events` (workflow = `14-progress`, owner = Khang); cơ sở dữ liệu lỗi hay chưa cấu hình thì node đó bỏ qua, luồng vẫn chạy."
       }
     },
     {
-      "id": "07f53d93-2b73-41b7-a3ad-97ce921c0e5c",
+      "id": "da6c051f-6ed2-4b49-9d48-cda179680965",
       "name": "Start",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -45,7 +45,7 @@
       }
     },
     {
-      "id": "9bcbbe67-14a5-4b90-b031-cbd6d04bdb9c",
+      "id": "f2f51d3f-f0d2-442a-9e24-c94632d21944",
       "name": "Chuẩn hoá tiến độ",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -58,7 +58,7 @@
       }
     },
     {
-      "id": "db418e41-cb5a-4277-9ddc-5a3ff59318ed",
+      "id": "0cf11396-31f2-48ee-adc6-aa9b1d0691b8",
       "name": "Đủ thông tin để gửi?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -76,7 +76,7 @@
           },
           "conditions": [
             {
-              "id": "94f1d760-58ef-4a57-8a98-693ca98f2f3f",
+              "id": "f8866f1e-2304-487d-aeed-ad16d6e8785c",
               "leftValue": "={{ $('Chuẩn hoá tiến độ').first().json.canSend }}",
               "rightValue": "",
               "operator": {
@@ -92,7 +92,7 @@
       }
     },
     {
-      "id": "c3a49ebe-14ae-454f-acfc-a6738698d291",
+      "id": "79851eca-24b2-4ada-9d4b-41a7f39afd8b",
       "name": "Ghi sự kiện: bỏ qua báo cáo",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -207,7 +207,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "b92bbcee-942b-4ae4-bddc-e4f778c02b9a",
+      "id": "2b77faff-a4e6-4bad-9a87-0ab90e8803a9",
       "name": "Send Progress",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -241,7 +241,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "ab6e299c-48c0-4593-9eca-e81c729b9872",
+      "id": "316cc0c4-71a0-44ce-886a-5bb73f77dc27",
       "name": "Kinora đã nhận?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -259,7 +259,7 @@
           },
           "conditions": [
             {
-              "id": "f29e1176-3306-45d1-ae15-0558038c6acb",
+              "id": "cde574fb-50d2-4b8d-bece-e03fa9d09276",
               "leftValue": "={{ !$('Send Progress').first().json.error }}",
               "rightValue": "",
               "operator": {
@@ -275,7 +275,7 @@
       }
     },
     {
-      "id": "7e47ce72-ae9b-4803-a737-4a942378b1b3",
+      "id": "0d61fef3-3649-4e71-aecb-f0d43a8e73aa",
       "name": "Ghi sự kiện: đã báo tiến độ",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -390,7 +390,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "21e70d46-4bfe-447d-a7a8-96e43eb2689a",
+      "id": "70143b37-19ab-4c19-94a7-d330da4a333d",
       "name": "Ghi sự kiện: Kinora không nhận",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -505,7 +505,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "4269a14a-9bb9-40cb-abab-1a551cba3405",
+      "id": "c20fb29b-77eb-4205-9cb0-7f2af27648e2",
       "name": "Return",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,

@@ -29,7 +29,9 @@ x-n8n-env: &n8n-env
 
 services:
   postgres:
-    image: postgres:17-alpine
+    # postgres:17-alpine plus pgvector (docker/postgres/Dockerfile).
+    build: ./docker/postgres
+    image: kinora-postgres:17
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres-local-only}
@@ -41,6 +43,7 @@ services:
       - postgres-data:/var/lib/postgresql/data
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
       - ./docker/postgres/kinora-schema.sql:/kinora/kinora-schema.sql:ro
+      - ./docker/postgres/kinora-vector.sql:/kinora/kinora-vector.sql:ro
     healthcheck:
       # Over TCP: the temporary server that runs the init scripts listens on the socket only.
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"]

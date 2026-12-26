@@ -109,7 +109,8 @@ describe('long video workflow', () => {
     const targets = (name, output = 0) => workflow.connections[name].main[output].map(edge => edge.node);
     expect(targets('01 Tiếp nhận & kiểm tra')).toEqual(['Resume?']);
     expect(targets('Resume?', 0)).toEqual(['Load Approved Script']);
-    expect(targets('Resume?', 1)).toEqual(['02 Nghiên cứu & dàn ý']);
+    expect(targets('Resume?', 1)).toEqual(['15 Nạp tài liệu (RAG)']);
+    expect(targets('15 Nạp tài liệu (RAG)')).toEqual(['02 Nghiên cứu & dàn ý']);
     expect(targets('Approved?', 0)).toEqual(['Approved Script']);
     expect(targets('Approved Script')).toEqual(['Script For Audio']);
     expect(targets('Load Approved Script')).toEqual(['Script For Audio']);

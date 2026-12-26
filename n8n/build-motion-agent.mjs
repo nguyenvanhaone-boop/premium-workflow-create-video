@@ -49,7 +49,7 @@ if (Object.values(FORMATS).some((text) => text.includes('}}') || text.includes('
 // and what it calls are read from the built graph, so the note cannot drift from the wiring.
 const FLOW = {
   main: {id: 'motionAgentPipeline', no: '00', title: 'Điều phối', owner: 'Hảo', file: 'motion-agent-workflow.json', stage: null,
-    purpose: 'Nhận webhook từ Kinora, gọi 12 luồng con theo thứ tự, giữ hai vòng viết lại (Critic chưa đạt, người duyệt yêu cầu viết lại) và nhánh chạy tiếp từ bước giọng đọc.',
+    purpose: 'Nhận webhook từ Kinora, gọi 13 luồng con theo thứ tự, giữ hai vòng viết lại (Critic chưa đạt, người duyệt yêu cầu viết lại) và nhánh chạy tiếp từ bước giọng đọc.',
     input: 'Webhook POST motion-agent-generate (header x-kinora-webhook-secret): {jobId, slug, content, templateId, options, callbackUrl, pipelineUrl, runnerToken, resume?}.',
     output: 'Không trả dữ liệu: video do 12 Render báo về Kinora. Luồng con nào lỗi thì luồng này lỗi theo và n8n chạy 13 Xử lý lỗi.'},
   intake: {id: 'kinora01Intake', no: '01', title: 'Tiếp nhận & kiểm tra', owner: 'Thái', stage: 'setup',
@@ -57,7 +57,7 @@ const FLOW = {
     input: 'data = {body: yêu cầu webhook từ Kinora, executionId}.',
     output: '{job}: hồ sơ job đã kiểm tra (slug, template, options, chapters, minWords–maxWords, today, executionId) dùng cho mọi luồng sau.'},
   research: {id: 'kinora02Research', no: '02', title: 'Nghiên cứu & dàn ý', owner: 'Thái', stage: 'planner',
-    purpose: 'Lưu context, Research & Plan Agent tra Wikipedia khi cần dữ kiện, lập dàn ý và chọn dạng video, lưu plan.json. Sau này gắn RAG (SCRUM-27) tại đây.',
+    purpose: 'Lưu context, Research & Plan Agent tìm trong tài liệu đính kèm (RAG, bảng document_chunks do 15 nạp) và tra Wikipedia khi cần dữ kiện, lập dàn ý và chọn dạng video, lưu plan.json.',
     input: 'job (data trống).',
     output: '{plan}: topic, audience, angle, keyFacts, outline, format, demo.'},
   write: {id: 'kinora03Write', no: '03', title: 'Viết kịch bản', owner: 'Thái', stage: 'teller',
@@ -104,6 +104,10 @@ const FLOW = {
     purpose: 'Error Workflow của 00 Điều phối: phân loại lỗi (hết quota/429, quá thời gian, Kinora từ chối, dừng có chủ đích, lỗi node n8n), báo Kinora đánh dấu job lỗi và ghi sự kiện theo từng loại.',
     input: 'Dữ liệu Error Trigger của n8n: {execution: {id, lastNodeExecuted, error}, workflow}.',
     output: 'Không trả dữ liệu.'},
+  ingest: {id: 'kinora15Ingest', no: '15', title: 'Nạp tài liệu (RAG)', owner: 'Thái', stage: 'planner',
+    purpose: 'RAG: lấy toàn văn tài liệu người dùng đính kèm từ Kinora, chia thành đoạn khoảng 1.200 ký tự, tạo embedding bằng Gemini và lưu vào bảng document_chunks (pgvector), gắn job_id để 02 chỉ tìm trong tài liệu của job này. Không có tài liệu thì bỏ qua; nạp lỗi thì chỉ ghi cảnh báo, 02 vẫn dùng bản rút gọn trong brief.',
+    input: 'job (data trống); job.documents = số file đính kèm.',
+    output: '{documents, chunks}: số file đã đọc và số đoạn đã lưu.'},
   progress: {id: 'kinora14Progress', no: '14', title: 'Báo tiến độ', owner: 'Khang', stage: null,
     purpose: 'Kiểm tra và chuẩn hoá báo cáo tiến độ (stage hợp lệ, % theo stage nếu thiếu, status), gửi về Studio và ghi sự kiện. Kinora không nhận thì chỉ ghi cảnh báo, không bao giờ làm dừng pipeline.',
     input: 'data = {stage, progress?, message, status?}.',
@@ -323,7 +327,9 @@ const duration = pick('duration');
 const words = [Math.round(duration * 2.35), Math.round(duration * 2.85)];
 const options = {aspect: pick('aspect'), quality: pick('quality'), voice: pick('voice'), music: o.music !== false, duration, chapters: Math.ceil(duration / 60), minWords: words[0], maxWords: words[1]};
 // executionId: the orchestrator run Kinora links this job to; sub-workflows report it, not their own.
-return [{json: {...b, content, today, options, executionId, intakeCheck: {errors, warnings}}}];`});
+// documents: how many attached files Kinora holds in full for 15 · Nạp tài liệu (0 when none).
+const documents = Number.isInteger(b.documents) ? Math.min(Math.max(b.documents, 0), 5) : 0;
+return [{json: {...b, content, documents, today, options, executionId, intakeCheck: {errors, warnings}}}];`});
 const V = "$('Validate Job Input').first().json";
 const valid = ifTrue('Yêu cầu hợp lệ?', `${V}.intakeCheck.errors.length === 0`);
 // Refused: Kinora learns why at once instead of waiting 60 seconds for a first pipeline call.
@@ -362,7 +368,8 @@ const planner = node('Research & Plan Agent', '@n8n/n8n-nodes-langchain.agent', 
     systemMessage: `=Bạn là biên tập viên nghiên cứu cho video tiếng Việt, khung {{ $('Start').first().json.job.options.aspect }}, dài {{ $('Start').first().json.job.options.duration }} giây.
 Hôm nay là {{ $now.setZone('Asia/Ho_Chi_Minh').toFormat('dd/LL/yyyy') }}.
 Nhiệm vụ: hiểu yêu cầu, tra cứu dữ kiện khi cần, rồi lập dàn ý video.
-- Dùng tool Wikipedia khi chủ đề cần dữ kiện, số liệu, định nghĩa hoặc bối cảnh lịch sử. Không bịa số liệu.
+{{ $('Start').first().json.job.documents > 0 ? '- Người dùng đính kèm ' + $('Start').first().json.job.documents + ' tài liệu; yêu cầu chỉ chứa bản rút gọn. TRƯỚC KHI lập dàn ý, gọi tool "Tìm trong tài liệu" 2–4 lần với câu hỏi cụ thể (ý chính, số liệu, ví dụ, kết luận). Tài liệu là nguồn chính: dữ kiện lấy từ tài liệu thì ghi kèm tên file trong keyFacts, ví dụ "(nguồn: bai-giang.pdf)".' : '- Không có tài liệu đính kèm: không gọi tool "Tìm trong tài liệu".' }}
+- Dùng tool Wikipedia khi chủ đề cần dữ kiện, số liệu, định nghĩa hoặc bối cảnh lịch sử mà tài liệu không có. Không bịa số liệu.
 - Dàn ý gồm đúng {{ $('Start').first().json.job.options.chapters }} phần liên tiếp, mỗi phần khoảng một phút (video tối đa một phút chỉ một phần). Nếu chỉ có một phần, dùng type "hook" và goal bao gồm cả mở đầu, nội dung và kết luận. Nếu có nhiều phần, phần đầu type "hook", phần cuối "ending", giữa là "body". Đây là phần viết, không phải từng cảnh. Mỗi goal nêu một ý riêng, ví dụ cụ thể; không lặp lại để kéo dài thời gian.
 - Chọn format (dạng video) hợp với yêu cầu nhất:
 ${PLAN_FORMATS}
@@ -387,6 +394,14 @@ const planParser = parser('Plan Schema', {
   },
 }, 300);
 const wiki = node('Wikipedia', '@n8n/n8n-nodes-langchain.toolWikipedia', 1, {}, {position: [1100, 420]});
+// RAG: searches only this job's chunks (metadata job_id), written by 15 · Nạp tài liệu.
+const docSearch = node('Tìm trong tài liệu', '@n8n/n8n-nodes-langchain.vectorStorePGVector', 1.3, {
+  mode: 'retrieve-as-tool',
+  toolDescription: 'Tìm đoạn liên quan trong tài liệu người dùng đính kèm cho video này. Hỏi bằng một câu cụ thể (tiếng Việt). Trả về các đoạn nguyên văn kèm tên file.',
+  tableName: 'document_chunks', topK: 6, includeDocumentMetadata: true,
+  options: {metadata: {metadataValues: [{name: 'job_id', value: `={{ ${JOB}.jobId }}`}]}},
+}, {credentials: PG});
+const docEmbeddings = node('Gemini Embeddings (tìm)', '@n8n/n8n-nodes-langchain.embeddingsGoogleGemini', 1, {modelName: 'models/gemini-embedding-001'}, {credentials: CRED.palm});
 const savePlan = desk('Save Plan', 'artifact', "={{ JSON.stringify({name: 'plan', data: $json.output}) }}");
 const PL = "$('Research & Plan Agent').first().json.output";
 const logPlan = logEvent('Ghi sự kiện: đã lập dàn ý', {about: 'Research & Plan Agent',
@@ -394,6 +409,8 @@ const logPlan = logEvent('Ghi sự kiện: đã lập dàn ý', {about: 'Researc
 ret(`return [{json: {plan: $('Research & Plan Agent').first().json.output}}];`);
 chain('Start', saveContext, rPlanner, planner, savePlan, logPlan, 'Return');
 link(wiki, planner, {type: 'ai_tool'});
+link(docSearch, planner, {type: 'ai_tool'});
+link(docEmbeddings, docSearch, {type: 'ai_embedding'});
 attachModels(planner, planParser);
 
 // ─── 03 · Viết kịch bản (Thái) ──────────────────────────────────────────────────
@@ -1227,6 +1244,68 @@ link(told, byKind, {output: 0});
 link(told, logUntold, {output: 1}); link(logUntold, byKind);
 kindLogs.forEach((name, i) => link(byKind, name, {output: i}));
 
+// ─── 15 · Nạp tài liệu (RAG) (Thái) ─────────────────────────────────────────────
+// The brief carries only a short cut of each attached file (8.000 characters in all). Here the
+// full text is split into chunks with an embedding each, so 02 can search the whole document.
+flow('ingest');
+start();
+const hasDocs = ifTrue('Có tài liệu đính kèm?', `Number(${JOB}.documents) > 0`);
+const logNoDocs = logEvent('Ghi sự kiện: không có tài liệu', {about: 'Có tài liệu đính kèm?', message: "'Job không đính kèm tài liệu, bỏ qua bước RAG'", row: 260});
+const rIngest = report('Báo tiến độ: nạp tài liệu', 'planner', 10, `'Đang đọc ' + ${JOB}.documents + ' tài liệu đính kèm (RAG)'`);
+const fetchDocs = node('Lấy toàn văn tài liệu', 'n8n-nodes-base.httpRequest', 4.2, {
+  method: 'GET', url: `={{ ${JOB}.pipelineUrl }}/documents`,
+  sendHeaders: true, headerParameters: deskHeaders, options: {timeout: 30000},
+}, retry);
+const splitFiles = node('Tách từng file', 'n8n-nodes-base.code', 2, {jsCode: `// One item per file with text; metadata travels with every chunk of that file.
+const job = ${JOB};
+const indexedAt = new Date().toISOString();
+const files = ($json.documents || []).filter((d) => d && typeof d.text === 'string' && d.text.trim());
+if (!files.length) return [{json: {empty: true}}];
+return files.map((d, i) => ({json: {jobId: job.jobId, file: String(d.name || 'file-' + (i + 1)).slice(0, 120), text: d.text, chars: d.text.length, indexedAt}}));`});
+const hasText = ifTrue('Có chữ để nạp?', '!$json.empty');
+const logEmpty = logEvent('Ghi sự kiện: tài liệu trống', {level: 'warn', about: 'Tách từng file', message: "'Kinora không còn giữ chữ của tài liệu (Studio khởi động lại?), 02 dùng bản rút gọn trong brief'", row: 260});
+const store = node('Nạp vào pgvector', '@n8n/n8n-nodes-langchain.vectorStorePGVector', 1.3, {
+  mode: 'insert', tableName: 'document_chunks', embeddingBatchSize: 100, options: {},
+}, {credentials: PG, onError: 'continueErrorOutput'});
+const embeddings = node('Gemini Embeddings', '@n8n/n8n-nodes-langchain.embeddingsGoogleGemini', 1, {modelName: 'models/gemini-embedding-001'}, {credentials: CRED.palm});
+const loader = node('Đọc nội dung file', '@n8n/n8n-nodes-langchain.documentDefaultDataLoader', 1.1, {
+  dataType: 'json', jsonMode: 'expressionData', jsonData: '={{ $json.text }}', textSplittingMode: 'custom',
+  options: {metadata: {metadataValues: [
+    {name: 'job_id', value: '={{ $json.jobId }}'}, {name: 'file', value: '={{ $json.file }}'}, {name: 'indexed_at', value: '={{ $json.indexedAt }}'},
+  ]}},
+});
+const splitter = node('Chia đoạn 1.200 ký tự', '@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter', 1, {chunkSize: 1200, chunkOverlap: 150, options: {}});
+// Chunks only serve the run that wrote them; a week later they are dropped.
+const prune = node('Dọn đoạn cũ hơn 7 ngày', 'n8n-nodes-base.postgres', 2.6, {
+  operation: 'executeQuery',
+  query: "DELETE FROM document_chunks WHERE (metadata->>'indexed_at')::timestamptz < now() - interval '7 days'",
+  options: {},
+}, {credentials: PG, onError: 'continueRegularOutput', executeOnce: true, alwaysOutputData: true});
+const CHUNKS = "$('Nạp vào pgvector').all().length";
+const FILES = "$('Tách từng file').all().length";
+const logStored = logEvent('Ghi sự kiện: đã nạp tài liệu', {about: 'Nạp vào pgvector',
+  message: `'Nạp ' + ${FILES} + ' tài liệu (' + $('Tách từng file').all().map((i) => i.json.file).join(', ') + ') thành ' + ${CHUNKS} + ' đoạn trong document_chunks'`});
+const logFailed = logEvent('Ghi sự kiện: nạp tài liệu lỗi', {level: 'warn', about: 'Nạp vào pgvector',
+  message: "'Không nạp được tài liệu vào pgvector: ' + ($json.error?.message || $json.error || 'lỗi không rõ') + '. 02 dùng bản rút gọn trong brief'", row: 260});
+ret(`// Each branch ends here; count only what the run actually did.
+const ran = (name) => $(name).isExecuted;
+const files = ran('Tách từng file') ? $('Tách từng file').all().filter((i) => !i.json.empty).length : 0;
+const chunks = ran('Dọn đoạn cũ hơn 7 ngày') ? $('Nạp vào pgvector').all().length : 0;
+return [{json: {documents: files, chunks}}];`);
+chain('Start', hasDocs);
+link(hasDocs, rIngest, {output: 0});
+link(hasDocs, logNoDocs, {output: 1});
+chain(rIngest, fetchDocs, splitFiles, hasText);
+link(hasText, store, {output: 0});
+link(hasText, logEmpty, {output: 1});
+link(store, prune, {output: 0});
+link(store, logFailed, {output: 1});
+chain(prune, logStored, 'Return');
+link(logNoDocs, 'Return'); link(logEmpty, 'Return'); link(logFailed, 'Return');
+link(embeddings, store, {type: 'ai_embedding'});
+link(loader, store, {type: 'ai_document'});
+link(splitter, loader, {type: 'ai_textSplitter'});
+
 // ─── 00 · Điều phối (Hảo) ───────────────────────────────────────────────────────
 flow('main');
 const J = `$('${FLOW.intake.call}').first().json.job`;
@@ -1239,6 +1318,8 @@ const intake = callFlow(FLOW.intake.call, FLOW.intake, '({body: $json.body, exec
 const resumeGate = ifTrue('Resume?', "Boolean($json.job.resume?.script?.scenes?.length)");
 const loadResume = node('Load Approved Script', 'n8n-nodes-base.code', 2, {jsCode: `const r = ${J}.resume;
 return [{json: {script: r.script, doneParts: Array.isArray(r.doneParts) ? r.doneParts : []}}];`});
+// RAG: index the attached documents before research, so 02 can search them.
+const ingest = callFlow(FLOW.ingest.call, FLOW.ingest, '({})', J);
 const research = callFlow(FLOW.research.call, FLOW.research, '({})', J);
 const prepWriter = node('Prepare Writer Input', 'n8n-nodes-base.code', 2, {jsCode: `// Entry point of the write → critique → approve loop. Feedback arrives from the
 // critic (low score) or from the human reviewer (rejection).
@@ -1267,7 +1348,8 @@ const renderCall = callFlow(FLOW.render.call, FLOW.render, '({})', J);
 
 chain(trigger, intake, resumeGate);
 link(resumeGate, loadResume, {output: 0});
-link(resumeGate, research, {output: 1});
+link(resumeGate, ingest, {output: 1});
+chain(ingest, research);
 chain(research, prepWriter, write, review, gate);
 link(gate, approval, {output: 0});
 link(gate, prepWriter, {output: 1});
@@ -1392,7 +1474,7 @@ const noteHeight = (content, width) => 60 + content.split('\n').reduce((h, line)
 // The orchestrator reads like the old single canvas: five boxes in run order. Each box lists the
 // steps inside the sub-workflows it calls, and every call shows its owner under the node.
 const BOXES = [
-  {title: '1 · Tiếp nhận & nghiên cứu', color: 4, rows: [[trigger, intake, resumeGate, research], [null, null, loadResume, null]]},
+  {title: '1 · Tiếp nhận & nghiên cứu', color: 4, rows: [[trigger, intake, resumeGate, ingest, research], [null, null, loadResume, null, null]]},
   {title: '2 · Viết & kiểm duyệt', color: 5, rows: [[prepWriter, write, review, gate]]},
   {title: '3 · Người duyệt kịch bản', color: 3, rows: [[approval, approved, approvedScript, scriptForAudio]]},
   {title: '4 · Giọng đọc, phụ đề & thời gian', color: 6, rows: [[voice, captions, timingCall]]},
@@ -1423,7 +1505,7 @@ const layoutMain = (wf) => {
     box.rows.forEach((names, row) => names.forEach((name, col) => {
       if (!name) return;
       const n = wf.nodes.find((m) => m.name === name);
-      n.position = [x + 80 + col * 300, rowTop + textHeight + 40 + row * 190];
+      n.position = [x + 80 + col * (names.length > 4 ? 270 : 300), rowTop + textHeight + 40 + row * 190];
       const f = flowByCall[name];
       if (f) { n.notes = `Phụ trách: ${f.owner}`; n.notesInFlow = true; }
     }));
@@ -1496,13 +1578,13 @@ const workflows = built.map((wf) => {
 // and is never published: it is a map for reading and presenting, generated from the real
 // workflows so it cannot drift from them.
 const OVERVIEW = [
-  {title: '1 · Tiếp nhận & nghiên cứu', flows: ['intake', 'research', 'progress']},
+  {title: '1 · Tiếp nhận & nghiên cứu', flows: ['intake', 'ingest', 'research', 'progress']},
   {title: '2 · Viết & kiểm duyệt', flows: ['write', 'review']},
   {title: '3 · Người duyệt kịch bản', flows: ['approval']},
   {title: '4 · Giọng đọc, phụ đề & thời gian', flows: ['voice', 'captions', 'timing']},
   {title: '5 · Dàn cảnh, ảnh, spec, render & lỗi', flows: ['director', 'media', 'spec', 'render', 'errors']},
 ];
-const RUN = ['intake', 'research', 'write', 'review', 'approval', 'voice', 'captions', 'timing', 'director', 'media', 'spec', 'render'];
+const RUN = ['intake', 'ingest', 'research', 'write', 'review', 'approval', 'voice', 'captions', 'timing', 'director', 'media', 'spec', 'render'];
 const overview = (() => {
   const nodes = [], connections = {}, ends = {};
   const STEP = 240, PAD = 80, HEAD = 120, LANE = 0.8;
@@ -1618,7 +1700,7 @@ const overview = (() => {
   const rank = (n) => n.type !== 'n8n-nodes-base.stickyNote' ? 2 : n.name.startsWith('Box') ? 0 : 1;
   nodes.sort((a, b) => rank(a) - rank(b));
   return {id: 'kinoraOverview', name: 'Kinora · Toàn cảnh (chỉ để xem)', active: false,
-    description: 'Bản đồ chỉ để xem: mọi bước của 15 luồng trên một canvas, chia 5 khung theo thứ tự chạy, mỗi luồng tô màu người phụ trách (chú thích ở hàng đầu). Không chạy workflow này; pipeline thật bắt đầu ở 00 Điều phối.',
+    description: 'Bản đồ chỉ để xem: mọi bước của 16 luồng trên một canvas, chia 5 khung theo thứ tự chạy, mỗi luồng tô màu người phụ trách (chú thích ở hàng đầu). Không chạy workflow này; pipeline thật bắt đầu ở 00 Điều phối.',
     nodes, connections, settings: {executionOrder: 'v1'}, pinData: {}, tags: tagsOf(null)};
 })();
 workflows.push({file: 'motion-agent-overview.json', json: overview});

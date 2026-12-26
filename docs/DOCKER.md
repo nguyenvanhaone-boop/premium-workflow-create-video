@@ -29,11 +29,11 @@ credential và execution của n8n nằm trong database `n8n`; cả hai ở Dock
 
 ## Các service · Services
 
-8 service, 5 image (`kinora-ui`, `n8nio/n8n:2.40.7`, `postgres:17-alpine`, `redis:7-alpine`, `adminer:4`):
+8 service, 5 image (`kinora-ui`, `n8nio/n8n:2.40.7`, `kinora-postgres:17`, `redis:7-alpine`, `adminer:4`):
 
 | Service | Image | Vai trò |
 |---|---|---|
-| `postgres` | `postgres:17-alpine` | Database `n8n` (user `n8n`) và `kinora` (user `kinora`). Lần đầu chạy, `docker/postgres/init/01-kinora.sh` tạo 2 database và các bảng trong `docker/postgres/kinora-schema.sql` |
+| `postgres` | `kinora-postgres:17` (build từ `docker/postgres/Dockerfile`: `postgres:17-alpine` + pgvector 0.8.7) | Database `n8n` (user `n8n`) và `kinora` (user `kinora`). Lần đầu chạy, `docker/postgres/init/01-kinora.sh` tạo 2 database, các bảng trong `docker/postgres/kinora-schema.sql`, extension `vector` và bảng `document_chunks` (`docker/postgres/kinora-vector.sql`) |
 | `redis` | `redis:7-alpine` | Hàng đợi execution của n8n (Bull) |
 | `setup` | `kinora-ui` | Chạy một lần: sinh workflow cho mạng Docker (Error Workflow gọi `http://ui:4174`) và ghi credential từ `.env` (kể cả **Kinora Postgres**) |
 | `n8n-import` | `n8nio/n8n` | Chạy một lần, sau khi Postgres sẵn sàng: import credential + workflow vào database `n8n`, rồi xoá file credential tạm |
@@ -81,6 +81,7 @@ resume như trước. Chạy tay trong editor cũng do worker chạy
 | `users` | Tài khoản Studio (`data` chứa cả mật khẩu đã băm) |
 | `app_settings` | Khoá ký cookie đăng nhập, mốc đã chuyển dữ liệu từ JSON |
 | `pipeline_events` | Log từng bước do workflow n8n ghi (node Postgres, credential **Kinora Postgres**, id `kinoraPostgres`). Xem qua `GET /api/pipeline-events?job=<id>&limit=100` (quyền `viewer`) |
+| `document_chunks` | RAG: các đoạn tài liệu người dùng đính kèm kèm embedding (`vector`), do luồng 15 ghi, luồng 02 tìm; `metadata` có `job_id`, `file`, `indexed_at`. Đoạn cũ hơn 7 ngày bị xoá ở lần nạp sau |
 
 Studio tự chạy `CREATE TABLE IF NOT EXISTS` mỗi lần khởi động, nên database cũ cũng có đủ bảng.
 Không có `DATABASE_URL` (ví dụ `npm run ui` không Docker) thì Studio vẫn dùng file JSON trong
@@ -218,6 +219,10 @@ Bản cũ chạy n8n trên SQLite (volume `n8n-data`) và lưu lượt chạy/t�
   đăng xuất. Chỉ chuyển một lần: các lần khởi động sau đọc Postgres.
 - File `database.sqlite` cũ vẫn nằm trong volume `n8n-data` (không dùng nữa), giữ để quay lại nếu cần.
 - Cần thêm khoảng 300–500 MB RAM cho `postgres`, `redis`, `n8n-worker` và `adminer`.
+- **pgvector (RAG)**: volume Postgres đã có từ trước không chạy lại script init, nên sau khi
+  `docker compose build postgres && docker compose up -d postgres` chạy một lần với user quản trị:
+  `docker compose exec -T postgres psql -U postgres -d kinora < docker/postgres/kinora-vector.sql`.
+  Chưa chạy thì luồng 15 chỉ ghi cảnh báo và 02 dùng bản rút gọn trong brief.
 
 Các bước (trong thư mục repo trên máy chủ, ví dụ `/opt/kinora`):
 

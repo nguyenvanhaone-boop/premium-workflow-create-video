@@ -353,4 +353,24 @@ describe('Kinora API (no Vite, no n8n)', () => {
     expect(sent.content).toBe('Tóm tắt cho học sinh lớp 10\n\nTÀI LIỆU NGƯỜI DÙNG ĐÍNH KÈM (nguồn chính, ưu tiên hơn kiến thức chung):\n\n### ghi-chu.txt\nCaffeine chặn thụ thể adenosine.');
     expect(sent.attachments).toBeUndefined();
   });
+
+  it('keeps the full attachment text for workflow 15 (RAG) but never shows it in the job', async () => {
+    for (const job of state.generationJobs) if (job.status === 'running') job.status = 'failed';
+    const long = 'Đoạn dài về quang hợp. '.repeat(1000);
+    const response = await fetch(`${base}/api/generation`, {method: 'POST', body: JSON.stringify({content: 'Giải thích quang hợp cho học sinh', templateId: 'news/tech-dark', attachments: [{name: 'sinh-hoc.txt', text: long}]})});
+    expect(response.status).toBe(202);
+    const {job} = await response.json();
+    expect(job.documents).toBeUndefined();
+    expect(job.documentCount).toBe(1);
+    const sent = webhookCalls.at(-1);
+    expect(sent.documents).toBe(1);
+    expect(sent.content.length).toBeLessThan(long.length);
+    const headers = {'x-runner-token': sent.runnerToken};
+    const docs = await (await fetch(`${base}/api/pipeline/${job.id}/documents`, {headers})).json();
+    expect(docs.documents).toEqual([{name: 'sinh-hoc.txt', text: long.trim()}]);
+    expect((await fetch(`${base}/api/pipeline/${job.id}/documents`)).status).toBe(403);
+    const {job: view} = await (await fetch(`${base}/api/generation/${job.id}`)).json();
+    expect(view.documents).toBeUndefined();
+    state.generationJobs.find((item) => item.id === job.id).status = 'failed';
+  });
 });
